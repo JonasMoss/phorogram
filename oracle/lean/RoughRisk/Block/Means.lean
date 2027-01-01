@@ -20,7 +20,7 @@ open SharpRisk JumpRisk
 variable {f u v w : ℝ → ℝ} {M d x s l r : ℝ} {T k : ℕ}
 
 /-- Perturbation of a squared distance, with the error in the mean square. -/
-theorem sq_pert_int (hu : IntervalIntegrable (fun y => (w y - u y)^2) volume l r)
+theorem cell_sq_pert_int (hu : IntervalIntegrable (fun y => (w y - u y)^2) volume l r)
     (hv : IntervalIntegrable (fun y => (w y - v y)^2) volume l r)
     (he : IntervalIntegrable (fun y => (u y - v y)^2) volume l r) (hlr : l ≤ r) (hs : 0 < s) :
     ∫ y in l..r, (w y - u y)^2 ≤
@@ -40,7 +40,7 @@ def lineAt (f : ℝ → ℝ) (x d y : ℝ) : ℝ := f x + d * (y-x)
 theorem lineAt_cont (f : ℝ → ℝ) (x d : ℝ) : Continuous (lineAt f x d) := by
   unfold lineAt; fun_prop
 
-theorem line_int (h : BDens f M) (x d a b : ℝ) :
+theorem cell_line_int (h : BDens f M) (x d a b : ℝ) :
     IntervalIntegrable (fun y => (f y - lineAt f x d y)^2) volume a b := by
   have h1 : IntervalIntegrable (fun y => 2*f y^2 + 2*lineAt f x d y^2) volume a b :=
     ((by simpa using h.sq_int 0 a b : IntervalIntegrable (fun y => f y^2) volume a b).const_mul
@@ -90,7 +90,7 @@ theorem part_le (h : BDens f M) (hx : 0 ≤ x) {n : ℕ} (hN : 0 < blocks T n) (
   have h1 := abs_le.mp (block_dist hx hN ⟨hl, hlr.trans hr⟩)
   have h2 := abs_le.mp (block_dist hx hN ⟨hl.trans hlr, hr⟩)
   exact intervalIntegral.integral_mono_interval (by linarith) hlr (by linarith)
-    (ae_of_all _ fun _ => sq_nonneg _) (line_int h x d _ _)
+    (ae_of_all _ fun _ => sq_nonneg _) (cell_line_int h x d _ _)
 
 /-- **Means over chains of cells of the block of x** tend to f x. -/
 theorem cell_means (h : BDens f M) (hT : 0 < T) (hk : 0 < k) (hx : 0 ≤ x) (hd : SlopeAt f x d)
@@ -121,7 +121,7 @@ theorem cell_means (h : BDens f M) (hT : 0 < T) (hk : 0 < k) (hx : 0 ≤ x) (hd 
   have a1 : (⌊(blocks T n:ℝ) * x⌋₊:ℝ)/blocks T n ≤ z i := node_ge_first _ _ _ i
   have a2 : z j ≤ ((⌊(blocks T n:ℝ) * x⌋₊:ℝ)+1)/blocks T n := node_le_last hm hj _ _
   have b1 := sq_pert (w := f) (u := fun _ => f x) (v := lineAt f x d) (h.sq_int (f x) _ _)
-    (line_int h x d (z i) (z j)) hz.le one_pos (e := |d| * (1/blocks T n)) fun y hy => by
+    (cell_line_int h x d (z i) (z j)) hz.le one_pos (e := |d| * (1/blocks T n)) fun y hy => by
       rw [lineAt, sub_add_cancel_left, abs_neg, abs_mul]
       exact mul_le_mul_of_nonneg_left
         (block_dist hx hN ⟨a1.trans hy.1, hy.2.trans a2⟩) (abs_nonneg d)
@@ -184,20 +184,20 @@ theorem slope_bias (h : BDens f M) (hT : 0 < T) (hk : 0 < k) (hx : 0 ≤ x)
     gcongr
   have hl (c : ℝ) : IntervalIntegrable (fun y => (c - lineAt f x d y)^2) volume (z i) (z j) :=
     ((continuous_const.sub hu).pow 2).intervalIntegrable _ _
-  have he := line_int h x d (z i) (z j)
+  have he := cell_line_int h x d (z i) (z j)
   have he' : IntervalIntegrable (fun y => (lineAt f x d y - f y)^2) volume (z i) (z j) := by
     simpa only [sub_sq_comm] using he
   have p1 : bias f (z i) (z j) ≤ (1+s) * bias (lineAt f x d) (z i) (z j) +
       (1+1/s) * ∫ y in (z i)..(z j), (f y - lineAt f x d y)^2 := by
     refine (h.bias_le hz ((prim (lineAt f x d) (z j) - prim (lineAt f x d) (z i)) /
       (z j - z i))).trans ?_
-    have := sq_pert_int (h.sq_int' _ _ _) (hl ((prim (lineAt f x d) (z j) -
+    have := cell_sq_pert_int (h.sq_int' _ _ _) (hl ((prim (lineAt f x d) (z j) -
       prim (lineAt f x d) (z i)) / (z j - z i))) he hz.le hs
     simpa only [bias, sub_sq_comm] using this
   have p2 : bias (lineAt f x d) (z i) (z j) ≤ (1+s) * bias f (z i) (z j) +
       (1+1/s) * ∫ y in (z i)..(z j), (f y - lineAt f x d y)^2 := by
     refine (SharpRisk.bias_le hu hz.le ((prim f (z j) - prim f (z i))/(z j - z i))).trans ?_
-    have := sq_pert_int (hl _) (h.sq_int' ((prim f (z j) - prim f (z i))/(z j - z i)) _ _)
+    have := cell_sq_pert_int (hl _) (h.sq_int' ((prim f (z j) - prim f (z i))/(z j - z i)) _ _)
       he' hz.le hs
     simpa only [bias, sub_sq_comm] using this
   have q1 := mul_le_mul_of_nonneg_left p1 hn'.le
