@@ -230,18 +230,20 @@ $C_{\rm fix}J$ unless $f'^2=af$ for a constant $a$ (Lean, [`equal_best_iff`](../
 
 #### Equal bins against free widths
 
-*(Paper, no human has read this.)* Let $R=\int f'^2$ and let $X$ have density $f$. Then $J=\mathbb E\,\theta(X)$ and $R=\mathbb E\,\theta(X)^3$, since $f'^2=f\theta^3$. So $J\le R^{1/3}$, and the ratio says how much $\theta$ varies. Suppose that $0<a\le\theta\le ta$ where $f>0$, with $t>1$. So the longest natural length is at most $t$ times the shortest. Then
+(Lean, [`theta_means`](../lean/Survey/EqualFree.lean), [`equal_free`](../lean/Survey/EqualFree.lean). No human has read this.) Let $R=\int f'^2$ and let $X$ have density $f$. Then $J=\mathbb E\,\theta(X)$ and $R=\mathbb E\,\theta(X)^3$, since $f'^2=f\theta^3$. So $J\le R^{1/3}$, and the ratio says how much $\theta$ varies. Suppose that $0<a\le\theta\le ta$ where $f>0$, with $t>1$. So the longest natural length is at most $t$ times the shortest. Then
 $$1\le\frac{R^{1/3}}J\le\frac{2(t^2+t+1)}{3t(t+1)}\Bigl(\frac{t(t+1)}2\Bigr)^{1/3}.$$
 
 | $t$ | $3^{1/3}$ | 2 | 5 | 10 |
 |:--|--:|--:|--:|--:|
 | Upper bound | 1.034 | 1.122 | 1.699 | 2.558 |
 
-For $\frac12+x$ we have $t=3^{1/3}$, and the ratio is $1.010$.
+The table is rounded (Lean, [`price_values`](../lean/Survey/EqualFree.lean)). For $\frac12+x$ we have $t=3^{1/3}$, and the ratio is $1.010$ (Lean, [example](../lean/Survey/EqualFreeCheck.lean)).
 
 *Proof.* Take $a=1$. A convex function on $[1,t]$ is below its chord, so $\theta^3\le1+(t^2+t+1)(\theta-1)$. With $p=(J-1)/(t-1)\in[0,1]$ this gives $R^{1/3}/J\le(1+p(t^3-1))^{1/3}/(1+p(t-1))$. The right side is largest at $p=\frac{t+2}{2(t^2+t+1)}$, where it is the bound. $\square$
 
-The bound is sharp. Let $\sqrt f$ be a zigzag near $1$ whose slopes give $\theta$ the two values $a$ and $ta$, with probabilities $1-p$ and $p$. There is no bound without the condition on $\theta$: if $f$ is close to $1$ and $|f'|=M$ on a set of length $\varepsilon$ and $0$ elsewhere, the ratio is about $\varepsilon^{-2/3}$.
+The bound is sharp for every $t>1$ (Lean, [`equal_free_sharp`](../lean/Survey/EqualFree.lean)). Let $\sqrt f$ rise along a line and then fall along a line that is $t^{3/2}$ times as steep. Then $\theta$ has the two values $a$ and $ta$, and the ends of the lines can be chosen so that their probabilities are $1-p$ and $p$.
+
+Without the condition on $\theta$ there is no bound, even for densities as close to $1$ as one likes (Lean, [`equal_free_unbounded`](../lean/Survey/EqualFree.lean)). If $f$ is close to $1$, with $|f'|=M$ on an interval of length $\varepsilon$ and $f'=0$ elsewhere, the ratio is about $\varepsilon^{-2/3}$.
 
 ![Equal bins against bins of free width.](equal-free.svg)
 
