@@ -105,19 +105,10 @@ theorem wide_window :
 
 open scoped Classical in
 /-- The factor of one window: the time in the tube over the cells of S₀. -/
-theorem wide_node : ∃ M : ℝ, 0 ≤ M ∧ ∀ {f g : ℝ → ℝ}, Dens f g →
-    ∀ (n d m j : ℕ) (i : Fin (2^(d+j))) (S₀ : Finset ℕ), 0 < n → j ≤ m → width (d+j) ≤ 1/2 →
-      1 ≤ (n:ℝ)*width (d+m) →
-    ∃ K : (Fin n → ℝ) → ℝ, (∀ X, nodeShare d m j i S₀ ≤ K X) ∧
-      Integrable (fun X => K X^4) (iidLaw (densLaw f) n) ∧
-      (∫ X, K X^4 ∂iidLaw (densLaw f) n) ≤ M*nodeShare d m j i S₀^(22/25:ℝ) ∧
-      ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ u, HasEnergyOn u 0 1 1 →
-        ∀ r ∈ Icc (1/√((n:ℝ)*width (d+j))) 1,
-        volume.real ((⋃ k ∈ inNode d m j i S₀, cellIn (left (d+j) i) (width (d+j)) (d+m) k) ∩
-          timeTubeSet (preState (1/√((n:ℝ)*width (d+j)))
-            (windowJumps (left (d+j) i) (width (d+j)) (times f X))) u r) ≤ K X*r := by
+theorem wide_node : ∃ M : ℝ, 0 ≤ M ∧ NodeBound (11/50) M := by
   obtain ⟨M, hM⟩ := wide_window
   refine ⟨|M 4|+1, by positivity, fun {f g} hf n d m j i S₀ hn hj hhalf hcount => ?_⟩
+  rw [show (4*(11/50):ℝ) = 22/25 by norm_num]
   have := hf.prob
   set x := nodeShare d m j i S₀
   have hx : 0 ≤ x := nodeShare_nonneg _ _ _ _ _
