@@ -71,7 +71,7 @@ theorem down_price (h : QDens f) (hs : Real.log n / n = s) (h0 : 0 < s) (hJ : 0 
     rw [reach_sum (fun k => price f n (j+1,k)), mul_sum]
     exact sum_le_sum fun k hk => (price_half h (mem_range.mp (cuts_sub j hk))).2.2
   have hc0 (j : ℕ) : 0 ≤ ∑ k ∈ cuts f n j, price f n (j,k) :=
-    sum_nonneg fun k hk => price_nonneg h (mem_range.mp (cuts_sub j hk))
+    sum_nonneg fun k hk => price_nonneg h.l2 (mem_range.mp (cuts_sub j hk))
   have key : ∀ m < J, ∑ j ∈ range (m+1), ∑ k ∈ cuts f n j, price f n (j,k) ≤
       ∑ k ∈ reach f n (m+1), price f n (m+1,k) + r * (g (0,0) - ∑ k ∈ reach f n (m+1), g (m+1,k)) := by
     intro m
@@ -160,7 +160,7 @@ theorem power_tree (h : QDens f) (hp : 2/3 < p) (hW : RoughLE (SquareRisk.sq f) 
       simpa [mass, cell] using this
     have e : price f n (0,0) = s + s^2 := by rw [price, hm, hsd]; ring
     rw [e]; nlinarith
-  have h1 := down_cost h (n := n) J
+  have h1 := down_cost h.l2 (n := n) J
   have h2 : r * (1 + W^(1/p)) ≤ A * (r * (1 + W^(1/p))) := le_mul_of_one_le_left (by positivity) hA1
   have h3 : 0 ≤ r * W^(1/p) := by positivity
   calc _ ≤ 2 * r + 5 * (8 * r * (A * (2 * (1 + W^(1/p))))) + 3/2 * r * W^(1/p) := by linarith

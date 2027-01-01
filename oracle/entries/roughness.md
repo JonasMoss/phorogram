@@ -349,7 +349,7 @@ The constant grows like $(p-\frac23)^{-1}$. For $p=\frac23$ the integral can div
 
 If $V_{2/3}(f^2)=\infty$, split off the part of $f$ that is too rough and pay for it with its square.
 
-**Theorem 11** (**Paper**, [checked](../reviews/roughness.md#every-density-and-the-rate-for-tame-ones) by a second AI agent). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f\in L^2[0,1]$ and every $n\ge2$ the pruned tree has*
+**Theorem 11** (**Lean**, [`every_density`](../lean/Survey/TameTree.lean), with $(26000\lambda+72)(1+\int f^2)$ as the constant, if also $\int f_1^4<\infty$). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f\in L^2[0,1]$ and every $n\ge2$ the pruned tree has*
 $$\mathbb EL\le C\Bigl(1+\int_0^1f^2\Bigr)\log n\ \Bigl(\inf_{0\le f_1\le f}\Bigl\{\Bigl(\frac{\log n}n\Bigr)^{2/3}V_{2/3}(f_1^2)+\int_0^1(f-f_1)^2\Bigr\}+\frac1n\Bigr).$$
 
 The infimum is over measurable $f_1$. It is finite, since $f_1=0$ has $V_{2/3}=0$. The rule does not know the best $f_1$. With $f_1=f$ this is Theorem 10 with $(1+V)^{5/2}$ in place of $(1+V)^{3/2}$, since $\int f^2\le1+V^{3/2}$.
@@ -367,14 +367,14 @@ So $v_I\le2u_I+\int_If_2^2$. The intervals of one level are disjoint, so $\sum_{
 
 Now use Theorem 9. Its last term is at most $32n^{-4}(1+\int f^2)$, and $t^2+t^4\le2t^2=\frac{2\log n}n$. In $S$ we have $(\int f^2)^{1/3}\le\int f^2$, as $\int f^2\ge1$, and $n^{-2/3}\le2t^{4/3}\log n$ for $n\ge2$. $\square$
 
-**Theorem 12 (tame densities)** (**Paper**, [checked](../reviews/roughness.md#every-density-and-the-rate-for-tame-ones) by a second AI agent). *Let $\lambda\ge6\cdot10^4$, and let $f\in L^2$ be a tame density on $[0,1]$, not piecewise constant. There is $C$, which depends on $f$ and $\lambda$, such that for large $n$ the pruned tree has*
-$$\mathbb EL\le C(\log n)^{5/3}M_n.$$
+**Theorem 12 (tame densities)** (**Lean**, [`tame_tree`](../lean/Survey/TameTree.lean) against the best bins for $\lambda=6\cdot10^4$, and [`TreeBound.tame`](../lean/Survey/TameTree.lean) against $M_n$). *Let $\lambda\ge6\cdot10^4$, and let $f\in L^2$ be a tame density on $[0,1]$, not piecewise constant. There is $C$, which depends on $f$ and $\lambda$, such that for large $n$ the pruned tree has*
+$$\mathbb EL\le C(\log n)^{2/3}M_n.$$
 
 So up to logarithms one rule has the loss of the best bins for every tame density, also if $J=\infty$ ([Theorem 5](#4-the-rate-for-every-tame-density)). With another $C$ the bound holds for every $n\ge2$: for each $n$ the left side is finite by Theorem 9, and $M_n>0$.
 
-Tameness is used only to cut $[0,1]$ into the pieces below.
+The Lean proof is another one. It bounds the height at each point of an interval that is cut. Here is the written proof, which was [checked](../reviews/roughness.md#every-density-and-the-rate-for-tame-ones) by a second AI agent. This subsection has a good $f_1$, which with Theorem 11 gives the power $\frac53$. [The next one](#fewer-logarithms-for-tame-densities) gives $\frac23$.
 
-*Proof.* Put $g=f^2$ and $m=\min\{g,t^{4/3}|g'|^{2/3}\}$. Since $|g'|=2f|f'|$, we have $\int m\le(2\log n)^{2/3}M_n$ for $n\ge2$. As $f$ is not piecewise constant, $f$ and $|f'|$ lie between positive constants on some interval. So $M_n\ge cn^{-2/3}$ for large $n$. By Theorem 11 it is enough to find $f_1$ with
+*Proof, first part.* Put $g=f^2$ and $m=\min\{g,t^{4/3}|g'|^{2/3}\}$. Since $|g'|=2f|f'|$, we have $\int m\le(2\log n)^{2/3}M_n$ for $n\ge2$. As $f$ is not piecewise constant, $f$ and $|f'|$ lie between positive constants on some interval. So $M_n\ge cn^{-2/3}$ for large $n$. We look for $f_1$ with
 $$t^{4/3}V_{2/3}(f_1^2)+\int(f-f_1)^2\le C\Bigl(t^{4/3}+\int m\Bigr).\tag{7}$$
 
 * *Pieces.* Cut $[0,1]$ into finitely many intervals on which $f$, $|g'|$ and $|(1/f)'|$ are monotone, or $f=0$. Do this so that $f$ is bounded on each of them, except on the *pole pieces*. There $f\to\infty$ at one end.
@@ -389,13 +389,11 @@ $$V_{2/3}(g_1)\le\int_0^1|g_1'|^{2/3}+K\Bigl(\int_0^1g_1^2\Bigr)^{1/3}.$$
     * On a piece $P$ with $x>x_n$, or with $f$ bounded, $\int_Pg_1^2=b_P(g_1)^2+\frac1{|P|}\bigl(\int_Pg_1\bigr)^2$. Here $b_P(g_1)^2\le\bigl(\int_P|g_1'|^{2/3}\bigr)^3$, $\int g_1\le\int f^2$, and $|P|$ stays away from $0$, since $x_n\to0$.
     * On $x<x_n$ the integral is $x_ng(x_n)^2$. As $(1/f)'$ falls in $x$ and $1/f\to0$ at the pole, $1/f$ is concave, and $\frac1{f(2x_n)}\le\frac2{f(x_n)}$. So $g\ge\frac14g(x_n)$ on $(x_n,2x_n)$, and $x_ng(x_n)^2\le16\int_{x_n}^{2x_n}g^2$. This is a part of the integral just treated.
 
-This gives (7). $\square$
+This gives (7). With Theorem 11 it gives Theorem 12 with the power $\frac53$.
 
 #### Fewer logarithms for tame densities
 
-**In Theorem 12 the power $\frac53$ can be $\frac23$** (**Paper**, [checked](../reviews/roughness.md#fewer-logarithms-for-tame-densities) by a second AI agent). *For $\lambda$ and $f$ as in Theorem 12 there is $C$, which depends on $f$ and $\lambda$, such that for large $n$ the pruned tree has $\mathbb EL\le C(\log n)^{2/3}M_n$.*
-
-*Proof.* Take $f_1$ from the proof of Theorem 12 and the tree $T$ from the proof of Theorem 11. Write $a\lesssim b$ if $a\le Cb$, where $C$ does not depend on $n$. Put $B=t^{4/3}+\int m$. We know $t^{4/3}V_1+D\lesssim B$, and $B\lesssim(\log n)^{2/3}M_n$. So it is enough that price and bias are $\lesssim B$. If $T$ is empty, this is clear. Otherwise every leaf $Q$ is a half of some $I_Q\in T$. Let
+*Proof of Theorem 12, second part* ([checked](../reviews/roughness.md#fewer-logarithms-for-tame-densities) by a second AI agent). Take $f_1$ from the first part and the tree $T$ from the proof of Theorem 11. Write $a\lesssim b$ if $a\le Cb$, where $C$ does not depend on $n$. Put $B=t^{4/3}+\int m$. We know $t^{4/3}V_1+D\lesssim B$, and $B\lesssim(\log n)^{2/3}M_n$. So it is enough that price and bias are $\lesssim B$. If $T$ is empty, this is clear. Otherwise every leaf $Q$ is a half of some $I_Q\in T$. Let
 $$A=t^2\sum_Q\bar f_{1,I_Q}.$$
 
 * *Only $A$ is left.* As in [One logarithm less](#one-logarithm-less), $\sum_{I\in T}\frac{t^4}{|I|}\le2t^{4/3}V_1$. So $\sum_Q\frac{t^4}{|Q|}\le8t^{4/3}V_1$. The price is fair, so $\sum_{I\in T}t^2\bar f_I\le\sum_Qt^2\bar f_Q$. Here $\bar f_{1,Q}\le2\bar f_{1,I_Q}$, and $t^2\bar f_{2,Q}\le\frac{t^4}{|Q|}+\int_Qf_2^2$. So the price is at most $2A+10t^{4/3}V_1+D$. The bias is at most $2D+2S+2\sum_Qu_Q$, with $S$ as before and $\sum_Qu_Q\le2A+8t^{4/3}V_1$.
@@ -412,7 +410,7 @@ $$\frac1h\int_{I\cap s}f_1\lesssim\min\{f_s(h),H_s\}.$$
 
 So $A\lesssim B$. $\square$
 
-The first step also shows that in Theorem 11 the factor $\log n$ is not needed in front of $\int(f-f_1)^2$.
+The first step also shows that in Theorem 11 the factor $\log n$ is not needed in front of $\int(f-f_1)^2$ (**Paper**).
 
 #### Without logarithms: a constant price and a floor
 
