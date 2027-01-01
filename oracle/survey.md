@@ -403,6 +403,7 @@ best cuts are [elsewhere](#7-what-the-best-histogram-looks-like).
 The rate is $(\log n/n)^{2/3}$ if $\sqrt f$ has bounded variation ((4.35) there). Theorem 5.2 is about the constant in the price, which they leave open.
 That trees cut near the ends is well known, see [Ishwaran (2015)](https://doi.org/10.1007/s10994-014-5451-2).
 Davies and Kovac use the string for densities ([2004](https://arxiv.org/abs/math/0410071)) and for regression ([2001](https://doi.org/10.1214/aos/996986501)). In both its error at a point away from the peaks is at most of order $(\log n/n)^{1/3}$ (2004, Theorem 4.2 (d), and 2001, Theorem 6), without a constant.
+That the string is locally a monotone fit is due to Mammen and van de Geer ([1997](https://doi.org/10.1214/aos/1034276635), Theorem 12), for regression and at one point.
 For smooth, strictly monotone densities the limit $GJ$ is known for the Grenander estimator, in probability (Kulikov and Lopuhaä [2005](https://doi.org/10.1214/009053605000000462), Durot [2007](https://doi.org/10.1214/009053606000001497)).
 More in the entries on [width and price](entries/width-and-price.md#earlier-work), [the number of bins](entries/bin-number.md#earlier-work), [trees](entries/fitted-trees.md#earlier-work) and the
 [taut string](entries/taut-string.md#earlier-work).

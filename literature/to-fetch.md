@@ -20,21 +20,16 @@ The papers that mattered most for what we may call new have been read in their r
 |:--|:--|:--|
 | Bowman (1984), *An alternative method of cross-validation for the smoothing of density estimates* | [doi](https://doi.org/10.1093/biomet/71.2.353) | Cross-validation |
 | Marron (1985), *An asymptotically efficient solution to the bandwidth problem of kernel density estimation* | [doi](https://doi.org/10.1214/aos/1176349653), free | Cross-validation |
-| Chow, Geman and Wu (1983), *Consistent cross-validated density estimation* | [doi](https://doi.org/10.1214/aos/1176346053), free | Cross-validation, consistency |
 | Yao (1988), *Estimating the number of change-points via Schwarz' criterion* | [doi](https://doi.org/10.1016/0167-7152%2888%2990118-6) | Number of change points |
 | Yao and Au (1989), Sankhyā A 51, 370–381 | none | Limit laws at true jumps. No DOI found |
 | Hinkley (1970), *Inference about the change-point in a sequence of random variables* | [doi](https://doi.org/10.1093/biomet/57.1.1) | One true jump |
 | Zhang and Siegmund (2007), *A modified Bayes information criterion with applications to the analysis of comparative genomic hybridization data* | [doi](https://doi.org/10.1111/j.1541-0420.2006.00662.x) | A price for change points |
 | Ninomiya (2015), *Change-point model selection via AIC* | [doi](https://doi.org/10.1007/s10463-014-0481-x) | AIC at jumps |
 | Shen and Ye (2002), *Adaptive model selection* | [doi](https://doi.org/10.1198/016214502753479356) | Search and degrees of freedom |
-| Groeneboom (1983), *The concave majorant of Brownian motion* | [doi](https://doi.org/10.1214/aop/1176993450), free | Concave majorant of Brownian motion |
-| Groeneboom (1988), *Limit theorems for convex hulls* | [doi](https://doi.org/10.1007/BF00342231), free | Number of vertices of convex hulls |
-| Breiman (1996), *Technical note: Some properties of splitting criteria* | [doi](https://doi.org/10.1007/BF00117831), free | Splitting criteria |
 | Donoho and Johnstone (1995), *Adapting to unknown smoothness via wavelet shrinkage* | [doi](https://doi.org/10.1080/01621459.1995.10476626) | Adaptive shrinkage |
 | Birgé and Massart (2000), *An adaptive compression algorithm in Besov spaces* | [doi](https://doi.org/10.1007/s003659910001) | Adaptive approximation |
 | Zhao, Krishnaiah and Chen (1990), *Almost sure $L_r$-norm convergence for data-based histogram density estimates* | [doi](https://doi.org/10.1137/1135057) | Data-based histograms. The DOI is the English translation |
 | Kim and Van Ryzin (1975), *Uniform consistency of a histogram density estimator and modal estimation* | [doi](https://doi.org/10.1080/03610917508548363) | Data-based histograms |
-| Mammen and van de Geer (1997), *Locally adaptive regression splines* | [doi](https://doi.org/10.1214/aos/1034276635), free | Splines with chosen knots |
 
 ## Exploration: rough densities
 
@@ -50,16 +45,14 @@ Without a DOI, and not in Paperpile: Brudnyi (1971), *Spaces defined by local ap
 
 ## Third: for the entries on the best partition, freedom and equal bins
 
-The first six matter most.
+The two by Grund, Hall and Marron (1994) and Mammen (1990) matter most.
 
 | Paper | Link | Why |
 |:--|:--|:--|
-| Dwass (1961), *Random crossings of cumulative distribution functions* | [doi](https://doi.org/10.2140/pjm.1961.11.127), free | May have the law of the number of free cuts for the uniform density |
-| Dwass (1959), *The distribution of a generalized $D_n^+$ statistic* | [doi](https://doi.org/10.1214/aoms/1177706085), free | The same |
+| Dwass (1959), *The distribution of a generalized $D_n^+$ statistic* | [doi](https://doi.org/10.1214/aoms/1177706085), free | May have the birthday law written out. Dwass (1961) has it in substance |
 | Nair, Shepp and Klass (1986), *On the number of crossings of empirical distribution functions* | [doi](https://doi.org/10.1214/aop/1176992444), free | The same |
 | Grund, Hall and Marron (1994), *Loss and risk in smoothing parameter selection* | [doi](https://doi.org/10.1080/10485259408832605), [free copy](https://conservancy.umn.edu/bitstreams/7f7a171d-eb38-4674-877b-ae12945ecdb8/download) | Loss against risk to second order |
 | Mammen (1990), *A short note on optimal bandwidth selection for kernel estimators* | [doi](https://doi.org/10.1016/0167-7152%2890%2990090-t) | The same |
-| Simonoff and Udina (1997), *Measuring the stability of histogram appearance when the anchor position is changed* | [doi](https://doi.org/10.1016/S0167-9473%2896%2900040-0), [free copy](http://hdl.handle.net/10230/655) | What the origin does to the loss |
 | Jones (1991), *The roles of ISE and MISE in density estimation* | [doi](https://doi.org/10.1016/0167-7152%2891%2990163-l) | Loss against risk |
 | Hall and Marron (1991), *Local minima in cross-validation functions* | [doi](https://doi.org/10.1111/j.2517-6161.1991.tb01822.x) | How rough the score is near its minimum |
 | Dwass (1974), *Poisson process and distribution-free statistics* | [doi](https://doi.org/10.2307/1426298) | Poisson walks for empirical distribution functions |
@@ -67,4 +60,3 @@ The first six matter most.
 | Kempe (2004), *Statistical analysis of discontinuous phenomena with Potts functionals*, thesis | [doi](https://doi.org/10.5282/edoc.2334) | Any result on the jumps of pure noise |
 | Wittich, Kempe, Winkler and Liebscher (2008), *Complexity penalized least squares estimators: analytical results* | [doi](https://doi.org/10.1002/mana.200510627) | The same |
 | Cohen, Daubechies, Guleryuz and Orchard (2002), *On the importance of combining wavelet-based nonlinear approximation with coding strategies* | [doi](https://doi.org/10.1109/TIT.2002.1013132) | The logarithm for saying where the pieces are |
-| Prandoni and Vetterli (1999), *Approximation and compression of piecewise smooth functions* | [doi](https://doi.org/10.1098/rsta.1999.0449), [free copy](https://infoscience.epfl.ch/bitstreams/5d9229c0-47ad-4280-9a2a-8dfa8aeb7e36/download) | Bits for free break points |
