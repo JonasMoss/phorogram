@@ -87,6 +87,7 @@ The rule is a dyadic tree, pruned with a price that depends on the count. Its de
 | ID | Claim | Size | Lean has | To do |
 |---|---|---|---|---|
 | E10 | Theorem 11: the pruned tree for every $f\in L^2$, with a split $f=f_1+f_2$. Theorem 12: the rate $M_n$ up to logarithms for every tame density | M | [`rough_tree`](PrunedTree/RoughMain.lean), [`best_rate`](Survey/BestRate.lean), the pieces in [`TameRate`](TameRate/Large.lean) | The split; truncation at the crossover near each pole |
+| E11 | Theorem 13: a constant price with a floor, for every $f\in L^2$. Theorem 14: the rates without logarithms | L | [`pruned_bound`](PrunedTree/Main.lean), [`rough_tree`](PrunedTree/RoughMain.lean), [`TameRate`](TameRate/Large.lean) | The joint bound for the counts of the leaves, and the clusters |
 | E8 | Theorem 6: the constants $\kappa$ | XL | | On hold, as other constants |
 
 E8 is the only one left of this plan. Done:

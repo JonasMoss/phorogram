@@ -233,3 +233,41 @@ Checked in January 2027 by an AI agent that did not write the proof. No human ha
 * *Size of $t^2H$:* $x_sH_s^2\le\int_0^{x_s}f_s^2$, which is a part of $\int m$.
 
 This proof uses tameness once more than Theorem 12: the limit $\beta_s$ must exist. It does not show that the power $\frac23$ is the best possible.
+
+## A constant price and a floor
+
+Checked in January 2027 by an AI agent that did not write Theorems 13 and 14. No human has read this. Read: the subsection "Without logarithms" in section 6 of the entry, as of commit `7a3a5371`. Theorems 4 and 9 and (6) were taken as given. Everything else was derived again by hand.
+
+**Verdict.** Both theorems and their proofs are correct. No constant changed. Part 4 of Theorem 14 now also covers piecewise constant $f$, and some small steps were added.
+
+| Step | Verdict |
+|:--|:--|
+| Good event, $4n^{-4.25}$, complement | Correct. The exact Chernoff exponent is $0.076K$ per tail, more than $\frac K{16}$ |
+| Comparison (8) | Correct. $\hat v_I$ is compared with $w_I$ only on $T$ and on $\mathcal A$. The factor $5$ of the bias could be $4$ |
+| Clusters | Correct. $\mathcal A$ and $C(J)$ contain all intervals on the way up to the root. Leaves of $R$ may be new roots or have tiny mass, since only the mass of $I_Q$ is used |
+| Exponential moment | Correct. The cut-off of the mixture is done for each leaf before the mean is taken, and the integrand is positive, so $1_\Omega$ can be dropped. $(4/\sqrt3)^{D+1}\le(16/3)^D$ needs $D\ge1$, which holds |
+| Sum over trees | Correct. At $\lambda=2500$ it is $0.75$ |
+| New roots | Correct. Roots of one generation are disjoint, and there are at most $1+2\log_2n\le5\log n$ generations |
+| Small $n$ | If no interval may be cut, both sides have only the empty tree. Nothing breaks |
+| Huge peaks | No bound on $f$ is used. A peak with mass below the floor is paid in full in $\int(f-f_T)^2$ |
+| Hidden spikes at $p=\frac23$ | No conflict. $(n/\log n)^{1/3}$ spikes of mass about $\frac{\log n}n$ are below the floor and cost $(\frac{\log n}n)^{2/3}$, the minimax rate |
+| (9) | Correct in both cases |
+| Part 1 | Correct, and its power of $\log n$ agrees with the table of minimax rates |
+| Part 2 | Correct. $f\ge m$ is needed: it makes light leaves short |
+| Part 3, light leaves | Correct. Zeros such as $e^{-1/x}$ do no harm, since there is at most one steep leaf for each $k$ and the sum over $k$ is geometric |
+| Part 3, $h^*\ge2x_n$ | Correct. $(xf)'\ge\frac13f$ needs the limit $\beta\le\frac12$, so tameness and $f\in L^2$ |
+| Part 3, near intervals | Correct, also if the two sides of a pole differ |
+| Order of $F_n$, and part 4 | Correct, also for order $0$ and for slowly varying factors |
+
+*Changes.*
+
+1. Part 4 assumed that $f$ is not piecewise constant, but the answer at the top of the entry did not. The case is easy and is now included.
+2. At powers with $\beta>\frac14$ the theorem shows that *at most* a power of $\log n$ is lost. The text now says so, and why the loss is real at an end of $[0,1]$. Nobody else has checked that sentence.
+3. Short leaves that contain $h^*$, light leaves that reach over two pieces, and leaves of $T$ outside $\mathcal A$ were not mentioned.
+
+**Numbers** (short runs, code not kept).
+
+* *The noise.* For $n=2^{18}$ and the uniform density, the mean of the largest $\sum_R(5\xi_I^2-\lambda w_I)$ over trees was divided by $w_{[0,1]}$. With $\lambda=15$ and $18$ levels it is $16383$ without a floor, and $71$ with the floor $nP(I)\ge35$. With $12$ and $16$ levels the floor gives $27$ and $68$, so it stops the growth. Poles of order $0.3$ and $0.45$ give $94$ and $102$. For $\lambda=60$ all are $0$ in 30 samples, far below the bound $320$, which is for $\lambda\ge2500$.
+* *The exponential moment* for two and three leaves of very unequal mass is about $1.07$. The bounds are $5.3$ and $28.4$.
+* *(9):* the largest ratio of $b_Q(f)^2$ to $P(Q)^{2/3}b_Q(g)^{2/3}$ in $200000$ random step functions is $1.00$. So perhaps the factor $2$ is not needed.
+* *Part 3.* Price and bias of the tree in the proof, with $K=100$ and a pole at $0$, were divided by $M_n+F_n$. For $\beta$ from $0.1$ to $0.45$ and $n=10^4,\dots,10^{12}$ this stays between $0.7$ and $2.1$.

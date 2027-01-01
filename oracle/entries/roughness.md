@@ -9,7 +9,7 @@ The best histogram has the loss $CJn^{-2/3}$, with $J=\int_0^1(f|f'|)^{2/3}$. Th
 * **For tame densities:** these are the ones given by the usual formulas ([definition](#setting)). For the best bins the limit holds *always*. If $J=\infty$, the loss is larger, and [one integral](#4-the-rate-for-every-tame-density) gives its order. There is nothing else to check.
 * **For all densities:** the limit holds on the class $\mathcal F$. It asks that $f^2$ has a finite roughness of some order $p>\frac23$. One rule, computed from the sample alone, has the limit for all of $\mathcal F$. The number $\frac23$ cannot be lowered for rules.
 
-One simple rule, a [pruned dyadic tree](#6-a-histogram-from-the-sample-with-these-rates), has the loss $O\bigl((\frac{\log n}n)^{2/3}\bigr)$ for every $f\in\mathcal F$, and uniformly if $V_p(f^2)$ is bounded for one $p>\frac23$. It does not have the constant.
+One simple rule, a [pruned dyadic tree](#6-a-histogram-from-the-sample-with-these-rates), has the loss $O\bigl((\frac{\log n}n)^{2/3}\bigr)$ for every $f\in\mathcal F$, and uniformly if $V_p(f^2)$ is bounded for one $p>\frac23$. It does not have the constant. With [a constant price and a floor on the counts](#without-logarithms-a-constant-price-and-a-floor) it has $O(n^{-2/3})$ for every tame density with $J<\infty$.
 
 For every tame density in $L^2$ that is not piecewise constant [the same rule](#every-density-and-the-rate-for-tame-ones) still has the rate of the best bins, up to logarithms, also if $J=\infty$. At a pole $x^{-\beta}$ with $\frac14\le\beta<\frac12$ equal bins have [half the exponent](#4-the-rate-for-every-tame-density).
 
@@ -305,7 +305,7 @@ In Lean $\int f^4<\infty$ is a separate hypothesis. On paper it is part of $V<\i
 
 * *It contains both classes* (**Lean**, [`Rough.two_thirds`](../lean/Survey/RoughRate.lean), [`ConditionA.two_thirds`](../lean/Survey/RoughRate.lean), [`tame_two_thirds`](../lean/Survey/RoughRate.lean)). On $\mathcal F$ we have $V_{2/3}\le V_p^{2/(3p)}<\infty$ by Hölder's inequality. Condition [(A)](../explore/square.md#1-results) for $f^2$ asks for $V<\infty$, and also that the sums go to $0$ with the total length of the intervals. By the proof of Theorem 4 every tame density with $J<\infty$ has (A). So the theorem holds for all of these.
 * *It is uniform,* since $f$ enters only through $V$. The limit $CJ$ is not uniform over such a class.
-* *A logarithm is needed* (**Paper**). Fix $M>1$ and $v>0$. Over the densities with $f\le M$ and $V_{2/3}(f)\le v$ no estimator has a better order than $(\frac{\log n}n)^{2/3}$ in the worst case ([table](#2-the-usual-classes-are-steps-on-one-scale)). There $V_{2/3}(f^2)\le(2M)^{2/3}v$, since $b_I(f^2)\le2M\,b_I(f)$. So in a bound that is uniform in $V$ at most one factor $\log n$ could be saved. For $p>\frac23$ [it can](#one-logarithm-less).
+* *A logarithm is needed* (**Paper**). Fix $M>1$ and $v>0$. Over the densities with $f\le M$ and $V_{2/3}(f)\le v$ no estimator has a better order than $(\frac{\log n}n)^{2/3}$ in the worst case ([table](#2-the-usual-classes-are-steps-on-one-scale)). There $V_{2/3}(f^2)\le(2M)^{2/3}v$, since $b_I(f^2)\le2M\,b_I(f)$. So in a bound that is uniform in $V$ at most one factor $\log n$ could be saved. Another price [saves it](#without-logarithms-a-constant-price-and-a-floor). For $p>\frac23$ [this rule does too](#one-logarithm-less).
 * *It does not contain Theorem 8, nor the other way round* (**Paper**). For $f=(1-\beta)x^{-\beta}$ with $\frac14\le\beta<\frac12$ we have $V=\infty$, but Theorem 8 gives a rate. All $f$ of bounded variation are in both theorems, with the exponent $\frac23$: in Theorem 8 take $\alpha=1$ and $\frac45\le p<1$. But there is a bounded density with $V<\infty$ for which no choice of $\alpha$ and $p$ in Theorem 8 gives an exponent above $1-\frac1{\sqrt5}\approx0.553$.
 
 *Proof of the last claim* (**Paper**, [checked](../reviews/roughness.md#finite-roughness-of-order-frac23) by a second AI agent). Let $f$ be a positive constant plus spikes of height $1$: for each $k\ge k_0$, $\lceil2^k/k^2\rceil$ spikes of width $w_k=8^{-k}$, equally spaced in $[2^{-k},2^{1-k})$. For large $k_0$ the mass can be $1$, and the gaps are longer than the spikes beside them.
@@ -414,6 +414,108 @@ So $A\lesssim B$. $\square$
 
 The first step also shows that in Theorem 11 the factor $\log n$ is not needed in front of $\int(f-f_1)^2$.
 
+#### Without logarithms: a constant price and a floor
+
+The price of the rule above has a logarithm, since it guards against all $n^2$ intervals one by one. But there are at most $4^D$ trees with $D$ cuts, so a constant price is enough, if no interval with few observations is cut.
+
+**The rule.** Let $\lambda\ge2500$ and $K\ge100$. An interval $I$ may be cut if $|I|\ge n^{-2}$ and $N_I\ge K\log n$. Let $\widehat T$ be a tree with the largest
+$$\sum_{I\in T}\Bigl(\hat b_I^2-\lambda\frac{N_I}{n^2|I|}\Bigr).$$
+
+**Theorem 13** (**Paper**, [checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent). *For every density $f\in L^2[0,1]$ and every $n\ge2$ this rule has*
+$$\mathbb EL\le5\lambda\min_T\Bigl\{\int_0^1(f-f_T)^2+\frac1n\sum_{I\in T}\bar f_I\Bigr\}+\frac{5\lambda}n+\frac{16}{n^2}\Bigl(1+\int_0^1f^2\Bigr),$$
+*over all trees $T$ whose intervals have $|I|\ge n^{-2}$ and $P(I)\ge\frac{2K\log n}n$.*
+
+Here $\bar f_I=\frac{P(I)}{|I|}$. The price $\frac{\bar f_I}n$ is about the variance of one coefficient. So the only trace of a logarithm is the condition on $P(I)$.
+
+*Proof.* Put $w_I=\frac{\bar f_I}n$ and $\xi_I=\hat b_I-b_I$. Then $\mathbb E\xi_I^2\le w_I$.
+
+* *A good event $\Omega$.* All dyadic $I$ with $|I|\ge n^{-2}$ have: if $P(I)\ge\frac{K\log n}{2n}$ then $\frac12nP(I)\le N_I\le2nP(I)$, and otherwise $N_I<K\log n$. There are less than $2n^2$ such $I$. By Chernoff's inequality $\mathbb P(\Omega^c)\le4n^2n^{-K/16}\le4n^{-4.25}$. Every leaf is at least $\frac12n^{-2}$ long, so always $L\le2\int f^2+4n^2$. Thus $\mathbb EL1_{\Omega^c}\le16n^{-2}(1+\int f^2)$.
+* *Comparison.* Take $T$ as in the theorem. On $\Omega$ its intervals may be cut. So $\widehat T$ is at least as good as $T$. Use $b_I^2\le2\hat b_I^2+2\xi_I^2$ on $T\setminus\widehat T$, $\hat b_I^2\le2b_I^2+2\xi_I^2$ on $\widehat T\setminus T$, and $\frac12w_I\le\frac{N_I}{n^2|I|}\le2w_I$ on both. By (5)
+$$L\le5\sum_{I\notin T}b_I^2+\sum_{I\in T}(4\lambda w_I+2\xi_I^2)+X,\qquad X=\sum_{I\in\widehat T\setminus T}(5\xi_I^2-\lambda w_I).\tag{8}$$
+It remains to bound $\mathbb EX1_\Omega$. Let $\mathcal A$ be the set of $I$ with $|I|\ge n^{-2}$ and $P(I)\ge\frac{K\log n}{2n}$. On $\Omega$ it contains $\widehat T$.
+* *Clusters.* $\widehat T\setminus T$ is a union of trees, each with a leaf $Q\in\mathcal A$ of $T$ as its root. Leaves of $T$ outside $\mathcal A$ are not cut on $\Omega$. Each $Q\in\mathcal A$ is the root of a cluster. If $J$ is the root of a cluster, then the largest $I\subset J$ in $\mathcal A$ with $\bar f_I\notin[\frac12\bar f_J,2\bar f_J]$ are roots of new clusters. The cluster $C(J)$ has the $I\subset J$ in $\mathcal A$ that are in none of these. With $I$ it has every interval between $I$ and $J$. So $\widehat T\setminus T$ meets a cluster in nothing or in a tree $R$ with root $J$. Hence $X\le\sum_JY_J$ with
+$$Y_J=\max\Bigl(0,\max_{R\subset C(J)}\sum_{I\in R}(5\xi_I^2-\lambda w_I)\Bigr).$$
+* *One cluster:* $\mathbb EY_J1_\Omega\le320w_J$.
+    * Let $R$ have $D$ intervals, and let $Q$ run through its $D+1$ leaves. Let $I_Q\in C(J)$ be the interval of which $Q$ is a half. Only $I_Q$ must be in $\mathcal A$, and $Q$ may have any mass. By orthogonality
+    $$\sum_{I\in R}\xi_I^2\le\sum_Q\frac{(N_Q-nP(Q))^2}{n^2|Q|}\le4w_J\sum_Qx_Q^2,\qquad x_Q=\frac{N_Q-nP(Q)}{s_Q},\quad s_Q^2=nP(I_Q).$$
+    * On $\Omega$ we have $|x_Q|\le2s_Q$, since $N_Q\le N_{I_Q}\le2s_Q^2$. Also $s_Q>5$. Write
+    $$e^{x^2/16}=\frac2{\sqrt\pi}\int e^{ax-4a^2}da.$$
+    The integrand is a normal density in $a$ with mean $\frac x8$ and variance $\frac18$, up to a factor. So for $|x|\le2s$ the part with $|a|\le s$ is at least half of the integral.
+    * For numbers $|a_Q|\le s_Q$ put $u_Q=\frac{a_Q}{s_Q}$. The counts are multinomial, $1+y\le e^y$, and $e^u-1-u\le u^2$ for $|u|\le1$. So
+    $$\mathbb E\exp\sum_Qa_Qx_Q\le\exp\Bigl(n\sum_QP(Q)(e^{u_Q}-1-u_Q)\Bigr)\le\exp\sum_Qa_Q^2.$$
+    * Together $\mathbb E1_\Omega\exp\bigl(\frac1{16}\sum_Qx_Q^2\bigr)\le\bigl(\frac4{\sqrt\pi}\int e^{-3a^2}da\bigr)^{D+1}=\bigl(\frac4{\sqrt3}\bigr)^{D+1}\le\bigl(\frac{16}3\bigr)^D$.
+    * In $C(J)$ we have $w_I\ge\frac12w_J$. So $Y_J\le w_J\max_R\bigl(\frac{5}{w_J}\sum_R\xi_I^2-\frac{\lambda D}2\bigr)^+$. Use $y^+\le320e^{y/320}$, and that there are at most $4^D$ trees $R$ with $D$ intervals:
+    $$\mathbb EY_J1_\Omega\le320w_J\sum_{D\ge1}\Bigl(4\cdot\frac{16}3e^{-\lambda/640}\Bigr)^D\le320w_J.$$
+* *All clusters.* Let $I$ be a new root in the cluster of $J$. Then $\bar f_I\le2|\bar f_I-\bar f_J|$. Since $nP(I)\ge\frac K2\log n$,
+$$w_I=\frac{|I|\bar f_I^2}{nP(I)}\le\frac{8}{K\log n}|I|(\bar f_I-\bar f_J)^2.$$
+The new roots in $J$ are disjoint, so together they have $\sum w_I\le\frac8{K\log n}b_J(f)^2$. There are at most $5\log n$ levels, so at most $5\log n$ roots lie in each other. Hence all new roots together have
+$$\sum w_I\le\frac{40}K\sum_Qb_Q(f)^2\le\frac{40}K\int_0^1(f-f_T)^2.$$
+**The floor cancels the number of levels.**
+* *Sum.* A cut of $I$ replaces $\bar f_I$ by two heights with the sum $2\bar f_I$. So the leaves of $T$ have $\sum_Qw_Q=\frac1n+\sum_{I\in T}w_I$. Thus
+$$\mathbb EX1_\Omega\le320\Bigl(\frac1n+\sum_{I\in T}w_I\Bigr)+128\int_0^1(f-f_T)^2.$$
+With (8) the factors are at most $5+128$, $4\lambda+2+320$ and $320$. All are at most $5\lambda$. $\square$
+
+**Theorem 14 (rates)** (**Paper**, [checked](../reviews/roughness.md#a-constant-price-and-a-floor) by a second AI agent). *Fix $\lambda$ and $K$ as above. The constants $C$ do not depend on $n$.*
+
+1. *Let $V=V_{2/3}(f^2)<\infty$. Then $\mathbb EL\le C(1+V)^{3/2}\bigl(\frac{\log n}n\bigr)^{2/3}$ for $n\ge2$, where $C$ depends only on $\lambda$ and $K$.*
+2. *Let $f\ge m>0$ and $V_p(f^2)\le W$ with $p>\frac23$. Then $\mathbb EL\le Cn^{-2/3}$, where $C$ depends only on $\lambda,K,p,m,W$.*
+3. *Let $f\in L^2$ be tame and not piecewise constant. For each pole and each side of it let $h$ be the distance from the pole with $\int_0^hf=\frac{\log n}n$, where $f$ is a function of the distance. Let $F_n$ be the sum of the integrals $\int_0^hf^2$. Then for large $n$*
+$$\mathbb EL\le C(M_n+F_n).$$
+4. *Let $f$ be tame with $J<\infty$. Then $\mathbb EL=O(n^{-2/3})$. If $f$ is piecewise constant, even $\mathbb EL=O(\frac{\log n}n)$.*
+
+* **Part 1** has one factor $\log n$ less than Theorem 10. For a bound that is uniform in $V$ no estimator has a smaller power of $\log n$, by the [minimax rate](#2-the-usual-classes-are-steps-on-one-scale) at $p=\frac23$ and the remark after Theorem 10.
+* **Part 4** covers densities outside $\mathcal F$, such as $x^{-1/4}/\log\frac1x$ up to a factor.
+* **In part 3** $F_n$ is what the floor costs: the rule does not see the part of a pole that holds fewer than about $\log n$ observations. For $x^{-\beta}$ with $0<\beta<\frac12$, up to a factor:
+
+| | $\beta\le\frac14$ | $\frac14<\beta<\frac12$ |
+|:--|:--|:--|
+| Order of $F_n$ | $(\frac{\log n}n)^{(1-2\beta)/(1-\beta)}=O(M_n)$ | $(\log n)^{(1-2\beta)/(1-\beta)}M_n$ |
+
+So at these poles one rule has the order of the best bins for $\beta\le\frac14$, and for larger $\beta$ it loses at most a power of $\log n$ below $\frac23$. At an end of $[0,1]$ it does lose this power: the leaf at the pole is a half of an interval with $N_I\ge K\log n$, or it is $[0,1]$. So on $\Omega$ it has at least a fixed multiple of the mass $\frac{\log n}n$, and its bias is at least a fixed multiple of $F_n$. For $f\in\mathcal F$ that comes near $0$ and is not tame, we have only part 1.
+
+**Simulation** ([code](../sim/constant_price/constant_price.py), [output](../sim/constant_price/output.txt)), with $\lambda=6$, $K=2$ and 5 to 60 samples. For $f=\frac12+x$ the numbers $n^{2/3}L$ are $1.42$, $1.40$, $1.33$ and $1.33$ at $n=10^3,\dots,10^6$. So no logarithm is seen. For $\beta=0.2$ and $0.3$ they still grow, up to $3.9$ and $19.5$. The proof needs a far larger $\lambda$ and $K$.
+
+*Proof.* Put $\mu=\frac{2K\log n}n$ and $g=f^2$. Let $s>0$. Go down from $[0,1]$, and cut $I$ if $P(I)\ge\mu$, $|I|\ge n^{-2}$ and $b_I(f)^2>s^2\bar f_I$. This gives $T$. A leaf $Q$ is *good* if $b_Q(f)^2\le s^2\bar f_Q$. Otherwise it is *light*, $P(Q)<\mu$, or *short*, $|Q|<n^{-2}$. By (6), $s^2\bar f_I\le s^{4/3}b_I(g)^{2/3}$ for $I\in T$.
+
+*Part 1.* Take $s^2=\frac{\log n}n$.
+
+* *Price.* $\frac1n\sum_{I\in T}\bar f_I=\frac1{\log n}\sum_{I\in T}s^2\bar f_I\le5s^{4/3}V$, as there are at most $5\log n$ levels.
+* *Good leaves.* $b_Q(f)^6\le b_Q(f)^2s^4\bar f_Q^2\le s^4b_Q(g)^2$. So they have at most $s^{4/3}V$ together.
+* *Light leaves.* For every $Q$
+$$b_Q(f)^2\le2P(Q)^{2/3}b_Q(g)^{2/3}.\tag{9}$$
+For if $\bar f_Q^2\ge\frac12\bar g_Q$, then $b_Q(f)^2=|Q|(\bar g_Q-\bar f_Q^2)\le|Q|\bar f_Q^2$ and $b_Q(f)\le b_Q(g)/\bar f_Q$. So $b_Q(f)^{4/3}b_Q(f)^{2/3}\le(|Q|\bar f_Q^2)^{2/3}(b_Q(g)/\bar f_Q)^{2/3}$, which is (9). Otherwise $\frac12|Q|\bar g_Q\le b_Q(f)^2\le|Q|^{1/2}b_Q(g)$, so $\int_Qf^4=b_Q(g)^2+|Q|\bar g_Q^2\le5b_Q(g)^2$. By Hölder's inequality $\int_Qf^2\le P(Q)^{2/3}(\int_Qf^4)^{1/3}$, and $5^{1/3}<2$. So the light leaves have at most $2\mu^{2/3}V$.
+* *Short leaves* have at most $n^{-1}V^{3/2}$, as for Theorem 10. Use Theorem 13 and $\int f^2\le1+V^{3/2}$.
+
+*Part 2.* Take $s^2=\frac1n$, and let $\frac23<p$. By Hölder's inequality $V\le W^{2/(3p)}$.
+
+* *Price, good and short leaves.* As in [One logarithm less](#one-logarithm-less), with $t^2=\frac1n$, the price is at most $Cn^{-2/3}W^{2/(3p)}$. Good leaves have at most $n^{-2/3}V$, and short ones $n^{-1}V^{3/2}$.
+* *Light leaves.* Let $Q$ be light and a half of $I\in T$. Then $|Q|\le\frac\mu m$. By (6) $s_I=b_I(g)|I|^{-3/2}$ has $\bar f_I\le n^{1/3}s_I^{2/3}|I|$, so $s_I\ge n^{-1/2}\bigl(\frac{m^2}{2\mu}\bigr)^{3/2}$. As in [One logarithm less](#one-logarithm-less), the set of all such $I$ has at most the length $\ell=Wn^{p/2}\bigl(\frac{2\mu}{m^2}\bigr)^{3p/2}\le Cn^{-p}(\log n)^{3p/2}$. By Hölder's inequality the light leaves have $\sum b_Q(g)^{2/3}\le W^{2/(3p)}\ell^{1-2/(3p)}$. This is at most a constant times a negative power of $n$, and (9) has only the factor $2\mu^{2/3}$ in front. If $[0,1]$ itself is light, then $n$ is bounded.
+
+*Part 3.* Take $s^2=\frac1n$ again. Let $E$ be the set of the ends of the pieces in the proof of Theorem 12. On a side of a pole write $f(x)$ for the density at distance $x$. Let $h^*$ have $\int_0^{h^*}f=\mu$, and let $F^*$ be the sum of the $\int_0^{h^*}f^2$. As a function of the mass, $\int_0^hf^2$ has the slope $f(h)$, which falls. So it is concave, and $F^*\le2KF_n$. In the same way
+$$f(h^*)\mu\le F^*.\tag{10}$$
+
+* *Good leaves* have together at most $\sum_Qw_Q=\frac1n+\sum_{I\in T}w_I$, which is the price.
+* *Light leaves inside a piece.* Let $f$ be monotone on a piece. Take disjoint $Q$ in it with $P(Q)<\mu$ and $\sup_Qf\in(2^k,2^{k+1}]$.
+    * Those with $\inf_Qf\ge\frac14\sup_Qf$ have $|Q|\le4\mu2^{-k}$, and their oscillations add up to at most $2^{k+1}$. So $\sum b_Q(f)^2\le\sum|Q|\,(\sup_Qf-\inf_Qf)^2\le16\mu2^k$.
+    * At most one $Q$ has $\inf_Qf<\frac14\sup_Qf$, since $f$ is monotone. It has $\int_Qf^2\le2^{k+1}\mu$.
+    
+    Sum over $k$. If $f\le H$ on all these $Q$, they have at most $36\mu H$. For a bounded piece this is $O(\mu)$. On a pole piece the $Q$ beyond $h^*$ have at most $36\mu f(h^*)\le36F^*$ by (10). Those in $(0,h^*)$ have at most $\int_0^{h^*}f^2$, and one that contains $h^*$ has at most $\int_0^{h^*}f^2+\mu f(h^*)$.
+* *Light leaves with a point of $E$ inside.* There is a bounded number of them, and for large $n$ each has one such point, or $f$ is bounded on it. On a side where $f$ is bounded $\int f^2\le C\mu$. On the side of a pole such a leaf reaches at most to $h^*$, as its mass is less than $\mu$.
+* *Short leaves.* In $(0,h^*)$ they have at most $F^*$. Elsewhere $f\le H$, with $H=f(h^*)$ or a constant. There are boundedly many pieces, and on each $\sum|Q|(\sup_Qf-\inf_Qf)^2\le n^{-2}H^2$. By (10) and $\mu\ge\frac1n$ this is at most $F^{*2}\le F^*\int f^2$, or $Cn^{-2}$. Leaves with a point of $E$ or $h^*$ inside have at most the sum of these amounts.
+* *Price.* Let $T$ be nonempty. By the identity for the leaves, $\sum_{I\in T}w_I\le\sum_Qw_Q\le2\sum_Qw_{I_Q}$, where $Q$ is a half of $I_Q\in T$. Call $I$ *far* if its distance to $E$ is at least $|I|$.
+    * *Far.* With $\varphi=|g'|^{2/3}$, as in [Fewer logarithms](#fewer-logarithms-for-tame-densities), $w_I\le n^{-2/3}|I|\varphi(y_I)$. Summed over the leaves with $I_Q$ in a bounded piece this is at most $4n^{-2/3}\int\varphi\le Cn^{-2/3}$. In a pole piece a far $I$ has distance $y\ge|I|$ from the pole. Since $f$ falls, $\int_0^yf\ge P(I)\ge\mu$, so $y\ge h^*$. So we may replace $\varphi$ by $\varphi(h^*)$ on $(0,h^*)$, and the sum is at most
+    $$4n^{-2/3}\Bigl(h^*\varphi(h^*)+\int_{h^*}\varphi\Bigr)\le8n^{-2/3}\int_{h^*/2}\varphi.$$
+    * *This is $O(M_n)$.* Let $x_n$ be the crossover of Theorem 12 for $t^2=\frac1n$. It is enough that $h^*\ge2x_n$. We have $(1/f)'\ge\frac n2$ on $(0,x_n)$, so $x_nf(x_n)\le\frac2n$. The limit $\beta$ of $x|f'|/f$ at the pole is at most $\frac12$, as $f\in L^2$. So $(xf)'\ge\frac13f$ for small $x$, and $\int_0^{2x_n}f\le3\cdot2x_nf(2x_n)\le\frac{12}n<\mu$.
+    * *Near.* Each level has boundedly many near intervals. Those longer than a fixed $\delta$ have $O(\frac1n)$ together. Let $|I|\le\delta$. At least half of $P(I)$ is on one side of a point of $E$. If $f$ is bounded there, $w_I\le\frac Cn$. Otherwise the part of $I$ on this side lies in $(0,2|I|)$ and has mass at least $\frac\mu2$. So $w_I\le\frac2{n|I|}\int_0^{2|I|}f\le\frac{12}nf(2|I|)$. Let $h'$ have $\int_0^{h'}f=\frac\mu2$. Then $2|I|\ge h'$ and $f(h')\frac\mu2\le F^*$, so $w_I\le\frac{24}{n\mu}F^*=\frac{12}{K\log n}F^*$. There are at most $5\log n$ levels. So the near intervals have $O(F^*+\frac{\log n}n)$.
+
+Since $M_n\ge cn^{-2/3}$, Theorem 13 gives the claim.
+
+*Part 4.* If $f$ is piecewise constant, then in the proof of part 3 no far interval is cut, and there are no poles. So everything is $O(\frac{\log n}n)$. Otherwise $f\in L^2$ by [Theorem 4](#3-densities-given-by-a-formula), and $M_n\le Jn^{-2/3}$. It remains to show $F_n=O(n^{-2/3})$. Let $\psi(x)=x^{1/3}f(x)^{4/3}$ on a side of a pole.
+
+* *$\psi(x)\log\frac1x$ is bounded.* If $\beta=0$, then $f\le Cx^{-1/8}$, and this is clear. If $\beta>0$, then $(f|f'|)^{2/3}$ is between constants times $\frac{\psi(x)}x$, so $\int_0\frac{\psi(x)}xdx<\infty$. Since $\psi$ is monotone near $0$, it goes to $0$ and grows with $x$. So $\frac12\psi(x)\log\frac1x\le\int_x^{\sqrt x}\frac{\psi(u)}udu$, which is bounded.
+* *The floor.* $J<\infty$ gives $\beta\le\frac14$, so $\int_0^hf^2\le3hf(h)^2$ for small $h$. Also $hf(h)\le\int_0^hf=\frac{\log n}n$, and $h\le\frac{\log n}n$ since $f\ge1$ near the pole. So
+$$\int_0^hf^2\le3(hf(h))^{2/3}\psi(h)\le C\Bigl(\frac{\log n}n\Bigr)^{2/3}\frac1{\log n}.\qquad\square$$
+
 ### 7. Is this the largest class?
 
 **Paper**, [checked](../reviews/spaces-and-rates.md#the-largest-class).
@@ -437,8 +539,8 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 
 ## Open
 
-1. A rule for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$.
-2. The pruned tree has the rate $M_n$ up to logarithms for every tame density in $L^2$ that is not piecewise constant ([Theorem 12](#every-density-and-the-rate-for-tame-ones)). Is there a rule without the logarithms? Can it have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
+1. A rule with the constant $CJ$ for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$. [Theorem 14](#without-logarithms-a-constant-price-and-a-floor) has the rate.
+2. The pruned tree has the rate $M_n$ up to logarithms for every tame density in $L^2$ that is not piecewise constant ([Theorem 12](#every-density-and-the-rate-for-tame-ones)). With a constant price for powers $x^{-\beta}$ a logarithm is left only if $\beta>\frac14$ (Theorem 14). Is there a rule without it? Can it have the constant $\kappa$? Far from the pole the sample shows $a$ and $\beta$. But it shows the place of an interior pole only to within the width of the bins that matter. So the constant may be out of reach there.
 3. One formula for the rate at poles and at waves.
 4. The exact class for the best bins after the data, and for unbounded densities.
 5. Densities on the whole line with poles. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
