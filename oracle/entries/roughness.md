@@ -296,25 +296,48 @@ This is geometric in $j$, or constant if $e=0$. At the lower end it is $t^{4\alp
 
 **Finite roughness of order $\frac23$.** For an interval $I$ let $b_I(g)^2=\int_I(g-\bar g_I)^2$, and infinite if $g\notin L^2(I)$. Then $V_{2/3}(g)=\sup\sum_Ib_I(g)^{2/3}$ over finite families of disjoint intervals.
 
-**Theorem 10** (**Paper**, nobody has checked it). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f$ on $[0,1]$ with $V=V_{2/3}(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
+**Theorem 10** (**Paper**, [checked](../reviews/roughness.md#finite-roughness-of-order-frac23) by a second AI agent). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f$ on $[0,1]$ with $V=V_{2/3}(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
 $$\mathbb EL\le C(1+V)^{3/2}\log n\Bigl(\frac{\log n}n\Bigr)^{2/3}.$$
 
-* *It contains both classes.* On $\mathcal F$ we have $V_{2/3}\le V_p^{2/(3p)}<\infty$ by Hölder's inequality. Condition [(A)](../explore/square.md#1-results) for $f^2$ asks for $V<\infty$, and also that the sums go to $0$ with the total length of the intervals. So the theorem holds for every tame density with $J<\infty$.
+* *It contains both classes.* On $\mathcal F$ we have $V_{2/3}\le V_p^{2/(3p)}<\infty$ by Hölder's inequality. Condition [(A)](../explore/square.md#1-results) for $f^2$ asks for $V<\infty$, and also that the sums go to $0$ with the total length of the intervals. By the proof of Theorem 4 every tame density with $J<\infty$ has (A). So the theorem holds for all of these.
 * *It is uniform,* since $f$ enters only through $V$. The limit $CJ$ is not uniform over such a class.
-* *A logarithm is needed.* Over the densities with $f\le M$ and $V_{2/3}(f)\le v$ no estimator has a better order than $(\frac{\log n}n)^{2/3}$ in the worst case ([table](#2-the-usual-classes-are-steps-on-one-scale)). There $V_{2/3}(f^2)\le(2M)^{2/3}v$. So at most one factor $\log n$ could be saved.
-* *It does not contain Theorem 8, nor the other way round.* Theorem 10 has jumps and all $f$ of bounded variation, but only poles with $\beta<\frac14$.
+* *A logarithm is needed.* Fix $M>1$ and $v>0$. Over the densities with $f\le M$ and $V_{2/3}(f)\le v$ no estimator has a better order than $(\frac{\log n}n)^{2/3}$ in the worst case ([table](#2-the-usual-classes-are-steps-on-one-scale)). There $V_{2/3}(f^2)\le(2M)^{2/3}v$, since $b_I(f^2)\le2M\,b_I(f)$. So in a bound that is uniform in $V$ at most one factor $\log n$ could be saved. For $p>\frac23$ [it can](#one-logarithm-less).
+* *It does not contain Theorem 8, nor the other way round.* For $f=(1-\beta)x^{-\beta}$ with $\frac14\le\beta<\frac12$ we have $V=\infty$, but Theorem 8 gives a rate. All $f$ of bounded variation are in both theorems, with the exponent $\frac23$: in Theorem 8 take $\alpha=1$ and $\frac45\le p<1$. But there is a bounded density with $V<\infty$ for which no choice of $\alpha$ and $p$ in Theorem 8 gives an exponent above $1-\frac1{\sqrt5}\approx0.553$.
 
-*Proof.* Put $g=f^2$, $t^2=\frac{\log n}n$ and $\bar f_I=\frac{P(I)}{|I|}$. So $v_I=t^2\bar f_I+\frac{t^4}{|I|}$, and $b_I(f)^2$ is the whole bias of the bin $I$.
+*Proof of the last claim* (**Paper**, nobody has checked it). Let $f$ be a positive constant plus spikes of height $1$: for each $k\ge k_0$, $\lceil2^k/k^2\rceil$ spikes of width $w_k=8^{-k}$, equally spaced in $[2^{-k},2^{1-k})$. For large $k_0$ the mass can be $1$, and the gaps are longer than the spikes beside them.
+
+* A spike has two jumps, so at most two intervals of a family have one of them inside. A spike has squared norm $w_k$. So $V_{2/3}(f)\le2\sum_k\lceil2^k/k^2\rceil w_k^{1/3}<\infty$, and the same holds for $f^2$.
+* At step $h=w_k$ the density changes by $1$ on all spikes of stage $k$. So $\int|f(x+h)-f(x)|^pdx\ge2^kk^{-2}w_k=h^{2/3}k^{-2}$. If $f$ is in the class of Theorem 8, then $\alpha p\le\frac23$. With $s=\frac1p$ this is $\alpha\le\frac{2s}3$, so $b\ge\frac s3$ and $r\le\min\bigl\{\frac{4s}{4s+3},\frac{3-2s}{3-s}\bigr\}$. The first term grows in $s$ and the second falls. They are equal at $s=\frac34(\sqrt5-1)$, with the value $1-\frac1{\sqrt5}$. $\square$
+
+*Proof of Theorem 10.* Put $g=f^2$, $t^2=\frac{\log n}n$ and $\bar f_I=\frac{P(I)}{|I|}$. So $v_I=t^2\bar f_I+\frac{t^4}{|I|}$, and $b_I(f)^2$ is the whole bias of the bin $I$.
 
 * *Two inequalities.* For $f\ge0$
 $$\bar f_I\,b_I(f)\le b_I(g),\qquad b_I(f)^2\le|I|^{1/2}b_I(g).$$
 Let $c\ge0$ with $c^2=\bar g_I$. Then $c\ge\bar f_I$, and $|g-c^2|=|f-c|(f+c)$ is at least $c|f-c|$ and at least $(f-c)^2$. Also $b_I(f)^2\le\int_I(f-c)^2$. The first bound gives $b_I(g)^2\ge c^2b_I(f)^2$. The second gives $b_I(f)^2\le\int_I|g-\bar g_I|\le|I|^{1/2}b_I(g)$.
 * *The tree.* Go down from $[0,1]$. Cut $I$ if it may be cut and $b_I(f)^2>v_I$, and stop otherwise. The intervals that are cut are a tree $T$.
-* *Price.* Let $I\in T$. If $t^2\bar f_I\ge\frac{t^4}{|I|}$, then $v_I\le2t^2\bar f_I$. By the first inequality $t^2\bar f_I^3<\bar f_I^2b_I(f)^2\le b_I(g)^2$, so $t^2\bar f_I\le t^{4/3}b_I(g)^{2/3}$. Otherwise put $x=\frac{t^4}{|I|}$, so $v_I\le2x$. By the second inequality $x<|I|^{1/2}b_I(g)=t^2x^{-1/2}b_I(g)$, so $x\le t^{4/3}b_I(g)^{2/3}$. In both cases $v_I\le2t^{4/3}b_I(g)^{2/3}$. The intervals of one level are disjoint, so a level costs at most $2t^{4/3}V$. There are at most $1+2\log_2n$ levels.
+* *Price.* Let $I\in T$, so $b_I(f)^2$ is larger than both parts of $v_I$. By the first inequality $t^2\bar f_I^3\le\bar f_I^2b_I(f)^2\le b_I(g)^2$. By the second $\frac{t^4}{|I|}\le|I|^{1/2}b_I(g)$. So
+$$t^2\bar f_I\le t^{4/3}b_I(g)^{2/3},\qquad\frac{t^4}{|I|}\le t^{4/3}b_I(g)^{2/3},\tag{6}$$
+and $v_I\le2t^{4/3}b_I(g)^{2/3}$. The intervals of one level are disjoint, so a level costs at most $2t^{4/3}V$. There are at most $1+2\log_2n\le5\log n$ levels.
 * *Bias of the leaves that may be cut.* They have $b_Q(f)^2\le v_Q$. If $Q$ is a half of $I\in T$, then $v_Q\le2v_I$. So together they have at most $4\sum_{I\in T}v_I$, or $v_{[0,1]}=t^2+t^4$ if $T$ is empty.
 * *Bias of the other leaves.* They are disjoint with $|Q|<n^{-2}$. So they have at most $\sum_Qn^{-1}b_Q(g)\le n^{-1}V^{3/2}$, since $\sum x_Q\le(\sum x_Q^{2/3})^{3/2}$ for $x_Q\ge0$.
 
-On $[0,1]$ the second inequality gives $\int f^2\le1+V^{3/2}$. Now use Theorem 9. $\square$
+The family $\{[0,1]\}$ alone gives $b_{[0,1]}(g)\le V^{3/2}$. So $\int f^2=1+b_{[0,1]}(f)^2\le1+V^{3/2}$ by the second inequality, and $f\in L^2$. Now use Theorem 9. The price and the bias together are at most $50Vt^{4/3}\log n+2t^2+n^{-1}V^{3/2}$, and the last term of Theorem 9 is at most $32n^{-4}(2+V^{3/2})$. Since $t\le1$, $n^{-1}\le2t^{4/3}$ and $\log n\ge\log2$, all of this is at most a constant times $(1+V)^{3/2}t^{4/3}\log n$. $\square$
+
+#### One logarithm less
+
+**For $p>\frac23$ the factor $\log n$ in front goes away** (**Paper**, nobody has checked it). *Let $\lambda\ge6\cdot10^4$ and $p>\frac23$. There is $C$, which depends only on $\lambda$ and $p$, such that for every density $f$ with $W=V_p(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
+$$\mathbb EL\le C(1+W^{1/p})\Bigl(\frac{\log n}n\Bigr)^{2/3}.$$
+
+*Proof.* Take the same tree $T$. Only the bound for the price changes. Let $T$ be nonempty, or the price is $0$.
+
+* *Second part of the price.* Each $I\in T$ contains a smallest interval $K$ of $T$. The intervals that contain $K$ have $\sum\frac1{|I|}\le\frac2{|K|}$, and the smallest ones are disjoint. So by (6) $\sum_{I\in T}\frac{t^4}{|I|}\le2\sum_K\frac{t^4}{|K|}\le2t^{4/3}V$.
+* *First part.* As [the price is fair](#6-a-histogram-from-the-sample-with-these-rates), $\sum_{I\in T}\bar f_I\le\sum_Q\bar f_Q$ over the leaves. Each leaf $Q$ is a half of some $I\in T$, so $\bar f_Q\le2\bar f_I$. Let $s_I=b_I(g)|I|^{-3/2}$, and let $G(x)$ be the supremum of $s_I$ over all dyadic $I$ that contain $x$. By (6) $\bar f_I\le t^{-2/3}s_I^{2/3}|I|$, so $\bar f_Q|Q|^{-1}\le4t^{-2/3}G^{2/3}$ on $Q$. The leaves are disjoint, so $t^2\sum_Q\bar f_Q\le4t^{4/3}\int_0^1G^{2/3}$.
+* *The integral.* The set where $G>x$ is a union of disjoint dyadic intervals with $s_I>x$. Since $\sum_Is_I^p|I|\le W$ over disjoint intervals, its length is at most $\min(1,Wx^{-p})$. So
+$$\int_0^1G^{2/3}\le\int_0^\infty\tfrac23x^{-1/3}\min(1,Wx^{-p})dx=\frac{3p}{3p-2}W^{2/(3p)}.$$
+
+So the price is at most a constant times $W^{2/(3p)}t^{4/3}$, since $V\le W^{2/(3p)}$. The rest is as before, with $V^{3/2}\le W^{1/p}$. $\square$
+
+The constant grows like $(p-\frac23)^{-1}$. For $p=\frac23$ the integral can diverge.
 
 **Simulation.** With $\lambda=0.3$ and 12 to 40 samples, the exponent between $n=10^5$ and $10^6$ is $0.55$ for $\beta=0.3$ and $0.29$ for $\beta=0.4$. The exponents of $M_n$ are $0.571$ and $0.333$, and those of equal bins $0.286$ and $0.167$. The proof needs a far larger $\lambda$.
 
