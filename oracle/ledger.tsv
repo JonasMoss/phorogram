@@ -584,8 +584,8 @@ freedom	proof	oracle/notes/split-literature-trees.md	1384	0
 freedom	proof	oracle/notes/split-patterns.md	4258	0
 freedom	proof	oracle/notes/split-rate.md	2713	2
 freedom	proof	oracle/notes/split-strict.md	1303	0
-freedom	proof	oracle/notes/translated-haar.md	1339	0
-freedom	proof	oracle/notes/wavelet-oracle.md	1038	0
+freedom	proof	oracle/notes/translated-haar.md	1681	0
+freedom	deleted	oracle/notes/wavelet-oracle.md	1038	0	merged into oracle/notes/translated-haar.md (fixed basis as the case of origin 0, recursion, earlier work)
 freedom	proof	oracle/lean/Patterns/Basic.lean	939	0
 freedom	proof	oracle/lean/Patterns/Group.lean	2125	0
 freedom	proof	oracle/lean/Patterns/GroupRisk.lean	972	0
