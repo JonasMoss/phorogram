@@ -82,38 +82,20 @@ Cleanup, no new claims. The line counts are of shared lines between the files na
 
 The plan of 1 January 2027 for [How rough may the density be?](../entries/roughness.md), sections 4 and 5. The limits for tame densities are [done](TameRisk/Final.lean). The letter E stands for this entry. These rows are not in the counts above.
 
-**One change first.** The entry uses a [known theorem](https://doi.org/10.1016/j.jspi.2010.05.017) on thresholded Haar coefficients. Its proof needs tail bounds for U-statistics and moment inequalities, and the estimate is not a histogram. This rule is simpler, and it is one:
-
-> Cut $[0,1]$ into halves, quarters and so on, down to width about $n^{-2}$. An interval $I$ with $N_I$ observations, $N_I^-$ and $N_I^+$ in its halves, has the gain and the price
-> $$g_I=\frac{(N_I^+-N_I^-)^2}{n^2|I|},\qquad\hat v_I=\lambda\,\frac{N_I\log n+\log^2n}{n^2|I|}.$$
-> Take the tree of cuts with the largest sum of $g_I-\hat v_I$. Put count over length on its leaves.
-
-It is CART with halving, pruned with a price that depends on the count. What it should satisfy (**Conjecture**, with the sketch below): for a large fixed $\lambda$, every density $f\in L^2[0,1]$ and $n\ge2$,
-$$\mathbb EL\le A\min_T\Bigl\{\int(f-f_T)^2+\sum_{I\in T}v_I\Bigr\}+\frac An\Bigl(1+\int f^2\Bigr),\qquad v_I=\frac{P(I)\log n}{n|I|}+\frac{\log^2n}{n^2|I|},$$
-over all such trees $T$, where $f_T$ has the averages of $f$ on the leaves.
-
-*Sketch.* With probability $1-n^{-4}$ every $N_I$ is near $nP(I)$, and $|\hat b_I-b_I|^2\le\varepsilon v_I$ for all Haar coefficients at once. This is a binomial tail bound and a sum over $O(n^2)$ intervals. On this event compare the chosen tree with any $T$. The intervals in both cancel, and the rest is algebra. Off the event the loss is at most of order $n^2+\int f^2$. Two facts make it fit:
-
-* *Ancestors are free.* A tree must hold all intervals above a cut. But $\sum_{I\in T}\frac{P(I)}{|I|}\le2\sum_Q\frac{P(Q)}{|Q|}$ over the leaves $Q$, since the lengths double on the way up. So the price is the usual noise of the bins times $\log n$, and the small term.
-* *The class of Theorem 8.* Take the best $N$ intervals at a level, with all ancestors. By Hölder's inequality their mass is at most $CN^{1-b}2^{-j(1-b)}$ up to logarithms. The best $N$ gives exactly the bound for one level in the proof of Theorem 8.
-
-*Simulation* at $(1-\beta)x^{-\beta}$, $\lambda=0.3$, $n=10^3$ to $10^6$, 12 to 40 samples: the exponent between the last two $n$ is $0.55$ for $\beta=0.3$ and $0.29$ for $\beta=0.4$. The rate $M_n$ has $0.571$ and $0.333$, and equal bins $0.286$ and $0.167$.
-
-If this holds, a histogram computed from the sample has the rate at poles up to logarithms. That would settle the main part of Open question 2 of the entry.
+The rule is a dyadic tree, pruned with a price that depends on the count. Its definition, Theorem 9 and the proofs are in [section 6](../entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates) of the entry. They need only a tail bound for counts.
 
 | ID | Claim | Size | Lean has | To do |
 |---|---|---|---|---|
-| E0 | The rule above: full proof on paper, checked by a second agent. It replaces the Haar rule in Theorem 8 and section 4 | S | | Before E4 |
 | E1 | Theorem 7: the best equal bins at $(1-\beta)x^{-\beta}$ have the order $n^{-(1-2\beta)/(2(1-\beta))}$. Then for tame $f$ with poles | M | [`pow_dens`](TameRisk/Shape/Power.lean), [`fixedLoss`](TameRisk/Interface.lean), [`mono_pieces`](TameRisk/Shape/Main.lean) | Bias of equal bins at a power, above and below |
 | E2 | Theorem 8, lower bound: a block of mass $\frac1n$ cannot be seen, so no estimator beats $n^{-(1-2b)/(1-b)}$ on the class | S | The form of the statement in [`local_bound`](Survey/TautString.lean) | The class as a definition; two densities with likelihood ratio at least $(1-\frac1n)^n$ |
 | E3 | Theorem 8, the classical lower bound $n^{-2\alpha/(2\alpha+1)}$ | M | Perhaps the proof of [`local_bound`](Survey/TautString.lean) | Many bumps at once. Can wait |
-| E4 | The inequality above for the pruned tree | M | The moment step in [`chernoff`](TameBins/SparseProbCount.lean) | Tail bound for a count; comparison of trees; the bad event |
+| E4 | Theorem 9: the inequality for the pruned tree | M | The moment step in [`chernoff`](TameBins/SparseProbCount.lean) | Tail bound for a count; comparison of trees; the bad event |
 | E5 | The pruned tree has the rate $M_n$ up to logarithms at $(1-\beta)x^{-\beta}$, without knowing $\beta$ | M | E4, [`pow_deriv`](TameRisk/Shape/Power.lean) | One tree: at level $j$ cut the first $K_j$ intervals |
 | E6 | Theorem 8, upper bound | L | E4 | Haar coefficients and masses of the class, also for $p<1$ |
 | E7 | Theorem 5: the order of the best bins is $M_n$. First for $(1-\beta)x^{-\beta}$, then for tame $f$ | L | [`piecesCheap`](TameRisk/Pieces/Cheap.lean), [`lowerInfinite`](TameRisk/Infinite/Main.lean), [`block_limit`](TameRisk/Infinite/Patch.lean) | A bound below on each $(x,2x]$, uniform in $x$ (Lemma 7 of [square](../explore/square.md#5-tame-densities-with-jinfty)) |
 | E8 | Theorem 6: the constants $\kappa$ | XL | | On hold, as other constants |
 
-**Order.** E0, E1 and E2 do not depend on each other. Then E4, E5, E6, and E7 beside them. E3 last.
+**Order.** E1 and E2 do not depend on each other. Then E4, E5, E6, and E7 beside them. E3 last.
 
 **In the survey** there would be two statements. *At a pole:* equal bins lose half the exponent, and one rule reaches the exponent of the best bins (E1, E5, E7). *Over a class:* no estimator does better, and the same rule does as well, up to logarithms (E2, E3, E6). Each needs the density $(1-\beta)x^{-\beta}$ as its example.
 
