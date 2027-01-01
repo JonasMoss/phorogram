@@ -1,30 +1,34 @@
 # What can a histogram gain from its bins?
 
 *Working title. A survey in progress, written by an AI agent. No human has read this. Only
-[Equal bins, AIC and hindsight](#equal-bins-aic-and-hindsight) in part 5 is written. The plan is in
+[Equal bins, AIC and hindsight](#equal-bins-aic-and-hindsight) in section 6 is written. The plan is in
 [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
 Each result carries one mark. **Lean** means that the stated theorem is proved in the proof assistant Lean, and the link goes to
 the proof. **Paper** means a written proof. **Simulation** means numerical evidence only. The full list
 is in [AGENTS.md](../AGENTS.md#status-of-a-result). The symbols are those of the [entries](README.md#symbols).
 
-## 1. One local model, one functional and one table of constants
+## 1. The natural length
 
 Not yet written.
 
-## 2. Bins fixed in advance
+## 2. Nobody picks
 
 Not yet written.
 
-## 3. Bins chosen with hindsight
+## 3. The truth picks
 
 Not yet written.
 
-## 4. Bins fitted to the data
+## 4. A pilot picks
 
 Not yet written.
 
-## 5. Rules that match the oracle
+## 5. The fit picks
+
+Not yet written.
+
+## 6. Picking among few
 
 Not yet written, except for the following subsection.
 
@@ -178,10 +182,10 @@ This section rests on a [literature check](../literature/bins-and-penalties.md#e
   There hindsight gains only order $\frac1n$, and no rule gets all of it. For equal bins it gains more, and some rules get all of it to first order in $\Gamma$. The check has a [comparison](../literature/bins-and-penalties.md#the-same-question-for-kernels).
 * **The constants.** The check did not find $\frac12$ or $(1+3u)^{-1/2}$ for histograms.
 
-## 6. What the best histogram looks like
+## 7. What the best histogram looks like
 
 Not yet written.
 
-## 7. Open problems
+## 8. Where the picture ends
 
 Not yet written.
