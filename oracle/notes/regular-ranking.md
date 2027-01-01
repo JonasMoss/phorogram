@@ -2066,6 +2066,14 @@ hypothesis for $f(x)=\tfrac12+x$ with $c=\tfrac12$, and
 result out for that density. The limit is slow: in a
 [simulation](../entries/regular.md#aic-at-real-sample-sizes) for it the
 cost is still 1.2 times $\Gamma$ at $n=10^5$.
+There the loss of AIC divided by that of hindsight is 2.08, 1.64 and 1.43
+at $n=10^3$, $10^4$ and $10^5$. The leading terms $R^*\approx3a_n/(4n)$ and
+$\Gamma\approx g_n$ give 1.88, 1.65 and 1.46, and 1.32 at $n=10^6$.
+
+**Lean.** For every $n\ge1$ almost every sample has an AIC minimizer
+([<code>aic_exists</code>](../lean/SmallClaims/AicEmpty.lean)). For cross-validation
+[<code>first_winner</code>](../lean/RegularSecond/AIC/Selector.lean) gives a measurable
+rule that takes the smallest minimizer almost surely for all large $n$.
 
 The proof has four steps. Let $s_n=n^{-2/3}$, the order of $R^*$, and let
 $\chi_m=\sum_j(u_j-p_j)^2/p_j$.

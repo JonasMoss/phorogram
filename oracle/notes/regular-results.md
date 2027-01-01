@@ -50,7 +50,7 @@ Assume (S). Unless indicated otherwise, compare with the anchored integer oracle
 | Same anchored selector against continuous widths and, on the line, also free origin | No equality claim with a continuous optimum | Lean [FreeGain](../lean/RegularSecond/Aggregate/FreeGain.lean), full gain without extra assumptions, $o(\gamma_n)$ regret under $T_{1/4}$ |
 | Full line, ten empirical splines, joint count and phase | Lean [Phases.exact_eight_phase](../lean/RegularSecond/Aggregate/PhaseExact.lean) under D, or [exact_eight_of_spread](../lean/RegularSecond/Aggregate/PhaseSpread.lean) under $r_n\sqrt{\log n}\to0$, for all positive integer counts and eight phases. Lean [recovery_rate](../lean/RegularSecond/Aggregate/PhasePaper.lean) bounds failure by $K(n^{-\alpha}+r_n\sqrt{\log n})$ | Lean [Phases.eight_phase_discrete](../lean/RegularSecond/Aggregate/PhaseNoMoment.lean) gives full gain and $o(\gamma_n)$ regret against every positive integer count and eight phases without a tail assumption. Lean [mean_regret_rate and mean_regret_small](../lean/RegularSecond/Aggregate/PhaseExcess.lean) give $O(s_n(n^{-\alpha}+r_n))=o(s_n)$ expected regret without a tail assumption. Lean [Phases.eight_phase](../lean/RegularSecond/Aggregate/PhaseGain.lean) under $T_{1/4}$ gives full gain and $o(\gamma_n)$ regret against all widths and origins |
 
-See the [finite-phase argument](regular-finite-phase.md), [paired simulations and reproducibility checks](../sim/regular/aggregate/validation/README.md) and [floating-point verification issue](https://github.com/JonasMoss/phorogram/issues/17).
+The eight-phase gain holds for any fixed finite number of origins per count, zero among them, Lean [finite_origins](../lean/RegularSecond/Origins/Main.lean). See the [finite-phase argument](regular-finite-phase.md), [paired simulations and reproducibility checks](../sim/regular/aggregate/validation/README.md) and [floating-point verification issue](https://github.com/JonasMoss/phorogram/issues/17).
 
 **Which implementation?** The [bounded specification](../lean/RegularSecond/Aggregate/Unit.lean) includes 18 multipliers, deduplicated resolutions, an always-present uniform component and screened centered triangles. The frozen rule has no preliminary agreement check. The pair extension screens a fixed collection of joint spaces. The [unbounded specification](../lean/RegularSecond/Aggregate/FrozenLine.lean) uses ten multipliers, projection CV and a capped empirical kernel-trace penalty. The full-line implementation defaults to eight phases. See the [bounded](../sim/regular/aggregate/README.md) and [unbounded](../sim/regular/aggregate/unbounded/README.md) experiment guides for numerical differences.
 
@@ -134,3 +134,15 @@ The [earlier guide](regular-second-order-lean.md) groups results by proof projec
 * The continuous **HindsightLine** and **LimitPointsLine** upper conclusions use $T_{1/4}$. The anchored integer branch has no such condition. The existence part of **LimitPointsLine** names continuous families.
 * **ExactChoiceLine** distinguishes the plain and off-diagonal scores as above. **GapLine** uses fixed tolerances and the listed grid families. [LineGap.uniform_gap](../lean/RegularSecond/LineRate/Main.lean) also allows moving families containing a first-order reference grid, with near-tie probability at most $C(\eta/\epsilon+n^{-1/400})$ for $0<\eta\le1$ and $n^{-1/8}\le\epsilon\le1/2$. The [eight-phase extension](../lean/RegularSecond/Aggregate/PhaseTie.lean) uses a countable family containing every anchored integer grid.
 * The $H^{3/2}$ threshold theorem at $T_{1/6}$ gives an order bound in Lean. The endpoint constant there is a paper result. The omissions listed under the ranking theorem apply to that theorem's scope. Later [aggregation results](../lean/RegularSecond/Aggregate/README.md) separately prove spline recovery and expected gains.
+
+## Where the proofs are
+
+| Step | Lean | Text |
+|:--|:--|:--|
+| The formula | [Formula](../lean/RegularSecond/Formula/Main.lean) | [unit interval](../notes/regular-formula.md), [line](../notes/regular-formula-line.md) |
+| The value under (S), shares | [Noise](../lean/RegularSecond/Noise/Main.lean) | [second order](../notes/regular-second-order.md), [ranking](../notes/regular-ranking.md) |
+| AIC and cross-validation in mean | [LogCosts](../lean/RegularSecond/AIC/LogCosts.lean), [Squared](../lean/RegularSecond/AIC/Squared.lean) | [the four steps](../notes/regular-ranking.md#1515-the-expected-likelihood-cost-over-all-counts-in-lean) |
+| Exact recovery | [Recovery](../lean/RegularSecond/Other/Recovery.lean) | [unit interval](../notes/regular-exact.md), [line](../notes/regular-exact-line.md), [eight origins](../notes/regular-eight-exact.md) |
+| Tails | [Threshold](../lean/RegularSecond/Upper/Threshold.lean) | [tails](../notes/regular-second-order-tails.md) |
+
+The [paper](../note/regular-grid.pdf) has the first results on width and origin.

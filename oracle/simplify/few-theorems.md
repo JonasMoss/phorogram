@@ -152,9 +152,10 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 | 4, several starts | Independent | | |
 | 5, random candidates | Independent | | |
 | **[Equal bins](../entries/regular.md)** | | | |
-| 1, one formula | Independent | | |
-| 2, the value | Independent of the list | The value under (S) and the range $[0,2/\sqrt3]$ follow from Theorem 1, [below](#the-hindsight-gain-of-equal-bins). That some $f$ fill the range does not | Paper |
+| 2, every density in $H^1$ | Independent | | |
+| 1, the value | Independent of the list | It follows from the formula in Theorem 2, and so does the range $[0,2/\sqrt3]$, [below](#the-hindsight-gain-of-equal-bins). That some $f$ fill the range does not | Paper |
 | 3, hindsight can be found | Independent | It is about the exact minimizer, not the loss | |
+| 4, shares | Independent | One statement for squared error, [Theorem 1 of the note](../notes/regular-ranking.md#1-results). AIC has the same argument | Paper. Lean has the rules one by one |
 | **[Taut string](../entries/taut-string.md)** | | | |
 | 1, the constant | On the list, 10 | The version on the line is a separate proof | |
 | 2, its size | On the list, 10 | | |
@@ -236,7 +237,7 @@ This is Theorem B of the [entry](../entries/oracle-loss.md#from-a-price-to-a-bud
 
 ### The hindsight gain of equal bins
 
-*Theorem 2 on [equal bins](../entries/regular.md#what-hindsight-gains) from Theorem 1 there, first under (S).* Let $h=\frac1m$. On each bin compare $f'$ with its mean. By (S) the difference has $L^2$ norm $O(h^{1/2})$ on $[0,1]$. So the bias of $m$ equal bins is $\frac{h^2}{12}\int f'^2+O(h^{5/2})$, and the noise is $\frac mn+O(\frac1n)$. For $m$ of order $m_0$ both errors are $O(\sqrt{m_0}/n)=o(\gamma_n)$. The main part exceeds its minimum by an amount of order $(m-m_0)^2/(nm_0)$. For all other $m$ the mean loss is above $R^*$ by at least a constant times $R^*$, far more than $t\gamma_n$: the bias is too large if $m/m_0$ is small, also for bounded $m$ since $f$ is not constant, and the noise if $m/m_0$ is large. Hence $N_n(t)=m_0^{3/4+o(1)}$ for each fixed $t>0$, and the bracket in Theorem 1 tends to $1-t$. $N_n$ increases in $t$, so the bracket is at most $1+o(1)$ for small $t$. For large $t$ it is negative, since $N_n(t)\le m_0^{1+o(1)}$ as long as $t\gamma_n\le R^*$, and beyond that $t$ is far larger than the root. So the supremum tends to one.
+*Theorem 1 on [equal bins](../entries/regular.md#what-hindsight-gains), and the range in Theorem 2, from the formula in Theorem 2. First under (S).* Let $h=\frac1m$. On each bin compare $f'$ with its mean. By (S) the difference has $L^2$ norm $O(h^{1/2})$ on $[0,1]$. So the bias of $m$ equal bins is $\frac{h^2}{12}\int f'^2+O(h^{5/2})$, and the noise is $\frac mn+O(\frac1n)$. For $m$ of order $m_0$ both errors are $O(\sqrt{m_0}/n)=o(\gamma_n)$. The main part exceeds its minimum by an amount of order $(m-m_0)^2/(nm_0)$. For all other $m$ the mean loss is above $R^*$ by at least a constant times $R^*$, far more than $t\gamma_n$: the bias is too large if $m/m_0$ is small, also for bounded $m$ since $f$ is not constant, and the noise if $m/m_0$ is large. Hence $N_n(t)=m_0^{3/4+o(1)}$ for each fixed $t>0$, and the bracket in the formula tends to $1-t$. $N_n$ increases in $t$, so the bracket is at most $1+o(1)$ for small $t$. For large $t$ it is negative, since $N_n(t)\le m_0^{1+o(1)}$ as long as $t\gamma_n\le R^*$, and beyond that $t$ is far larger than the root. So the supremum tends to one.
 
 *In general.* $t=0$ gives at least $0$, since $N_n(0)\ge1$ (the best $m$ exists because the noise grows with $m$). The bound $N_n(t)\le m_0^{1+o(1)}$ gives at most $2/\sqrt3+o(1)$. $\square$
 
