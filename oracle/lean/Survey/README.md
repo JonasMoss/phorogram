@@ -17,11 +17,16 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 | [Edges](Edges.lean), words in [Curves](Curves.lean) | `menu_curve`, `bin_curve`, `bins_needed`, `bins_limit`, `menu_limit`, `best_menu`, `best_density`, `bins_tail`, `menus_tail`, `curves`, `few_edges`, `menu_order` | [oracle-loss](../../entries/oracle-loss.md) |
 | [Domains](Domains.lean) | `jumps`, `unbounded` | [oracle-loss](../../entries/oracle-loss.md), [attainment](../../entries/attainment.md) |
 | [Lists](Lists.lean) | `list_length` | [freedom](../../entries/freedom.md) |
+| [EqualFractions](EqualFractions.lean) | `equal_cuts` | [freedom](../../entries/freedom.md) |
 | [Attainment](Attainment.lean) | `use_twice`, `attain`, `spline_pilot`, `every_class`, `linear_time` | [attainment](../../entries/attainment.md) |
+| [Shift](Shift.lean) | `same_choice`, `shifted_pilot` | [attainment](../../entries/attainment.md) |
 | [OneRule](OneRule.lean) | `one_rule`, `no_uniform`, `bins_rule` | [attainment](../../entries/attainment.md) |
 | [TwoSlopes](TwoSlopes.lean) | `factor_five` | [attainment](../../entries/attainment.md) |
 | [TautString](TautString.lean) | `string_exists`, `string_shortest`, `shortest_iff`, `string_convex`, `string_minimizes`, `string_risk`, `string_constant`, `string_rule`, `string_fails`, `local_bound` | [taut-string](../../entries/taut-string.md) |
+| [StringCount](StringCount.lean) | `string_bins` | [taut-string](../../entries/taut-string.md) |
 | [BinNumber](BinNumber.lean), words in [Counts](Counts.lean) | `gap_four`, `gap_two`, `perfect_matches`, `held_out_matches`, `spline_matches`, `charged_matches`, `perfect_fails`, `hindsight_beaten` | [bin-number](../../entries/bin-number.md) |
+| [ClosePairs](ClosePairs.lean) | `close_pairs` | [bin-number](../../entries/bin-number.md) |
+| [FixedBins](FixedBins.lean) | `best_cuts`, `hindsight_gain` | [fixed-bins](../../entries/fixed-bins.md) |
 | [NumberPrice](NumberPrice.lean) | `number_price` | [bin-number](../../entries/bin-number.md) |
 | [WidthPrice](WidthPrice.lean), words in [Prices](Prices.lean) | `slope_loss`, `wide_fit`, `price_loss`, `price_floor` | [width-and-price](../../entries/width-and-price.md) |
 | [Trees](Trees.lean) | `large_floor`, `small_floor`, `rate_iff`, `real_cuts`, `balanced_exists`, `balanced_counts` | [fitted-trees](../../entries/fitted-trees.md) |
@@ -29,8 +34,11 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 | [Greedy](Greedy.lean) | `one_bin`, `safe_start`, `equal_shares`, `stuck` | [greedy](../../entries/greedy.md) |
 | [GreedyStarts](GreedyStarts.lean) | `odd_parts`, `sample_rule` | [greedy](../../entries/greedy.md) |
 | [EqualBins](EqualBins.lean), words in [EqualWords](EqualWords.lean) | `aic_cost`, `cross_cost` | [regular](../../entries/regular.md) |
+| [SplineCount](SplineCount.lean) | `least_spline`, `spline_count` | [regular](../../entries/regular.md) |
 | [Contents](Contents.lean) | `number_and_contents`, `few_suffice` | [best-partition](../../entries/best-partition.md) |
 | [CountLimit](CountLimit.lean) | `normal_limit`, `no_variance_limit` | [best-partition](../../entries/best-partition.md) |
+| [Tails](Tails.lean) | `heavy_tails` | [best-partition](../../entries/best-partition.md) |
+| [FlatPieces](FlatPieces.lean) | `flat_best`, `birthdays`, `flat_numbers` | [best-partition](../../entries/best-partition.md) |
 | [OneBest](OneBest.lean) | `one_best` | [best-partition](../../entries/best-partition.md) |
 | [GridBins](GridBins.lean) | `grid_order` | [best-partition](../../entries/best-partition.md) |
 
@@ -67,10 +75,14 @@ folder, so any two files that fit into memory can be imported together.
 | `IsPartition` | `FreePartition`, `PartitionOn`, `PartOn` (Basic) |
 | `fewest`, `most` | `TameBins.least`, `TameBins.greatest`, whose histograms are lists of edges (CountLimit) |
 | `aic`, `crossVal`, `klLoss`, `squareLoss` | `classical`, `lscv`, `kl`, `lossAt`, with bins closed on the right (EqualBins) |
+| `histOf`, `average` | the step function in `stepLoss f B (mean f)` (FixedBins) |
+| `FromTree` | `HaarRisk.Tree` with `fractionCuts` (EqualFractions) |
+| `LeastSpline` | `linPilot (hatKernel J)`, on $[0,1]$ (SplineCount) |
 | `lossOn`, `oracleOn`, `samplesOn` | `lineLoss`, `halfLoss`, `lineOracle`, `halfOracle`, `tailLaw`, `halfLaw` (Domains) |
 
 ## Not here
 
+* `square_bound` (at most $2\sqrt n$ grid cells in `linear_time`). The [library statement](../LinearTime/Work.lean) is one line.
 * The results of the library `StringLine` on the taut string, which are still being worked on.
 * Random candidate cuts, the price at which one split pays, and the results on likelihood for the number of bins.
 * The [statement audit](../StatementAudit.lean) stays where it is. It is the evidence for a

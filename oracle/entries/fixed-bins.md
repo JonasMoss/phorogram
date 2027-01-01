@@ -120,7 +120,7 @@ The width of the bins has cancelled: a wide bin has a larger jump, hence more no
 
 *Proof.* No sample is needed. The lower bound for all partitions into $k$ bins is the one behind [`few_free`](../lean/FewKnots/Main.lean). For the upper bound place the cuts with a density close to $|f'|^{2/3}/\int|f'|^{2/3}$. $\square$
 
-**With a fixed $k$, hindsight does not help, and fitting costs** (Lean, [`hindsight_cuts`](../lean/FixedLink/Hindsight.lean)). *Let $f\in H^1[0,1]$ be a density. Let $L_k$ be the least loss over histograms with at most $k$ bins, chosen with heights from the sample and cuts chosen with $f$ and the sample known. Let $a_i$ be the heights of a target. Then $0\le\mathbb E L_k-L_k^*\le\frac1n\sum_ia_i$.* The fit loses order $n^{-2/3}$ in the regular case, by Theorem 1.
+**With a fixed $k$, hindsight does not help, and fitting costs** (Lean, [`hindsight_cuts`](../lean/FixedLink/Hindsight.lean); short: [`hindsight_gain`](../lean/Survey/FixedBins.lean)). *Let $f\in H^1[0,1]$ be a density. Let $L_k$ be the least loss over histograms with at most $k$ bins, chosen with heights from the sample and cuts chosen with $f$ and the sample known. Let $a_i$ be the heights of a target. Then $0\le\mathbb E L_k-L_k^*\le\frac1n\sum_ia_i$.* The fit loses order $n^{-2/3}$ in the regular case, by Theorem 1.
 
 *Proof.* No histogram with at most $k$ bins has loss below $L_k^*$. The one with the cuts of the target has mean loss $L_k^*+\frac1n\sum a_i(1-a_iw_i)$, with $w_i$ the width of bin $i$ of the target ([`fixed_loss`](../lean/FixedLink/BestLoss.lean)). $\square$
 

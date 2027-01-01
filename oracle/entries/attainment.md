@@ -43,7 +43,7 @@ $$\mathbb E\|g_n-f\|^2=o(n^{-2/3})\qquad\text{and}\qquad\tau_n=o(n^{-2/3}),\tag{
 *then $\widehat H$ attains the oracle risk.*
 
 * *Which estimates satisfy (1)?* Never a histogram, if $f$ is not uniform, since its loss is at least $L_*$. But an estimate that follows the slope of $f$, and averages over many [natural lengths](oracle-loss.md#natural-lengths), does.
-* *(1) is not necessary.* The pilot only ranks partitions. Every histogram integrates to one, so adding a constant to a pilot in $L^2$ changes no comparison (Lean, [`near_shift`](../lean/SmallClaims/Shift.lean)). The pilot $f+c$ gives the oracle loss for every $c$ (Lean, [`shift_exact`](../lean/SmallClaims/Shift.lean)).
+* *(1) is not necessary.* The pilot only ranks partitions. Every histogram integrates to one, so adding a constant to a pilot in $L^2$ changes no comparison (Lean, [`near_shift`](../lean/SmallClaims/Shift.lean); short: [`same_choice`](../lean/Survey/Shift.lean)). The pilot $f+c$ gives the oracle loss for every $c$ (Lean, [`shift_exact`](../lean/SmallClaims/Shift.lean); short: [`shifted_pilot`](../lean/Survey/Shift.lean)).
   In an example with ten observations and two possible cuts the choice depends on the slope of a linear pilot alone (Lean, [`second_cut_iff`](../lean/AttainmentExample.lean), [example](../notes/general-pilots.md#an-example-with-ten-observations)). See also [ranking two pilots](../notes/pilot-ranking.md) and [averaging](../notes/pilot-averaging.md).
 
 ## 2. One pilot for many partition classes

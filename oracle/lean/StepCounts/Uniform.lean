@@ -13,13 +13,13 @@ noncomputable section
 namespace OracleCount
 variable {n : ℕ} {X : Fin n → ℝ} {B : Bins} {allowed : ℝ → Prop} {δ : ℝ}
 
-def cell (X : Fin n → ℝ) (i : Fin n) : ℕ := ⌊(n : ℝ) * X i⌋₊
+def unitCell (X : Fin n → ℝ) (i : Fin n) : ℕ := ⌊(n : ℝ) * X i⌋₊
 
 def flat (_ : ℝ) : ℝ := 1
 
 theorem leftCDF_grid (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (j : ℕ) :
-    leftCDF X ((j : ℝ) / n) = (below (cell X) j : ℝ) / n := by
-  unfold leftCDF below cell
+    leftCDF X ((j : ℝ) / n) = (below (unitCell X) j : ℝ) / n := by
+  unfold leftCDF below unitCell
   rw [Finset.sum_boole]
   congr 3
   ext i
@@ -38,7 +38,7 @@ theorem flat_loss (h : PartitionOn allowed B) (X : Fin n → ℝ) :
 
 /-- Exact partition through any set of meetings before time n. -/
 theorem exists_exact (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (S : Finset ℕ)
-    (hS : ∀ j ∈ S, 1 ≤ j ∧ j < n ∧ below (cell X) j = j) :
+    (hS : ∀ j ∈ S, 1 ≤ j ∧ j < n ∧ below (unitCell X) j = j) :
     ∃ B, PartitionOn (fun t => t = 0 ∨ t = 1 ∨ ∃ j ∈ S, t = (j : ℝ) / n) B ∧
       B.card = S.card + 1 ∧ ∀ e ∈ B, leftCDF X e.1 = e.1 ∧ leftCDF X e.2 = e.2 := by
   classical
@@ -90,8 +90,8 @@ theorem exists_exact (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (S : Fin
 /-- Zero loss with one occupied bin per meeting. -/
 theorem meetings_attained (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) :
     ∃ B, FreePartition B ∧ histLoss flat X B = 0 ∧
-      occupied X B = (meetTimes (cell X) n).card := by
-  have hlast : n ∈ meetTimes (cell X) n := by
+      occupied X B = (meetTimes (unitCell X) n).card := by
+  have hlast : n ∈ meetTimes (unitCell X) n := by
     refine mem_meetTimes.mpr ⟨⟨hn, le_rfl⟩, ?_⟩
     have h := leftCDF_grid hX n
     have hn' : (n : ℝ) ≠ 0 := by positivity
@@ -99,7 +99,7 @@ theorem meetings_attained (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) :
     have h₁ : leftCDF X 1 = 1 := by simp [leftCDF, fun i => (hX i).2, hn']
     rw [h₁, one_mul] at h
     exact_mod_cast h.symm
-  obtain ⟨B, hB, hc, hm⟩ := exists_exact hn hX ((meetTimes (cell X) n).erase n) (by
+  obtain ⟨B, hB, hc, hm⟩ := exists_exact hn hX ((meetTimes (unitCell X) n).erase n) (by
     intro j hj
     obtain ⟨hne, hj⟩ := Finset.mem_erase.mp hj
     obtain ⟨⟨h₁, h₂⟩, h₃⟩ := mem_meetTimes.mp hj
@@ -161,7 +161,7 @@ at most one occupied bin per meeting. -/
 theorem occupied_le_meetings (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (hδ : 0 ≤ δ)
     (hgap : ∀ i, ∀ j ≤ n, δ < |X i - (j : ℝ) / n|)
     (hB : PartitionOn allowed B) (hl : histLoss flat X B ≤ δ ^ 2) :
-    occupied X B ≤ (meetTimes (cell X) n).card := by
+    occupied X B ≤ (meetTimes (unitCell X) n).card := by
   classical
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   let N : ℝ → ℕ := fun t => (Finset.univ.filter fun i => X i < t).card
@@ -204,7 +204,7 @@ theorem occupied_le_meetings (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) 
 for every sample avoiding the multiples of 1/n. -/
 theorem uniform_greatest (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1)
     (hgrid : ∀ i, ∀ j ≤ n, X i ≠ (j : ℝ) / n) :
-    IsGreatest (oracleCounts flat X) (meetTimes (cell X) n).card := by
+    IsGreatest (oracleCounts flat X) (meetTimes (unitCell X) n).card := by
   obtain ⟨B₀, hB₀, hl₀, hc₀⟩ := meetings_attained hn hX
   constructor
   · intro τ hτ

@@ -129,7 +129,7 @@ If the loss grows like $|u|^p$ around the best cut, the same argument gives the 
 
 1. (Lean, [`perfect_dense`](../lean/ScanCount/Main.lean); short: [`perfect_matches`](../lean/Survey/BinNumber.lean)) *Let $f$ be smooth, with many observations per bin, $n^{2/3}\tau\to0$ and $nw\tau\to0$. Then the rule matches hindsight.*
 2. (Paper, AI-refereed) *Let $f$ be piecewise smooth, $n^{1/3}w\to0$ and $\tau=\frac1n$. Then the rule matches hindsight if and only if $n^2w\to\infty$.*
-3. (Lean, [`perfect_short`](../lean/ShortBins/Main.lean)) *Let $f\in H^1[0,1]$ be positive and not uniform, let $w$ be in the range of close pairs, and let $(n^2w)^{2/3}\tau\to0$. Then the rule matches hindsight, and*
+3. (Lean, [`perfect_short`](../lean/ShortBins/Main.lean); short: [`close_pairs`](../lean/Survey/ClosePairs.lean) for the loss) *Let $f\in H^1[0,1]$ be positive and not uniform, let $w$ be in the range of close pairs, and let $(n^2w)^{2/3}\tau\to0$. Then the rule matches hindsight, and*
 $$(n^2w)^{2/3}\,\mathbb E L_{\hat k}\to3^{-1/3}\int_0^1|f'|^{2/3},\qquad (n^2w)^{2/3}\,\mathbb E\min_kL_k\to3^{-1/3}\int_0^1|f'|^{2/3}.$$
 
 By part 2, $w=n^{-1.9}$ is enough, far below the typical distance $\frac1n$ between observations.
@@ -233,7 +233,7 @@ Correct the likelihood by the actual gap with this line in place of $f$. The pen
 
 Lean has two ranges. In both this ratio tends to infinity and the hindsight loss tends to zero. It does not have that this loss stays away from zero when $n^2w$ does not tend to infinity.
 
-* **Close pairs**, for $f$, $w$ and $\tau$ as in part 3 of Theorem 2 (Lean, [`equal_beat`](../lean/ShortBins/Equal.lean) for the ratio, [`perfect_short`](../lean/ShortBins/Main.lean) for the loss).
+* **Close pairs**, for $f$, $w$ and $\tau$ as in part 3 of Theorem 2 (Lean, [`equal_beat`](../lean/ShortBins/Equal.lean) for the ratio, [`perfect_short`](../lean/ShortBins/Main.lean) for the loss; short: [`close_pairs`](../lean/Survey/ClosePairs.lean)).
 * **Many observations per bin** (Lean, [`equal_dense`](../lean/ScanCount/Main.lean)). *Let $f$ be smooth, $n^{1/3}w\to0$, $nw/\log n\to\infty$ and $n^{2/3}\tau\to0$. Then for large $n$ the hindsight loss lies between two positive multiples of*
   $(\Lambda/n)^{2/3}$, *where* $\Lambda=2\log(n^{-1/3}/w)$ *is the [critical price](width-and-price.md#2-the-jump-at-the-critical-price).* So the ratio is at least of order $\Lambda^{2/3}$. The leading constant is not in Lean.
 
