@@ -100,6 +100,10 @@ Compare the two problems for a Brownian path, with a price for each cut:
 The rate $\lambda^{-2}$ is our step: by Dunlap's Propositions 4 and 6 the best cuts away from the ends are such extrema, and their mean gap is $\lambda^2$. A mean step of $2\lambda$ in height, minus $\lambda$ for the cut, over a time $\lambda^2$, gives his $\lambda^{-1}$ back.
 His problem has a renewal structure, so its constants are explicit. In ours the cost of a piece depends on its length too, and no such structure is known to us.
 
+### Two relatives about hulls
+
+Groeneboom ([1983](https://doi.org/10.1214/aop/1176993450), Theorem 2.1, p. 1017): for a Brownian path without drift, the number of corners of the concave majorant with slopes in a given range is Poisson. Groeneboom ([1988](https://doi.org/10.1007/BF00342231), Corollary 2.4): the number of corners of the convex hull of uniform points in a square is asymptotically normal. Both count corners of a hull, like the bins of a monotone fit. Neither has a partition chosen for its loss.
+
 ### What was searched
 
 OpenAlex, arXiv, Crossref and web search, for: Potts and Mumford–Shah functionals with white noise or Brownian motion, optimal partition or segmentation of a Brownian path, penalised and truncated variation, number of change points in pure noise, crossings of empirical distribution functions, Borel law, random maps, cuts restricted to a grid.

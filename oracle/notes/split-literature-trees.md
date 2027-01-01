@@ -10,8 +10,8 @@
 |:--|:--|
 | Whole paper, as text extracted from the PDF, with some damaged formulas | Engel (1994, 1997), Kogure (1987), Kanazawa (1988, 1992), Schmidberger and Frank, Mohlin, Cho and Fryzlewicz, Klemelä (2009) |
 | The parts on the algorithm | Ram and Gray, Blanchard et al., Donoho (1997), Davies and Kovac (2004), Li et al., Gey and Nédélec |
-| Relevant sections, found by searching the text | Donoho and Johnstone (1998), Hall and Patil (1995), Chatterjee and Goswami, Kolaczyk and Nowak, Cai, Castillo and Ročková, Jeong and Ročková, Boysen et al., Arlot and Lerasle, Slassi, Janson, Janson and Neininger |
-| Abstract or introduction | Gach, Nickl and Spokoiny, Cattaneo, Klusowski and Tian, Devroye and Hamdan, Dunlap, Xu, Ghosh and Tan |
+| Relevant sections, found by searching the text | Devroye and Hamdan, Donoho and Johnstone (1998), Hall and Patil (1995), Chatterjee and Goswami, Kolaczyk and Nowak, Cai, Castillo and Ročková, Jeong and Ročková, Boysen et al., Arlot and Lerasle, Slassi, Janson, Janson and Neininger |
+| Abstract or introduction | Gach, Nickl and Spokoiny, Cattaneo, Klusowski and Tian, Dunlap, Xu, Ghosh and Tan |
 | Abstract or search summary only | Nobel, Fryzlewicz (2007), Pötzelberger |
 
 "Nothing found" below means a limited search, not a proof of novelty.
