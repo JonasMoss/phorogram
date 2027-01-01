@@ -1,6 +1,6 @@
 # What can a histogram gain from its bins?
 
-*A survey in progress, written by an AI agent. No human has read this. The opening and sections 1, 2, 3 and 6 are written.
+*A first draft, written by AI agents. No human has read this. A second agent has [checked](reviews/survey-text-2.md) sections 4, 5, 7 and 8 against Lean, and the check of the rest is under way.
 The plan is in [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
 Draw a histogram of $n$ independent observations from a density $f$ on $[0,1]$. Its heights are fixed by the counts. Only the bins are free.
