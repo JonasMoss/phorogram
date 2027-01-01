@@ -562,13 +562,22 @@ $r^{1/5}$ bins per natural length.
 
 ### Six limits
 
-**Jumps.** At a jump there is no slope, and so no natural length. The oracle just cuts there.
+**Rough densities.** At a jump there is no slope, and so no natural length. The oracle just cuts there. How rough may $f$ be? Since $f|f'|=\frac12|(f^2)'|$, it is the roughness of $f^2$ that counts. For $p>0$ let
+$$
+V_p(f^2)=\sup\sum_I\Bigl(\frac{\omega_I}{|I|}\Bigr)^p|I|,
+$$
+over all finite families of disjoint intervals in $[0,1]$, where $\omega_I$ is the standard deviation of $f^2(x)$ for $x$ uniform on $I$. This is $\int|(f^2)'|^p$ without a derivative. It is finite for $p=2$ if $f\in H^1$, and for $p=1$ if $f$ has bounded variation.
 
-**Theorem 8.1 (jumps)** (**Lean**, [`jumps`](lean/Survey/Domains.lean)). *For every density $f$ of bounded variation on $[0,1]$ the oracle has $n^{2/3}\,\mathbb EL_*\to CJ$, where $f'$ is the derivative almost everywhere. One rule, computed from the sample alone, has this limit for all of them.*
+**Theorem 8.1 (rough densities)** (**Lean**, [`rough`](lean/Survey/Rough.lean)). *One rule, computed from the sample alone, has $n^{2/3}\,\mathbb EL(\widehat H)\to CJ$ for every density $f$ on $[0,1]$ with $\int f^4<\infty$ and $V_p(f^2)<\infty$ for some $p>\frac23$. The oracle has the same limit, and $J<\infty$. Here $f'$ is the slope in the mean-square sense, which exists almost everywhere where $f>0$.*
+
+* **Jumps.** All densities of bounded variation are covered (also **Lean**, [`jumps`](lean/Survey/Domains.lean)).
+* **Poles.** A pole $x^{-\beta}$ is allowed for $\beta<\frac14$, which is also when $J<\infty$. If $f$ has finitely many rising and falling pieces, the condition says $\int f^{4+\delta}<\infty$ for some $\delta>0$ (**Paper**). Near a strong pole the limit is reached so slowly that it says nothing about samples of ordinary size.
+* **The number $\frac23$** cannot be lowered. At $p=\frac23$ every rule fails for some density (**Paper**).
+* **Densities given by the usual formulas** need no condition. For the oracle the limit is $CJ$ also if $J=\infty$ (**Paper**, [entry](entries/roughness.md#3-densities-given-by-a-formula)).
 
 Simple pilots can do worse, see [a kernel pilot at jumps](entries/attainment.md#5-tails-and-jumps).
 
-**Tails.** The loss needs no condition on them. For densities of bounded variation on the whole line Theorem 8.1 still holds (**Lean**, [`unbounded`](lean/Survey/Domains.lean)). The number of bins does. On $[0,1]$ it is of order $n^{2/3}$ ([section 7](#7-what-the-best-histogram-looks-like)), but in a heavy tail the best histogram puts bins around
+**Tails.** The loss needs no condition on them. For densities of bounded variation on the whole line both limits still hold (**Lean**, [`unbounded`](lean/Survey/Domains.lean)). The number of bins does. On $[0,1]$ it is of order $n^{2/3}$ ([section 7](#7-what-the-best-histogram-looks-like)), but in a heavy tail the best histogram puts bins around
 single observations.
 
 **Theorem 8.2 (tails)** (**Lean**, [`heavy_tails`](lean/Survey/Tails.lean)). *Let $r_n>0$ and $r_n/n\to0$. Some smooth, positive, symmetric density in $H^1(\mathbb R)$ decreases on $[0,\infty)$, and for it the least number of occupied bins of a best histogram, divided by $r_n$, tends to infinity in probability.*
