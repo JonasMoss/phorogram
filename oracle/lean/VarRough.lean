@@ -12,3 +12,5 @@ public import VarRough.RoughNear
 public import VarRough.LawClose
 public import VarRough.RoughZoom
 public import VarRough.RoughLaw
+public import VarRough.RoughCell
+public import VarRough.RoughVar

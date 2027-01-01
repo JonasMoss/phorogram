@@ -13,6 +13,8 @@ open OracleCount.VarRough
 #check @mostly_run
 #check @cut_near_point
 #check @rough_stable
+#check @rough_cell
+#check @exists_cell_variance
 #print axioms forced_knot_near
 #print axioms Ready.no_long_near
 #print axioms Ready.splits_near
@@ -20,3 +22,5 @@ open OracleCount.VarRough
 #print axioms mostly_run
 #print axioms cut_near_point
 #print axioms rough_stable
+#print axioms rough_cell
+#print axioms exists_cell_variance
