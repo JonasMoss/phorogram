@@ -567,10 +567,11 @@ $r^{1/5}$ bins per natural length.
 $$
 V_p(f^2)=\sup\sum_I\Bigl(\frac{\omega_I}{|I|}\Bigr)^p|I|,
 $$
-over all finite families of disjoint intervals in $[0,1]$, where $\omega_I$ is the standard deviation of $f^2(x)$ for $x$ uniform on $I$. This is $\int|(f^2)'|^p$ without a derivative. It is finite for $p=2$ if $f\in H^1$, and for $p=1$ if $f$ has bounded variation.
+over all finite families of disjoint intervals in $[0,1]$, where $\omega_I$ is the standard deviation of $f^2(x)$ for $x$ uniform on $I$, and infinite if $\int_If^4=\infty$. This is $\int|(f^2)'|^p$ without a derivative. It is finite for $p=2$ if $f\in H^1$, and for $p=1$ if $f$ has bounded variation.
 
-**Theorem 8.1 (rough densities)** (**Lean**, [`rough`](lean/Survey/Rough.lean)). *One rule, computed from the sample alone, has $n^{2/3}\,\mathbb EL(\widehat H)\to CJ$ for every density $f$ on $[0,1]$ with $\int f^4<\infty$ and $V_p(f^2)<\infty$ for some $p>\frac23$. The oracle has the same limit, and $J<\infty$. Here $f'$ is the slope in the mean-square sense, which exists almost everywhere where $f>0$.*
+**Theorem 8.1 (rough densities)** (**Lean**, [`rough`](lean/Survey/Rough.lean)). *One rule, computed from the sample alone, has $n^{2/3}\,\mathbb EL(\widehat H)\to CJ$ for every density $f$ on $[0,1]$ with $V_p(f^2)<\infty$ for some $p>\frac23$. The oracle has the same limit, and $J<\infty$. Here $f'$ is the slope in the mean-square sense, which exists almost everywhere where $f>0$.*
 
+* **Fourth powers.** The interval $[0,1]$ alone shows that $V_p(f^2)<\infty$ gives $\int f^4<\infty$. In Lean this is a separate hypothesis, since there an integral that does not exist is $0$.
 * **Jumps.** All densities of bounded variation are covered (also **Lean**, [`jumps`](lean/Survey/Domains.lean)).
 * **Poles.** A pole $x^{-\beta}$ is allowed for $\beta<\frac14$, which is also when $J<\infty$. If $f$ has finitely many rising and falling pieces, the condition says $\int f^{4+\delta}<\infty$ for some $\delta>0$ (**Lean**, [`piecesPower`](lean/TameRisk/Pieces/Power.lean)). Near a strong pole the limit is reached so slowly that it says nothing about samples of ordinary size.
 * **The number $\frac23$** cannot be lowered. At $p=\frac23$ every rule fails for some density between $\frac12$ and $\frac32$: $n^{2/3}$ times its mean loss is unbounded, and that of the oracle goes to $0$ (**Lean**, [`histogram_rule_fails`](lean/Survey/RuleFails.lean)).
