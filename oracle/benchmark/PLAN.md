@@ -109,9 +109,28 @@ Densities that change with $n$, from our lower bounds: $1\pm b_n(x-\frac12)$ ([T
 
 A distribution over densities: draw the domain, the number of parts, the parts and their dials. An average over the fixed set depends on who chose it. An average over this population has a meaning, with a visible choice. It uses the same parts and gets the same tags.
 
-## Size
+## Size and problem tags
 
-Three nested sets: **small** (24, one page of plots), **medium** (about 100) and **full** (about 300). The small set is chosen to hit every theorem, the medium set to hit every possible cell.
+There is no target for the size. A density stays if it tests something the others do not. Anything below 1000 is fine.
+
+There is no small or medium version. Instead each density has **problem tags**, and a study takes the subset with the tag of its problem. A density can have several. Each problem tag has one sentence that says what the subset tests, a rule on the tags A to C that decides membership, and the densities in it are chosen so that the thing in question moves and the rest stays as still as possible.
+
+| Problem tag | What it tests | Rule, roughly |
+|:--|:--|:--|
+| `equal-vs-free` | what free widths are worth | $F$ from $1$ to $\infty$, smooth otherwise |
+| `h1-limit` | does a rule reach its constant | $H^1$, early onset |
+| `onset` | small samples | fixed $F$, onset from $10^2$ to beyond $10^6$ |
+| `poles` | rates at poles | $\beta$ from $0.05$ to $0.45$ |
+| `roughness` | $p^*$ | all levels of $p^*$ |
+| `jumps` | edges at the right place | bounded variation, not $H^1$ |
+| `flat` | false cuts | flat mass, $J=0$ |
+| `stationary` | prices where $f'=0$ | isolated zeros of $f'$ |
+| `turns` | the taut string | many monotone pieces against natural lengths |
+| `grid-place` | dyadic trees | the same feature at different places |
+| `tails` | unbounded domains, unknown domain | tail power |
+| `bin-count` | the number of bins | the densities of the count theorems and their neighbours |
+| `weak-trend` | nearly uniform | few natural lengths |
+| `trap` | our lower bounds | may change with $n$, never averaged |
 
 ## Checks
 
@@ -120,7 +139,7 @@ Three nested sets: **small** (24, one page of plots), **medium** (about 100) and
 3. Each class tag is derived by rule from the rough points, and tested with numbers: for instance the sum in $V_p$ on finer partitions stays bounded below $p^*$ and grows above it.
 4. $V_n$ on grids of two sizes, and never below the bounds we have.
 5. The coverage table of theorems against densities has no empty row or column.
-6. A second AI agent checks the tags of the small set by hand.
+6. A second AI agent checks by hand the tags of at least one density from each family.
 
 ## Files
 
@@ -128,7 +147,7 @@ Three nested sets: **small** (24, one page of plots), **medium** (about 100) and
 
 ## Order of work
 
-1. Parts and their tests. 2. The $[0,1]$ dials and class tags. 3. Numbers B and C. 4. The other domains. 5. Coverage table, then composites to fill the holes. 6. Small and medium sets, gallery. 7. Population and traps. 8. Check by a second agent.
+1. Parts and their tests. 2. The $[0,1]$ dials and class tags. 3. Numbers B and C. 4. The other domains. 5. Coverage table, then composites to fill the holes. 6. Problem tags, gallery. 7. Population and traps. 8. Check by a second agent.
 
 ## Left out for now
 
