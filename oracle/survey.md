@@ -350,7 +350,7 @@ $$
 
 *Idea.* Near the ends of a bin the noise is wildest and the slope weakest, so CART cuts there. Each halving of the distance to the end is a partly new draw of the noise. That makes about $\log M$ draws, and the largest is about $2\log\log M$. Pruning can drop such a cut but not move it. So this takes the place of $\Lambda$. The effect is slow: at $n=10^6$ the double logarithm is at most about $1.5$.
 
-The cure is to offer fewer cuts. Let every offered cut leave a fixed share of the width on both sides, as halving does. Then a fixed price per bin is enough for the rate $n^{-2/3}$, if it is above a bound that depends on that share, on the bounds of $f$ and on $a$. This holds for least widths far below $n^{-1/3}$, down to $a\log n/n$ for any fixed $a>0$
+The cure is to offer fewer cuts. Let every offered cut leave a fixed share of the width on both sides, as halving does. Then a fixed price per bin is enough for the rate $n^{-2/3}$, if it is above a bound that depends on that share and on the bounds of $f$. This holds for least widths far below $n^{-1/3}$, down to $a\log n/n$ for any fixed $a>0$, on which the price then depends too
 (**Lean**, [`high_price`](lean/Survey/TreePrices.lean), for $f\in H^1[0,1]$, and with likelihood also $f$ bounded away from zero).
 
 ### A price on turns: the taut string
