@@ -68,13 +68,53 @@ Write $u=\int f f'^2/(\int f'^2\int f^2)$. All rows assume (A) and (S).
 | Leave-one-out cross-validation | $-(1+3u)^{-1/2}$ | expected loss | Lean, [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean) |
 | AIC, with likelihood loss and its own $\gamma_n$ | $-\frac12$ | expected loss, $f\ge c>0$ | Lean, [`classical_cost`](../lean/RegularSecond/AIC/LogCosts.lean) |
 
-The [survey](../survey.md#equal-bins-aic-and-hindsight) treats the last two rows in full, with numbers for real sample sizes. The [table of selectors](../notes/regular-results.md) has all rules, on all domains, with what each needs.
+The [next section](#aic-and-cross-validation) has the last two rows, with numbers for real sample sizes. The [table of selectors](../notes/regular-results.md) has all rules, on all domains, with what each needs.
 A share below one also means that the hindsight grid is almost never found (Lean for squared error, if the share holds in probability, [`exact_failure_of_share_lt_one`](../lean/RegularSecond/Noise/Share.lean)).
 
 **The spline rule needs (S) too.** For each $c$ there is an $f\ge\frac12$ just outside (S) for which its regret divided by $\gamma_n$ tends to infinity in probability along a subsequence (Lean, [`spline_sharp`](../lean/RegularSecond/Counter/Failure.lean)).
 
 **The limits come slowly.** In simulations hindsight gains $0.65\,\gamma_n$ at $n=4000$ and $0.70\,\gamma_n$ at $n=1.1\cdot10^5$ for $f=6x(1-x)$. The spline rule gains $0.60\,\gamma_n$ and $0.69\,\gamma_n$ there with the best of three multipliers $c$ (Simulation, [table](../notes/regular-without-pilot.md#6-simulation)).
 But $c$ matters at these sizes, and no single one is best for all densities.
+
+### AIC and cross-validation
+
+The [survey](../survey.md#equal-bins-aic-and-hindsight) states the two theorems, 6.1 for AIC with likelihood loss and 6.2 for leave-one-out cross-validation with squared error. This section adds what they need in detail.
+
+**AIC.** It minimizes $-\frac1n\sum_i\log H_m(X_i)+\frac{m-1}n$ over all $m\ge1$. This is the usual AIC divided by $2n$. The loss is
+$$
+L_m=\int_0^1 f\log\frac f{\tilde H_m},\qquad
+\tilde H_m=\begin{cases}H_m&\text{if no bin is empty,}\\(1-\frac1n)H_m+\frac1n&\text{if some bin is empty.}\end{cases}
+$$
+Only the loss uses $\tilde H_m$. AIC sees the raw histogram. Without the change there is no useful answer in expectation: for every $n\ge2$ the expected loss of $H_m$ at the AIC choice is infinite, already if (A) holds and $f>0$ on $(0,1]$ (Lean, [`aic_kl_top`](../lean/SmallClaims/AicEmpty.lean)).
+
+* **A choice exists.** For every $n\ge1$ almost every sample has a minimizer (Lean, [`aic_exists`](../lean/SmallClaims/AicEmpty.lean)). For all large $n$ there is a measurable rule that takes the smallest one almost surely (Lean, [`likelihood_winner`](../lean/RegularSecond/AIC/LogSelector.lean)). Theorem 6.1 holds for every choice with a measurable loss.
+* **The sizes.** Put $a=\bigl(\frac n6\int f'^2/f\bigr)^{1/3}$ and assume (A), (S) and $f\ge\varepsilon>0$. Then $\Gamma=(1+o(1))\,g$ with $g=\sqrt{a\log a}/(2n)$ (Lean, [`gain_limit`](../lean/RegularSecond/AIC/LogCosts.lean)), and $R^*=\frac{3a}{4n}+o(\Gamma)$ (Lean, [`risk_level`](../lean/RegularSecond/AIC/LogCosts.lean)).
+* **A better penalty does not help.** Replace $\frac{m-1}n$ by the exact expected gap between the loss, up to a constant, and the training score at that $m$. Only someone who knows $f$ could do this. Theorem 6.1 still holds, with the same $\frac12$ (Lean, [`perfect_cost`](../lean/RegularSecond/AIC/LogCosts.lean)).
+
+The steps of the proof are in the [note](../notes/regular-ranking.md#1515-the-expected-likelihood-cost-over-all-counts-in-lean).
+
+**Cross-validation** minimizes $-\int H_m^2+\frac2{n-1}\bigl(m-\int H_m^2\bigr)$ over all $m\ge1$. The loss is $\int(H_m-f)^2$ with the raw histogram, since empty bins do no harm. A measurable rule that takes the smallest minimizer exists (Lean, [`first_winner`](../lean/RegularSecond/AIC/Selector.lean)).
+The exact expected correction gives the same constant $(1+3u)^{-1/2}$ (Lean, part of [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean)). It depends on $f$ and is at most one. We have no result on the squared error of the number that AIC picks.
+
+**Example.** For $f=\frac12+x$ all conditions hold. AIC loses $\frac12\Gamma$ in likelihood, and cross-validation loses $\frac{\sqrt{13}}7\Gamma\approx0.52\,\Gamma$ in squared error. The two $\Gamma$ are different numbers
+(Lean, [`ramp_aic`](../lean/RegularSecond/AIC/Example.lean) and [`ramp_lscv`](../lean/RegularSecond/AIC/Example.lean) for the smallest minimizer, and [`ramp_fisher`](../lean/RegularSecond/AIC/Example.lean) for $\int f'^2/f=\log3$).
+
+### AIC at real sample sizes
+
+Take $f=\frac12+x$ and likelihood loss. The last column uses the leading terms above. The others are a Simulation ([code](../sim/regular/aic/ramp.py), [output](../sim/regular/aic/ramp.csv)). Standard errors are at most 0.012 for the gain and 0.03 for the extra loss, in units of $g$.
+
+| $n$ | Best fixed $m$ | Hindsight gain $/g$ (limit 1) | Extra loss of AIC over $R^*$ $/g$ (limit $\frac12$) | Extra loss / gain (limit $\frac12$) | AIC loss / hindsight loss | The same from the leading terms |
+|--:|--:|--:|--:|--:|--:|--:|
+| 1,000 | 6 | 0.59 | 1.37 | 2.33 | 2.08 | 1.88 |
+| 10,000 | 12 | 0.63 | 0.98 | 1.55 | 1.64 | 1.65 |
+| 100,000 | 26 | 0.67 | 0.80 | 1.19 | 1.43 | 1.46 |
+
+* **The constant $\frac12$ is a fact about very large samples.** Up to $n=10^5$ AIC lost more than hindsight gained, not half as much.
+* **"First order" is not "small".** At $n=10^5$ the loss of AIC is still 1.43 times that of hindsight. At $n=10^6$ the leading terms give 1.32.
+* **Cross-validation shows the same.** For $6x(1-x)$ and squared error the limit is 0.63, but the extra loss divided by the gain was about 1.6 at $n=4\cdot10^3$ and 1.2 at $n=1.1\cdot10^5$ (Simulation, [table](../notes/regular-without-pilot.md#6-simulation)).
+
+**What is not covered.** The limits hold for one fixed $f$. There is no bound at a given $n$, and no uniformity over $f$. The constant density is excluded, since there one bin has no loss. The interval $[0,1]$ is known. If (S) is weakened too much no single constant holds: for likelihood there are densities bounded away from zero, with (A) but without
+(S), for which the ratio in Theorem 6.1 has more than one limit point (Paper, [AI-refereed](../notes/regular-ranking.md#14-how-much-smoothness-does-aic-need)).
 
 ### The origin, and densities on the line
 
@@ -112,7 +152,14 @@ The [paper](../note/regular-grid.pdf) has the first results on width and origin.
 
 ## Earlier work
 
-* **AIC and cross-validation.** The [survey](../survey.md#earlier-work) has it. That they match hindsight to first order in the loss is known in close forms.
+* **AIC matches hindsight to first order.** This was known in close forms. Hall ([1990](https://doi.org/10.1007/BF01203164)) shows that AIC and the likelihood
+  loss both equal the bias plus $m/(2n)$, up to smaller terms, uniformly for $n^\varepsilon\le m\le n^{1-\varepsilon}$. Saumard and Navarro
+  ([2018](https://arxiv.org/abs/1803.02078)) bound the loss of AIC with a slightly raised penalty by $1+O((\log n)^{-1/2})$ times the least loss, with high probability.
+  Taylor ([1987](https://doi.org/10.1093/biomet/74.3.636)) has the AIC width by a heuristic expansion.
+* **Cross-validation.** Rudemo (1982, Scand. J. Statist. 9, 65–78) has the criterion. First-order results, under various conditions, are due to
+  Stone ([1984](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf)), Celisse ([2008](https://arxiv.org/abs/0811.0802)), and Arlot and Lerasle ([2012](https://arxiv.org/abs/1210.5830)).
+* **The exact correction does not help.** For least squares, Arlot and Lerasle show that differences of the criterion have the same variance, up to smaller terms, for
+  leave-one-out and for the exact expected penalty. They link this to the loss by a heuristic.
 * **The question is known for kernel estimates, with other answers.** Hall and Marron ([1987](https://doi.org/10.1007/BF00363516)) and Hall and Johnstone ([1992](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x)) find that hindsight gains order $\frac1n$ there, and that no rule gets all of it.
   For equal bins the gain is larger, of order $n^{-5/6}\sqrt{\log n}$, and a rule can get all of it to first order. The reason is that the loss of a kernel estimate is smooth in the width, while histograms with different numbers of bins have nearly independent noise ([comparison](../../literature/bins-and-penalties.md#the-same-question-for-kernels)).
 * **Smoothing before scoring** is the idea behind the rules of Hall and Johnstone, and behind the spline rule.
