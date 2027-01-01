@@ -594,6 +594,8 @@ $$
 
 *No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
 
+* *Let $f$ be tame with $\int f^2<\infty$, and not piecewise constant. For large $n$ the mean loss is at most $C(\log n)^{2/3}$ times that of the oracle, also if $J=\infty$. Here $C$ depends on $f$.*
+
 The densities in the second part can have poles $x^{-\beta}$ with $\beta<\frac12$, where $J$ may be infinite. The rule knows nothing about $f$, not even which part applies. It pays for this with powers of $\log n$, and its constant is not known. The $\lambda$ of the theorem is far too large for practice. In simulations at poles $\lambda=0.3$ has about the right exponent (**Simulation**), but no theorem covers it. The second exponent in $r$ is from a lower bound by Birgé ([2014](https://doi.org/10.1007/s00440-013-0488-x)).
 
 *Idea.* On a tree the loss is a sum over the intervals. So the pruned tree loses at most a multiple of what the best tree costs, chosen with $f$ known ([`pruned_tree`](lean/Survey/PrunedTree.lean)). This holds for every $f\in L^2$, and only needs that counts are close to their means. What is left is to find one good tree for each $f$. Steps: [entry, section 6](entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates).

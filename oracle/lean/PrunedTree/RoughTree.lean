@@ -8,7 +8,7 @@ the tree that has the first J levels of these cuts. -/
 open MeasureTheory Finset
 noncomputable section
 namespace OracleCount.PrunedTree.Good
-open SquareRisk (QDens)
+open TameRisk (L2Dens)
 
 variable {f : ℝ → ℝ} {n J : ℕ}
 
@@ -75,7 +75,7 @@ theorem down_isTree (hJ : ∀ j < J, 2^j ≤ n^2) : IsTree n (down f n J) := by
   exact ⟨mem_range.mpr (by simp only; omega), h2.2.1⟩
 
 /-- One level: what is not cut costs at most its price. -/
-theorem level_step (h : QDens f) (h0 : ∀ j k, k < 2^j → 0 ≤ price f n (j,k)) (j : ℕ) :
+theorem level_step (h : L2Dens f) (h0 : ∀ j k, k < 2^j → 0 ≤ price f n (j,k)) (j : ℕ) :
     ∑ k ∈ reach f n j, rest f (j,k) ≤ ∑ k ∈ cuts f n j, coef f (j,k)^2 + ∑ k ∈ reach f n (j+1), rest f (j+1,k) +
       ∑ k ∈ reach f n j, price f n (j,k) := by
   classical
@@ -87,7 +87,7 @@ theorem level_step (h : QDens f) (h0 : ∀ j k, k < 2^j → 0 ≤ price f n (j,k
   refine add_le_add_right ((sum_le_sum fun k hk => not_lt.mp (mem_filter.mp hk).2).trans ?_) _
   exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun k hk _ => h0 j k (mem_range.mp (reach_sub j hk))
 
-theorem rest_le (h : QDens f) (h0 : ∀ j k, k < 2^j → 0 ≤ price f n (j,k)) (J : ℕ) :
+theorem rest_le (h : L2Dens f) (h0 : ∀ j k, k < 2^j → 0 ≤ price f n (j,k)) (J : ℕ) :
     rest f (0,0) ≤ ∑ j ∈ range J, ∑ k ∈ cuts f n j, coef f (j,k)^2 + ∑ k ∈ reach f n J, rest f (J,k) +
       ∑ j ∈ range J, ∑ k ∈ reach f n j, price f n (j,k) := by
   induction J with
@@ -97,7 +97,7 @@ theorem rest_le (h : QDens f) (h0 : ∀ j k, k < 2^j → 0 ≤ price f n (j,k)) 
     linarith [level_step h h0 J]
 
 /-- The halves of an interval have together at most four times its price. -/
-theorem price_halves (h : QDens f) {j k : ℕ} (hk : k < 2^j) :
+theorem price_halves (h : L2Dens f) {j k : ℕ} (hk : k < 2^j) :
     price f n (j+1, 2*k) + price f n (j+1, 2*k+1) ≤ 4 * price f n (j,k) := by
   have hm := mass_nonneg (fun x _ => h.nonneg x) hk
   have hl : 0 ≤ Real.log n := Real.log_natCast_nonneg n
@@ -107,13 +107,13 @@ theorem price_halves (h : QDens f) {j k : ℕ} (hk : k < 2^j) :
   have : 0 ≤ 2 * (2^j * (mass f (j,k) * Real.log n / n)) := by positivity
   linarith
 
-theorem price_nonneg (h : QDens f) {j k : ℕ} (hk : k < 2^j) : 0 ≤ price f n (j,k) := by
+theorem price_nonneg (h : L2Dens f) {j k : ℕ} (hk : k < 2^j) : 0 ≤ price f n (j,k) := by
   have hl : 0 ≤ Real.log n := Real.log_natCast_nonneg n
   have hm := mass_nonneg (fun x _ => h.nonneg x) hk
   rw [price]; positivity
 
 /-- The price of all intervals of the first J levels whose parent is cut. -/
-theorem reach_price (h : QDens f) (J : ℕ) : ∑ j ∈ range J, ∑ k ∈ reach f n j, price f n (j,k) ≤
+theorem reach_price (h : L2Dens f) (J : ℕ) : ∑ j ∈ range J, ∑ k ∈ reach f n j, price f n (j,k) ≤
     price f n (0,0) + 4 * ∑ i ∈ down f n J, price f n i := by
   have hp : ∀ j, 0 ≤ ∑ k ∈ cuts f n j, price f n (j,k) := fun j =>
     sum_nonneg fun k hk => price_nonneg h (mem_range.mp (cuts_sub j hk))
@@ -129,13 +129,13 @@ theorem reach_price (h : QDens f) (J : ℕ) : ∑ j ∈ range J, ∑ k ∈ reach
     have h2 : ∑ k ∈ reach f n 0, price f n (0,k) = price f n (0,0) := by simp [reach]
     linarith [hp J]
 
-theorem rest_top (h : QDens f) : rest f (0,0) = (∫ x in (0:ℝ)..1, f x ^ 2) - 1 := by
+theorem rest_top (h : L2Dens f) : rest f (0,0) = (∫ x in (0:ℝ)..1, f x ^ 2) - 1 := by
   have := h.mass
   rw [intervalIntegral.integral_of_le zero_le_one] at this
   simp [rest, mass, cell, this, intervalIntegral.integral_of_le]
 
 /-- **The cost**: what counts is the price of the cuts. -/
-theorem down_cost (h : QDens f) (J : ℕ) : cost f n (down f n J) ≤
+theorem down_cost (h : L2Dens f) (J : ℕ) : cost f n (down f n J) ≤
     price f n (0,0) + 5 * ∑ i ∈ down f n J, price f n i + ∑ k ∈ reach f n J, rest f (J,k) := by
   have h5 := rest_le h (n := n) (fun _ _ hk => price_nonneg h hk) J
   have h6 := reach_price h (n := n) J

@@ -1,5 +1,4 @@
-import PrunedTree.RoughTree
-import PrunedTree.GoodHaar
+import PrunedTree.AnyTree
 import PrunedTree.Main
 
 /-! # The pruned tree for a density with a rough square
@@ -76,28 +75,7 @@ theorem square_bound (h : QDens f) (hV : ∀ S, Family S → rough (SquareRisk.s
     ∫ x in (0:ℝ)..1, f x ^ 2 ≤ 1 + V^(3/2:ℝ) := by
   have h1 := fine_level h hV (j := 0) (K := range (2^0)) Subset.rfl zero_le_one (by norm_num)
   have e : ∑ k ∈ range (2^0), rest f (0,k) = rest f (0,0) := by simp
-  rw [e, rest_top h] at h1; linarith
-
-/-- The rate of Theorem 10 and what is smaller. -/
-theorem rate_facts (hn : 2 ≤ n) : 0 < Real.log n ∧ 0 < Real.log n / n ∧ Real.log n / n ≤ 1 ∧
-    1 ≤ 3/2 * Real.log n ∧ 1/(n:ℝ) ≤ 9/4 * (Real.log n * (Real.log n / n)^(2/3:ℝ)) := by
-  have hn2 : (2:ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0:ℝ) < n := by linarith
-  have hl : Real.log 2 ≤ Real.log n := Real.log_le_log (by norm_num) hn2
-  have h2 := Real.log_two_gt_d9
-  have hL : 0 < Real.log n := by linarith
-  have h1 : 1 ≤ 3/2 * Real.log n := by linarith
-  have hs : 0 < Real.log n / n := by positivity
-  have hs1 : Real.log n / n ≤ 1 := (div_le_one hn0).mpr (by linarith [Real.log_le_sub_one_of_pos hn0])
-  refine ⟨hL, hs, hs1, h1, ?_⟩
-  have h3 : Real.log n / n ≤ (Real.log n / n)^(2/3:ℝ) := by
-    nth_rewrite 1 [← Real.rpow_one (Real.log n / n)]
-    exact Real.rpow_le_rpow_of_exponent_ge hs hs1 (by norm_num)
-  calc 1/(n:ℝ) ≤ (3/2 * Real.log n) * (1/n) := le_mul_of_one_le_left (by positivity) h1
-    _ = 3/2 * (Real.log n / n) := by ring
-    _ ≤ 3/2 * (Real.log n / n)^(2/3:ℝ) := by gcongr
-    _ ≤ (3/2 * Real.log n) * (3/2 * (Real.log n / n)^(2/3:ℝ)) := le_mul_of_one_le_left (by positivity) h1
-    _ = _ := by ring
+  rw [e, rest_top h.l2] at h1; linarith
 
 theorem power_facts (hV : 0 ≤ V) : 1 ≤ (1+V)^(3/2:ℝ) ∧ V ≤ (1+V)^(3/2:ℝ) ∧ V^(3/2:ℝ) ≤ (1+V)^(3/2:ℝ) := by
   have h : 1+V ≤ (1+V)^(3/2:ℝ) := by
@@ -111,50 +89,23 @@ theorem rough_tree (h : QDens f) (hV : ∀ S, Family S → rough (SquareRisk.sq 
   obtain ⟨hL, hs, hs1, hL1, hr⟩ := rate_facts hn
   have hV0 := nonneg_of_rough hV
   obtain ⟨p1, p2, p3⟩ := power_facts hV0
-  have hn0 : (0:ℝ) < n := by positivity
   set s := Real.log n / n with hsd
   set r := s^(2/3:ℝ) with hrd
   set Q := (1+V)^(3/2:ℝ)
   have hr0 : 0 < r := by positivity
-  set J := Nat.log 2 (n^2) + 1 with hJd
-  have hn2 : n^2 ≠ 0 := by positivity
-  have hJ : ∀ j < J, 2^j ≤ n^2 := fun j hj => Nat.pow_le_of_le_log hn2 (by omega)
-  have hJ2 : n^2 < 2^J := Nat.lt_pow_succ_log_self (by norm_num) _
-  refine ⟨down f n J, down_isTree hJ, ?_⟩
-  have hW : ∀ j, ∑ k ∈ cuts f n j, price f n (j,k) ≤ 2 * r * V := fun j => by
-    calc _ ≤ ∑ k ∈ cuts f n j, 2 * r * wild f (j,k)^(1/3:ℝ) :=
-          sum_le_sum fun k hk => price_cut h (mem_range.mp (cuts_sub j hk)) hsd.symm hs (cuts_lt hk)
-      _ ≤ _ := by rw [← mul_sum]; gcongr; exact level_rough hV (cuts_sub j)
-  have hB : ∑ k ∈ reach f n J, rest f (J,k) ≤ 1/n * V^(3/2:ℝ) := by
-    refine fine_level h hV (reach_sub J) (by positivity) ?_
-    rw [one_div, inv_pow]
-    gcongr; exact_mod_cast hJ2.le
-  have hJL : (J:ℝ) ≤ 5 * Real.log n := by
-    have a1 : (2:ℝ)^(Nat.log 2 (n^2)) ≤ (n:ℝ)^2 := by exact_mod_cast hJ _ (Nat.lt_succ_self _)
-    have a2 := Real.log_le_log (by positivity) a1
-    rw [Real.log_pow, Real.log_pow] at a2
-    rw [hJd]; push_cast at a2 ⊢
-    nlinarith [Real.log_two_gt_d9, Nat.cast_nonneg (α := ℝ) (Nat.log 2 (n^2))]
-  have h0 : price f n (0,0) ≤ 2 * r := by
-    have hm : mass f (0,0) = 1 := by
-      have := h.mass
-      rw [intervalIntegral.integral_of_le zero_le_one] at this
-      simpa [mass, cell] using this
-    have e : price f n (0,0) = s + s^2 := by rw [price, hm, hsd]; ring
-    have h3 : s ≤ r := by
-      rw [hrd]; nth_rewrite 1 [← Real.rpow_one s]
-      exact Real.rpow_le_rpow_of_exponent_ge hs hs1 (by norm_num)
-    rw [e]; nlinarith
-  have hP : ∑ i ∈ down f n J, price f n i ≤ 5 * Real.log n * (2 * r * V) := by
-    rw [down_sum]
-    calc _ ≤ J * (2 * r * V) := (sum_le_sum fun j _ => hW j).trans (by simp)
-      _ ≤ _ := by gcongr
-  calc _ ≤ price f n (0,0) + 5 * ∑ i ∈ down f n J, price f n i + ∑ k ∈ reach f n J, rest f (J,k) := down_cost h J
-    _ ≤ (3/2 * Real.log n) * (2 * r) + 5 * (5 * Real.log n * (2 * r * V)) +
-        9/4 * (Real.log n * r) * V^(3/2:ℝ) := by
+  obtain ⟨T, hT, hc⟩ := any_tree h.l2 hn (a := fun i => 2 * r * wild f i^(1/3:ℝ)) (A := 2 * r * V)
+    (E := 1/n * V^(3/2:ℝ))
+    (fun j k hk => mul_nonneg (by positivity) (Real.rpow_nonneg (rest_ineq h hk).2.1 _))
+    (fun j k hk => price_cut h hk hsd.symm hs)
+    (fun j => by rw [← mul_sum]; gcongr; exact level_rough hV Subset.rfl)
+    (fun j hj => fine_level h hV Subset.rfl (by positivity) hj)
+  refine ⟨T, hT, hc.trans ?_⟩
+  have h3 : s ≤ r := by
+    rw [hrd]; nth_rewrite 1 [← Real.rpow_one s]
+    exact Real.rpow_le_rpow_of_exponent_ge hs hs1 (by norm_num)
+  calc _ ≤ 2 * ((3/2 * Real.log n) * r) + 25 * Real.log n * (2 * r * V) + 9/4 * (Real.log n * r) * V^(3/2:ℝ) := by
         gcongr
-        · exact h0.trans (le_mul_of_one_le_left (by positivity) hL1)
-        · exact hB.trans (by gcongr)
+        exact h3.trans (le_mul_of_one_le_left hr0.le hL1)
     _ = (3 * 1 + 50 * V + 9/4 * V^(3/2:ℝ)) * (Real.log n * r) := by ring
     _ ≤ (3 * Q + 50 * Q + 9/4 * Q) * (Real.log n * r) := by gcongr
     _ ≤ (56 * Q) * (Real.log n * r) := by gcongr; linarith

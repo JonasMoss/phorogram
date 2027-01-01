@@ -1,6 +1,7 @@
 import PrunedTree.GoodBasic
 import RoughRisk.Slope.Classes
 import SquareRisk.Main
+import TameRisk.Interface
 
 /-! # One bin of a density with a rough square
 
@@ -107,11 +108,22 @@ theorem _root_.OracleCount.SquareRisk.QDens.int_four (h : QDens f) : IntegrableO
   change ‖f x‖ ^ (4:ENNReal).toReal = f x ^ 4
   rw [Real.norm_of_nonneg (h.nonneg x), show (4:ENNReal).toReal = ((4:ℕ):ℝ) by norm_num, Real.rpow_natCast]
 
+open TameRisk (L2Dens)
+
+theorem _root_.OracleCount.TameRisk.L2Dens.int_one (h : L2Dens f) : IntegrableOn f (Ioc 0 1) := h.two.integrable one_le_two
+
+theorem _root_.OracleCount.TameRisk.L2Dens.int_two (h : L2Dens f) : IntegrableOn (fun x => f x ^ 2) (Ioc 0 1) :=
+  h.two.integrable_sq
+
+theorem _root_.OracleCount.SquareRisk.QDens.l2 (h : QDens f) : L2Dens f := ⟨h.meas, h.nonneg, h.memLp, h.mass⟩
+
 /-- The squared distance of f² from its average on a dyadic interval. -/
 def wild (f : ℝ → ℝ) (i : ℕ × ℕ) : ℝ := SharpRisk.bias (SquareRisk.sq f) ((i.2:ℝ) / 2^i.1) (((i.2:ℝ)+1) / 2^i.1)
 
-/-- The two inequalities for a dyadic interval. -/
-theorem rest_ineq (h : QDens f) {j k : ℕ} (hk : k < 2^j) : 0 ≤ rest f (j,k) ∧ 0 ≤ wild f (j,k) ∧
+/-- The two inequalities for a dyadic interval. The integral of f need not be 1. -/
+theorem rest_ineq_of (h0 : ∀ x ∈ Ioc (0:ℝ) 1, 0 ≤ f x) (i1 : IntegrableOn f (Ioc 0 1))
+    (i2 : IntegrableOn (fun x => f x ^ 2) (Ioc 0 1)) (i4 : IntegrableOn (fun x => f x ^ 4) (Ioc 0 1)) {j k : ℕ}
+    (hk : k < 2^j) : 0 ≤ rest f (j,k) ∧ 0 ≤ wild f (j,k) ∧
     (2^j * mass f (j,k))^2 * rest f (j,k) ≤ wild f (j,k) ∧ rest f (j,k)^2 ≤ (2^j)⁻¹ * wild f (j,k) := by
   have h2 : (0:ℝ) < 2^j := by positivity
   have hlr : (k:ℝ)/2^j < ((k:ℝ)+1)/2^j := by gcongr; linarith
@@ -122,18 +134,22 @@ theorem rest_ineq (h : QDens f) {j k : ℕ} (hk : k < 2^j) : 0 ≤ rest f (j,k) 
   have e1 : mass f (j,k) = ∫ x in (k:ℝ)/2^j..((k:ℝ)+1)/2^j, f x := (intervalIntegral.integral_of_le hlr.le).symm
   have e2 : ∫ x in cell (j,k), f x ^ 2 = ∫ x in (k:ℝ)/2^j..((k:ℝ)+1)/2^j, f x ^ 2 :=
     (intervalIntegral.integral_of_le hlr.le).symm
-  have hz {y : ℝ} (h0 : 0 ≤ y) (h1 : y ≤ 1) : IntervalIntegrable (fun x => f x ^ 2) volume 0 y :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le h0).mpr (h.int_two.mono_set (Ioc_subset_Ioc_right h1))
+  have hz {y : ℝ} (hy : 0 ≤ y) (h1 : y ≤ 1) : IntervalIntegrable (fun x => f x ^ 2) volume 0 y :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hy).mpr (i2.mono_set (Ioc_subset_Ioc_right h1))
   have hr1 : ((k:ℝ)+1)/2^j ≤ 1 := (div_le_one h2).mpr (by exact_mod_cast hk)
   have e3 : wild f (j,k) = ∫ x in (k:ℝ)/2^j..((k:ℝ)+1)/2^j,
       (f x ^ 2 - (∫ x in (k:ℝ)/2^j..((k:ℝ)+1)/2^j, f x ^ 2) / (((k:ℝ)+1)/2^j - (k:ℝ)/2^j))^2 := by
     rw [← intervalIntegral.integral_interval_sub_left (hz (by positivity) hr1) (hz (by positivity) (hlr.le.trans hr1))]
     rfl
-  have := two_ineq (m := 2^j * mass f (j,k)) (v := rest f (j,k)) hlr (fun x _ => h.nonneg x) (hi h.int_one)
-    (hi h.int_two) (hi h.int_four) (by rw [e0, e1, div_inv_eq_mul, mul_comm])
+  have := two_ineq (m := 2^j * mass f (j,k)) (v := rest f (j,k)) hlr (fun x hx => h0 x (hs hx)) (hi i1)
+    (hi i2) (hi i4) (by rw [e0, e1, div_inv_eq_mul, mul_comm])
     (by rw [rest, e0, e2, e1, div_inv_eq_mul, mul_comm]) e3
   rw [e0] at this
   exact ⟨this.1, SharpRisk.bias_nonneg hlr.le, this.2⟩
+
+theorem rest_ineq (h : QDens f) {j k : ℕ} (hk : k < 2^j) : 0 ≤ rest f (j,k) ∧ 0 ≤ wild f (j,k) ∧
+    (2^j * mass f (j,k))^2 * rest f (j,k) ≤ wild f (j,k) ∧ rest f (j,k)^2 ≤ (2^j)⁻¹ * wild f (j,k) :=
+  rest_ineq_of (fun x _ => h.nonneg x) h.int_one h.int_two h.int_four hk
 
 /-- **The price of a bin that is cut** is at most 2 (log n / n)^(2/3) times b(f²)^(2/3). -/
 theorem price_cut (h : QDens f) {n j k : ℕ} (hk : k < 2^j) {s : ℝ} (hs : Real.log n / n = s) (h0 : 0 < s)
@@ -150,7 +166,7 @@ theorem price_cut (h : QDens f) {n j k : ℕ} (hk : k < 2^j) {s : ℝ} (hs : Rea
   linarith [key h3, key h4]
 
 /-- The squared distance of a dyadic interval is the one of its halves and the squared coefficient. -/
-theorem rest_split (h : QDens f) {j k : ℕ} (hk : k < 2^j) :
+theorem rest_split (h : L2Dens f) {j k : ℕ} (hk : k < 2^j) :
     rest f (j,k) = coef f (j,k)^2 + (rest f (j+1, 2*k) + rest f (j+1, 2*k+1)) := by
   have e1 := mass_split h.int_one hk
   have e2 : ∫ x in cell (j,k), f x ^ 2 = (∫ x in cell (j+1, 2*k), f x ^ 2) + ∫ x in cell (j+1, 2*k+1), f x ^ 2 :=
