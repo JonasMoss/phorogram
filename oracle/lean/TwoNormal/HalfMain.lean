@@ -17,8 +17,8 @@ open scoped Topology
 noncomputable section
 @[expose] public section
 namespace TwoNormal
-open OracleCount (iidLaw)
-open TameBins.FlatPiece (uniformLaw ups line Nice ups_le cell_meets knots_le_ups rank_lt ae_nice)
+open OracleCount (iidLaw uniformLaw)
+open TameBins.FlatPiece (ups line Nice ups_le cell_meets knots_le_ups rank_lt ae_nice)
 open FreeCuts (below upto Knot)
 
 /-! ### Crossings and meetings -/

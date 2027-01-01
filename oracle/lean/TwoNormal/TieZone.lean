@@ -19,8 +19,8 @@ noncomputable section
 @[expose] public section
 namespace TwoNormal
 open CantorBins
-open OracleCount (iidLaw inside sub)
-open TameBins.FlatPiece (uniformLaw Restricts)
+open OracleCount (iidLaw inside sub uniformLaw)
+open TameBins.FlatPiece (Restricts)
 
 variable {n : ℕ} {p : ℝ}
 

@@ -16,8 +16,8 @@ open scoped Topology ENNReal NNReal
 noncomputable section
 @[expose] public section
 namespace TwoNormal
-open OracleCount (iidLaw)
-open TameBins.FlatPiece (uniformLaw ups line ups_le)
+open OracleCount (iidLaw uniformLaw)
+open TameBins.FlatPiece (ups line ups_le)
 
 theorem integrable_ups (r k : ℕ) (d : ℝ) :
     Integrable (fun Y => (ups (line 0 d) Y (Ioc 0 1) : ℝ) ^ r) (iidLaw uniformLaw k) :=

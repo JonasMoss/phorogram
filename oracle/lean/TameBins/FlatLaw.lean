@@ -17,7 +17,7 @@ open scoped Topology ENNReal NNReal
 noncomputable section
 @[expose] public section
 namespace TameBins.FlatPiece
-open OracleCount (inside sub iidLaw slice slice_meas sub_meas mem_inside)
+open OracleCount (inside sub iidLaw slice slice_meas sub_meas mem_inside uniformLaw)
 
 variable {f : ℝ → ℝ} {n K : ℕ} {a b : Fin K → ℝ}
 

@@ -18,8 +18,9 @@ open scoped Topology ENNReal NNReal
 noncomputable section
 @[expose] public section
 namespace TwoNormal
-open OracleCount (iidLaw inside sub mem_inside exactly abelWeight meet_counts)
-open TameBins.FlatPiece (Restricts uniformLaw meetNo measurable_meetNo smp num' below_part slot)
+open OracleCount (iidLaw inside sub mem_inside exactly abelWeight meet_counts
+  uniformLaw uniform_ae unitCell)
+open TameBins.FlatPiece (Restricts meetNo measurable_meetNo smp num' below_part)
 open FreeCuts (below)
 
 variable {k : ℕ} {d : ℝ}
@@ -117,7 +118,7 @@ def exactP (j l : ℕ) : ℝ := j.descFactorial l * abelWeight l (j - l) / (j : 
 theorem exactP_eq {j l : ℕ} (hj : 1 ≤ j) (hl : 1 ≤ l) :
     ∫ y, (if meetNo y = l then (1 : ℝ) else 0) ∂iidLaw uniformLaw j = exactP j l := by
   classical
-  have h := TameBins.FlatPiece.slot_law (n := j) hj
+  have h := OracleCount.cell_law (n := j) hj
     fun c => (OracleCount.meetTimes c j).card = l
   have h1 := (meet_counts hl j hj).2
   rw [exactly] at h1
@@ -146,7 +147,7 @@ theorem hit_term (hd : 0 < d) {j l : ℕ} (hl : 1 ≤ l) (hj : 1 ≤ j) (hjd : (
   have h0 : ∀ᵐ Y ∂iidLaw uniformLaw k, (if ((j : ℝ) ≤ d ∧ below Y (j / d) = j) ∧
       (hits d Y j).card = l then (1 : ℝ) else 0) =
         1 * G (num' 0 (j / d) Y) (smp 0 (j / d) Y) := by
-    filter_upwards [TameBins.FlatPiece.uniform_ae k] with Y hY
+    filter_upwards [uniform_ae k] with Y hY
     have hb (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : below (smp 0 (j / d) Y) t = below Y (j / d * t) := by
       have h := below_part hβ Y ht
       have h2 : below Y 0 = 0 := by
@@ -165,7 +166,7 @@ theorem hit_term (hd : 0 < d) {j l : ℕ} (hl : 1 ≤ l) (hj : 1 ≤ j) (hjd : (
     refine ite_congr (propext ?_) (fun _ => rfl) fun _ => rfl
     rw [← hn]
     refine and_congr_right fun h1 => ?_
-    have h2 : hits d Y j = OracleCount.meetTimes (slot (smp 0 (j / d) Y)) (num' 0 (j / d) Y) := by
+    have h2 : hits d Y j = OracleCount.meetTimes (unitCell (smp 0 (j / d) Y)) (num' 0 (j / d) Y) := by
       ext i
       rw [mem_hits, TameBins.FlatPiece.meet_mem (TameBins.FlatPiece.part_mem hβ Y)]
       have h1' : (TameBins.FlatPiece.part 0 (j / d) Y).1 = j := h1

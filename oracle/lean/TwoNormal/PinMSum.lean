@@ -18,7 +18,7 @@ noncomputable section
 namespace TwoNormal
 open CantorBins
 open OracleCount (iidLaw inside sub mem_inside)
-open TameBins.FlatPiece (uniformLaw ups line lam ups_le Restricts)
+open TameBins.FlatPiece (ups line lam ups_le Restricts)
 open FreeCuts (below)
 
 variable {n m k : ℕ} {p : ℝ}

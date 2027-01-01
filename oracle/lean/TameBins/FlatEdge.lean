@@ -18,7 +18,7 @@ noncomputable section
 @[expose] public section
 namespace TameBins.FlatPiece
 open FreeCuts (Knot below upto)
-open OracleCount (iidLaw)
+open OracleCount (iidLaw uniformLaw uniform_ae)
 
 variable {f : ℝ → ℝ} {D : Set ℝ} {lo hi c x α β : ℝ}
 

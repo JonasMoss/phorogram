@@ -19,7 +19,7 @@ noncomputable section
 @[expose] public section
 namespace TameBins.FlatPiece
 open FreeCuts (below upto Knot)
-open OracleCount (iidLaw)
+open OracleCount (iidLaw uniformLaw unitCell)
 
 variable {k : ℕ} {Y : Fin k → ℝ} {c d t : ℝ} {I : Set ℝ}
 
@@ -303,7 +303,7 @@ theorem cells_meet (hY : Function.Injective Y) {h : ℝ} (hh : 0 < h) (S : Finse
 
 /-! ### The diagonal -/
 
-theorem meet_mem (hY : ∀ i, Y i ∈ Ico (0:ℝ) 1) {j : ℕ} : j ∈ OracleCount.meetTimes (slot Y) k ↔
+theorem meet_mem (hY : ∀ i, Y i ∈ Ico (0:ℝ) 1) {j : ℕ} : j ∈ OracleCount.meetTimes (unitCell Y) k ↔
     (1 ≤ j ∧ j ≤ k) ∧ below Y ((j:ℝ)/k) = j := by
   classical
   rw [OracleCount.mem_meetTimes, below_slot hY]
@@ -326,13 +326,13 @@ theorem meet_le_ups (hY : Function.Injective Y) (hY1 : ∀ i, Y i ∈ Ico (0:ℝ
     meetNo Y ≤ ups (line 0 k) Y (Ioc 0 1) + (onGrid 0 k Y).ncard + 1 := by
   classical
   have hk0 : (k:ℝ) ≠ 0 := by positivity
-  let W : Finset Knot := (OracleCount.meetTimes (slot Y) k).image fun j : ℕ => ((j:ℝ)/k, j)
+  let W : Finset Knot := (OracleCount.meetTimes (unitCell Y) k).image fun j : ℕ => ((j:ℝ)/k, j)
   have h1 := knots_le_ups (c := 0) (d := k) (I := Ioc 0 1) (W := W) hY
     (fun i => ⟨lt_of_le_of_ne (hY1 i).1 (hY0 i).symm, (hY1 i).2.le⟩) fun z hz => by
       obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hz
       obtain ⟨-, h2⟩ := (meet_mem hY1).mp hj
       exact ⟨h2.le, h2.ge.trans (FreeCuts.below_le_upto _ _), by unfold line; field_simp; simp⟩
-  have h2 : W.image Prod.snd = OracleCount.meetTimes (slot Y) k := by
+  have h2 : W.image Prod.snd = OracleCount.meetTimes (unitCell Y) k := by
     rw [Finset.image_image]; exact Finset.image_id
   rw [h2] at h1; exact h1
 

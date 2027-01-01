@@ -17,8 +17,8 @@ open scoped Topology
 noncomputable section
 @[expose] public section
 namespace TwoNormal
-open OracleCount (abelWeight abel_sum)
-open TameBins.FlatPiece (birthdayTail birthdayTail_eq birthdayTail_eq_zero birthdayTail_nonneg)
+open OracleCount (abelWeight abel_sum birthdayTail birthdayTail_eq birthdayTail_eq_zero
+  birthdayTail_nonneg)
 
 variable {k l j : ℕ} {d δ : ℝ}
 

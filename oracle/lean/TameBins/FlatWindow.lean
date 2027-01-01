@@ -19,8 +19,8 @@ open scoped Topology ENNReal NNReal
 noncomputable section
 @[expose] public section
 namespace TameBins.FlatPiece
-open OracleCount (Batch Bins draw countIn inside sub iidLaw
-  mem_inside)
+open OracleCount (flat Batch Bins draw countIn inside sub iidLaw
+  mem_inside uniformLaw uniform_greatest unitCell)
 open OracleCount.CLT
 open OracleCount.AlmostSure
 
@@ -59,7 +59,7 @@ theorem winCounts_const (hn : 0 < n) (hab : a ≤ b) (c d : ℝ) (w : Batch) :
 /-! ### Meetings depend on counts only -/
 
 theorem below_slot {k : ℕ} {Y : Fin k → ℝ} (hY : ∀ i, Y i ∈ Ico (0:ℝ) 1) (j : ℕ) :
-    OracleCount.below (slot Y) j = countIn (Iio ((j:ℝ)/k)) ⟨k, Y⟩ := by
+    OracleCount.below (unitCell Y) j = countIn (Iio ((j:ℝ)/k)) ⟨k, Y⟩ := by
   classical
   rw [countIn_eq, OracleCount.below]
   congr 1

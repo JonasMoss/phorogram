@@ -73,7 +73,10 @@ Cleanup, no new claims. The line counts are of shared lines between the files na
 | `RegularSecond`, within the library | 1650 | Pairs of 75 to 103 lines: `LineFormula/Sample` and `SampleRate`, `FarXi` and `Upper/Main`, `Cheap` and `Upper/Local`, `Far` and `LineGap/Floor`. | not counted |
 | `GridCounts`, `GridH1`, `Penalised`, each within the library | 916, 772, 745 | Not inspected, apart from `FastFree` and `FastCentered`, 85 lines. | not counted |
 | `GridFine` and `GridMiddle`, `HaarRisk` and `Patterns`, `StringLine` and `TautString`, `Greedy` and `SharpRisk` (window moments) | 248, 217, 146, 143 | Not inspected. In the last pair only 42 lines are identical. | not counted |
-| `TameBins` and each of `LineCount`, `TwoNormal`, `CantorBins`, `StepCounts`, `Greedy`, `CountClt` | 885, 486, 237, 223, 192, 155 | Not inspected. | not counted |
+| `TameBins` (NearEvents, NearGlobal, NearCut, WindowImage, WindowLaw, FewCount, FewPiece, SureFlat) and `LineCount` (Events, Cut, Window, PieceCount, FlatPiece) | about 800 | The versions in `TameBins`, for every density and sums over bins, are the general ones. `LineCount` has the same loss plus $\int f^2$, for densities on $[0,1]$. Put the basic facts of `CountInterface` and `NearBasic` below `LineCount.Window` first. In `inside_law`, the case where the window starts at the left end of the domain must be added. | not counted |
+| `TameBins` (NormalOutside) and `CountClt` (WindowChar) | 71 | `part_sq`, `part_point` and `part_dom`, for some of the windows, contain `sum_sq`, `pointwise` and `domination`, for all of them. Move them to `WindowChar`. The gain is near the limit of 60 lines. | not counted |
+| The law of the observations in a window: `sub_law` in [NearLaw](TameBins/NearLaw.lean), `part_law` in [SparseProbSample](TameBins/SparseProbSample.lean), `restricts_of` in [HalfCond](TwoNormal/HalfCond.lean) | 25 to 37 for each pair | Three proofs of 58 to 69 lines. Only the statements were compared. `part_law` looks like the general one, with a factor in place of a probability. | not counted |
+| Other pairs of `TameBins` with `TwoNormal`, `CantorBins`, `StepCounts`, `Greedy`, `CountClt` | at most 47 for each pair | Leave them. A merge saves fewer than 60 lines. | |
 
 ## Group 1: short and useful for the survey
 
