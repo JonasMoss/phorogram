@@ -289,16 +289,14 @@ The first sample leaves so many cuts that some pair of them has much new noise b
 
 ### 5. Fewer partitions
 
-Here every bin costs the same. The rule minimises $-n\int\hat f^2+\lambda|D|$, or for likelihood
-the score in the Setting. The least squares price in the Setting is different, since it is proportional to the height.
-Both results are **Lean**. The [note](../notes/allowed-bins.md) has the proofs on paper, [refereed](../reviews/allowed-bins-referee.md) by an AI agent.
+Another way out is to allow fewer partitions. Here every bin costs the same: the rule minimizes $-n\int\hat f^2+\lambda|D|$, or for likelihood
+the score in the Setting. Paper proofs are in the [note](../notes/allowed-bins.md), [refereed](../reviews/allowed-bins-referee.md) by an AI agent.
 
-* **Similar neighbours** (Lean, [`price_rate`](../lean/AllowedBins/Main.lean)). Suppose every allowed partition has widths at least $a\log n/n$, and that the sum of
-  $|\log(|I_{i+1}|/|I_i|)|$ over neighbouring bins is at most a constant times its number of bins. Suppose also
-  that some allowed partition has $O(n^{1/3})$ bins, all of width $O(n^{-1/3})$. Then a large fixed $\lambda$, the same for each bin, gives
-  expected squared error $O(n^{-2/3})$ for every density $f\in H^1$. The same holds for likelihood, still with squared error as the loss, if $f$ is bounded away
-  from zero. The allowed partitions may depend on the sample. The loss and the number of bins of the chosen partition must be measurable. An example is [balanced trees](fitted-trees.md#2-balance-instead-of-a-floor).
-* **The least width is needed also for trees** (Lean). For halving, and other splits that leave a fixed share on both sides, least squares [fails at every fixed price](fitted-trees.md#2-balance-instead-of-a-floor) when $w=o(\log n/n)$ and $f$ is bounded away from zero. This holds for the price in the Setting too (Lean, [`sparse_mean`](../lean/AllowedBins/SparseMain.lean)).
+* **Similar neighbours** (Lean, [`price_rate`](../lean/AllowedBins/Main.lean)). *Fix $a,\beta,M>0$. Suppose every allowed partition has widths at least $a\log n/n$, and that the sum of
+  $|\log(|I_{i+1}|/|I_i|)|$ over neighbouring bins is at most $\beta$ times its number of bins. Suppose also
+  that some allowed partition has $O(n^{1/3})$ bins, all of width $O(n^{-1/3})$. Then there is a price $\lambda_1$, which depends only on $a$, $\beta$ and $M$, such that every fixed $\lambda\ge\lambda_1$ gives
+  expected squared error $O(n^{-2/3})$ and $O(n^{1/3})$ bins on average, for every density $f\in H^1[0,1]$ with $f\le M$.* For likelihood the same holds, still with squared error as the loss, if also $f\ge m>0$, and $\lambda_1$ then depends on $m$ too. The allowed partitions may depend on the sample. The loss and the number of bins of the chosen partition must be measurable. An example is [balanced trees](fitted-trees.md#2-balance-instead-of-a-floor).
+* **Trees need the least width too** (Lean, [`sparse_mean`](../lean/AllowedBins/SparseMain.lean)). For halving, and other splits that leave a fixed share on both sides, least squares [fails at every fixed price](fitted-trees.md#2-balance-instead-of-a-floor) when $w=o(\log n/n)$ and $f$ is bounded away from zero. This holds for the price in the Setting too.
 
 ### 6. Usual penalties
 
