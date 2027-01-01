@@ -1,5 +1,7 @@
 # Review of sections 4, 5, 7 and 8 of the survey
 
+*The numbers are those at the time of the review. Theorem 5.3 (`number_price`) is no longer numbered, and 5.4 and 5.5 are now 5.3 and 5.4.*
+
 *Written by an AI agent that did not write these sections. No human has read this.*
 
 Read: sections 4, 5, 7 and 8 of the [survey](../survey.md). Every theorem was compared with its Lean statement and the definitions that decide its meaning. No Lean file was built and no Lean proof was read. The ideas were compared with the proofs in the entries. "Fixed" means changed in the survey together with this review.
