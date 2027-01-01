@@ -923,4 +923,5 @@ regular	keep	oracle/sim/regular/aic/ramp.csv	4	0
 regular	keep	oracle/sim/regular/aic/kernel.py	317	0
 best-partition	entry	oracle/entries/best-partition.md	3663	0
 oracle-loss	keep	oracle/reviews/natural-length-referee.md	1488	0
+oracle-loss	keep	oracle/reviews/rewritten-entries.md	1215	0
 oracle-loss	keep	oracle/reviews/survey-statements.md	2086	0

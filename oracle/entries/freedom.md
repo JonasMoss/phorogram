@@ -8,7 +8,7 @@ A partition chosen after seeing the sample beats every partition fixed before it
 
 **The picture is the same each time: one curve for each resource, and the density only sets the units.** Measure along the axis in [natural lengths](oracle-loss.md#natural-lengths), the distance over which the change in the density stands out from the noise. There are $\Theta n^{1/3}$ of them, where $\Theta$ depends on the density $f$. Per natural length the least loss is
 
-* $C_{\rm fix}\approx0.826$ with no freedom, for the best bins fixed before the data,
+* $C_{\rm fix}\approx0.825$ with no freedom, for the best bins fixed before the data,
 * $C\approx0.220$ with full freedom.
 
 A limit on the freedom gives a loss that falls from one end to the other. What counts is the freedom $r$ per natural length.

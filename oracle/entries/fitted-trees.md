@@ -6,7 +6,7 @@ see [below](#earlier-work). Nothing here is claimed to be new.*
 ## The answer
 
 CART builds a histogram by splitting. Start with one bin, make the cut that improves the fit most, and go on in the two parts. Then *prune*:
-undo cuts that were not worth it. Equal bins of a good width have expected squared error of order $n^{-2/3}$. When does CART reach that rate?
+undo cuts that were not worth it, for example those that improve the fit by less than a fixed *price* per bin. Equal bins of a good width have expected squared error of order $n^{-2/3}$. When does CART reach that rate?
 
 **It is enough that growing ends with bins of about the right width.** If all bins of the finished tree have width of order $n^{-1/3}$, the tree has the rate. It does not matter which cuts were made, or which fixed price per bin is used to prune it.
 This is [Theorem 1](#one-rate-for-every-rule).
@@ -21,9 +21,9 @@ The blue cut is that of a rule that [knows the density](#4-cart-and-greedy-split
 
 **The way out is to restrict the cuts.** Then the bins may be much smaller during growth, if pruning is strict enough:
 
-| Which cuts CART may choose from | Needed for the rate $n^{-2/3}$ | Pruning | Status |
+| Which cuts CART may choose from | Enough for the rate $n^{-2/3}$ | Pruning | Status |
 |:--|:--|:--|:--|
-| All | Least width $\asymp n^{-1/3}$ or least count $\asymp n^{2/3}$ | Any fixed price per bin, or none | Lean, [Theorem 2](#1-all-cuts) |
+| All | Least width $\asymp n^{-1/3}$ or least count $\asymp n^{2/3}$, and nothing less | Any fixed price per bin, or none | Lean, [Theorem 2](#1-all-cuts) |
 | Those that leave a share $\eta$ of the count on each side | Nothing more | Stop at $n^{2/3}$ observations | Lean, [corollary](#2-balance-instead-of-a-floor) |
 | Those that leave a share $\eta$ of the width on each side | Least width at least $a\log n/n$ | A high fixed price | Lean, [Theorem 4](#a-high-price) |
 | Finitely many fractions of the width | The same. Nothing with likelihood | A high fixed price | Lean, [Theorem 4](#a-high-price) |
@@ -124,7 +124,7 @@ $m^2/u$ per unit of length. The best compromise is $u\asymp m^{2/3}$, with cost 
 
 Here the exact order is known, except for a range of very small widths.
 
-**Theorem 3** (Lean, declarations in the table; short: [`real_cuts`](../lean/Survey/Trees.lean), [proof on paper](../note/cart-limits.tex)). *Let $f$ be a positive $C^1$ density on $[0,1]$ with $f'\ne0$ everywhere on $[0,1]$. Let cuts be at every real number, with least width $w>0$ and no least count, and let $\varepsilon>0$ be fixed. The expected loss of the best pruning has the following order.*
+**Theorem 3** (Lean, declarations in the table; short: [`real_cuts`](../lean/Survey/Trees.lean), [proof on paper](../note/cart-limits.tex) for $f\in C^2$). *Let $f$ be a positive $C^1$ density on $[0,1]$ with $f'\ne0$ everywhere on $[0,1]$. Let cuts be at every real number, with least width $w>0$ and no least count, and let $\varepsilon>0$ be fixed. The expected loss of the best pruning has the following order.*
 
 | Least width | Score | Order of the expected loss | Lean |
 |:--|:--|:--|:--|
@@ -176,7 +176,7 @@ Now let each part keep a share of its parent's *width*. There are two ways to fi
 
 *Ideas.* Row 1 is Theorem 1, since a global fit is a pruning of a full tree and has at least its score minus price. Row 2 is a case of the theorem on [similar neighbours](width-and-price.md#5-fewer-partitions).
 Row 3: in very narrow bins the cuts gain only noise, and a high price outweighs the number of trees ([more](../notes/grow-and-prune.md#8-samples-in-lean)). Row 4: some very narrow bins hold many more observations than they should, and least squares rewards them by more than any fixed price.
-On paper there are AI-refereed proofs for [several fractions](../note/adaptive-trees.tex) ([report](../reviews/cart-width-referee.md)) and [one fraction](../note/priced-trees.tex) ([report](../reviews/allowed-bins-referee.md)).
+On paper, for smoother densities ($f\in C^2$) and under stronger conditions, there are AI-refereed proofs for [several fractions](../note/adaptive-trees.tex) ([report](../reviews/cart-width-referee.md)) and [one fraction](../note/priced-trees.tex) ([report](../reviews/allowed-bins-referee.md)).
 
 ## 3. How high must the price be?
 
@@ -270,7 +270,7 @@ Divide the line into blocks of twice the best equal width. Two equal bins cost 3
 
 | Growth | Cost per block, best pruning | Status |
 |:--|:--|:--|
-| One CART cut in each block, merging of blocks allowed | More than $3.001$ | Lean, [`local_blocks`](../lean/MiddleCut/Local.lean); for samples [`middle_half_sample`](../lean/MiddleCut/Sample.lean) |
+| One CART cut in each block, merging of blocks allowed | At least $3.001$ | Lean, [`local_blocks`](../lean/MiddleCut/Local.lean); for samples [`middle_half_sample`](../lean/MiddleCut/Sample.lean) |
 | Any depth in each block, no merging | At least $3.020$ | Lean, conditional on three numerical bounds, [`any_depth`](../lean/DeepCut/Local.lean). The bounds are Computer-assisted, [note](../notes/cart-two.md) |
 | Any depth in each block, merging of blocks allowed | At least $3.015$ | The same, [`any_depth_joined`](../lean/DeepCut/Local.lean) |
 | From one long interval | More than $1.059$ | Computer-assisted, [draft](../notes/cart-propagation.md#8-one-long-root), not refereed |
