@@ -37,7 +37,8 @@ theorem lossRatio_eq (P : Measure Ω) (b : ℝ) (q : Estimator n Ω) : lossRatio
 
 /-- **The factor five.** Let b_n ≠ 0 and √n b_n → 0, and take the two densities 1 ± b_n (x - 1/2). For an estimator take
 the larger of the two ratios of its mean loss to that of the best histogram for the sample. The least value of this over
-all estimators, histograms or not, tends to 5. -/
+all estimators, histograms or not, tends to 5. This holds for every random experiment that the estimators may use, also
+for none. That the limit is 5 implies that the means of the best histogram are finite and positive for large n. -/
 theorem factor_five {b : ℕ → ℝ} (h0 : ∀ n, b n ≠ 0) (hb : Tendsto (fun n : ℕ => √(n:ℝ) * b n) atTop (𝓝 0))
     (P : Measure Ω) [IsProbabilityMeasure P] :
     Tendsto (fun n => ⨅ q : {q : Estimator n Ω // Measurable fun p : Sample n × Ω × ℝ => q p.1 p.2.1 p.2.2},

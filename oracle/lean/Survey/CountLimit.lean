@@ -9,10 +9,11 @@ import TwoNormal.NoLimit
 
 Theorem 7.2 of oracle/survey.md and the remark after it. The densities live on ℝ, on [0,∞) or on [0,1], and some have
 poles. So a fit consists of finitely many disjoint bins that contain all observations, and the loss leaves out ∫ f²,
-which can be infinite.
+which can be infinite. On [0,1] this is the same as with partitions: where a fit has no bin, one can add an empty one.
 
 * `normal_limit`: the number of occupied bins has a normal limit, with one variance for all named densities.
-* `no_variance_limit`: there are smooth densities for which the variance divided by n has no limit. -/
+* `no_variance_limit`: there are smooth densities for which the variance divided by n has two limit points, and so no
+  limit. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology NNReal ContDiff
@@ -176,15 +177,29 @@ theorem normal_limit : ∃ v : ℝ≥0, 0 < v ∧
 def varOverN (D : Set ℝ) (f : ℝ → ℝ) (m : ∀ n, Sample n → ℕ) (n : ℕ) : ℝ :=
   (∫ X, ((m n X : ℝ) - ∫ Y, (m n Y : ℝ) ∂samplesOn D f n)^2 ∂samplesOn D f n) / n
 
+/-- The sequence u has two finite limit points: two subsequences have different limits. -/
+def TwoLimits (u : ℕ → ℝ) : Prop := ∃ a b : ℝ, a ≠ b ∧ ∃ N M : ℕ → ℕ, StrictMono N ∧ StrictMono M ∧
+  Tendsto (fun j => u (N j)) atTop (𝓝 a) ∧ Tendsto (fun j => u (M j)) atTop (𝓝 b)
+
+/-- So it has no limit. -/
+theorem TwoLimits.no_limit {u : ℕ → ℝ} (h : TwoLimits u) (L : ℝ) : ¬ Tendsto u atTop (𝓝 L) := fun hL => by
+  obtain ⟨a, b, hab, N, M, hN, hM, h1, h2⟩ := h
+  exact hab ((tendsto_nhds_unique h1 (hL.comp hN.tendsto_atTop)).trans
+    (tendsto_nhds_unique h2 (hL.comp hM.tendsto_atTop)).symm)
+
 /-- **No limit in general.** For every η > 0 there is a density on [0,1] with derivatives of all orders, within η of 1
-and constant on no interval, for which the variance of the least number divided by n has no limit. The same density
-serves for the greatest number. -/
+and constant on no interval, for which the variance of the least number divided by n has two different limit points. So
+it has no limit. The same density serves for the greatest number. -/
 theorem no_variance_limit {η : ℝ} (h0 : 0 < η) : ∃ f, Density f ∧ ContDiffOn ℝ ∞ f (Icc 0 1) ∧
     (∀ x ∈ Icc (0:ℝ) 1, |f x - 1| ≤ η) ∧ (∀ a b c : ℝ, 0 ≤ a → a < b → b ≤ 1 → ¬ ∀ x ∈ Ioo a b, f x = c) ∧
-    (∀ L, ¬ Tendsto (varOverN (Icc 0 1) f fun _ => fewest (Icc 0 1) f) atTop (𝓝 L)) ∧
-    ∀ L, ¬ Tendsto (varOverN (Icc 0 1) f fun _ => most (Icc 0 1) f) atTop (𝓝 L) := by
-  obtain ⟨f, hf, hc, hn, hl, hg⟩ := TwoNormal.noVarianceLimit (η := min η (1/4)) (by positivity)
+    TwoLimits (varOverN (Icc 0 1) f fun _ => fewest (Icc 0 1) f) ∧
+    TwoLimits (varOverN (Icc 0 1) f fun _ => most (Icc 0 1) f) := by
+  obtain ⟨s, hs, H⟩ := TwoNormal.twoVariances
+  obtain ⟨f, hf, hc, hq, hn, N, M, hN, hM, h1, h2, -⟩ := H (min η (1/4)) (by positivity)
     ((min_le_right _ _).trans_lt (by norm_num))
+  have hne : ((CantorBins.mixedVar (TameBins.slopeMass f) : ℝ≥0) : ℝ) ≠
+      TwoNormal.mixedWith s (TameBins.slopeMass f) := by
+    exact_mod_cast (TwoNormal.mixed_ne hs (by linarith [min_le_right η (1/4)])).ne
   have hp : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x := fun x hx => by
     have := (abs_le.mp ((hf.close x hx).trans (min_le_right _ _))).1
     linarith
@@ -203,8 +218,10 @@ theorem no_variance_limit {η : ℝ} (h0 : 0 < η) : ∃ f, Density f ∧ ContDi
     exact integral_congr_ae ((h n).mono fun X h => by simp only [h])
   have h3 (n : ℕ) := numbers_ae hf.density hf.domain ⟨0, by simp⟩ unit_right n
   refine ⟨f, density_smooth ⟨hc.of_le (by exact_mod_cast le_top), hp, hm⟩, hc,
-    fun x hx => (hf.close x hx).trans (min_le_left _ _), hn, fun L => ?_, fun L => ?_⟩
-  · rw [e fun n => (h3 n).mono fun _ h => h.1]; exact hl L
-  · rw [e fun n => (h3 n).mono fun _ h => h.2]; exact hg L
+    fun x hx => (hf.close x hx).trans (min_le_left _ _), hn, ?_, ?_⟩
+  · rw [e fun n => (h3 n).mono fun _ h => h.1]
+    exact ⟨_, _, hne, N, M, hN, hM, TwoNormal.varRatio_tendsto h1.1, TwoNormal.varRatio_tendsto h2.1⟩
+  · rw [e fun n => (h3 n).mono fun _ h => h.2]
+    exact ⟨_, _, hne, N, M, hN, hM, TwoNormal.varRatio_tendsto h1.2, TwoNormal.varRatio_tendsto h2.2⟩
 
 end Survey

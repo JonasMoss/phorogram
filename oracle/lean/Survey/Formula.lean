@@ -55,14 +55,20 @@ def weightedOracle {n : ℕ} (v f : ℝ → ℝ) (X : Sample n) : ℝ :=
 C n^(-2/3) ∫ v (f|f'|)^(2/3) to first order, in mean and along almost every sequence of observations. The constant
 C is that of `oracle_loss`. -/
 theorem weighted_loss (hf : Density f) (hv : ContinuousOn v (Icc 0 1)) (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0 < v x) :
-    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, weightedOracle v f X ∂samples f n) atTop
-      (𝓝 (C * ∫ x in (0:ℝ)..1, v x * (f x * |deriv f x|)^(2/3:ℝ))) ∧
+    HasRisk f (fun _ => weightedOracle v f) (C * ∫ x in (0:ℝ)..1, v x * (f x * |deriv f x|)^(2/3:ℝ)) ∧
     HasLoss f (fun _ => weightedOracle v f) (C * ∫ x in (0:ℝ)..1, v x * (f x * |deriv f x|)^(2/3:ℝ)) := by
   have e {n : ℕ} (X : Sample n) : weightedOracle v f X = OracleCount.LossWeight.oracleW v f X := by
     simp only [weightedOracle, hist_eq]
     exact iInf_class (fun _ => isPartition_iff) fun B => OracleCount.LossWeight.lossW v f X B
   have h := OracleCount.LossWeight.oracle_weighted hf.h1 hv hpos
-  simp only [HasLoss, samples_eq, sequences_eq, e]
-  exact h
+  obtain ⟨a, b, hw⟩ := OracleCount.LossWeight.clipW_weight hv hpos
+  simp only [HasRisk, HasLoss, samples_eq, sequences_eq, e]
+  refine ⟨⟨?_, h.1⟩, h.2⟩
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hn' : (n:ℝ) ≠ 0 := by positivity
+  have h1 := (OracleCount.LossWeight.integrable_pricedW hw hf.h1 le_rfl hn).const_mul (n:ℝ)⁻¹
+  simp only [OracleCount.LossWeight.pricedW_zero, OracleCount.LossWeight.oracleW_clip,
+    inv_mul_cancel_left₀ hn'] at h1
+  exact h1.congr (ae_of_all _ fun X => (e X).symm)
 
 end Survey

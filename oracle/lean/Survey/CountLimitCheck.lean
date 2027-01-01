@@ -14,7 +14,7 @@ example : ∃ v : ℝ≥0, 0 < v ∧ BothNormal univ (gaussianPDFReal 0 1) v ∧
 example : ∃ f, Density f ∧ ContDiffOn ℝ ∞ f (Icc 0 1) ∧ (∀ x ∈ Icc (0:ℝ) 1, |f x - 1| ≤ 1/10) ∧
     ∀ L, ¬ Tendsto (varOverN (Icc 0 1) f fun _ => fewest (Icc 0 1) f) atTop (𝓝 L) := by
   obtain ⟨f, h1, h2, h3, -, h4, -⟩ := no_variance_limit (η := 1/10) (by norm_num)
-  exact ⟨f, h1, h2, h3, h4⟩
+  exact ⟨f, h1, h2, h3, h4.no_limit⟩
 
 #print axioms normal_limit
 #print axioms no_variance_limit
