@@ -13,7 +13,7 @@ Cut $[0,1]$ into $m$ equal bins. Someone who knows the density *and* the sample 
 * **Smoothing first gets everything.** Fit a coarse linear spline to the same data and take the histogram closest to it. With probability tending to one this is the *same* $m$ that hindsight picks.
 * **The usual rules do worse than a fixed number.** AIC has $\rho=-\frac12$ for likelihood loss. Cross-validation has a $\rho$ between $-1$ and $0$.
 
-Second order is not small. At $n=10^5$ hindsight still saves 16 percent in our example, and AIC loses 19 percent ([Simulation](#aic-at-real-sample-sizes)).
+Second order is not small. For $f=\frac12+x$, likelihood loss and $n=10^5$, hindsight still saves 16 percent of the expected loss of the best fixed number, and the expected loss of AIC is 19 percent above it ([Simulation](#aic-at-real-sample-sizes)).
 
 ## Setting
 
@@ -36,42 +36,44 @@ Under (S) hindsight gains about $\gamma_n$, by Theorem 1. That is the share $\fr
 ## One number describes a rule
 
 **The loss is its mean plus noise.** The noise adds up $m$ nearly independent terms of order $\frac1n$, so its size is $\sqrt m/n$. Under (S) about $N=m_0^{3/4}$ values of $m$, up to logarithms, have a mean loss within $\gamma_n$ of the best ([why](../simplify/few-theorems.md#the-hindsight-gain-of-equal-bins)).
-Two grids with different $m$ soon fall out of step. Apart from a part that all share, their noises are nearly independent. Hindsight picks the lowest of $N$ noises. That is $\sqrt{2\log N}$ standard deviations below the mean, and gives $\gamma_n$.
+Two grids with different $m$ soon fall out of step. So their noises have a part in common, two thirds of the variance, and the rest is nearly independent. The common part does not affect the choice. The rest has standard deviation about $(\frac{2m_0}3\int f^2)^{1/2}/n$, and the lowest of $N$ such noises is about $\sqrt{2\log N}$ standard deviations below zero. The product is $\gamma_n$.
 
-**A rule sees another noise.** Suppose that its score is a multiple of the mean loss, plus a term common to all $m$, plus noise. Then it chooses among the same $N$ grids, but takes the one where the noise of the *score* is lowest. Let $\rho$ be the correlation of the two noises, after removing what all grids share. Then
+**A rule sees another noise.** Suppose that its score is a multiple of the mean loss, plus a term common to all $m$, plus noise. It chooses among nearly the same $N$ grids, but takes one where the noise of the *score* is about lowest. Let $\rho$ be the correlation of the two noises, after removing what all grids share. Where the noise of the score is lowest, the noise of the loss is expected to be $\rho$ times its own lowest value. So
 $$
 \text{loss of the rule}\;=\;R^*-\rho\,\Gamma+o(\Gamma).
 $$
-We call $\rho$ the **share** of the rule. For squared error this is one theorem.
+We call $\rho$ the **share** of the rule.
 
-**The noise of a score.** Let $p_j$ be the probability of bin $j$, $\xi_j=N_j-np_j$ the noise of its count, and $f_m$ the mean of $f$ in each bin. Fix weights $a_0,\dots,a_K$ and a number $v$, and put $a_{K+1}=0$ and $s=a_0+2\sum_{l=1}^Ka_l$. A *local form* is
+**Why usual scores lean the wrong way.** AIC and cross-validation measure the fit on the same counts that make up the histogram. Noise that lowers the loss of a grid tends to raise its score, so $\rho<0$. A spline does not know the grid. Its errors are nearly the same for all grids, so they do not matter.
+
+### The general theorem
+
+For squared error this is one theorem. Let $p_j$ be the probability of bin $j$, $\xi_j=N_j-np_j$ the noise of its count $N_j$, and $f_m$ the mean of $f$ in each bin. Fix numbers $a_0,\dots,a_K$ and $v$, and put $a_{K+1}=0$ and $s=a_0+2\sum_{l=1}^Ka_l$. The noise of a score is a *local form*
 $$
-Z(m)=\frac m{n^2}\Bigl[s\sum_j\xi_j^2-\sum_{l=1}^Ka_l\sum_j(\xi_{j+l}-\xi_j)^2\Bigr]+\frac vn\sum_i(f_m-f)(X_i),\quad\text{minus its mean}.
+Z(m)=\frac m{n^2}\Bigl[s\sum_{j=1}^m\xi_j^2-\sum_{l=1}^Ka_l\sum_{j=1}^{m-l}(\xi_{j+l}-\xi_j)^2\Bigr]+\frac vn\sum_{i=1}^n(f_m-f)(X_i),\quad\text{minus its mean}.
 $$
-The noise of the loss itself is the case $K=0$, $a_0=1$, $v=0$. With $u$ as in Theorem 4, put
+The noise of the loss itself is exactly the case $K=0$, $a_0=1$, $v=0$. With $u=\int ff'^2/(\int f'^2\int f^2)$, put
 $$
 \rho=\frac{a_0-a_1}\sigma,\qquad \sigma^2=\sum_{l=0}^K(a_l-a_{l+1})^2+\tfrac34uv^2 .
 $$
 
-**The general theorem** (Lean, [`share_law`](../lean/RegularSecond/Share/Main.lean)). *Assume (A), (S) and $\sigma>0$. Let $M(m)=\frac mn+\frac1{12m^2}\int f'^2$, the leading part of the mean loss. With probability tending to one, let the score be*
+**Theorem** (Lean, [`share_law`](../lean/RegularSecond/Share/Main.lean)). *Assume (A), (S) and $\sigma>0$. Let $M(m)=\frac mn+\frac1{12m^2}\int f'^2$, the leading part of the mean loss. With probability tending to one, let the score be*
 $$
 c+\alpha_nM(m)+Z(m)+R(m)\qquad\text{for all } n^{1/3}/\log n\le m\le n^{1/3}\log n .
 $$
-*Here $c$ may depend on the sample but not on $m$, and $\alpha_n$ is not random, stays above a positive constant and is $n^{o(1)}$. For every $\theta>0$, with probability tending to one,*
+*Here $c$ may depend on the sample but not on $m$, and $\alpha_n$ is not random, stays above a positive constant and is $n^{o(1)}$. The rest $R$ is small: for every $\theta>0$, with probability tending to one,*
 
 * (R1) *$|R|\le\theta\alpha_nM$ for all these $m$,*
 * (R2) *$|R|\le\theta\,[\alpha_n(M-\min M)+\gamma_n]$ if $|m-m_0|\le\frac12m_0$.*
 
 *Then every $\hat m$ with the least score in this range has $(R^*-L_{\hat m})/\Gamma\to\rho$ in probability.*
 
-Lean divides by $\gamma_n$. The step to $\Gamma$ is [`HasShare.over_gain`](../lean/RegularSecond/Share/Rows.lean). If $\alpha_n$ is bounded, the exact mean loss may replace $M$ (Lean, [`share_law_mean`](../lean/RegularSecond/Share/Rows.lean)).
-In Lean $\rho$ is the formula above. That it is the limit of the correlation of the two noises, after removing their averages over the $m$ near $m_0$, is separate (Paper, AI-refereed, [Theorem 1 of the note](../notes/regular-ranking.md#1-results)). The note also allows weights that depend on the place of the bin.
+Lean divides by $\gamma_n$. The step to $\Gamma$ is [`HasShare.over_gain`](../lean/RegularSecond/Share/Rows.lean). For $f=\frac12+x$ the theorem applies to hindsight, biased cross-validation and cross-validation (Lean, [`ramp_shares`](../lean/RegularSecond/Share/Example.lean)).
+In Lean $\rho$ is the formula above. That it is the limit of the correlation is separate (Paper, AI-refereed, [Theorem 1 of the note](../notes/regular-ranking.md#1-results), which also allows other local forms).
 
-*Idea.* Among the good grids the least value of $Z$ is about $-\sigma\gamma_n$. For small $t$ the forms $Z\pm tD$, with $D$ the noise of the loss, have their least values near $-(\sigma\pm t\rho)\gamma_n$. So where $Z$ is least, $D$ must be near $-\rho\gamma_n$.
+*Idea.* Among the good grids the least value of $Z$ is about $-\sigma\gamma_n$. For small $t>0$ the forms $Z\pm tD$, with $D$ the noise of the loss, have their least values near $-(\sigma\pm t\rho)\gamma_n$. So where $Z$ is least, $D$ must be near $-\rho\gamma_n$.
 
 For AIC the same argument gives $\rho=-\frac12$ (Paper, AI-refereed, [section 13.3 there](../notes/regular-ranking.md#133-what-survives-comparison-between-grids)). The general theorem does not cover it, because the loss is another one.
-
-**Why usual scores lean the wrong way.** AIC and cross-validation measure the fit on the same counts that make up the histogram. Noise that lowers the loss of a grid tends to raise its score. A spline does not know the grid. Its errors are nearly the same for all grids, so they do not matter.
 
 ## What hindsight gains
 
@@ -81,7 +83,7 @@ Without (S) the mean loss can have bumps as a function of $m$. Then the number o
 
 **Theorem 2 (every density in $H^1$).** *Assume (A). Let $N_n(t)$ be the number of $m\ge1$ with $\mathbb E L_m\le R^*+t\gamma_n$.*
 
-* *Hindsight gains what the lowest of these noises gives, minus the price $t$ of admitting so many grids* (Lean, [`formula_unit`](../lean/RegularSecond/Formula/Main.lean)):
+* *Hindsight gains what the lowest of $N_n(t)$ noises gives, minus the price $t$ of admitting so many grids* (Lean, [`formula_unit`](../lean/RegularSecond/Formula/Main.lean)):
 $$
 \frac{\Gamma}{\gamma_n}-\sup_{t\ge0}\Bigl[\sqrt{\frac43\,\frac{\log N_n(t)}{\log m_0}}-t\Bigr]\to0 .
 $$
@@ -99,7 +101,7 @@ Between the two cases, let $0<b\le\frac12$, and let the integral in (S) be at mo
 
 *Idea.* The best loss stands out. The chance that the second best is within $\varepsilon\sqrt{m_0}/(n\sqrt{\log n})$ of it is at most $C\varepsilon$ for large $n$, already under (A) (Lean, [`second_rare`](../lean/RegularSecond/Gap/Final.lean)). This distance is of order $\varepsilon\gamma_n/\log n$. The error of the spline score is smaller, except on a few grids, too few to contain the winner.
 
-**Theorem 4 (shares).** *Assume (A) and (S). The rules in the table have the share $\rho$. Let $\hat m$ be the choice. "Mean" says that $(R^*-\mathbb E L_{\hat m})/\Gamma\to\rho$, and "probability" says that $(R^*-L_{\hat m})/\Gamma\to\rho$ in probability. Put $u=\int ff'^2/(\int f'^2\int f^2)$.*
+**Theorem 4 (shares).** *Assume (A) and (S). The rules in the table have the share $\rho$. Let $\hat m$ be the choice. "Mean" says that $(R^*-\mathbb E L_{\hat m})/\Gamma\to\rho$, and "probability" says that $(R^*-L_{\hat m})/\Gamma\to\rho$ in probability. As before, $u=\int ff'^2/(\int f'^2\int f^2)$.*
 
 | Rule | Share $\rho$ | Sense | Status |
 |:--|--:|:--|:--|
@@ -114,7 +116,7 @@ Between the two cases, let $0<b\le\frac12$, and let the integral in (S) be at mo
 | Leave-one-out cross-validation | $-(1+3u)^{-1/2}$ | mean | Lean, [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean); short: [`cross_cost`](../lean/Survey/EqualBins.lean) |
 | AIC, for likelihood loss and if $f\ge\varepsilon>0$ | $-\frac12$ | mean | Lean, [`classical_cost`](../lean/RegularSecond/AIC/LogCosts.lean); short: [`aic_cost`](../lean/Survey/EqualBins.lean) |
 
-The last two rows choose from all $m\ge1$, the others from the range of $m$ above. A coarse list has a member within $O(n^{-1/12}m)$ of every $m$ in this range, but only $n^{o(1)}$ members within $n^{-1/12}(\log n)^{1/4}m$. One is $\lceil(1+n^{-1/12})^j\rceil$, $0\le j<n$ (Lean, [`geometric_coarse`](../lean/RegularSecond/Share/List.lean)). The [table of selectors](../notes/regular-results.md) has more rules, on all domains, and says where the proofs are.
+The last two rows choose from all $m\ge1$, the estimate of $m_0$ from its list, and the others from the range of $m$ above. The row with a weighted mean takes the smallest $m$ if there are ties. A coarse list has a member within $O(n^{-1/12}m)$ of every $m$ in this range, but only $n^{o(1)}$ members within $n^{-1/12}(\log n)^{1/4}m$. One is $\lceil(1+n^{-1/12})^j\rceil$, $0\le j<n$ (Lean, [`geometric_coarse`](../lean/RegularSecond/Share/List.lean)). The [table of selectors](../notes/regular-results.md) has more rules, on all domains, and says where the proofs are.
 
 * **What follows from the general theorem.** Hindsight, both rules with differences of counts, and cross-validation in probability are cases of it, with a short check each. The spline rule follows from Theorem 3 and the case of hindsight.
   The estimate of $m_0$ is not a case. It chooses among few grids, and there the loss is close to its mean. The rows in the mean need bounds on rare samples, and for AIC the loss is another one. These have their own proofs.
@@ -166,7 +168,7 @@ The [table of selectors](../notes/regular-results.md) has more results and sharp
 * **Under (S) the integer grids are enough.** The best expected loss over them and over all grids differ by $o(\gamma_n)$ (Lean, [`integer_menu_cost`](../lean/RegularSecond/LineFormula/Menus.lean)). Without (S) this can fail (Lean, [`separation`](../lean/RegularSecond/Split/Main.lean)).
 * **The moment is about data far away,** which a tiny change of width moves across many edges. On the line it is enough for a gain of $O(\gamma_n)$, also without (S) (Lean, [`threshold_upper`](../lean/RegularSecond/Upper/Threshold.lean)). No smaller positive power is (Lean, [`threshold_sharp`](../lean/RegularSecond/Sharp/Moment.lean)).
 * **Rules from the sample.** Under (S) a spline rule with knots $cn^{-1/4}$ apart finds the best integer grid (Lean, [`exact_choice_line`](../lean/RegularSecond/LineSpline/Main.lean)). Its score leaves out the pairs $i=j$. With them Lean needs $\int|f'|<\infty$ or $\mathbb E(\log^+|X|)^{1/2}<\infty$.
-  If the list has $q$ origins for each $m$, fixed beforehand and zero among them, a rule on the line matches hindsight to first order in $\gamma_n$ (Lean, [`finite_origins`](../lean/RegularSecond/Origins/Main.lean)).
+  Under (S), if the list has $q$ origins for each $m$, fixed beforehand and zero among them, a rule on the line matches hindsight to first order in $\gamma_n$ (Lean, [`finite_origins`](../lean/RegularSecond/Origins/Main.lean)).
 
 ## Open
 
