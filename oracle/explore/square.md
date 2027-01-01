@@ -31,6 +31,30 @@ So the product of height and bias, which is all that the proof of Theorem 1 uses
 * **Poles.** For $f\propto x^{-\beta}$, $V_p(f^2)<\infty$ for some $p>\frac23$ means $\beta<\frac14$. This is also exactly $J<\infty$. But $V_p(f)<\infty$ for some $p>\frac23$ only means $\beta<\frac12$. So for $\frac14\le\beta<\frac12$ the old condition without $M$ allows $J=\infty$.
 * **Zeros** need no extra condition.
 
+### The class $\mathcal F$
+
+With $\omega_I(g)=b_I(g)/|I|^{1/2}$ and $V_p(g)=\sup\sum_I(\omega_I(g)/|I|)^p|I|$ over families of disjoint intervals, let
+$$\mathcal F=\{f\text{ a density on }[0,1]:\ V_p(f^2)<\infty\text{ for some }p>\tfrac23\}.$$
+This is the class to use. By [what the spaces are like](which-densities.md#what-the-spaces-are-like), applied to $f^2$:
+
+| $p$ | $V_p(f^2)<\infty$ means | In terms of $f$ |
+|:--|:--|:--|
+| $2$ | $f^2\in H^1$ | $\int(ff')^2<\infty$. All $f\in H^1$, and also zeros like $\sqrt x$ |
+| $1<p<\infty$ | $f^2\in W^{1,p}$ | $\int\lvert ff'\rvert^p<\infty$ |
+| $1$ | $f^2$ has bounded variation | All $f$ of bounded variation, and more |
+| $\frac23<p<1$ | infinite variation, but not too much | Poles are allowed |
+
+The conditions get weaker as $p$ falls. For $p\ge1$ they force $f$ to be bounded. For $f$ between two positive bounds they are the same for $f$ and for $f^2$. For $p=1$ and $f$ with zeros they are not: bumps of height $\frac1i$, $i=1,2,\dots$, side by side with zeros between, have infinite variation, but their squares do not.
+
+> **Lemma 0 (piecewise monotone densities)** (no second agent has checked this). Let $[0,1]$ be cut into finitely many intervals on which $f$ is monotone. Then $f\in\mathcal F$ if and only if $f\in L^{4+\delta}$ for some $\delta>0$.
+
+*Proof.* *Only if:* this holds without monotonicity, by (F4) in [section 4](#4-a-rule). *If:* let $g=f^2\in L^s$ with $s>2$, and take $\frac23<p<\frac s{s+1}$.
+
+* *Any single interval.* $b_I(g)^2\le\int_Ig^2\le\|g\|_s^2|I|^{1-2/s}$, so its term $b_I^p|I|^{1-3p/2}$ is at most $\|g\|_s^p|I|^{\gamma}$ with $\gamma=1-p-\frac ps>0$.
+* *One piece.* $g$ is unbounded at one end at most. Say this is $0$, and $g$ falls on $(0,a)$. Let $I_j=a\,(2^{-j-1},2^{-j}]$. Inside $I_j$ the terms add up to at most $TV_j^p|I_j|^{1-p}$ by Hölder, where $TV_j\le g(a2^{-j-1})\le\|g\|_s(a2^{-j-1})^{-1/s}$. So this is at most $C\|g\|_s^p|I_j|^\gamma$, and the sum over $j$ is finite.
+* *Intervals across the ends of some $I_j$.* For each $j$ at most one of them has its right end in $I_j$. Its term is at most $C\|g\|_s^p|I_j|^\gamma$.
+* *Intervals across the ends of pieces.* There are finitely many. $\square$
+
 **Simulation** ([code](square.py)). $n^{2/3}$ times the exact mean loss of greedy bins for $f=(1-\beta)x^{-\beta}$.
 
 | $\beta$ | $0.8255J$ | $n=10^3$ | $10^5$ | $10^7$ | $10^9$ | $10^{11}$ |
