@@ -573,7 +573,7 @@ over all finite families of disjoint intervals in $[0,1]$, where $\omega_I$ is t
 
 * **Jumps.** All densities of bounded variation are covered (also **Lean**, [`jumps`](lean/Survey/Domains.lean)).
 * **Poles.** A pole $x^{-\beta}$ is allowed for $\beta<\frac14$, which is also when $J<\infty$. If $f$ has finitely many rising and falling pieces, the condition says $\int f^{4+\delta}<\infty$ for some $\delta>0$ (**Lean**, [`piecesPower`](lean/TameRisk/Pieces/Power.lean)). Near a strong pole the limit is reached so slowly that it says nothing about samples of ordinary size.
-* **The number $\frac23$** cannot be lowered. At $p=\frac23$ every rule fails for some density (**Paper**).
+* **The number $\frac23$** cannot be lowered. At $p=\frac23$ every rule fails for some density between $\frac12$ and $\frac32$: $n^{2/3}$ times its mean loss is unbounded, and that of the oracle goes to $0$ (**Lean**, [`histogram_rule_fails`](lean/Survey/RuleFails.lean)).
 * **Tame densities** need no condition. These are the ones that can be defined in an o-minimal structure, and all usual named densities are among them. If $\int f^2<\infty$, the oracle has the limit $CJ$, also if $J=\infty$ (**Lean**, [`tame`](lean/Survey/Tame.lean)). In every case, unless $f$ is piecewise constant, its mean loss is of the order of $\int_0^1\min\{f^2,n^{-2/3}(f|f'|)^{2/3}\}$ (**Lean**, [`best_rate`](lean/Survey/BestRate.lean)). What this gives at a pole is in Theorem 8.3.
 
 Simple pilots can do worse, see [a kernel pilot at jumps](entries/attainment.md#5-tails-and-jumps).

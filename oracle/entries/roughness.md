@@ -45,7 +45,7 @@ Here $f'$ is the slope in the mean-square sense. It exists almost everywhere whe
 
 **Theorem 2** (**Lean**, [`rough_rule`](../lean/RoughRisk/Final.lean)). *One histogram rule has $n^{2/3}\,\mathbb EL(\widehat H)\to CJ$ for all bounded densities with $V_p(f)<\infty$ for some $p>\frac23$.* If $f\le M$, then $V_p(f^2)\le(2M)^pV_p(f)$, so these densities are in $\mathcal F$ (**Lean**, [`bounded_square`](../lean/SquareRisk/Main.lean)). Lean also has [an example](../lean/RoughRisk/Final.lean) outside of bounded variation with $J>0$ (`rough_example`).
 
-**For $p=\frac23$** (**Paper**, [checked](../reviews/rule-for-rough-densities.md)). There is a condition (A) with $p=\frac23$ for which the best bins still have the limit. But for every rule there is a bounded density with (A) and $J=0$ for which $n^{2/3}$ times the loss is unbounded ([Theorem 3](../explore/rule-for-rough-densities.md#5-no-rule-at-the-border)).
+**For $p=\frac23$.** There is a condition (A) with $p=\frac23$ for which the best bins still have the limit, for bounded $f$ (**Lean**, [`bestBins`](../lean/RoughRisk/Final.lean)). But for every rule there is a density with (A), $\frac12\le f\le\frac32$ and $J=0$ for which $n^{2/3}$ times the mean loss is unbounded (**Lean**, [`histogram_rule_fails`](../lean/Survey/RuleFails.lean); [proof](../explore/rule-for-rough-densities.md#5-no-rule-at-the-border)). For this $f$ the best bins have a loss of smaller order than $n^{-2/3}$.
 
 ### 2. The usual classes are steps on one scale
 
