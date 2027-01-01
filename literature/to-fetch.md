@@ -84,9 +84,6 @@ Nothing to fetch here. Read the part named under "Why", put the finding in its c
 | Davies and Kovac (2001), *Local extremes, runs, strings and multiresolution* | [doi](https://doi.org/10.1214/aos/996986501) | Any rate for the string |
 | Barrow and Smith (1978), *Asymptotic properties of best $L_2[0,1]$ approximation by splines with variable knots* | [doi](https://doi.org/10.1090/qam/508773) | The theorem numbers for best knots |
 | Daly (1988), *The construction of optimal histograms* | [doi](https://doi.org/10.1080/03610928808829780) | Optimal histograms |
-| Burchard and Hale (1975), *Piecewise polynomial approximation on optimal meshes* | [doi](https://doi.org/10.1016/0021-9045%2875%2990084-2) | Best meshes for piecewise polynomials |
-| Birman and Solomyak (1967), *Piecewise-polynomial approximations of functions of the classes $W_p^\alpha$* | [doi](https://doi.org/10.1070/sm1967v002n03abeh002343) | Adaptive partitions, the classical rate |
-| Cohen, Dahmen, Daubechies and DeVore (2001), *Tree approximation and optimal encoding* | [doi](https://doi.org/10.1006/acha.2001.0336) | What tree approximation loses |
 | Nussbaum (1996), *Asymptotic equivalence of density estimation and Gaussian white noise* | [doi](https://doi.org/10.1214/aos/1032181160) | When a density problem equals the Brownian one |
 | Rissanen, Speed and Yu (1992), *Density estimation by stochastic complexity* | [doi](https://doi.org/10.1109/18.119689) | Unequal bins by code length, an early exact search |
 | Yu and Speed (1992), *Data compression and histograms* | [doi](https://doi.org/10.1007/bf01194921) | Theorem numbers of the article. The report was read |
