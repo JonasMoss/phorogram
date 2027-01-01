@@ -220,3 +220,14 @@ $$\lim_{A\to\infty}\limsup_{n\to\infty}\bigl|m^2E\,L-C_M^{\rm prune}J(f)\bigr|=0
 * All cuts with fractions in $[\eta,1-\eta]$, and a strict inequality there. Lemma 2 needs candidates that do not depend on the data.
 * The critical price for $M=1$, about 4.2 to 4.4, and for $M\ge2$ any lower bound for it.
 * Theorem 6 for $M\ge2$, and for cross-validation, which sees more than the gains.
+
+## 8. Samples, in Lean
+
+*The ideas behind two theorems of the entry on [fitted trees](../entries/fitted-trees.md). Both are **Lean**. The bins of the tree are cut at shares of the width that stay in $[\eta,1-\eta]$, and the price $\lambda$ is the same for each bin. This is a shorter route than in the papers for [several fractions](../note/adaptive-trees.tex) and [one fraction](../note/priced-trees.tex). The proofs there also assume that $nw/(\log n)^2\to\infty$, which Lean does not need for finitely many fractions.*
+
+**Likelihood without a least width** ([`no_floor`](../lean/NoFloor/Main.lean)). Take a bin narrower than $n^{-3/4}$. There the density is so flat that cuts gain at most the sum of the Poisson deviances of the leaves. The leaves are independent, and each deviance has a bounded exponential moment, whatever the mean. So at a high price $\lambda$ the sum of $e^{\text{gain}/4-\lambda k/8}$ over all trees below the bin, where $k$ is the number of leaves, has a bounded mean.
+A bin narrower than $\log n/n$ needs of order $\log n$ cuts below such a bin, which makes this sum larger than any fixed power of $n$. All other fits have bins of width at least $\log n/n$, and the theorem for that width applies ([`balanced_rate`](../lean/AllowedBins/Menus.lean)).
+
+**The critical price** ([`critical_rate`](../lean/OneFraction/Main.lean)). Only bins narrower than $n^{-1/3}$ matter, since there are $O(n^{1/3})$ wider ones. In a narrow bin the density is nearly flat, so a cut gains about $Z^2$ for likelihood and $f(x)Z^2$ for least squares, up to the squared bias it removes. Given its count, a bin splits its observations by a binomial law. The largest gain below a bin is a convex increasing function of these gains, so binomial splits can be compared with normal ones in the convex order, cut by cut. Above the critical price each of the $O(n^{1/3})$ blocks of width about $n^{-1/3}$ then has a bounded expected number of extra bins.
+Where $f$ may be zero, least squares compares each split with its mean given the count of the bin. What remains are terms from the change of $f$ inside a bin, and their sum over all bins of all generations has mean $O(n^{1/3}+\log n)$.
+Below the critical price the expected gain in a block exceeds any bound if one searches a fixed number of generations deep, and the loss is at least a constant times the total gain. This compares the winner only with bins of width of order $n^{-1/3}$, so the least width does not matter.

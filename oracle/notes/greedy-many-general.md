@@ -9,6 +9,8 @@
 * The greedy trees are complete. They have no smallest width and no rule that rejects cuts far from the middle.
 * The running time and the number of bins are not in Lean.
 
+Ties may be broken in other ways ([`fit_bound`](../lean/Greedy/RuleBound.lean)). The price $\frac1n$ per block makes the chosen number of blocks $o(n^{1/3})$ in mean, so the number $K$ of starts tends to infinity in probability.
+
 **Why the choice works without a test.** For fixed large $A$ let $M$ be about $n^{1/3}/A$. By `local_lines_uniform`, the pool of $M$ has a histogram with scaled excess at most $\varepsilon(A)$ for large $n$, and $\varepsilon(A)\to0$. Its price is $n^{2/3}\frac Mn\le\frac1A$. The minimizer has at most this sum, up to the scaled error of the spline, which tends to zero. So its excess plus its own price has upper limit at most $\varepsilon(A)+O(1/A)$ for every $A$, and both tend to zero ([`fit_bound`](../lean/Greedy/RuleBound.lean)).
 
 **Why the rule is measurable.** For a fixed count, the gain of a cut is a continuous function of its place, zero at the ends of the bin. The leftmost maximum of a continuous function that is measurable in the sample is measurable ([`argmax_meas`](../lean/Greedy/RuleArgmax.lean)). So each cut of a tree is a measurable function of the sample ([`exists_step`](../lean/Greedy/RuleStep.lean)), the pool is a countable family of such points ([`mem_blockPool`](../lean/Greedy/RuleWalk.lean)), and there are countably many partitions to choose from ([`exists_choice`](../lean/Greedy/RuleChoice.lean)).

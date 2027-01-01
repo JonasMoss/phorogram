@@ -144,7 +144,7 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 | 1, one rate for every rule | On the list, 9 | Its four cases are the upper bounds in 2 to 4 below, and balance | Lean corollaries |
 | 2, all cuts | In part from 9 | Part 2 from 9 and [a bias bound](#cart-with-a-floor). Part 3 is independent. Part 1 follows from 2 and 3 | Upper bound: Lean corollary. Rest: Paper |
 | 3, cuts at every real number | In part from 9 | First row, in the same way. Three rows are independent | As above |
-| 4, finite set of fractions | In part from 9 | First case. The second is a case of [`price_rate`](../lean/AllowedBins/Main.lean). The two statements on tiny widths are independent | Lean corollaries |
+| 4, a high price | In part from 9 | Row 1. Row 2 is a case of [`price_rate`](../lean/AllowedBins/Main.lean). Rows 3 and 4, on tiny widths, are independent | Lean corollaries |
 | **[Greedy](../entries/greedy.md)** | | | |
 | 1, rate from one bin | In part from 2 | The lower bound, since greedy loses at least $L_*$ | Lean corollary |
 | 2, equal shares | Independent | No sample in it | |
