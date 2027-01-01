@@ -102,7 +102,32 @@ Now use Lemma 3. $\square$
 * *$s=1$:* $J<\infty$, so the best bins have the limit by Theorem 4. But $f\notin L^{4+\delta}$ for every $\delta>0$, so $f\notin\mathcal F$, and Theorem 1 gives no rule.
 * *$s=\frac12$:* $f\in L^4$, but $J=\infty$.
 
-### 4. Is this the largest class?
+### 4. Tame densities with $J=\infty$
+
+A bounded tame density has $J<\infty$. So on $[0,1]$ only a pole can make $J$ infinite. The rest of the density still costs $n^{-2/3}$, and the pole costs more.
+
+Let $f$ be like $ax^{-\beta}$ near $0$ and have no other pole as strong. The natural length at $x$ is about $(x^{\beta+2}/n)^{1/3}$. It is shorter than $x$ down to $x_n=n^{-1/(1-\beta)}$, which is where the first observations lie. Closer to the pole the sample says nothing. Adding up to $x_n$ gives (**Conjecture**, from this heuristic):
+
+| Pole | Loss of the best bins | The cost comes from |
+|:--|:--|:--|
+| $\beta<\frac14$ | $CJ\,n^{-2/3}$ (Theorem 4) | all of $[0,1]$ |
+| $\beta=\frac14$ | $\frac43(\frac{a^2}4)^{2/3}\,C\,n^{-2/3}\log n$ | all scales from $x_n$ to $1$, equally |
+| $\frac14<\beta<\frac12$ | $n^{-(1-2\beta)/(1-\beta)}$ times a random factor | the first few observations |
+| $\beta\ge\frac12$ | $\infty$, since $f\notin L^2$ (**Paper**) | |
+
+* **The exponent falls** from $\frac23$ at $\beta=\frac14$ to $0$ at $\beta=\frac12$.
+* **The constant $C$ goes.** In the third row the loss comes from a few observations next to the pole. There is no averaging, so the loss should stay random: divided by its rate it should tend to the least loss for a Poisson process on $(0,\infty)$ with intensity $ay^{-\beta}$.
+* **Logarithms.** For $f$ like $x^{-1/4}(\log\frac1x)^{-s}$ with $0\le s<\frac34$ the same sum gives $n^{-2/3}(\log n)^{1-4s/3}$, and for $s=\frac34$ it gives $n^{-2/3}\log\log n$.
+* **Equal bins** do much worse. With one pole the same heuristic gives $n^{-(1-2\beta)/(2-2\beta)}$, which is half the exponent of free bins.
+
+**Simulation** ([code](../explore/pole_rate.py)). Mean loss of the best bins after the data divided by its rate, for $f=(1-\beta)x^{-\beta}$, from 200, 100, 40 and 10 samples. In brackets is the same loss times $n^{2/3}$.
+
+| $\beta$ | $n=100$ | $400$ | $1600$ | $6400$ |
+|:--|--:|--:|--:|--:|
+| $0.35$ | 0.76 (1.9) | 0.89 (3.0) | 0.89 (4.0) | 0.85 (5.2) |
+| $0.42$ | 1.49 (9.0) | 1.57 (16.3) | 1.57 (28.1) | 1.40 (43.1) |
+
+### 5. Is this the largest class?
 
 **Paper**, [checked](../reviews/spaces-and-rates.md#the-largest-class).
 
@@ -126,5 +151,6 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 ## Open
 
 1. A rule for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$.
-2. The exact class for the best bins after the data, and for unbounded densities.
-3. Densities on the whole line. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
+2. Proofs for the poles with $J=\infty$ in [section 4](#4-tame-densities-with-jinfty), and a rule that has the same rate there.
+3. The exact class for the best bins after the data, and for unbounded densities.
+4. Densities on the whole line. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
