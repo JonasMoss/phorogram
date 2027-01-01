@@ -10,7 +10,7 @@ import Mathlib.Tactic
 
 `var_lower`: the variance of the least and of the greatest number of bins of the best histograms is at
 least `(v - o(1)) P(slopeSet f) n`, for every density `f` on the line. `slopeSet f` is the set of the
-points with `f' ≠ 0` near which `f` has two continuous derivatives. The number `v` is the one of the
+points with `f' ≠ 0` near which `f` has a continuous derivative. The number `v` is the one of the
 normal limit. Nothing is assumed about `f` elsewhere.
 -/
 

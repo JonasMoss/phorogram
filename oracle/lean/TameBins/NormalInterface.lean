@@ -10,7 +10,7 @@ public import CountClt.Field
 `NormalLimit` follows from three statements (`normalLimit_of_parts` in `NormalAssembly`).
 
 * `WindowNormal`: the normal limit for the histogram problem on one compact window [u,w) inside an
-  open piece where f is positive and smooth with f' ≠ 0. Both ends of the window are knots, and the
+  open piece where f is positive and has a continuous derivative f' ≠ 0. Both ends of the window are knots, and the
   count is a function of the data in the window. The limit is independent of the data elsewhere.
 * `FlatLimit`: the Rayleigh limit for the histogram problem on the flat intervals. Again both ends
   are knots, so this is a statement on uniform samples.
@@ -26,10 +26,11 @@ namespace TameBins
 open OracleCount (Batch draw)
 open OracleCount.CLT (winLo winHi IsWin countField)
 
-/-- A compact window inside an open piece on which f is positive and smooth, with f' ≠ 0. -/
+/-- A compact window inside an open piece on which f is positive and has a continuous derivative
+f' ≠ 0. -/
 structure IsWindow (f : ℝ → ℝ) (u w : ℝ) : Prop where
   lt : u < w
-  room : ∃ ρ : ℝ, 0 < ρ ∧ ContDiffOn ℝ 2 f (Ioo (u-ρ) (w+ρ)) ∧
+  room : ∃ ρ : ℝ, 0 < ρ ∧ ContDiffOn ℝ 1 f (Ioo (u-ρ) (w+ρ)) ∧
     ∀ x ∈ Ioo (u-ρ) (w+ρ), 0 < f x ∧ deriv f x ≠ 0
 
 /-- A statistic, centred at its mean and divided by `√n`. -/

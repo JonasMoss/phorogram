@@ -18,7 +18,7 @@ theorem TameBins.normalLimit_of_rest (hR : RestSmall) : NormalLimit      -- Norm
 
 File `NormalInterface.lean`. $f$ is a density on the line, $P$ its law, $X_1,\dots,X_n$ are iid. All statements are for a fixed size $n$ of the sample.
 
-* A **window** is $[u,w)$ such that $f$ is $C^2$, positive and $f'\ne0$ on a neighbourhood of $[u,w]$ (`IsWindow f u w`).
+* A **window** is $[u,w)$ such that $f$ is $C^1$, positive and $f'\ne0$ on a neighbourhood of $[u,w]$ (`IsWindow f u w`).
 * $T_{[u,w)}$ is the least or the greatest number of occupied bins for the histogram problem on $[u,w)$ alone, with knots at $u$ and $w$ (`win f n u w`, where `win` is `winLo` or `winHi`). It is a function of the data in $[u,w)$, and it lies between $0$ and the number of data.
 * $J_1,\dots,J_K$ are the maximal flat intervals, and $T_{J_k}$ is the count of the problem on $J_k$ alone (`onFlat`).
 

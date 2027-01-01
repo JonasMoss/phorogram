@@ -4,9 +4,9 @@ public import VarLower.Window
 import Mathlib.Tactic
 
 /-!
-# The part of a density that is twice differentiable with a slope
+# The part of a density with a continuous slope
 
-`slopeSet f` is the set of all points near which `f` has two continuous derivatives, and at which
+`slopeSet f` is the set of all points near which `f` has a continuous derivative, and at which
 `f' ≠ 0`. It is open. Finitely many disjoint windows carry almost all of its probability
 (`exists_windows`).
 -/
@@ -19,15 +19,15 @@ open TameBins
 
 variable {f : ℝ → ℝ}
 
-/-- The points with `f'(x) ≠ 0` near which `f` has two continuous derivatives. -/
-def slopeSet (f : ℝ → ℝ) : Set ℝ := {x | ContDiffAt ℝ 2 f x ∧ deriv f x ≠ 0}
+/-- The points with `f'(x) ≠ 0` near which `f` has a continuous derivative. -/
+def slopeSet (f : ℝ → ℝ) : Set ℝ := {x | ContDiffAt ℝ 1 f x ∧ deriv f x ≠ 0}
 
 theorem slopeSet_open (f : ℝ → ℝ) : IsOpen (slopeSet f) := by
   refine isOpen_iff_mem_nhds.2 fun x hx => ?_
   have h1 := hx.1.eventually (by simp)
   have h2 : ContinuousAt (deriv f) x := by
     change ContinuousAt (fun y => fderiv ℝ f y 1) x
-    exact (hx.1.continuousAt_fderiv two_ne_zero).clm_apply continuousAt_const
+    exact (hx.1.continuousAt_fderiv one_ne_zero).clm_apply continuousAt_const
   exact h1.and (h2.eventually_ne hx.2)
 
 /-- The density is positive where it has a slope. -/

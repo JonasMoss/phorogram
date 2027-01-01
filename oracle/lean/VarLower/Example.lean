@@ -142,7 +142,7 @@ theorem wavy_variance : ∃ v : ℝ≥0, 0 < v ∧
       c * n ≤ Var[fun X => (greatest wavy (Icc 0 1) X : ℝ); samples wavy n] := by
   obtain ⟨v, hv, h1, h⟩ := variance_lower
   exact ⟨v, hv, h1, fun c hc => h wavy _ (unit_density wavy_unit) (unit_domain wavy_unit)
-    (wavy_ae.mono fun x hx _ => wavy_smooth hx.1) c (by rwa [wavy_mass, mul_one])⟩
+    (wavy_ae.mono fun x hx _ => (wavy_smooth hx.1).of_le (by norm_num)) c (by rwa [wavy_mass, mul_one])⟩
 
 /-! ### The density 1/2 + x -/
 
@@ -165,9 +165,9 @@ theorem ramp_unit : FreeCuts.IsDensity ramp where
 
 /-- The hypotheses of `variance_lower` hold for 1/2 + x, with `P(f'(X) ≠ 0) = 1`. -/
 theorem ramp_example : Density ramp ∧ IsDomain ramp (Icc 0 1) ∧
-    (∀ᵐ x ∂law ramp, deriv ramp x ≠ 0 → ContDiffAt ℝ 2 ramp x) ∧ slopeMass ramp = 1 := by
+    (∀ᵐ x ∂law ramp, deriv ramp x ≠ 0 → ContDiffAt ℝ 1 ramp x) ∧ slopeMass ramp = 1 := by
   have := (unit_density ramp_unit).prob
-  have key : ∀ᵐ x ∂law ramp, ContDiffAt ℝ 2 ramp x ∧ deriv ramp x ≠ 0 := by
+  have key : ∀ᵐ x ∂law ramp, ContDiffAt ℝ 1 ramp x ∧ deriv ramp x ≠ 0 := by
     rw [law, ae_withDensity_iff ramp_unit.meas.ennreal_ofReal]
     filter_upwards [compl_mem_ae_iff.2 ((Set.toFinite {(0:ℝ), 1}).measure_zero volume)] with x h2 h3
     have h4 : x ∈ Icc (0:ℝ) 1 := by

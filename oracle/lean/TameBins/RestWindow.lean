@@ -226,7 +226,7 @@ theorem window_one (hf : Density f) (hD : IsDomain f D) (hcv : Curved f a b) (ha
     have : Ioo (p - min (p - a) (b - q)) (q + min (p - a) (b - q)) ⊆ Ioo a b :=
       Ioo_subset_Ioo (by linarith [min_le_left (p - a) (b - q)])
         (by linarith [min_le_right (p - a) (b - q)])
-    exact ⟨hcv.smooth.mono this, fun y hy => ⟨hcv.pos y (this hy), hcv.slope y (this hy)⟩⟩
+    exact ⟨(hcv.smooth.mono this).of_le (by norm_num), fun y hy => ⟨hcv.pos y (this hy), hcv.slope y (this hy)⟩⟩
   set lo := (a + u) / 2 with hlo
   set hi := (w + b) / 2 with hhi
   have hwin : IsWindow f lo hi := wd (by linarith) (by linarith) (by linarith)
