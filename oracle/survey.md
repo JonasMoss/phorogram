@@ -1,6 +1,6 @@
 # What can a histogram gain from its bins?
 
-*A first draft, written by AI agents. No human has read this. Other agents have checked it against Lean ([opening and sections 1, 2, 3 and 6](reviews/survey-text.md), [sections 4, 5, 7 and 8](reviews/survey-text-2.md)). The wording was edited later, and nobody has checked that.
+*A first draft, written by AI agents. No human has read this. Other agents have checked it against Lean ([opening and sections 1, 2, 3 and 6](reviews/survey-text.md), [sections 4, 5, 7 and 8](reviews/survey-text-2.md), and [all of it](reviews/survey-text-3.md) after the wording was edited).
 The plan is in [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
 Draw a histogram of $n$ independent observations from a density $f$ on $[0,1]$. First the interval is cut into bins. Where two bins meet there is an *edge*, also called a *cut*. Then a bin $I$ with $N_I$ observations gets the height $N_I/(n|I|)$.
@@ -83,7 +83,7 @@ can use one long bin there. The theorem proves no limit for any histogram. Its u
 (**Lean**, [`weighted_loss`](lean/Survey/Formula.lean)). With $v=1/f$ every natural length counts the same. For likelihood, where the loss is close to
 $\frac12\int(H-f)^2/f$, one expects the same, but it is proved [for some rules only](simplify/natural-length.md).
 
-**What squared error leaves out.** Denby and Mallows ([2009](https://doi.org/10.1198/jcgs.2009.0002), section 5) point out that limits like these treat $f$ as nearly a line within each bin. So they do not see spikes as narrow as a bin, or single outliers. Squared error hardly counts a spike with few observations.
+**What squared error leaves out.** Denby and Mallows ([2009](https://doi.org/10.1198/jcgs.2009.0002), section 5) point out that limits like these treat $f$ as nearly a line within each bin. So they do not see spikes as narrow as a bin, or single outliers. Squared error hardly counts such a spike if it holds few observations.
 We ask how well a histogram estimates $f$, not which bins show a data set best.
 
 ## 2. Nobody picks
@@ -208,7 +208,7 @@ least. An oracle with a list has to move *every* edge, and over a short distance
 * *The best lists beat the best fixed partition by a fixed factor, for all large $n$, if and only if $b_n\ge cn^{1/3}$ for some $c>0$ and all large $n$.*
 * *They reach $C\int(f|f'|)^{2/3}$ in the limit if and only if $b_n/n^{1/3}\to\infty$.*
 
-So the oracle needs a real choice in every natural length, or at least in a fixed share of them. Changes of bin width have the same threshold, see [freedom](entries/freedom.md).
+So the oracle needs a real choice in every natural length, or at least in a fixed share of them. Changes of bin width have the same threshold (**Lean**, [`oracle_gap_iff`](lean/PseudoRegular/Critical.lean), see [freedom](entries/freedom.md)).
 The number of equal bins is a single choice, and [section 6](#6-picking-among-few) shows how little it gives.
 
 **Cuts that stay.** Let the oracle build a tree. It starts with one bin, always makes the cut that lowers the true loss most, never takes a cut back, and stops where no cut helps.
@@ -254,7 +254,7 @@ $$
 Suppose that five observations happen to lie close together. A narrow bin around them is tall. The first score likes this, since the same five observations vouch for the bar. The second score asks the pilot. It has averaged
 over hundreds of neighbours, sees nothing special there, and counts the tall bar as an error. So the noise in the heights is judged by something that hardly shares it.
 
-**The pilot need not even be close to $f$.** It only has to rank the partitions. All histograms have the same integral, so adding a constant to it changes no comparison, and the pilot $f+100$ is perfect
+**The pilot need not even be close to $f$.** It only has to rank the partitions. All histograms have the same integral, so adding a constant to the pilot changes no comparison, and the pilot $f+100$ is perfect
 (**Lean**, [`shift_exact`](lean/SmallClaims/Shift.lean)).
 
 **How soon is this true?** Theorem 4.1 alone promises little at real sample sizes. For our density, and a pilot that knows that $f$ is a line, it still allows about [twice the loss of the oracle](entries/attainment.md#finite-samples-and-open-questions) at $n=10^6$ (**Paper**).
@@ -377,7 +377,8 @@ best cuts are [elsewhere](#7-what-the-best-histogram-looks-like).
 *Earlier work.* Sorba ([2017](https://theses.hal.science/tel-01515957)) has the lower price $\frac12\Lambda$ for regression on a grid. That a price of logarithmic order is enough for all partitions of a grid is known, for example from Barron, Birgé and Massart ([1999](https://doi.org/10.1007/s004400050210), Theorem 2 and (3.17)). They use likelihood and Hellinger distance, and their bound holds for every density and every $n$.
 The rate is $(\log n/n)^{2/3}$ if $\sqrt f$ has bounded variation ((4.35) there). Theorem 5.2 is about the constant in the price, which they leave open.
 That trees cut near the ends is well known, see [Ishwaran (2015)](https://doi.org/10.1007/s10994-014-5451-2).
-Davies and Kovac use the string for densities ([2004](https://arxiv.org/abs/math/0410071)) and for regression ([2001](https://doi.org/10.1214/aos/996986501)). In regression its error is at most of order $(\log n/n)^{1/3}$ away from the peaks (2001, Theorem 6), without a constant.
+Davies and Kovac use the string for densities ([2004](https://arxiv.org/abs/math/0410071)) and for regression ([2001](https://doi.org/10.1214/aos/996986501)). In both its error at a point away from the peaks is at most of order $(\log n/n)^{1/3}$ (2004, Theorem 4.2 (d), and 2001, Theorem 6), without a constant.
+For smooth, strictly monotone densities the limit $GJ$ is known for the Grenander estimator, in probability (Kulikov and Lopuhaä [2005](https://doi.org/10.1214/009053605000000462), Durot [2007](https://doi.org/10.1214/009053606000001497)).
 More in the entries on [width and price](entries/width-and-price.md#earlier-work), [the number of bins](entries/bin-number.md#earlier-work), [trees](entries/fitted-trees.md#earlier-work) and the
 [taut string](entries/taut-string.md#earlier-work).
 
@@ -449,7 +450,7 @@ n^{2/3}(\mathbb EL_k-L_k^*)\to m,\qquad n^{2/3}\Delta_k\to4m .
 $$
 
 For the same $f$ with fixed cuts the factor is exactly two, for every $n$ (**Lean**, [`gap_two`](lean/Survey/BinNumber.lean)). That is the two in AIC. *Idea of the four.* The fit gains $M$ in score by moving the cut. Because the noise grows like $\sqrt u$ and the loss like $u^2$, the loss
-goes up by only $\frac13M$. The gap is $\frac43M$, four times as much.
+goes up by only $\frac13M$ on average (for one cut this is known, Groeneboom [2011](https://doi.org/10.1214/EJP.v16-959), Lemma 2.4). The gap is $\frac43M$, four times as much.
 
 In the example $m\approx0.42$ (**Simulation**). At $n=1000$ the leading terms are $0.0042$ for the extra loss and $0.0167$ for the correction that an honest score needs. AIC's correction is $0.0019$, too small by a factor of nine, and the factor grows like $n^{1/3}$. So a count
 of parameters says little about what fitted cuts cost. What a corrected score can do is in the entry on [the number of bins](entries/bin-number.md).
@@ -515,7 +516,7 @@ $$
 \min\bigl\{M,\;n^{4/15}M^{1/5},\;n^{2/3}\bigr\}.
 $$
 
-A coarse grid, with $M$ up to order $n^{1/3}$, is mostly used up. A very fine one, with $M$ of order $n^2$ or more, limits the order no longer. In between the number grows very slowly, like the fifth root of $M$.
+Of a coarse grid, with $M$ up to order $n^{1/3}$, at least a fixed share is used. A very fine one, with $M$ of order $n^2$ or more, limits the order no longer. In between the number grows very slowly, like the fifth root of $M$.
 
 *Idea.* A cut that misses the line by $y$ next to a gap $x$ costs noise $y^2/x$. The gap is worth $x^3$, so the miss may be at most $x^2$. The path in the gap has size $\sqrt x$, so a grid point is good enough with probability about $x^{3/2}$. With $r$ grid points per natural length the gap has $rx$ of them, so it needs $rx\cdot x^{3/2}\ge1$. The shortest useful gap is then $r^{-2/5}$, and there are about
 $r^{1/5}$ bins per natural length.
@@ -541,7 +542,7 @@ single observations.
 
 So no rate below $n$ covers all tails ([entry](entries/best-partition.md#1-the-number-of-bins)).
 
-**Weak trends.** Let the slope shrink until the whole interval is less than one natural length, as in [Theorem 4.4](#what-is-impossible). To first order the loss of the oracle then depends on the slope and not on $n$, and formula (1) is far too large
+**Weak trends.** Let the slope shrink until the whole interval is a vanishing part of a natural length, as in [Theorem 4.4](#what-is-impossible). To first order the loss of the oracle then depends on the slope and not on $n$, and formula (1) is far too large
 ([entry](entries/attainment.md#weak-trends)).
 
 **Whole classes.** All limits are for one $f$ at a time. Over all densities with bounded slope no rule keeps up with the oracle ([Theorem 4.3](#what-is-impossible)). Even near one good density $f$, no estimator stays at $CJ(f)$ uniformly.
