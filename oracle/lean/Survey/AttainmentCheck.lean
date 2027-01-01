@@ -12,13 +12,13 @@ example : ∃ B : ∀ n, Sample n → Bins, IsRule B ∧ ∀ f, Density f →
     HasRisk f (fun n X => loss f (hist X (B n X))) (C * J f) ∧
     HasLoss f (fun n X => loss f (hist X (B n X))) (C * J f) := by
   obtain ⟨B, h1, -, h2⟩ := every_class fun _ => searchable_all
-  exact ⟨B, h1, fun f hf => ⟨(h2 f hf _).1 (oracle_loss hf).1, (h2 f hf _).2 (oracle_loss hf).2⟩⟩
+  exact ⟨B, h1, fun f hf => ⟨((h2 f hf).2 _).1 (oracle_loss hf).1, ((h2 f hf).2 _).2 (oracle_loss hf).2⟩⟩
 
 /-- With `bins_rule` and `bins_limit`: at most n^(1/3) bins, from the sample alone. -/
 example : ∃ B : ∀ n, Sample n → Bins, IsRule B ∧
     HasRisk line (fun n X => loss line (hist X (B n X))) (least line binCurve 1).toReal := by
   obtain ⟨B, h1, -, h2⟩ := bins_rule 1
-  refine ⟨B, h1, h2 line line_density _ ?_⟩
+  refine ⟨B, h1, (h2 line line_density).2 _ ?_⟩
   have h := (bins_limit line_density line_notUniform one_pos).1
   have he : ∀ n : ℕ, 0 < n → max 1 ⌊1 * (n:ℝ)^(1/3:ℝ)⌋₊ = ⌊1 * (n:ℝ)^(1/3:ℝ)⌋₊ := fun n hn => by
     refine max_eq_right (Nat.le_floor ?_)

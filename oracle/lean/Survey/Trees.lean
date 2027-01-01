@@ -136,8 +136,8 @@ observations and for cuts at every real number. -/
 theorem rate_iff (hf : SmoothDensity f) (hu : NotUniform f) (hs : IsScore s) {h : ℕ → ℝ}
     {A : ℕ → ∀ X : List ℝ, Rule X} (hA : ∀ᶠ n in atTop, Floor n (h n) (A n)) (h1 : ∀ᶠ n in atTop, h n ≤ 1) :
     (∃ K : ℝ, ∀ᶠ n : ℕ in atTop, RiskLe f n (K * (n:ℝ)^(-(2/3):ℝ)) fun X => BestCart f (s X) (A n X)) ↔
-      ∃ c C : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
-        c * (n:ℝ)^(-(1/3):ℝ) ≤ h n ∧ h n ≤ C * (n:ℝ)^(-(1/3):ℝ) := by
+      ∃ a b : ℝ, 0 < a ∧ ∀ᶠ n : ℕ in atTop,
+        a * (n:ℝ)^(-(1/3):ℝ) ≤ h n ∧ h n ≤ b * (n:ℝ)^(-(1/3):ℝ) := by
   have e {n : ℕ} : ((n:ℝ)^(-(1/3):ℝ))^2 = (n:ℝ)^(-(2/3):ℝ) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul n.cast_nonneg]; norm_num
   constructor
@@ -252,9 +252,18 @@ theorem real_cuts (hf : SmoothDensity f) (hs : ∀ x ∈ Icc (0:ℝ) 1, derivWit
     have : 0 ≤ Real.log (1/(n*w n)) := Real.log_nonneg ((one_le_div (by positivity)).mpr h1)
     exact widen (by positivity) (by simp) (by simp) h
 
+/-- A tree that is grown with balanced cuts from [0,1], and its best pruning, exist for almost every sample. So
+`balanced_counts` is not empty. -/
+theorem balanced_exists (hf : Density f) (η : ℝ) : ∀ᵐ Y ∂samples f n, ∃ l r : Cut (List.ofFn Y), Root l r ∧
+    ∀ s : Cut (List.ofFn Y) → Cut (List.ofFn Y) → ℝ, ∃ T, Grown (shareRule η) (scoreGain s) l T r ∧
+      ∃ P, BestPruning f l P T r := by
+  rw [samples_eq]
+  filter_upwards [exists_root_ae hf.h1 n] with Y ⟨l, r, hR⟩
+  exact ⟨l, r, hR, fun s => (exists_grown_share η l r).imp fun T hT => ⟨hT, exists_bestPruning f T l r⟩⟩
+
 /-- **Balanced cuts need no least size.** Let the density be bounded away from zero, and let every cut leave the
 share η of the observations on both sides. Stop each branch at the first bin with at most n^(2/3) observations.
-That tree has risk O(n^(-2/3)), and so has the best pruning of the full tree. -/
+That tree has risk O(n^(-2/3)), and so has the best pruning of the full tree. Such trees exist, see `balanced_exists`. -/
 theorem balanced_counts (hf : Density f) (hpos : ∃ κ > 0, ∀ x ∈ Icc (0:ℝ) 1, κ ≤ f x) {η : ℝ} (hη : 0 < η)
     (hη' : η < 1/2) : ∃ (K : ℝ) (N : ℕ), ∀ n ≥ N, RiskLe f n (K * (n:ℝ)^(-(2/3):ℝ)) fun _ l P r =>
       ∃ s, (s = lsScore ∨ s = logScore) ∧ ∃ T, Grown (shareRule η) (scoreGain s) l T r ∧

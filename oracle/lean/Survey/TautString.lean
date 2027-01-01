@@ -236,7 +236,7 @@ theorem string_fails :
 
 /-- `g` is a positive density in H¹[0,1] within `r` of `f`. On every interval on which `f` is
 nondecreasing so is `g`, and on every interval on which `f` is nonincreasing so is `g`. -/
-structure Near (f : ℝ → ℝ) (r : ℝ) (g : ℝ → ℝ) : Prop where
+structure NearDensity (f : ℝ → ℝ) (r : ℝ) (g : ℝ → ℝ) : Prop where
   density : Density g
   pos : ∀ x ∈ Icc (0:ℝ) 1, 0 < g x
   close : ∀ x ∈ Icc (0:ℝ) 1, |g x - f x| ≤ r
@@ -250,7 +250,7 @@ A n^(-1/3) of f at which its risk is at least 0.34 J(f) n^(-2/3). If f is not un
 theorem local_bound (hf : Density f) (hc : ContDiffOn ℝ 1 f (Icc 0 1))
     (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x) :
     (∃ A : ℝ, 0 < A ∧ ∀ᶠ n : ℕ in atTop, ∀ h : Sample n → ℝ → ℝ, Measurable (Function.uncurry h) →
-      ∃ g, Near f (A * (n:ℝ)^(-(1/3):ℝ)) g ∧ ENNReal.ofReal (0.34 * J f) ≤
+      ∃ g, NearDensity f (A * (n:ℝ)^(-(1/3):ℝ)) g ∧ ENNReal.ofReal (0.34 * J f) ≤
         ENNReal.ofReal ((n:ℝ)^(2/3:ℝ)) *
           ∫⁻ X, (∫⁻ x in Icc (0:ℝ) 1, ENNReal.ofReal ((h X x - g x)^2)) ∂samples g n) ∧
     (NotUniform f → 1.04 * (C * J f) < 0.34 * J f) := by

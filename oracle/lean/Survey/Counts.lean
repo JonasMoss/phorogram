@@ -122,6 +122,10 @@ theorem sum_between (h : StrictMono c) (F : ℝ × ℝ → ℝ) :
 
 theorem Wide.mono (hw : 0 < w) (h : Wide w c) : StrictMono c := ((wide_iff.mp h).cuts hw).mono
 
+/-- The bins between the cuts are a partition. -/
+theorem Wide.partition (hw : 0 < w) (h : Wide w c) : IsPartition (between c) :=
+  isPartition_iff.mpr ((wide_iff.mp h).cuts hw).free
+
 theorem hist_fitted (hw : 0 < w) (h : Wide w c) (X : Sample n) :
     hist X (between c) = FactorFour.fitted X c := by
   funext x

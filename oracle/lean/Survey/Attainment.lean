@@ -276,21 +276,111 @@ theorem exists_closest {P : Set Bins} (hP : Searchable P) (n : ℕ) :
     change loss (spline n X) _ ≤ loss (spline n X) _ + _ at h6
     linarith
 
+/-- For large n the root mean of the loss L is at most that of M, plus twice the root risk of the spline, plus
+n^(-3/2). Both means exist. The last two terms do not depend on L and M, and they are o(n^(-1/3)) by
+`spline_pilot`. -/
+def RootClose (f : ℝ → ℝ) (L M : ∀ n, Sample n → ℝ) : Prop :=
+  ∀ᶠ n : ℕ in atTop, Integrable (M n) (samples f n) ∧ Integrable (L n) (samples f n) ∧
+    √(∫ X, L n X ∂samples f n) ≤
+      √(∫ X, M n X ∂samples f n) + 2 * √(∫ X, loss f (spline n X) ∂samples f n) + (n:ℝ)^(-(3/2):ℝ)
+
+/-- The least loss of such a class has a finite mean. -/
+theorem Searchable.integrable (hP : Searchable P) (hf : Density f) (hn : 0 < n) :
+    Integrable (best P f) (samples f n) := by
+  obtain ⟨h1, Q, hQ, h2, h3, h4⟩ := hP
+  have := h2.to_subtype
+  have := h3.to_subtype
+  have hF (B : Q) : FreePartition B.1 := isPartition_iff.mp (h1 (hQ B.2))
+  have e : best (n := n) P f = ClassRule.classOracle (fun B : Q => B.1) f := by
+    have hc : Continuous (ext f) := hf.h1.dens.cont
+    have he (X : Sample n) (B : Bins) : loss (ext f) (hist X B) = loss f (hist X B) := by
+      rw [loss_hist, loss_hist, histLoss_ext]
+    funext X
+    have : Nonempty P := (h3.mono hQ).to_subtype
+    refine le_antisymm (le_ciInf fun B => ?_) (le_ciInf fun D => le_of_forall_pos_le_add fun e he0 => ?_)
+    · rw [← loss_hist]; exact best_le f X (hQ B.2)
+    · obtain ⟨D', h5, h6⟩ := h4 _ hc n hn X D D.2 e he0
+      rw [he, he] at h6
+      refine (ClassRule.classOracle_le _ f X ⟨D', h5⟩).trans ?_
+      rwa [← loss_hist]
+  rw [samples_eq, e]
+  exact ClassRule.classOracle_integrable hF hf.h1 hn
+
+/-- A root mean is a norm. -/
+theorem eLpNorm_root {μ : Measure (Sample n)} {L : Sample n → ℝ} (h : Integrable L μ) (h0 : ∀ X, 0 ≤ L X) :
+    eLpNorm (fun X => √(L X)) 2 μ = ENNReal.ofReal √(∫ X, L X ∂μ) := by
+  have h1 : eLpNorm (fun X => √(L X)) 2 μ ^ 2 = ENNReal.ofReal √(∫ X, L X ∂μ) ^ 2 := by
+    rw [← ENNReal.ofReal_pow (Real.sqrt_nonneg _), Real.sq_sqrt (integral_nonneg h0),
+      ofReal_integral_eq_lintegral_ofReal h (ae_of_all _ h0)]
+    have h2 := eLpNorm_nnreal_pow_eq_lintegral (f := fun X => √(L X)) (μ := μ) (p := 2) two_ne_zero
+      (Real.continuous_sqrt.comp_aestronglyMeasurable h.1)
+    norm_num at h2
+    rw [h2]
+    refine lintegral_congr fun X => ?_
+    rw [Real.eNorm_of_nonneg (Real.sqrt_nonneg _), ← ENNReal.ofReal_pow (Real.sqrt_nonneg _), Real.sq_sqrt (h0 X)]
+  exact (ENNReal.pow_right_strictMono two_ne_zero).injective h1
+
+/-- `use_twice` in mean. -/
+theorem root_risk (hf : Density f) (hn : 0 < n) {q : Sample n → ℝ → ℝ}
+    (hq : ∀ X, MemLp (q X) 2 (volume.restrict (Icc 0 1))) {B : Sample n → Bins}
+    (hB : ∀ X, Closest P (q X) X (B X) ((n:ℝ)^(-3:ℝ))) (ho : Integrable (best P f) (samples f n))
+    (hm : AEStronglyMeasurable (fun X => loss f (hist X (B X))) (samples f n))
+    (hs : Integrable (fun X => loss f (q X)) (samples f n)) :
+    Integrable (fun X => loss f (hist X (B X))) (samples f n) ∧
+      √(∫ X, loss f (hist X (B X)) ∂samples f n) ≤
+        √(∫ X, best P f X ∂samples f n) + 2 * √(∫ X, loss f (q X) ∂samples f n) + (n:ℝ)^(-(3/2):ℝ) := by
+  have hp : IsProbabilityMeasure (samples f n) := by rw [samples_eq]; exact sampleLaw_prob hf.h1 n
+  have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  have hτ : (0:ℝ) ≤ (n:ℝ)^(-3:ℝ) := by positivity
+  have ht : √((n:ℝ)^(-3:ℝ)) = (n:ℝ)^(-(3/2):ℝ) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hn'.le]; norm_num
+  have hi : Integrable (fun X => loss f (hist X (B X))) (samples f n) := by
+    refine ((ho.const_mul (1+1)).add (((hs.const_mul 8).add
+      (integrable_const (2 * (n:ℝ)^(-3:ℝ)))).const_mul (1 + 1/1))).mono' hm (ae_of_all _ fun X => ?_)
+    rw [Real.norm_of_nonneg (loss_nonneg _ _)]
+    exact use_twice_sq hf (hq X) hτ (hB X) one_pos
+  refine ⟨hi, ?_⟩
+  have hms {L : Sample n → ℝ} (h : Integrable L (samples f n)) :
+      AEStronglyMeasurable (fun X => √(L X)) (samples f n) := Real.continuous_sqrt.comp_aestronglyMeasurable h.1
+  have h1 : eLpNorm (fun X => √(loss f (hist X (B X)))) 2 (samples f n) ≤
+      eLpNorm (fun X => √(best P f X)) 2 (samples f n) + (eLpNorm (fun X => √(loss f (q X))) 2 (samples f n) +
+        eLpNorm (fun X => √(loss f (q X))) 2 (samples f n)) +
+        eLpNorm (fun _ => (n:ℝ)^(-(3/2):ℝ)) 2 (samples f n) := by
+    refine (eLpNorm_mono_ae (g := fun X => √(best P f X) + (√(loss f (q X)) + √(loss f (q X))) +
+      (n:ℝ)^(-(3/2):ℝ)) (hms hi) (ae_of_all _ fun X => ?_)).trans ?_
+    · rw [Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.norm_of_nonneg (by positivity), ← ht, ← two_mul]
+      exact use_twice hf (hq X) hτ (hB X)
+    · refine (eLpNorm_add_le one_le_two).trans (add_le_add_left ?_ _)
+      refine (eLpNorm_add_le one_le_two).trans (add_le_add_right ?_ _)
+      exact eLpNorm_add_le one_le_two
+  rw [eLpNorm_root hi fun _ => loss_nonneg _ _, eLpNorm_root ho (best_nonneg P f),
+    eLpNorm_root hs fun _ => loss_nonneg _ _, eLpNorm_const _ two_ne_zero (NeZero.ne _), measure_univ,
+    ENNReal.one_rpow, mul_one, Real.eNorm_of_nonneg (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity),
+    ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity),
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at h1
+  linarith
+
 /-- **One rule for all densities, in every class.** Let `P n` be the class of all partitions, the
 class with at most K(n) ≥ 1 bins, or any nonempty countable class. Some rule computed from the sample alone has the following property for every density f
-in H¹[0,1] and every a. If the oracle of the class has the risk a n^(-2/3), then the rule has it too, and
-the same holds for the loss along almost every sequence. The rule picks the histogram of the class that
-is closest to the spline, up to n^(-3). -/
+in H¹[0,1]. The rule picks the histogram of the class that is closest to the spline, up to n^(-3).
+
+1. The root risk is that of the oracle of the class, up to an error o(n^(-1/3)) that does not depend on the class. No
+   limit is assumed. This is `RootClose`.
+2. If the oracle of the class has the risk a n^(-2/3), then the rule has it too. The same holds for the loss along
+   almost every sequence. -/
 theorem every_class {P : ℕ → Set Bins}
     (hP : ∀ n, Searchable (P n)) :
     ∃ B : ∀ n, Sample n → Bins, IsRule B ∧
       (∀ n, 0 < n → ∀ X, Closest (P n) (spline n X) X (B n X) ((n:ℝ)^(-3:ℝ))) ∧
-      ∀ f, Density f → ∀ a,
-        (HasRisk f (fun n => best (P n) f) a → HasRisk f (fun n X => loss f (hist X (B n X))) a) ∧
+      ∀ f, Density f → RootClose f (fun n X => loss f (hist X (B n X))) (fun n => best (P n) f) ∧
+      ∀ a, (HasRisk f (fun n => best (P n) f) a → HasRisk f (fun n X => loss f (hist X (B n X))) a) ∧
         (HasLoss f (fun n => best (P n) f) a → HasLoss f (fun n X => loss f (hist X (B n X))) a) := by
   choose B h1 h2 h3 h4 using fun n => exists_closest (hP n) n
   have hB : IsRule B := ⟨h1, h2, h3⟩
-  refine ⟨B, hB, h4, fun f hf a => ⟨fun h => ?_, fun h => ?_⟩⟩
+  refine ⟨B, hB, h4, fun f hf => ⟨?_, fun a => ⟨fun h => ?_, fun h => ?_⟩⟩⟩
+  · filter_upwards [eventually_gt_atTop 0, (spline_pilot hf).1.1] with n hn hs
+    have ho := (hP n).integrable hf hn
+    refine ⟨ho, root_risk hf hn (spline_isPilot.square n) (h4 n hn) ho (hB.measurable hf n).aestronglyMeasurable hs⟩
   · exact attain hf spline_isPilot (spline_pilot hf).1 tolerance.1 tolerance.2
       ((eventually_gt_atTop 0).mono fun n hn => ae_of_all _ (h4 n hn))
       (.of_forall fun n => (hB.measurable hf n).aestronglyMeasurable) h
