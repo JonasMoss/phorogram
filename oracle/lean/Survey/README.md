@@ -25,6 +25,7 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 | [ClassRate](ClassRate.lean) | `pruned_rate`, `class_attained` | [roughness](../../entries/roughness.md) |
 | [RoughRate](RoughRate.lean) | `rough_rate`, `rough_classes` | [roughness](../../entries/roughness.md) |
 | [TameTree](TameTree.lean) | `every_density`, `tame_tree` | [roughness](../../entries/roughness.md) |
+| [FlatPrice](FlatPrice.lean) | `flat_tree`, `flat_rate` | [roughness](../../entries/roughness.md) |
 | [SimpleRule](SimpleRule.lean) | `simple_rule` | [roughness](../../entries/roughness.md) |
 | [BestRate](BestRate.lean) | `best_rate`, `best_rate_infinite`, `best_poles`, `every_choice` | [roughness](../../entries/roughness.md) |
 | [Lists](Lists.lean) | `list_length` | [freedom](../../entries/freedom.md) |
