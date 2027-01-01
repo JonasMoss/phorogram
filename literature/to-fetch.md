@@ -77,3 +77,23 @@ Added on 31 December 2026 after a second search, and not compared with the libra
 | Prandoni and Vetterli (1999), *Approximation and compression of piecewise smooth functions* | [doi](https://doi.org/10.1098/rsta.1999.0449) | Bits for free break points |
 | Donoho and Johnstone (1998), *Minimax estimation via wavelet shrinkage* | [doi](https://doi.org/10.1214/aos/1024691081) | The periodic factor, seen only through Cai |
 | Hall and Patil (1995), *Formulae for mean integrated squared error of nonlinear wavelet-based density estimators* | [doi](https://doi.org/10.1214/aos/1176324628) | Loss of dyadic methods for a fixed density |
+
+## Fourth: for the citations of the survey
+
+Added on 1 January 2027 with the [sources for the survey](../oracle/notes/survey-sources.md), and not compared with the library. The first five matter most.
+
+| Paper | Link | Why |
+|:--|:--|:--|
+| Freedman and Diaconis (1981), *On the histogram as a density estimator: $L_2$ theory* | [doi](https://doi.org/10.1007/BF01025868) | Theorem number and conditions for the best equal bins |
+| Scott (1979), *On optimal and data-based histograms* | [doi](https://doi.org/10.1093/biomet/66.3.605) | The same. Only the abstract was read |
+| Devroye and Lugosi (2004), *Bin width selection in multivariate histograms by the combinatorial method* | [doi](https://doi.org/10.1007/bf02603004) | The exact $L^1$ inequality, also for unequal widths |
+| Denby and Mallows (2009), *Variations on the histogram* | [doi](https://doi.org/10.1198/jcgs.2009.0002) | Their argument against mean squared error |
+| Cline and Hart (1991), *Kernel estimation of densities with discontinuities or discontinuous derivatives* | [doi](https://doi.org/10.1080/02331889108802286) | The rate of kernel estimates at a jump |
+| van Eeden (1985), *Mean integrated squared error of kernel estimators when the density and its derivative are not necessarily continuous* | [doi](https://doi.org/10.1007/bf02481114) | The same |
+| Devroye and Lugosi (2001), *Combinatorial methods in density estimation* | [doi](https://doi.org/10.1007/978-1-4613-0125-7) | The chapter on histograms |
+| Rissanen, Speed and Yu (1992), *Density estimation by stochastic complexity* | [doi](https://doi.org/10.1109/18.119689) | Unequal bins by code length, an early exact search |
+| Yu and Speed (1992), *Data compression and histograms* | [doi](https://doi.org/10.1007/bf01194921) | Theorem numbers of the article. The report was read |
+| Lecoutre (1985), *The $L_2$-optimal cell width for the histogram* | [doi](https://doi.org/10.1016/0167-7152%2885%2990060-4) | Conditions for the best equal bins |
+| Terrell and Scott (1985), *Oversmoothed nonparametric density estimates* | [doi](https://doi.org/10.1080/01621459.1985.10477163) | The least number of equal bins |
+| Davies and Kovac (2001), *Local extremes, runs, strings and multiresolution* | [doi](https://doi.org/10.1214/aos/996986501) | Any rate for the string |
+| van Zwet (1978), *A proof of Kakutani's conjecture on random subdivision of longest intervals* | [doi](https://doi.org/10.1214/aop/1176995617) | The random version |
