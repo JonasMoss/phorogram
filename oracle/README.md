@@ -11,6 +11,7 @@ Each entry covers one topic and can be read alone.
 |:--|:--|
 | [The best partition for the sample](entries/oracle-loss.md) | What hindsight gains, and how many bins or allowed edges it takes |
 | [What the best partition looks like](entries/best-partition.md) | The number of its bins, what is in them, how random this is, and what a grid changes |
+| [How rough may the density be?](entries/roughness.md) | The class of densities for which the limit holds, with bounded variation and $H^1$ as steps on one scale |
 | [Matching the oracle from the sample](entries/attainment.md) | When a fit to an estimate of the density has the oracle's risk, and why the number of bins can still differ |
 | [How much freedom does hindsight need?](entries/freedom.md) | Limits on information, on changes of bin width and on the allowed cuts, in one table |
 | [Equal bins, chosen after seeing the sample](entries/regular.md) | The best width and origin, what hindsight gains, and a rule that finds it |

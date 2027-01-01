@@ -7,7 +7,7 @@ Step 3 has drafts of [`oracle-loss`](oracle/entries/oracle-loss.md) and
 [`bin-number`](oracle/entries/bin-number.md), split from the pilot entry. From step 4,
 [`greedy`](oracle/entries/greedy.md), [`fitted-trees`](oracle/entries/fitted-trees.md), [`taut-string`](oracle/entries/taut-string.md), [`freedom`](oracle/entries/freedom.md) and [`regular`](oracle/entries/regular.md) have
 drafts too. Most source notes remain in place, as written proofs.
-On 31 December 2026 agents added an entry that was not in the approved list, [`fixed-bins`](oracle/entries/fixed-bins.md), on a fixed number of fitted bins. It awaits review by Jonas.
+On 31 December 2026 agents added an entry that was not in the approved list, [`fixed-bins`](oracle/entries/fixed-bins.md), on a fixed number of fitted bins. It awaits review by Jonas. So does [`roughness`](oracle/entries/roughness.md), from 1 January 2027, which Jonas asked for.
 Step 5 has a draft of [`best-partition`](oracle/entries/best-partition.md). Its notes have been sorted, and the written proofs stay.
 The step "absorb and delete" is done for all entries (31 December 2026). No row of the ledger is waiting to be absorbed or retired. Plans, handoffs and
 Lean contracts that had been carried out are deleted, and the [front page of the oracle project](oracle/README.md) lists the entries.
