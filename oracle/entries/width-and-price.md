@@ -208,57 +208,38 @@ first order at the same price.
 
 ### 3. Inside the window
 
-Theorem 2 leaves out prices with $|\lambda-\Lambda|$ of order $\sqrt{\Lambda\log \Lambda}$ or less. These results
-are for cuts anywhere in $[0,1]$, positive densities whose pieces are flat or $C^{1,\eta}$ with $|f'|$ bounded away from zero, at least
-one slope, and $nw/(\log n)^3\to\infty$.
+Theorem 2 leaves out prices with $|\lambda-\Lambda|$ of order $\sqrt{\Lambda\log \Lambda}$ or less. In this section $f\in H^1[0,1]$ is bounded away from zero with finitely many pieces as above, at least one with a slope, and $nw/(\log n)^3\to\infty$.
+The powers $\alpha,\gamma\ge0$ are fixed. A *family of fits* has one fit within one unit of the best score for each price, chosen in a measurable way. Heights are mixed if $\gamma=0$. Put
+$$\lambda_0=\Lambda+\tfrac53\log \Lambda .$$
 
-Take $f\in H^1[0,1]$ bounded away from zero and a finite partition into those pieces.
-Fix fitting and evaluation powers $\alpha,\gamma\ge0$ and an observable family of one-unit
-near-maximisers. Put $\lambda_0=\Lambda+\frac53\log \Lambda$.
+* **The jump is at $\lambda_0$** (Lean, [`abs_below`](../lean/PriceSides/InProb.lean),
+  [`abs_above`](../lean/PriceSides/InProb.lean), [proof in short](../notes/critical-tight.md#the-lower-side-in-lean)). Let $\lambda/\Lambda\to1$ and $d=(n/\Lambda)^{1/3}$. Then, in mean absolute error,
 
-* **First-order optimality** (Lean). The infimum of $\bar L_n$ over nonnegative deterministic
-  prices tends to $C_\gamma$. An eventually nonnegative sequence attains this infimum
-  up to $o(1)$ exactly when $\lambda/\Lambda\to1$ and $\lambda-\lambda_0\to+\infty$
-  ([`AttainedInfimum.first_order_iff`](../lean/Penalised/FastAttainedInfimum.lean),
-  [proof and constants](../notes/price-localisation.md#first-order-risk)).
-* **Below the jump** (Lean, [`price_below_pieces`](../lean/PriceSides/BelowMain.lean), for positive $f\in C^2$ with $f'\ne0$
-  [`price_below`](../lean/PriceSides/BelowMain.lean)). The limit is $3C_\gamma$ if $\lambda-\lambda_0\to-\infty$
-  and $\lambda/\Lambda\to1$, including $\lambda=\Lambda$. The Lean theorems are for a fixed choice of the fit with heights mixed as above.
-  [`below_full`](../lean/PriceSides/BelowMass.lean) (Lean) is the same for every observable family of near-maximisers, with mixing only at $\gamma=0$.
-  Every cut between long bins on a slope gets one short bin. ([Proof in short](../notes/critical-tight.md#the-lower-side-in-lean).)
-* **In probability, with the number of bins** (Lean, [`abs_below`](../lean/PriceSides/InProb.lean),
-  [`abs_above`](../lean/PriceSides/InProb.lean)). Let $\lambda/\Lambda\to1$ and $d=(n/\Lambda)^{1/3}$. If $\lambda-\lambda_0\to-\infty$, the number of bins divided by $d$
-  tends to $4C_0$ and $d^2$ times the realised loss to $3C_\gamma$. If $\lambda-\lambda_0\to+\infty$, the limits are $2C_0$ and $C_\gamma$.
-  Both hold in mean absolute error, so in probability, for every observable family of near-maximisers, with mixing only at $\gamma=0$.
-  [`below_prob`](../lean/PriceSides/InProbMain.lean) and [`above_prob`](../lean/PriceSides/InProbMain.lean) are the short statements for positive $f\in C^2$ with $f'\ne0$.
-  For $f(x)=\frac12+x$, $w=n^{-1/2}$ and least squares, the price $\Lambda$ gives twice as many bins as $\Lambda+2\log \Lambda$ and three times its loss
-  ([`linear_prob`](../lean/PriceSides/InProbMain.lean), no hypotheses left). ([Proof in short](../notes/critical-tight.md#the-lower-side-in-lean).)
-* **Its shape** (Paper). At $\lambda=\lambda_0+x$, with $h=6^{1/3}/\theta$ and the integral over the slopes, the limit is
-  $$C_\gamma+\int\frac{f^\gamma}hF_h(x),\qquad F_h(x)=1-I_0\Bigl(\sqrt{\tfrac{2h}{3\sqrt{2\pi}}e^{-x/2}}\Bigr)^{-2}$$
-  ([proof](../notes/critical-curve.md), [audit](../reviews/critical-curve-audit.md)).
-* **The best price** (Lean). A deterministic nonnegative price comes within $o(1/\Lambda)$
+  | Price | Number of bins, divided by $d$ | Loss, times $d^2$ |
+  |:--|:--|:--|
+  | $\lambda-\lambda_0\to-\infty$, for example $\lambda=\Lambda$ | $4C_0$ | $3C_\gamma$ |
+  | $\lambda-\lambda_0\to+\infty$ | $2C_0$ | $C_\gamma$ |
+
+  Below the jump the mean loss has the same limit with a fixed choice of the fit and heights mixed for every $\gamma$ (Lean, [`price_below_pieces`](../lean/PriceSides/BelowMain.lean)). Every cut between long bins on a slope then gets one short bin.
+  For $f(x)=\frac12+x$, $w=n^{-1/2}$ and least squares, the price $\Lambda$ gives twice as many bins as $\Lambda+2\log \Lambda$ and three times its loss (Lean, [`linear_prob`](../lean/PriceSides/InProbMain.lean), no hypotheses left).
+* **First-order optimality** (Lean, [`AttainedInfimum.first_order_iff`](../lean/Penalised/FastAttainedInfimum.lean),
+  [proof and constants](../notes/price-localisation.md#first-order-risk)). The infimum of $\bar L_n$ over nonnegative deterministic
+  prices tends to $C_\gamma$. An eventually nonnegative sequence of prices attains it
+  up to $o(1)$ exactly when $\lambda/\Lambda\to1$ and $\lambda-\lambda_0\to+\infty$.
+* **The shape of the jump** (Paper, [proof](../notes/critical-curve.md), [audit](../reviews/critical-curve-audit.md)). At $\lambda=\lambda_0+x$, with $h=6^{1/3}/\theta$ and the integral over the slopes, the limit is
+  $$C_\gamma+\int\frac{f^\gamma}hF_h(x),\qquad F_h(x)=1-I_0\Bigl(\sqrt{\tfrac{2h}{3\sqrt{2\pi}}e^{-x/2}}\Bigr)^{-2}.$$
+* **The best price** (Lean, [`SlopeSumOptimal.sharp`](../lean/Penalised/FastSlopeSumOptimal.lean), [theorem and constants](../notes/critical-optimum.md)). A deterministic nonnegative price comes within $o(1/\Lambda)$
   of the least scaled expected loss exactly when
-  $\lambda=\Lambda+\frac{11}3\log \Lambda+2\log\dfrac{\int_{\rm slopes} f^\gamma}{4\sqrt{2\pi}\,C_\gamma}+o(1)$.
-  See [the theorem and constants](../notes/critical-optimum.md),
-  [SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean) and
-  [the example with $f(x)=1/2+x$ and $w=n^{-1/2}$](../lean/Penalised/FastSlopeSumPriceExample.lean).
-  [SlopeSumPriceProfile.fixed_gap](../lean/Penalised/FastSlopeSumPriceProfile.lean)
-  also gives the [limiting cost of any fixed offset](../notes/critical-optimum.md#risk-differences-and-the-argmin).
-* **Stationary points** (Lean). For strictly positive polynomial densities,
-  [StationaryExterior.discard](../lean/Penalised/FastStationaryExterior.lean)
-  controls the entire loss of bins meeting [shrinking neighbourhoods of all stationary points](../notes/critical-optimum.md#removing-all-stationary-neighbourhoods-at-once).
-  The sharp price for this larger class remains open.
-* **Why the positive floor matters** (Lean, [`stated_price_fails`](../lean/NearZero/Price.lean)).
-  The stated price fails for $f(x)=2x$. Take $w=n^{-1/2}$, least-squares fitting and the mixed KL loss.
-  For every constant $s$ there are fits within one unit of the best score, one for each price, such that
-  the scaled expected loss at $\Lambda+\frac{11}3\log \Lambda+s$ exceeds its infimum over the prices by more than any multiple of $1/\Lambda$.
+  $$\lambda=\Lambda+\frac{11}3\log \Lambda+2\log\dfrac{\int_{\rm slopes} f^\gamma}{4\sqrt{2\pi}\,C_\gamma}+o(1).$$
+  There is an [example](../lean/Penalised/FastSlopeSumPriceExample.lean) with $f(x)=\frac12+x$ and $w=n^{-1/2}$, and the [cost of any fixed offset](../notes/critical-optimum.md#risk-differences-and-the-argmin) (Lean, [`SlopeSumPriceProfile.fixed_gap`](../lean/Penalised/FastSlopeSumPriceProfile.lean)).
+* **It needs $f$ bounded away from zero** (Lean, [`stated_price_fails`](../lean/NearZero/Price.lean)).
+  Take $f(x)=2x$, $w=n^{-1/2}$, least squares and the mixed Kullback–Leibler loss.
+  For every constant $s$ there is a family of fits whose
+  scaled expected loss at $\Lambda+\frac{11}3\log \Lambda+s$ exceeds its infimum over the prices by more than any multiple of $1/\Lambda$.
   The same holds for every price sequence between $0$ and a multiple of $\log n$
-  ([`price_fails`](../lean/NearZero/Price.lean)). The reason is that near zero one can merge two bins of length about
-  $\frac12n^{-1/3}\Lambda^{-1/12}$ at almost no cost in score, and this changes the loss by much more than $1/\Lambda$. For [other polynomial densities and powers](../notes/critical-optimum.md#counterexample-for-polynomial-densities)
+  (Lean, [`price_fails`](../lean/NearZero/Price.lean)). Near zero one can merge two bins at almost no cost in score, and this changes the loss by much more than $1/\Lambda$. For [other polynomial densities and powers](../notes/critical-optimum.md#counterexample-for-polynomial-densities)
   the claim is Paper. One AI agent checked that proof for $2x$ only and found no error.
-
-The estimates behind the best price, all in Lean, are listed in [critical-geometry](../notes/critical-geometry.md#expected-short-bin-loss) (the loss of short bins, [`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean)), [response-profile](../notes/response-profile.md)
-(counts, spacing and flat pieces), [rare-exterior](../notes/rare-exterior.md#tilted-fits-on-an-interior-window) (windows) and [response-tubes](../notes/response-tubes.md) (Gaussian grids).
+* **Points where $f'=0$.** The best price is then open. For positive polynomial densities the [loss near all such points](../notes/critical-optimum.md#removing-all-stationary-neighbourhoods-at-once) is controlled (Lean, [`StationaryExterior.discard`](../lean/Penalised/FastStationaryExterior.lean)).
 
 ### 4. Choosing the number of bins: AIC and hindsight
 
