@@ -857,7 +857,7 @@ best-partition	deleted	oracle/notes/count-plan.md	824	0
 best-partition	deleted	oracle/notes/tame-lean-plan.md	2315	0	oracle/COUNT-LEAN.md, oracle/notes/normal-limit.md
 best-partition	deleted	oracle/notes/wip/almost-sure-contract.txt	4422	0
 best-partition	proof	oracle/notes/wip/almost-sure-referee.md	2046	0
-best-partition	proof	oracle/notes/wip/almost-sure.md	255	2
+best-partition	deleted	oracle/notes/wip/almost-sure.md	255	0	finished work list; the result is oracle/notes/almost-sure-lean.md
 best-partition	deleted	oracle/notes/wip/final-assembly.md	458	0
 best-partition	deleted	oracle/notes/wip/local-tail.md	266	0
 best-partition	deleted	oracle/notes/wip/zeros.md	535	0
