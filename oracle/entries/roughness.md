@@ -116,11 +116,20 @@ $$M_n(f)=\int_0^1\min\Bigl(f^2,\ n^{-2/3}(f|f'|)^{2/3}\Bigr)dx.$$
 
 If $J<\infty$, then $M_n\sim Jn^{-2/3}$, by dominated convergence. So this contains the usual rate.
 
-**Seen and unseen.** Let $0$ be the only pole with $J=\infty$ near it, at an end of $[0,1]$, and let $nf^2=|f'|$ at $x_n'$. Then for large $n$, up to $O(n^{-2/3})$,
-$$M_n=\int_0^{x_n'}f^2+n^{-2/3}\int_{x_n'}^1(f|f'|)^{2/3}.$$
-The second part is the usual loss, with $J$ cut off where the sample stops to see. The first part is the density that it does not see. If $f\sim ax^{-\beta}$ with $\frac14<\beta<\frac12$, then $x_n'\sim(\frac\beta{an})^{1/(1-\beta)}$, the first part is $\frac{4\beta-1}{3(1-2\beta)}$ times the second, and
-$$M_n\sim\frac{2(1-\beta)\,\beta^{(1-2\beta)/(1-\beta)}}{(1-2\beta)(4\beta-1)}\;a^{1/(1-\beta)}\;n^{-(1-2\beta)/(1-\beta)}.$$
-So the steepness $\beta$ gives the power of $n$, and the strength $a$ gives the constant. The rest of $f$ does not matter. If $\beta=\frac14$, then $M_n\sim\frac43(\frac{a^2}4)^{2/3}n^{-2/3}\log n$.
+**Seen and unseen.** Let $U_n=\{x:nf(x)^2<|f'(x)|\}$ be the *unseen* set. By the definition of the minimum, for every $n$,
+$$M_n=\int_{U_n}f^2+n^{-2/3}\int_{U_n^c}(f|f'|)^{2/3}.$$
+The second part is the usual loss, with $J$ cut off where the sample stops to see. The first part is the density that it does not see. For tame $f$ the set $U_n$ is a finite union of intervals. As $n$ grows, they shrink to finitely many points:
+
+* *Poles.* Here the unseen part can matter.
+* *Points where $f$ is bounded*, such as zeros of $f$. Here it does not matter. The first term is at most $n^{-2/3}(f|f'|)^{2/3}$ on $U_n$, which is integrable there, so this part is $o(n^{-2/3})$.
+
+Jumps do not appear in $M_n$. A cut at each jump takes care of them.
+
+**Several poles** (**Paper**, follows from the formula for $M_n$). Let $f\sim a_i|x-p_i|^{-\beta_i}$ on side $i$ of a pole. An interior pole has two sides. If all $\beta_i<\frac12$ and some $\beta_i>\frac14$, then
+$$M_n\sim\sum_{i:\,\beta_i>1/4}K_0(\beta_i)\,a_i^{1/(1-\beta_i)}\,n^{-(1-2\beta_i)/(1-\beta_i)},\qquad K_0(\beta)=\frac{2(1-\beta)\,\beta^{(1-2\beta)/(1-\beta)}}{(1-2\beta)(4\beta-1)}.$$
+On side $i$ the unseen interval has length $\sim(\frac{\beta_i}{a_in})^{1/(1-\beta_i)}$, and the unseen part is $\frac{4\beta_i-1}{3(1-2\beta_i)}$ times the seen one. So the largest $\beta_i$ gives the power of $n$, and the strengths $a_i$ of the sides with this $\beta_i$ give the constant. The rest of $f$ does not matter. If the largest $\beta_i$ is $\frac14$, then $M_n\sim\frac43n^{-2/3}\log n\sum_i(\frac{a_i^2}4)^{2/3}$, with the sum over the sides with $\beta_i=\frac14$.
+
+The split is exact for $M_n$, but not for the loss. It would be natural to guess $\mathbb EL_*\approx\text{unseen}+C\cdot\text{seen}$. At the orders $\frac14$ and $\frac12$ this is right, since one part dominates. In between it is not: at order $0.4$ the parts are equal, which gives $0.61$ times $M_n$, and the simulation below gives $0.41$ for a pole at an end. Bins with a few observations do better than both extremes suggest.
 
 **The sharp constant.** At a pole $p$ of a tame density $\frac{|x-p|\,|f'|}f$ has a limit $\beta\in[0,1]$ from each side, the *order* of the pole on that side. So $f$ is $|x-p|^{-\beta}$ times a factor that varies slowly, such as a power of a logarithm. If $J=\infty$ and $f\in L^2$, then $J=\infty$ near some pole, and every such pole has $\frac14\le\beta\le\frac12$ on a side with $J=\infty$.
 
@@ -162,6 +171,20 @@ Here $f$ is tame, not piecewise constant, and bounded outside of every neighbour
 * *For $\beta=\frac14$* the integral of the second term grows without bound in units of $m_n$, so only the far pieces count. *For $\beta=\frac12$* the same is true of $\int_0^{x_n}f^2$, and a bin with observations regains only a term of order $m_n$.
 * *In between* both parts are of order $m_n$. In units of $x_n$ the sample near the pole becomes a Poisson process with intensity $(1-\beta)y^{-\beta}$, and $\kappa$ is the mean least loss for it, divided by the integral for $M_n$.
 
+**What else can make $J$ infinite?** By Hölder's inequality, on $[0,1]$ or on the whole line,
+$$J\le\Bigl(\int f^2\Bigr)^{1/3}\Bigl(\int|f'|\Bigr)^{2/3}.$$
+So $J=\infty$ needs $f\notin L^2$ or infinite variation. Since $\int f^2\le\sup f$, the tails alone cannot make $\int f^2$ infinite. A bounded tame density has finite variation, also on the whole line. So for tame densities only poles remain. Without tameness there are two more problems:
+
+| Problem | Example | What goes wrong |
+|:--|:--|:--|
+| Pole | $x^{-\beta}$ with $\frac14\le\beta<\frac12$ | the peak is unseen |
+| Endless waves | $1+\frac12\sin(x^{-a})$ with $a\ge\frac12$, up to a constant factor | the waves are unseen. $J=\infty$, though $f$ is bounded |
+| Infinitely many jumps, or a staircase like Cantor's | | $J$ can be $0$, since $f'$ does not see them. $V_p(f^2)$ does |
+
+**Waves** (**Conjecture**, from a heuristic). One bin over many short waves still gets their mean right. So only their variance is lost, not all of $f^2$. Let $f$ be $1+\frac12x^b\sin(x^{-a})$ near $0$, with $b\ge0$ and $a-b>\frac12$. A wave at $x$ has length of order $x^{a+1}$. It is shorter than a natural length for $x$ below $n^{-1/(1+a+2b)}$, and there the variance is of order $x^{2b}$. This suggests the rate
+$$n^{-(1+2b)/(1+a+2b)}.$$
+For $b=0$ this is the order of $M_n$, for example $n^{-1/2}$ for $\sin\frac1x$. For $b>0$ the order of $M_n$ is $n^{-1/(1+a-b)}$, which is larger. So Theorem 5 should fail for such waves. Perhaps one formula covers poles and waves, with the variance of $f$ over a natural length in place of $f^2$.
+
 ### 5. Is this the largest class?
 
 **Paper**, [checked](../reviews/spaces-and-rates.md#the-largest-class).
@@ -187,5 +210,6 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 
 1. A rule for the tame densities with $J<\infty$ outside of $\mathcal F$, such as $x^{-1/4}/\log\frac1x$.
 2. A rule from the data with the rate $M_n$ for every tame density ([section 4](#4-the-rate-for-every-tame-density)).
-3. The exact class for the best bins after the data, and for unbounded densities.
-4. Densities on the whole line. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
+3. One formula for the rate at poles and at waves.
+4. The exact class for the best bins after the data, and for unbounded densities.
+5. Densities on the whole line with poles. For [bounded variation](attainment.md#5-tails-and-jumps) the limit holds there without a condition on the tails.
