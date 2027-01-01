@@ -111,15 +111,14 @@ $f=3x^2$ the rule reaches its best limiting risk at some width $cn^{-1/3}$ and p
 *On a path of length $T$ take the least loss per unit of length over all widths in $(0,T]$, all prices
 $\lambda\ge0$ and all partitions within $\tau=o(T)$ of the best score at that width and price. It converges to
 $K_*$ in mean as $T\to\infty$.* So choosing the width and price after seeing the true losses gives the same limit as one fixed pair.
-* **Derivatives.** The best mean score has continuous derivatives in the width and the price, and they give the loss and the number of bins (Lean, [`width_deriv`](../lean/BestWidth/WidthDeriv.lean), [`price_deriv`](../lean/BestWidth/WidthDeriv.lean), [formulas](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)).
+* **Derivatives.** The best mean score has a continuous derivative in the width, and at positive prices in the price. They give the loss and the number of bins (Lean, [`width_deriv`](../lean/BestWidth/WidthDeriv.lean), [`price_deriv`](../lean/BestWidth/WidthDeriv.lean), [formulas](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)).
   A wider least width always lowers the score (Lean, [`width_deriv_neg`](../lean/BestWidth/WidthStrict.lean)). At a best pair the bias is more than one third of the loss (Lean, [`bias_strict`](../lean/BestWidth/BiasStrict.lean)). There are [derivatives of every order in the width](../notes/knot-noise.md#smoothness-in-the-floor), and [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser) (Paper, AI-refereed).
 * **Simpler problems.** The loss is proved to exceed $C_{\rm fix}$ for [refitted heights, prunings of a fixed tree, and lists of trees](../notes/homogeneous-gap.md#simpler-problems-where-the-loss-is-larger) (marks there). For the free fit itself there are only partial bounds.
 
 ### 2. The jump at the critical price
 
 **Theorem 2** (Lean, [`price_jump`](../lean/Penalised/FastExample.lean)). *Let $f\in C^2$ be positive with $f'\ne0$ on $[0,1]$.
-Let $\alpha,\gamma\ge0$, let $w$ be a fast width, and take a fixed choice of the fit with heights mixed as
-above. The price is that of the Setting, proportional to $\hat f_I^\alpha$. Let $b_n>0$ with $b_n\to0$ and*
+Let $\alpha,\gamma\ge0$, let $w$ be a fast width, and take a fixed choice of the fit, with heights mixed for every $\gamma$. The price is that of the Setting, proportional to $\hat f_I^\alpha$. Let $b_n>0$ with $b_n\to0$ and*
 $$e_n=\sqrt{\frac{\log \Lambda}\Lambda}+\sqrt{\frac{\log n}{nw}}=o(b_n).$$
 *Then:*
 
@@ -162,7 +161,7 @@ The powers $\alpha,\gamma\ge0$ are fixed. A *family of fits* has one fit within 
 $$\lambda_0=\Lambda+\tfrac53\log \Lambda .$$
 
 * **The jump is at $\lambda_0$** (Lean, [`abs_below`](../lean/PriceSides/InProb.lean),
-  [`abs_above`](../lean/PriceSides/InProb.lean), [proof in short](../notes/critical-tight.md#the-lower-side-in-lean)). Let $\lambda/\Lambda\to1$ and $d=(n/\Lambda)^{1/3}$. Then, in mean absolute error,
+  [`abs_above`](../lean/PriceSides/InProb.lean), [proof in short](../notes/critical-tight.md#the-lower-side-in-lean)). Let $\lambda/\Lambda\to1$ and $d=(n/\Lambda)^{1/3}$. Then, in mean absolute error and for every family of fits,
 
   | Price | Number of bins, divided by $d$ | Loss, times $d^2$ |
   |:--|:--|:--|
@@ -194,7 +193,7 @@ $$\lambda_0=\Lambda+\tfrac53\log \Lambda .$$
 
 Instead of a price one can choose the number of bins $k$ and take the best fit with $k$ bins. The entry on the [number of bins](bin-number.md) treats this.
 
-* **At $w$ of order $n^{-1/3}$ it is the same.** [Theorem 7 there](bin-number.md#6-a-number-of-bins-is-a-price-per-bin) (Lean) says that in the limit every number of bins has a price, the same for each bin, and that hindsight over the number is hindsight over the price.
+* **At $w$ of order $n^{-1/3}$ it is the same.** [Theorem 7 there](bin-number.md#6-a-number-of-bins-is-a-price-per-bin) (Lean) says that in the limit every number of bins below the largest has a price, the same for each bin, and that hindsight over the number is hindsight over the price.
 * **AIC's correction** is the price $\lambda=2$, too little for fitted cuts. The right correction [does as well as hindsight over $k$](bin-number.md#2-when-does-the-perfect-correction-match-hindsight).
 * **At smaller widths** [hindsight over $k$ itself](bin-number.md#5-when-is-hindsight-itself-poor) loses to equal bins by a factor that tends to infinity.
 
