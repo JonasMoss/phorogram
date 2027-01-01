@@ -9,7 +9,8 @@ import Mathlib.Tactic
 
 `Y` is the sample in the flat interval `[α,β)`, scaled to `[0,1)`, with `k` observations.
 `inside_le`: the number of bins in the interval is at most 2 plus the number of up-crossings of `Y`
-over one line that is close to the diagonal. `inside_ge`: if the numbers of up-crossings are stable
+over one line that is close to the diagonal. `meets_on`: in all but few cells, the places where the
+diagonal is crossed give knots on one line. `inside_ge`: if the numbers of up-crossings are stable
 (`Stable`), then more knots in the interval give about as many bins as the diagonal has up-crossings.
 -/
 
@@ -204,15 +205,18 @@ theorem inside_le (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : Setup
   have := hY.grid (r + d*α - below X α) (d*(β-α)) (mul_ne_zero hd g.ne')
   omega
 
-/-- **More knots in the interval.** -/
-theorem inside_ge (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : Setup f n D X α β c)
+/-- **Places where knots can be inserted.** Nearly all meetings of the diagonal with the data in the
+interval have such places on at most `K` lines. -/
+theorem meets_on (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : Setup f n D X α β c)
     (hY : Nice (smp α β X))
     (he : ∀ s, IsBest f D X s → Padded D s → Small f X s α e ∧ Small f X s β e)
     (hK : 0 < K) (hε : 0 ≤ ε) (hT : Stable K η ε (smp α β X)) (hη : 4*e ≤ η * √(num' α β X))
-    (h : IsBest f D X s) : ∃ s', IsBest f D X s' ∧ (∀ z ∈ s, z ∈ s') ∧
-      (∀ z ∈ s', z ∉ s → z.1 ∈ Ioo α β) ∧
-      (ups (line 0 (num' α β X)) (smp α β X) (Ioc 0 1) : ℝ) - (3*ε*√(num' α β X) + K + 1) ≤
-        Rest.inside (Icc α β) s' := by
+    (h : IsBest f D X s) : ∃ (Z S : Finset ℕ) (c d x : ℕ → ℝ) (m : ℕ → ℕ), S.card ≤ K ∧
+      (ups (line 0 (num' α β X)) (smp α β X) (Ioc 0 1) : ℝ) - (3*ε*√(num' α β X) + K) ≤ Z.card ∧
+      ∀ κ ∈ Z, (m κ ∈ S ∧ 0 < d (m κ) ∧ line (c (m κ)) (d (m κ)) (x κ) = κ) ∧
+        below X (aff α β (x κ)) = κ + below X α ∧
+        ((aff α β (x κ), κ + below X α) : Knot) ∈ knots D X ∧
+        On s (aff α β (x κ), κ + below X α) ∧ aff α β (x κ) ∈ Ioo α β := by
   classical
   have hlt := hS.lt
   have g := sub_pos.2 hlt
@@ -274,19 +278,19 @@ theorem inside_ge (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : Setup
   let c' (m : ℕ) : ℝ := r m + d m * α - below X α
   let d' (m : ℕ) : ℝ := d m * (β-α)
   obtain ⟨Z, z1, z2⟩ := cells_meet hY.inj hw S c' d'
-  -- the new knots
-  let Z' : Finset Knot := Z.attach.image fun κ =>
-    (aff α β (z2 κ.1 κ.2).2.2.choose_spec.2.2.choose, κ.1 + below X α)
-  have hZ : ∀ z ∈ Z', z ∈ knots D X ∧ On s z ∧ z.1 ∈ Ioo α β := by
-    intro z hz
-    obtain ⟨⟨κ, hκ⟩, -, rfl⟩ := Finset.mem_image.1 hz
+  have n2 : S.card ≤ K := (Finset.card_filter_le _ _).trans (by simp)
+  choose! m hm hd x x1 x2 x3 using fun κ hκ => (z2 κ hκ).2.2
+  refine ⟨Z, S, c', d', x, m, n2, ?_, fun κ hκ => ?_⟩
+  swap
+  · refine ⟨⟨hm κ hκ, hd κ hκ, x3 κ hκ⟩, ?_⟩
     obtain ⟨k0, kk, -⟩ := z2 κ hκ
-    obtain ⟨hm, hd, hx⟩ := (z2 κ hκ).2.2.choose_spec
-    obtain ⟨x1, x2, x3⟩ := hx.choose_spec
-    set m := (z2 κ hκ).2.2.choose
-    set x := hx.choose with hxdef
-    change ((aff α β x, κ + below X α) : Knot) ∈ knots D X ∧ On s (aff α β x, κ + below X α) ∧
-      aff α β x ∈ Ioo α β
+    have hm := hm κ hκ
+    have hd := hd κ hκ
+    have x1 := x1 κ hκ
+    have x2 := x2 κ hκ
+    have x3 := x3 κ hκ
+    set m := m κ
+    set x := x κ
     have hmK := Finset.mem_range.1 (Finset.mem_filter.1 hm).1
     obtain ⟨c1, c2⟩ := cellm m hmK
     have x0 : 0 < x := c1.trans_lt x1.1
@@ -305,24 +309,13 @@ theorem inside_ge (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : Setup
     change k + _ = _ at hne
     have hnn := (FreeCuts.below_le_upto X β).trans (FreeCuts.upto_le X β)
     have hbel : below X (aff α β x) = κ + below X α := by rw [← hb, x2]
-    refine ⟨⟨hS.sub (Ioo_subset_Icc_self hI), ?_⟩, ?_, hI⟩
+    refine ⟨hbel, ⟨hS.sub (Ioo_subset_Icc_self hI), ?_⟩, ?_, hI⟩
     · exact ⟨hbel.le, hbel.ge.trans (FreeCuts.below_le_upto _ _)⟩
     · refine l3 m hm (pos_of_mul_pos_left hd g.le) _ (mono x1.1) (monole x1.2) ?_ (by simp only; omega)
         (by simp only; omega)
       have : r m + d m * aff α β x - below X α = κ := by rw [← line_aff]; exact x3
       push_cast; linarith
-  obtain ⟨s', s1, s2⟩ := free_fill hf hn Z' h fun z hz => ⟨(hZ z hz).1, (hZ z hz).2.1⟩
-  refine ⟨s', s1, fun z hz => (s2 z).2 (.inl hz), fun z hz hzs =>
-    (hZ z (((s2 z).1 hz).resolve_left hzs)).2.2, ?_⟩
   -- the count
-  have n1 : Z.card ≤ Rest.inside (Icc α β) s' + 1 := by
-    refine le_trans ?_ (inside_card ordConnected_Icc (core_iff.1 s1.1).2.1).1
-    refine Finset.card_le_card_of_injOn (fun κ => κ + below X α) (fun κ hκ => ?_)
-      fun a _ b _ hab => Nat.add_right_cancel hab
-    have hz : ((aff α β (z2 κ hκ).2.2.choose_spec.2.2.choose, κ + below X α) : Knot) ∈ Z' :=
-      Finset.mem_image.2 ⟨⟨κ, hκ⟩, Finset.mem_attach _ _, rfl⟩
-    exact mem_counts.2 ⟨_, (s2 _).2 (.inr hz), Ioo_subset_Icc_self (hZ _ hz).2.2, rfl⟩
-  have n2 : S.card ≤ K := (Finset.card_filter_le _ _).trans (by simp)
   have n3 : ∀ m ∈ S, (ups (line 0 k) Y (cellAt w m) : ℝ) ≤
       ups (line (c' m) (d' m)) Y (cellAt w m) + ε*√k/K := by
     intro m hm
@@ -355,7 +348,34 @@ theorem inside_ge (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : Setup
       calc _ ≤ (K:ℝ)*(ε*√k/K) := by gcongr
         _ = _ := by field_simp
     linarith
-  have n7 : (Z.card:ℝ) ≤ Rest.inside (Icc α β) s' + 1 := by exact_mod_cast n1
   rw [n4]; linarith
+
+/-- **More knots in the interval.** -/
+theorem inside_ge (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : Setup f n D X α β c)
+    (hY : Nice (smp α β X))
+    (he : ∀ s, IsBest f D X s → Padded D s → Small f X s α e ∧ Small f X s β e)
+    (hK : 0 < K) (hε : 0 ≤ ε) (hT : Stable K η ε (smp α β X)) (hη : 4*e ≤ η * √(num' α β X))
+    (h : IsBest f D X s) : ∃ s', IsBest f D X s' ∧ (∀ z ∈ s, z ∈ s') ∧
+      (∀ z ∈ s', z ∉ s → z.1 ∈ Ioo α β) ∧
+      (ups (line 0 (num' α β X)) (smp α β X) (Ioc 0 1) : ℝ) - (3*ε*√(num' α β X) + K + 1) ≤
+        Rest.inside (Icc α β) s' := by
+  classical
+  obtain ⟨Z, _, _, _, x, _, _, n0, hx⟩ := meets_on hf hn hD hS hY he hK hε hT hη h
+  let Z' : Finset Knot := Z.image fun κ => (aff α β (x κ), κ + below X α)
+  have hZ : ∀ z ∈ Z', z ∈ knots D X ∧ On s z ∧ z.1 ∈ Ioo α β := by
+    intro z hz
+    obtain ⟨κ, hκ, rfl⟩ := Finset.mem_image.1 hz
+    exact (hx κ hκ).2.2
+  obtain ⟨s', s1, s2⟩ := free_fill hf hn Z' h fun z hz => ⟨(hZ z hz).1, (hZ z hz).2.1⟩
+  refine ⟨s', s1, fun z hz => (s2 z).2 (.inl hz), fun z hz hzs =>
+    (hZ z (((s2 z).1 hz).resolve_left hzs)).2.2, ?_⟩
+  have n1 : Z.card ≤ Rest.inside (Icc α β) s' + 1 := by
+    refine le_trans ?_ (inside_card ordConnected_Icc (core_iff.1 s1.1).2.1).1
+    refine Finset.card_le_card_of_injOn (fun κ => κ + below X α) (fun κ hκ => ?_)
+      fun a _ b _ hab => Nat.add_right_cancel hab
+    have hz := Finset.mem_image_of_mem (fun κ => ((aff α β (x κ), κ + below X α) : Knot)) hκ
+    exact mem_counts.2 ⟨_, (s2 _).2 (.inr hz), Ioo_subset_Icc_self (hZ _ hz).2.2, rfl⟩
+  have n7 : (Z.card:ℝ) ≤ Rest.inside (Icc α β) s' + 1 := by exact_mod_cast n1
+  linarith
 
 end TameBins.FlatPiece

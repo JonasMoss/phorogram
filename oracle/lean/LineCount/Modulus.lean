@@ -26,29 +26,36 @@ theorem prim_two (hD : Dens φ γ) (hφ : ∀ x ∈ Icc (0:ℝ) 1, φ x ≤ 2) {
   rw [intervalIntegral.integral_const, smul_eq_mul] at h1
   linarith
 
-theorem modulus : ∃ C : ℝ, 0 < C ∧ ∀ (φ γ : ℝ → ℝ), Dens φ γ → (∀ x ∈ Icc (0:ℝ) 1, φ x ≤ 2) →
-    ∀ k : ℕ, 2 ≤ cube k → ∃ Z : (Fin k → ℝ) → ℝ, (∀ᵐ Y ∂iidLaw (densLaw φ) k, 0 ≤ Z Y) ∧
-      Integrable Z (iidLaw (densLaw φ) k) ∧ (∫ Y, Z Y ∂iidLaw (densLaw φ) k) ≤ C*cube k ∧
-      ∀ᵐ Y ∂iidLaw (densLaw φ) k, ∀ l r, 0 ≤ l → r ≤ 1 → 1/(2*cube k^2) ≤ r-l →
+/-- The bound for all intervals of length at least 1/R. For R much smaller than k^{2/3} it is much less
+than k^{1/3}. -/
+theorem modulus_long : ∃ C : ℝ, 0 < C ∧ ∀ (φ γ : ℝ → ℝ), Dens φ γ → (∀ x ∈ Icc (0:ℝ) 1, φ x ≤ 2) →
+    ∀ k : ℕ, 2 ≤ cube k → ∀ R : ℝ, 1 ≤ R → R ≤ 2*cube k^2 → ∃ Z : (Fin k → ℝ) → ℝ,
+      (∀ᵐ Y ∂iidLaw (densLaw φ) k, 0 ≤ Z Y) ∧ Integrable Z (iidLaw (densLaw φ) k) ∧
+      (∫ Y, Z Y ∂iidLaw (densLaw φ) k) ≤ C*√R ∧
+      ∀ᵐ Y ∂iidLaw (densLaw φ) k, ∀ l r, 0 ≤ l → r ≤ 1 → 1/R ≤ r-l →
         k*massErr φ Y l r^2 ≤ Z Y*(r-l) := by
   obtain ⟨M, hM, hpair⟩ := window_pairs
   obtain ⟨M', hM', hsup⟩ := sup_stat
-  refine ⟨8*M'+1+M*2^12, by positivity, fun φ γ hD hφ k hk => ?_⟩
+  refine ⟨8*M'+1+M*2^12, by positivity, fun φ γ hD hφ k hk R hR1 hR => ?_⟩
   have := hD.prob
   set T := cube k
   have hT : 0 < T := by linarith
+  set σ := √R
+  have hσ1 : 1 ≤ σ := Real.one_le_sqrt.mpr hR1
+  have hσ : 0 < σ := by linarith
+  have hσR : σ^2 = R := Real.sq_sqrt (by linarith)
   have hkT : (k:ℝ) = T^3 := (cube_pow k).symm
   have hk2 : 2 ≤ k := by
     have : (2:ℝ) ≤ k := by rw [hkT]; nlinarith [pow_le_pow_left₀ (by norm_num) hk 3]
     exact_mod_cast this
   -- the scales
-  have hex : ∃ J : ℕ, 2*T^2 < 2^(J+3) := by
-    obtain ⟨J, hJ⟩ := pow_unbounded_of_one_lt (2*T^2) (show (1:ℝ) < 2 by norm_num)
+  have hex : ∃ J : ℕ, R < 2^(J+3) := by
+    obtain ⟨J, hJ⟩ := pow_unbounded_of_one_lt R (show (1:ℝ) < 2 by norm_num)
     exact ⟨J, hJ.trans_le (pow_le_pow_right₀ (by norm_num) (by omega))⟩
   classical
   let J := Nat.find hex
-  have hJ1 (j : ℕ) (hj : j < J) : (2:ℝ)^(j+3) ≤ 2*T^2 := not_lt.mp (Nat.find_min hex hj)
-  have hJ2 (j : ℕ) (hj : (2:ℝ)^(j+3) ≤ 2*T^2) : j < J := by
+  have hJ1 (j : ℕ) (hj : j < J) : (2:ℝ)^(j+3) ≤ R := not_lt.mp (Nat.find_min hex hj)
+  have hJ2 (j : ℕ) (hj : (2:ℝ)^(j+3) ≤ R) : j < J := by
     by_contra! h
     exact ((Nat.find_spec hex).trans_le (pow_le_pow_right₀ (by norm_num)
       (by omega : J+3 ≤ j+3))).not_ge hj
@@ -90,7 +97,7 @@ theorem modulus : ∃ C : ℝ, 0 < C ∧ ∀ (φ γ : ℝ → ℝ), Dens φ γ �
   have hQi : Integrable Q (iidLaw (densLaw φ) k) :=
     integrable_finsetSum _ fun j _ => integrable_finsetSum _ fun i hi => hki j i hi
   have hk0 : (0:ℝ) < k := by rw [hkT]; positivity
-  have hQe : (∫ Y, Q Y ∂iidLaw (densLaw φ) k) ≤ M*2^12*T^2 := by
+  have hQe : (∫ Y, Q Y ∂iidLaw (densLaw φ) k) ≤ M*2^12*R := by
     simp only [Q]
     rw [integral_finsetSum _ fun j _ => integrable_finsetSum _ fun i hi => hki j i hi]
     have h1 (j) (hj : j ∈ Finset.range J) : (∫ Y, ∑ i ∈ Finset.range (2^(j+3)),
@@ -116,8 +123,8 @@ theorem modulus : ∃ C : ℝ, 0 < C ∧ ∀ (φ γ : ℝ → ℝ), Dens φ γ �
             field_simp; norm_num
     refine (Finset.sum_le_sum h1).trans ?_
     rw [← Finset.sum_mul]
-    have h6 : ∀ m, (∀ j < m, (2:ℝ)^(j+3) ≤ 2*T^2) →
-        ∑ j ∈ Finset.range m, (2:ℝ)^(j+3) ≤ 4*T^2 := by
+    have h6 : ∀ m, (∀ j < m, (2:ℝ)^(j+3) ≤ R) →
+        ∑ j ∈ Finset.range m, (2:ℝ)^(j+3) ≤ 2*R := by
       intro m hm
       rcases Nat.eq_zero_or_pos m with rfl | h0
       · simp; positivity
@@ -131,23 +138,23 @@ theorem modulus : ∃ C : ℝ, 0 < C ∧ ∀ (φ γ : ℝ → ℝ), Dens φ γ �
         rw [pow_add] at h8
         linarith
     have h7 := h6 J hJ1
-    calc _ ≤ 4*T^2*(M*2^8) := by gcongr
-      _ ≤ _ := by nlinarith [mul_pos (by linarith : 0 < M) (pow_pos hT 2)]
+    calc _ ≤ 2*R*(M*2^8) := by gcongr
+      _ ≤ _ := by nlinarith [mul_pos (by linarith : 0 < M) (by linarith : 0 < R)]
   have hS0 : ∀ᵐ Y ∂iidLaw (densLaw φ) k, 0 ≤ S Y := s3.mono fun Y hY =>
     (sq_nonneg _).trans (hY 0 0 le_rfl le_rfl zero_le_one)
-  refine ⟨fun Y => 8*S Y/k + (T + Q Y/T), ?_, ((s1.const_mul 8).div_const _).add
-    ((integrable_const T).add (hQi.div_const T)), ?_, ?_⟩
+  refine ⟨fun Y => 8*S Y/k + (σ + Q Y/σ), ?_, ((s1.const_mul 8).div_const _).add
+    ((integrable_const σ).add (hQi.div_const σ)), ?_, ?_⟩
   · filter_upwards [hS0] with Y hY
     have := hQ0 Y; positivity
-  · have e1 := integral_add (f := fun Y => 8*S Y/k) (g := fun Y => T + Q Y/T)
-      ((s1.const_mul 8).div_const _) ((integrable_const T).add (hQi.div_const T))
-    rw [e1, integral_add (integrable_const T) (hQi.div_const T), integral_div, integral_const_mul,
+  · have e1 := integral_add (f := fun Y => 8*S Y/k) (g := fun Y => σ + Q Y/σ)
+      ((s1.const_mul 8).div_const _) ((integrable_const σ).add (hQi.div_const σ))
+    rw [e1, integral_add (integrable_const σ) (hQi.div_const σ), integral_div, integral_const_mul,
       integral_div, integral_const, probReal_univ, one_smul]
     have h1 : 8*(∫ Y, S Y ∂iidLaw (densLaw φ) k)/k ≤ 8*M' := by
       rw [div_le_iff₀ hk0]; linarith
-    have h2 : (∫ Y, Q Y ∂iidLaw (densLaw φ) k)/T ≤ M*2^12*T := by
-      rw [div_le_iff₀ hT]; exact hQe.trans_eq (by ring)
-    have h3 : 8*M' ≤ 8*M'*T := le_mul_of_one_le_right (by positivity) (by linarith)
+    have h2 : (∫ Y, Q Y ∂iidLaw (densLaw φ) k)/σ ≤ M*2^12*σ := by
+      rw [div_le_iff₀ hσ]; exact hQe.trans_eq (by rw [← hσR]; ring)
+    have h3 : 8*M' ≤ 8*M'*σ := le_mul_of_one_le_right (by positivity) (by linarith)
     linarith
   · have hall : ∀ᵐ X ∂iidLaw (densLaw φ) k, ∀ j i : ℕ, i < 2^(j+3) → ∀ l r, i*H j ≤ l → l ≤ r →
         r ≤ min 1 ((i+2)*H j) → (k*massErr φ X l r)^4 ≤ K j i X := by
@@ -221,15 +228,27 @@ theorem modulus : ∃ C : ℝ, 0 < C ∧ ∀ (φ γ : ℝ → ℝ), Dens φ γ �
         calc x^2 = (k*massErr φ Y l r)^4*(1/ℓ^2)/k^2 := h4
           _ ≤ K j i Y*(4*4^(j+3))/k^2 := by gcongr
           _ = _ := by ring
-      have h4 : x ≤ T + Q Y/T := by
-        have h5 : x ≤ T + x^2/T := by
-          have h6 : T + x^2/T - x = ((x-T)^2 + T*x)/T := by field_simp; ring
+      have h4 : x ≤ σ + Q Y/σ := by
+        have h5 : x ≤ σ + x^2/σ := by
+          have h6 : σ + x^2/σ - x = ((x-σ)^2 + σ*x)/σ := by field_simp; ring
           have h7 : 0 ≤ x := by positivity
-          have : 0 ≤ ((x-T)^2 + T*x)/T := by positivity
+          have : 0 ≤ ((x-σ)^2 + σ*x)/σ := by positivity
           linarith
         exact h5.trans (by gcongr)
       calc k*massErr φ Y l r^2 = x*ℓ := by rw [hx, div_mul_cancel₀ _ hlr0.ne']
-        _ ≤ (T + Q Y/T)*ℓ := by gcongr
+        _ ≤ (σ + Q Y/σ)*ℓ := by gcongr
         _ ≤ _ := mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (by positivity)) hlr0.le
+
+theorem modulus : ∃ C : ℝ, 0 < C ∧ ∀ (φ γ : ℝ → ℝ), Dens φ γ → (∀ x ∈ Icc (0:ℝ) 1, φ x ≤ 2) →
+    ∀ k : ℕ, 2 ≤ cube k → ∃ Z : (Fin k → ℝ) → ℝ, (∀ᵐ Y ∂iidLaw (densLaw φ) k, 0 ≤ Z Y) ∧
+      Integrable Z (iidLaw (densLaw φ) k) ∧ (∫ Y, Z Y ∂iidLaw (densLaw φ) k) ≤ C*cube k ∧
+      ∀ᵐ Y ∂iidLaw (densLaw φ) k, ∀ l r, 0 ≤ l → r ≤ 1 → 1/(2*cube k^2) ≤ r-l →
+        k*massErr φ Y l r^2 ≤ Z Y*(r-l) := by
+  obtain ⟨C, hC, h⟩ := modulus_long
+  refine ⟨C*2, by positivity, fun φ γ hD hφ k hk => ?_⟩
+  obtain ⟨Z, z0, zi, ze, hZ⟩ := h φ γ hD hφ k hk (2*cube k^2) (by nlinarith) le_rfl
+  refine ⟨Z, z0, zi, ze.trans ?_, hZ⟩
+  have h1 : √(2*cube k^2) ≤ 2*cube k := Real.sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩
+  nlinarith
 
 end OracleCount.LineCount

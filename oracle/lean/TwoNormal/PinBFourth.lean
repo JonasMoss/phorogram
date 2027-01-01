@@ -17,7 +17,7 @@ noncomputable section
 @[expose] public section
 namespace TwoNormal
 open OracleCount (iidLaw inside sub mem_inside)
-open TameBins.FlatPiece (uniformLaw ups line lam ups_le tube_moment)
+open TameBins.FlatPiece (ups line lam ups_le tube_moment)
 open FreeCuts (below)
 
 variable {n m : ℕ} {p : ℝ}
