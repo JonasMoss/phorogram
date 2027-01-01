@@ -9,26 +9,41 @@ So only the bins are free. How much does it matter how they are chosen?
 The answer depends on two things: **who picks the bins, and from which list of partitions.** For a smooth density most sensible choices have a loss of about a constant times $n^{-2/3}$.
 What changes is the constant.
 
-* Someone who knows $f$ but has to pick before the data arrive gets the constant $0.83$.
-* An **oracle** knows $f$ and also sees the data. It gets $0.22$. This gain from **hindsight** is worth about seven times as many observations.
+* An **oracle** knows $f$. If it has to pick before the data arrive, it gets the constant $0.83$.
+* If it sees the data first, it gets $0.22$. This gain from **hindsight** is worth about seven times as many observations.
 * The gain is made of many small choices, a few for each stretch of the axis. Allow only a few choices in all, such as the number of equal bins, and it is gone to first order.
 * The gain is not reserved for those who know $f$. A **pilot**, that is a first estimate of $f$ from the same data, picks bins that are as good to first order. The common idea, to pick the bins whose histogram
   fits the data best, costs more. The [taut string](#a-price-on-turns-the-taut-string), a rule of this kind with a known constant, gets $0.66$.
 
-The table gives the limit of the mean loss times $n^{2/3}$. Two integrals describe the density. With bins of free width it is $J=\int_0^1(f|f'|)^{2/3}$. With equal bins it is $(\int_0^1f'^2)^{1/3}$, which is never smaller than $J$, because one width cannot suit every place.
+Two numbers describe the roughness of $f$:
+$$
+R=\int_0^1f'^2,\qquad J=\int_0^1(f|f'|)^{2/3}.
+$$
+$R$ goes with equal bins, and $J$ with bins of free width. By Hölder's inequality and $\int f=1$ we have $J\le R^{1/3}$, so free widths are never worse.
 
-| Who picks | From which list | Loss | Section |
+**The oracle.** The limit of its mean loss times $n^{2/3}$ is
+
+| Bins | Before the data | After the data |
+|:--|--:|--:|
+| Equal | $0.825\,R^{1/3}$ | $0.825\,R^{1/3}$ |
+| Free | $0.825\,J$ | $0.22\,J$ |
+
+Hindsight helps only where there are many choices. Sections [2](#2-the-oracle-before-the-data), [3](#3-the-oracle-after-the-data) and [6](#6-picking-among-few) have the theorems.
+
+**Rules that see only the sample.** The same limit, in squared error:
+
+| Rule | Bins | Limit | Section |
 |:--|:--|--:|:-:|
-| Nobody, the bins are fixed before the data | equal bins | $0.825\,(\int f'^2)^{1/3}$ | [2](#2-nobody-picks) |
-| Nobody, the bins are fixed before the data | all partitions | $0.825\,J$ | [2](#2-nobody-picks) |
-| The oracle | the numbers of equal bins | $0.825\,(\int f'^2)^{1/3}$ | [6](#6-picking-among-few) |
-| The oracle | edges on a list, one per [natural length](#1-the-natural-length) | $0.56\,J$ | [3](#3-the-oracle-picks) |
-| The oracle | one cut at a time, never taken back | $0.29\,J$ | [3](#3-the-oracle-picks) |
-| The oracle | all partitions | $0.22\,J$ | [3](#3-the-oracle-picks) |
-| A pilot | all partitions | $0.22\,J$ | [4](#4-a-pilot-picks) |
-| The fit, with a price on ups and downs (the taut string, for piecewise monotone $f$) | all partitions | $0.664\,J$ | [5](#5-the-fit-picks) |
+| Cross-validation | equal | $0.825\,R^{1/3}$ | [6](#6-picking-among-few) |
+| Pilot | free | $0.22\,J$ | [4](#4-a-pilot-picks) |
+| Taut string, if $f$ is piecewise monotone | free | $0.664\,J$ | [5](#a-price-on-turns-the-taut-string) |
+| Best fit, with least width of order $n^{-1/3}$ | free | finite, depends on width and price | [5](#a-least-width) |
+| Best fit, with the best price per bin | free | infinite, a power of a logarithm | [5](#a-price-per-bin) |
+| CART with small leaves | tree | infinite | [5](#fewer-cuts-on-offer) |
 
-The numbers $0.825$ and $0.664$ come from proofs. The values $0.56$, $0.29$ and $0.22$ are simulated. That $0.22$ stands for a constant which is the same for every density is proved.
+With equal bins the rules tie, and the difference is of second order. There hindsight does gain a little, and the usual rules lose a little: AIC loses half as much as hindsight gains, in likelihood loss.
+
+The numbers $0.825$ and $0.664$ come from proofs, and $0.22$ is simulated. That $0.22$ stands for a constant which is the same for every density is proved.
 
 **Marks.** **Lean** means that the stated theorem is proved in the proof assistant Lean, and the link goes to the proof. **Paper** means a written proof, here
 always one by an AI agent. **Simulation** means numerical evidence only. The full list is in [AGENTS.md](../AGENTS.md#status-of-a-result). Details and the steps of the proofs are in the
@@ -87,9 +102,9 @@ $\frac12\int(H-f)^2/f$, one expects the same, but it is proved [for some rules o
 **What squared error leaves out.** Denby and Mallows ([2009](https://doi.org/10.1198/jcgs.2009.0002), section 5) point out that limits like these treat $f$ as nearly a line within each bin. So they do not see spikes as narrow as a bin, or single outliers. Squared error hardly counts such a spike if it holds few observations.
 We ask how well a histogram estimates $f$, not which bins show a data set best.
 
-## 2. Nobody picks
+## 2. The oracle before the data
 
-**How good can bins be that are fixed before the data?** Take a statistician who knows $f$, chooses the best partition from that, and then draws the sample. The loss is about $0.83\,n^{-2/3}J$, and all other rules are compared with it. Nobody has looked at the
+**How good can bins be that are fixed before the data?** The oracle knows $f$, chooses the best partition from that, and then draws the sample. Its loss is about $0.83\,n^{-2/3}J$, and all other rules are compared with it. It has not looked at the
 observations, so each bin pays the average noise. In the units of section 1 a bin of $h$ natural lengths costs $\frac{h^3}{12}+1$, which is
 $$
 \frac{h^2}{12}+\frac1h\quad\text{per natural length.}
@@ -100,12 +115,12 @@ C_{\rm fix}=\tfrac32\,6^{-1/3}=(3/4)^{2/3}\approx0.8255 .
 $$
 One third of it is bias and two thirds are noise.
 
-So the best bins are everywhere $1.8$ natural lengths long. Equal bins are not, unless the natural length is the same everywhere.
+So the best bins are everywhere $1.8$ natural lengths long. Another way to say it: across the best bin $f$ changes by $\sqrt6\approx2.4$ standard errors of the height. Equal bins do not do this, unless the natural length is the same everywhere.
 
 **Theorem 2.1 (bins fixed before the data)** (**Lean**, [`fixed_bins`](lean/Survey/Oracle.lean)). *Let $f$ be any density in $H^1[0,1]$. As $n\to\infty$,*
 
-* *the least expected loss over all partitions fixed before the data, times $n^{2/3}$, tends to $C_{\rm fix}\int_0^1(f|f'|)^{2/3}$,*
-* *the least expected loss over all numbers of equal bins, times $n^{2/3}$, tends to $C_{\rm fix}\bigl(\int_0^1f'^2\bigr)^{1/3}$.*
+* *the least expected loss over all partitions fixed before the data, times $n^{2/3}$, tends to $C_{\rm fix}J$,*
+* *the least expected loss over all numbers of equal bins, times $n^{2/3}$, tends to $C_{\rm fix}R^{1/3}$.*
 
 *The two limits are equal if and only if $f'^2=af$ almost everywhere, for some number $a$.*
 
@@ -113,7 +128,16 @@ So the best bins are everywhere $1.8$ natural lengths long. Equal bins are not, 
 rough or $f$ is zero.
 
 *Earlier work.* For equal bins this is Theorem 1.7 of Freedman and Diaconis ([1981](https://doi.org/10.1007/BF01025868)), under the same condition and also on the whole line. Scott ([1979](https://doi.org/10.1093/biomet/66.3.605), (4) and (5)) derives it for two bounded derivatives.
-For bins of varying width Kogure (1987) has the first part for smoother densities ([sources](notes/survey-sources.md#2-nobody-picks)).
+For bins of varying width Kogure (1987) has the first part for smoother densities ([sources](notes/survey-sources.md#2-the-oracle-before-the-data)).
+
+**When are equal bins good enough?** When the natural length varies little. If $X$ has density $f$, then
+$$
+J=\mathbb E\,\theta(X),\qquad R^{1/3}=\bigl(\mathbb E\,\theta(X)^3\bigr)^{1/3},
+$$
+and $\theta$ is one over the natural length, in units of $n^{1/3}$. If the longest natural length is at most $t$ times the shortest, equal bins cost at most 12 percent more for $t=2$, 70 percent for $t=5$ and 156 percent for $t=10$ (**Paper**,
+[sharp bound](entries/oracle-loss.md#equal-bins-against-free-widths)). Without such a condition there is no bound: a short steep stretch makes $R^{1/3}/J$ as large as one likes.
+
+**Can the sample find these bins?** Yes. Cut the axis into equal blocks, and let an unbiased estimate of the risk choose the number of equal bins in each block (Kogure 1989, [sources](notes/survey-sources.md#2-the-oracle-before-the-data)). But a [pilot](#4-a-pilot-picks) does better with the same data.
 
 **Our example.** For $f=\frac12+x$ one can do better than a limit. With $m$ equal bins the expected loss is exactly (**Paper**: bias plus the variances of the heights)
 $$
@@ -145,13 +169,13 @@ For $\frac12+x$ this is $1/(12K^2)$, the bias of $K$ equal bins. The edges shoul
 
 So hindsight can only gain something when there are more bins, at least of the order of one per natural length. That case is next.
 
-## 3. The oracle picks
+## 3. The oracle after the data
 
-**How much does hindsight gain?** The loss becomes nearly four times smaller. Among all partitions, or all on a given list, the oracle takes the one whose histogram is closest to $f$. Write $L_*$ for its loss when all partitions are allowed. [Section 4](#4-a-pilot-picks) says that this can be reached without knowing $f$.
+**How much does hindsight gain?** The loss becomes nearly four times smaller. From here on *the oracle* has seen the data. Among all partitions, or all on a given list, it takes the one whose histogram is closest to $f$. Write $L_*$ for its loss when all partitions are allowed. [Section 4](#4-a-pilot-picks) says that this can be reached without knowing $f$.
 
 **Theorem 3.1 (the least loss)** (**Lean**, [`oracle_loss`](lean/Survey/Oracle.lean)). *There is a number $C>0$ such that for every density $f$ in $H^1[0,1]$*
 $$
-n^{2/3}L_*\;\to\;C\int_0^1(f|f'|)^{2/3}
+n^{2/3}L_*\;\to\;CJ
 $$
 *in expectation and almost surely.*
 
@@ -207,7 +231,7 @@ least. An oracle with a list has to move *every* edge, and over a short distance
 **Theorem 3.5 (how much freedom)** (**Lean**, [`list_length`](lean/Survey/Lists.lean)). *Let $f$ be a density in $H^1[0,1]$ that is not constant, and consider lists of at most $e^{b_n}$ partitions.*
 
 * *The best lists beat the best fixed partition by a fixed factor, for all large $n$, if and only if $b_n\ge cn^{1/3}$ for some $c>0$ and all large $n$.*
-* *They reach $C\int(f|f'|)^{2/3}$ in the limit if and only if $b_n/n^{1/3}\to\infty$.*
+* *They reach $CJ$ in the limit if and only if $b_n/n^{1/3}\to\infty$.*
 
 So the oracle needs a real choice in every natural length, or at least in a fixed share of them. Changes of bin width have the same threshold (**Lean**, [`oracle_gap_iff`](lean/PseudoRegular/Critical.lean), see [freedom](entries/freedom.md)).
 The number of equal bins is a single choice, and [section 6](#6-picking-among-few) shows how little it gives.
@@ -244,7 +268,7 @@ intervals, where $q$ is a power of two with $q^3\le n$, chosen by cross-validati
 *For each $n$ fix a list of partitions before the data: all of them, or all with at most $K_n\ge1$ bins, or any nonempty countable list. One rule, computed from the sample alone, picks from the list a histogram whose squared distance
 to $g_n$ is within $n^{-3}$ of the least. For every density $f\in H^1[0,1]$ and every number $a$: if $n^{2/3}\,\mathbb EL_*\to a$, with $L_*$ the least loss in the list, then $n^{2/3}\,\mathbb EL(\widehat H)\to a$.*
 
-For all partitions $a=CJ$ with $C\approx0.22$, as in [section 3](#3-the-oracle-picks). There are also pilots for densities [on the whole line](entries/attainment.md#5-tails-and-jumps) and for densities [with jumps](#six-limits).
+For all partitions $a=CJ$ with $C\approx0.22$, as in [section 3](#3-the-oracle-after-the-data). There are also pilots for densities [on the whole line](entries/attainment.md#5-tails-and-jumps) and for densities [with jumps](#six-limits).
 
 *Earlier work.* Cross-validation of splines on equal cells is Burman's ([1985](https://doi.org/10.1007/BF00532670), section 3d), and the first part of the theorem follows from that paper in probability, up to details of the score (**Paper**, [remark](entries/attainment.md#earlier-work)). To estimate first and then approximate is a known plan. Kon and Plaskota ([2005](https://doi.org/10.1016/j.jco.2004.11.001)) study it for random functions with a known prior. Such a pilot used to choose bins was not found. The [entry](entries/attainment.md#earlier-work) says what differs here.
 
@@ -264,7 +288,7 @@ Simulations are better. With the spline, the loss divided by that of the oracle,
 
 ### What is impossible
 
-So far $f$ was fixed while $n$ grew. No sample size is enough for all densities at once. Rules are again those of [section 3](#3-the-oracle-picks): measurable, with countably many possible partitions.
+So far $f$ was fixed while $n$ grew. No sample size is enough for all densities at once. Rules are again those of [section 3](#3-the-oracle-after-the-data): measurable, with countably many possible partitions.
 
 **Theorem 4.3 (no uniform rule)** (**Lean**, [`no_uniform`](lean/Survey/OneRule.lean)). *There is $c>0$ such that for every $A>0$ and all large $n$ the following holds. For every rule that computes a partition from the sample there is a density $f\ge\frac12$ on $[0,1]$
 with $|f(x)-f(y)|\le A|x-y|$, at which the rule has at least $1+c$ times the mean loss of the best histogram for the sample.*
@@ -385,7 +409,7 @@ More in the entries on [width and price](entries/width-and-price.md#earlier-work
 
 ## 6. Picking among few
 
-**What if only few things can be chosen?** In practice that is common: how many equal bins, or where to put two or three cuts. Then hindsight has little to offer, as [section 3](#3-the-oracle-picks) said. But the two cases differ in what the data can do.
+**What if only few things can be chosen?** In practice that is common: how many equal bins, or where to put two or three cuts. Then hindsight has little to offer, as [section 3](#3-the-oracle-after-the-data) said. But the two cases differ in what the data can do.
 The number of equal bins can be chosen almost perfectly. A few free cuts cannot, and they cost more than the heights.
 
 ### Equal bins, AIC and hindsight
@@ -395,17 +419,25 @@ Cut $[0,1]$ into $m$ equal bins. AIC chooses $m$ from the data. How much worse i
 Let $H_m$ be the histogram. **AIC** minimizes $-\frac1n\sum_i\log H_m(X_i)+\frac{m-1}n$ over all $m\ge1$. The loss $L_m$ is the Kullback-Leibler divergence from $f$ to $H_m$. If a bin is empty this is infinite, so in that case $H_m$
 is first mixed with a uniform density of weight $\frac1n$. Put
 $$
-R^*=\inf_{m\ge1}\mathbb E L_m,\qquad \Gamma=R^*-\mathbb E\inf_{m\ge1}L_m .
+\bar L=\inf_{m\ge1}\mathbb E L_m,\qquad \Gamma=\bar L-\mathbb E\inf_{m\ge1}L_m .
 $$
-$R^*$ is the expected loss of the best fixed number, and $\Gamma$ is the **hindsight gain**.
+$\bar L$ is the expected loss of the best fixed number, and $\Gamma$ is the **hindsight gain**. To first order all the rules here match $\bar L$. At second order each gets a share of $\Gamma$, where a minus means a loss:
+
+| Choice of $m$ | Share of $\Gamma$ |
+|:--|--:|
+| Hindsight | $1$ |
+| A [rule with a spline](entries/regular.md#rules-computed-from-the-sample), for squared error (**Lean**, [`spline_share`](lean/RegularSecond/Share/Rows.lean)) | $1$ |
+| The best fixed number | $0$ |
+| AIC, for likelihood loss (Theorem 6.1) | $-\frac12$ |
+| Cross-validation, for squared error (Theorem 6.2) | $-(1+3u)^{-1/2}$, between $-1$ and $0$ |
 
 **Theorem 6.1 (AIC loses half of what hindsight gains)** (**Lean**, [`aic_cost`](lean/Survey/EqualBins.lean)). *Let $f$ be a density in $H^1[0,1]$ that is not constant, with $f\ge\varepsilon>0$ and*
 $$
 \int_0^{1-t}(f'(x+t)-f'(x))^2dx\le At\quad\text{for some }A\text{ and all }0<t\le1. \qquad\text{(S)}
 $$
-*Let $\hat m$ minimize AIC over all $m\ge1$, with ties broken so that $L_{\hat m}$ is measurable. Then for all large $n$ the mean $\mathbb EL_{\hat m}$ is finite and larger than $R^*$, and*
+*Let $\hat m$ minimize AIC over all $m\ge1$, with ties broken so that $L_{\hat m}$ is measurable. Then for all large $n$ the mean $\mathbb EL_{\hat m}$ is finite and larger than $\bar L$, and*
 $$
-\frac{\mathbb E L_{\hat m}-R^*}{\Gamma}\to\frac12,\qquad \frac{\mathbb E L_{\hat m}}{\mathbb E\inf_mL_m}\to1 .
+\frac{\mathbb E L_{\hat m}-\bar L}{\Gamma}\to\frac12,\qquad \frac{\mathbb E L_{\hat m}}{\mathbb E\inf_mL_m}\to1 .
 $$
 
 Condition (S) allows $f$ to have corners. Two bounded derivatives are enough. So AIC matches the best number of bins to first order, and at second order it does a little *worse* than a number fixed in advance.
@@ -432,7 +464,7 @@ We add expected values, all $m\ge1$, and the second order. For AIC there are [si
 | 10,000 | 12 | 20% | 31% |
 | 100,000 | 26 | 16% | 19% |
 
-Both are in percent of $R^*$. The ratio of the two columns is still far from $\frac12$ at these sizes. And one can do better than AIC. For squared loss, fit a rough linear spline to the data first. Among the numbers of bins between $n^{1/3}/\log n$ and $n^{1/3}\log n$, take the one whose
+Both are in percent of $\bar L$. The ratio of the two columns is still far from $\frac12$ at these sizes. And one can do better than AIC. For squared loss, fit a rough linear spline to the data first. Among the numbers of bins between $n^{1/3}/\log n$ and $n^{1/3}\log n$, take the one whose
 histogram is closest to it. Under the conditions of Theorem 6.2, this is *the same* number that hindsight picks, with probability tending to one (**Lean**, [`spline_count`](lean/Survey/SplineCount.lean), see [equal bins](entries/regular.md#rules-computed-from-the-sample)). The spline does not know the noise in the bins, so it does not lean the wrong way.
 
 ### A fixed number of fitted bins
@@ -461,7 +493,7 @@ and what happens when the best cut is not unique, are in the entry on [fixed bin
 
 ## 7. What the best histogram looks like
 
-**How many bins does the best histogram have, and how many observations are in each?** We are back with the oracle of [section 3](#3-the-oracle-picks), with all partitions allowed. For $\frac12+x$ and $n=10^6$ it has about $5000$ bins, not $55$ as the best equal ones,
+**How many bins does the best histogram have, and how many observations are in each?** We are back with the oracle of [section 3](#3-the-oracle-after-the-data), with all partitions allowed. For $\frac12+x$ and $n=10^6$ it has about $5000$ bins, not $55$ as the best equal ones,
 and most of them hold a handful of observations.
 
 A best partition need not exist, because an edge may want to be just before or just after an observation. So we look at partitions whose loss is almost the least, and count their occupied bins.
@@ -576,9 +608,9 @@ That is the number of people one can ask before a birthday repeats, if a year ha
    If so, choosing edges by their fit, with a least width and a price, does not pay when natural lengths are nearly equal.
 3. **CART with central cuts.** Let CART cut only in the middle half of each bin, start from one bin, go on to widths far below $n^{-1/3}$, and prune with $f$ known. Is its limiting loss above $C_{\rm fix}J$? So far this is proved only for positive $C^1$ densities with $f'\ne0$ and growth from given blocks, twice the best bin width and cut once each, with a tiny excess (**Lean**, [entry](entries/fitted-trees.md#5-cuts-in-the-middle-half-against-equal-bins)).
    Simulations say 8 to 11 percent. This would show a popular method losing to bins fixed in advance.
-4. **Does greedy splitting have a constant?** Does $n^{2/3}$ times the loss in [Theorem 3.6](#3-the-oracle-picks) converge, or does it wave for ever with $\log n$? Simulations see no wave. In the local model, a rule that cuts only at midpoints [has one](entries/greedy.md#2-the-constant) (**Lean**). So $0.29$ may not be one number.
+4. **Does greedy splitting have a constant?** Does $n^{2/3}$ times the loss in [Theorem 3.6](#3-the-oracle-after-the-data) converge, or does it wave for ever with $\log n$? Simulations see no wave. In the local model, a rule that cuts only at midpoints [has one](entries/greedy.md#2-the-constant) (**Lean**). So $0.29$ may not be one number.
 5. **What is a choice of cuts worth?** Let trees cut each bin only at $q$ equally spaced fractions, and take the best tree for the sample, with $f$ known. How fast does its constant fall to $C$ as $q$ grows? The excess is at least of order $q^{-2}$ and at most of order $q^{-1/2}$, up to logarithms (**Lean**, [`equal_cuts`](lean/Survey/EqualFractions.lean)). Simulations suggest $q^{-1}$.
    This tells how many candidates a tree needs.
-6. **Are equally spaced edges best?** In [Theorem 3.4](#3-the-oracle-picks), zoom in on a line plus noise and allow $r$ edges per natural length. Is equal spacing best for every $r$? Is $\varphi$ decreasing? Equal spacing is best to first order for large $r$, and $\varphi(2r)<\varphi(r)$ (**Lean**, [entry](entries/oracle-loss.md#open)).
+6. **Are equally spaced edges best?** In [Theorem 3.4](#3-the-oracle-after-the-data), zoom in on a line plus noise and allow $r$ edges per natural length. Is equal spacing best for every $r$? Is $\varphi$ decreasing? Equal spacing is best to first order for large $r$, and $\varphi(2r)<\varphi(r)$ (**Lean**, [entry](entries/oracle-loss.md#open)).
 7. **How random is the number of bins?** Let $f\in H^1[0,1]$ be constant on no interval. Is the variance of the number of bins of the best histogram at most $A_fn$, and is the number, centred and divided by its standard deviation, asymptotically normal? Both hold for [well-behaved densities](entries/best-partition.md#3-how-random-the-number-is) (**Lean**). This says how much the picture varies between samples.
 8. **How large must $n$ be?** At what rate does $n^{2/3}\,\mathbb EL_*$ approach $CJ$ in Theorem 3.1? No rate is proved. With one, the constants would say something about a given sample.

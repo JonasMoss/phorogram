@@ -40,7 +40,7 @@ Ours: [natural lengths and one formula](../entries/oracle-loss.md#natural-length
 | Creutzig, Müller-Gronbach and Ritter (2007), *Free-knot spline approximation of stochastic processes*, J. Complexity 23, 867–889, [doi](https://doi.org/10.1016/j.jco.2007.05.003), [arXiv](https://arxiv.org/abs/math/0612313) | The least sup-norm error of a Brownian path by $k$ polynomial pieces, with knots chosen from the path, has a sharp constant, and for $L_p$ with $p<\infty$ there are two bounds (Theorem 2, p. 3) | Different: the path is the target, in our local model it is the noise | Earlier |
 | Nussbaum (1996), *Asymptotic equivalence of density estimation and Gaussian white noise*, Ann. Statist. 24, 2399–2430, [doi](https://doi.org/10.1214/aos/1032181160) | A sample of size $n$ from $f$ is asymptotically equivalent, in Le Cam's sense, to observing $\sqrt f$ in white noise of variance $\frac1{4n}$. The class: densities on $[0,1]$ in a Hölder ball of exponent above $\frac12$, bounded below by a positive constant (Theorem 1.1, p. 2400) | Different: background for our Brownian local model. It does not cover our setting. A density in $H^1[0,1]$ need not have a Hölder exponent above $\frac12$, and for Sobolev classes he gets a limit at smoothness 1 (p. 2402). It also compares rules that see only the data, and hindsight sees $f$ too. Our proofs do not use it | Full text, pp. 2399–2403 |
 
-## 2. Nobody picks
+## 2. The oracle before the data
 
 Bins fixed before the data. Ours: [the least loss](../entries/oracle-loss.md#1-the-least-loss) and [equal bins](../entries/regular.md). Earlier checks: [fixed bins](../../splines/notes/literature-histograms.md) and [bins and penalties](../../literature/bins-and-penalties.md).
 
@@ -59,7 +59,7 @@ Bins fixed before the data. Ours: [the least loss](../entries/oracle-loss.md#1-t
 
 *Few bins.* The limit $\frac1{12}I_2^3$ for the loss with few bins is best approximation by step functions. Cite Burchard and Hale, Theorem 1.1, for the value, and Barrow and Smith for the knots (section 1).
 
-## 3. The oracle picks
+## 3. The oracle after the data
 
 The partition may depend on both $f$ and the sample. Ours: [the least loss](../entries/oracle-loss.md), [freedom](../entries/freedom.md), [greedy cuts](../entries/greedy.md). Earlier checks: [trees and hindsight](../../literature/trees-and-hindsight.md), [trees](split-literature-trees.md), [Kakutani splitting](split-literature-kakutani.md).
 
