@@ -252,10 +252,12 @@ A *tree* is a set $T$ of intervals that may be cut, such that with $I$ it has al
 Let $f_T$ have the averages of $f$ on the leaves of $T$, and let
 $$v_I=\frac{P(I)\log n}{n|I|}+\frac{\log^2n}{n^2|I|}.$$
 
-**Theorem 9** (**Paper**, [checked](../reviews/roughness.md#the-histogram-from-the-sample) by a second AI agent). *Let $\lambda\ge6\cdot10^4$. For every density $f\in L^2[0,1]$ and every $n\ge2$ the pruned tree has*
+**Theorem 9** (**Lean**, [`pruned_tree`](../lean/Survey/PrunedTree.lean)). *Let $\lambda\ge6\cdot10^4$. For every density $f\in L^2[0,1]$ and every $n\ge2$ the pruned tree has*
 $$\mathbb EL\le100\lambda\min_T\Bigl\{\int_0^1(f-f_T)^2+\sum_{I\in T}v_I\Bigr\}+32n^{-4}\Bigl(1+\int_0^1f^2\Bigr).$$
 
-*The price is fair.* For every tree, $\sum_{I\in T}\frac{P(I)}{|I|}\le\sum_Q\frac{P(Q)}{|Q|}$, with the sum over the leaves. For each $I\in T$ is a union of leaves, and the intervals of $T$ that contain $Q$ have the lengths $2|Q|,4|Q|,\dots$. So the first part of the price is at most $\log n$ times $\sum_Q\frac{P(Q)}{n|Q|}$, the usual bound for the noise of the leaves, and the ancestors that a tree must have cost nothing extra.
+In Lean the bins are $[a,b)$, so an observation at $1$ is in no bin. This has probability zero.
+
+*The price is fair* (**Paper**). For every tree, $\sum_{I\in T}\frac{P(I)}{|I|}\le\sum_Q\frac{P(Q)}{|Q|}$, with the sum over the leaves. For each $I\in T$ is a union of leaves, and the intervals of $T$ that contain $Q$ have the lengths $2|Q|,4|Q|,\dots$. So the first part of the price is at most $\log n$ times $\sum_Q\frac{P(Q)}{n|Q|}$, the usual bound for the noise of the leaves, and the ancestors that a tree must have cost nothing extra.
 
 *Proof of Theorem 9.* Let $b_I$ be the Haar coefficients of $f$. The function $1$ and the Haar functions of $T$ are an orthonormal basis of the step functions on the leaves of $T$. So $f_T$ has the coefficients $1$ and $b_I$, the histogram of $T$ has $1$ and $\hat b_I$, and its loss is
 $$\sum_{I\in T}(\hat b_I-b_I)^2+\int_0^1(f-f_T)^2,\qquad\int_0^1(f-f_T)^2=\int_0^1f^2-1-\sum_{I\in T}b_I^2.\tag{5}$$
