@@ -227,7 +227,30 @@ Here $b_{jk}$ is the coefficient of $f$ on the interval $[k2^{-j},(k+1)2^{-j})$,
 * *Middle levels.* The two terms are equal near $K_j=(t^{-2}2^{-j(1-\beta)})^{1/(2+\beta)}$, if this is below $2^j$. Then the sum over $k$ is of order $2^{-j(1-2\beta)}K_j^{-1-2\beta}$, a constant times $2^{j(4\beta-1)/(2+\beta)}$ for fixed $t$. So for $\beta>\frac14$ the finest of these levels decides, which gives the same as above. For $\beta<\frac14$ the coarsest decides. It has $2^j=t^{-2/3}$, which gives $t^{4/3}$. For $\beta=\frac14$ all levels give the same, and there are of order $\log n$ of them.
 * *Coarse levels,* $2^j<t^{-2/3}$. The sum is at most $t^2\sum_k\sigma_{jk}^2$, which is of order $t^22^j$. Together this is $O(t^{4/3})$. $\square$
 
-### 5. Is this the largest class?
+### 5. The worst case over a class
+
+Sections 1 to 4 fix one $f$. For a whole class with poles, the Haar estimate also settles the exponent.
+
+**Theorem 8** (**Paper**, nobody has checked it). *Let $0<\alpha\le1$, $0<p\le2$ and $0<b=\frac1p-\alpha<\frac12$. Let $\mathcal D$ be the densities $f$ on $[0,1]$ with $\bigl(\int_0^{1-h}|f(x+h)-f(x)|^pdx\bigr)^{1/p}\le Lh^\alpha$ for $0<h<1$, and let*
+$$r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.$$
+*There are $c,C,A>0$ such that, for large $n$, every estimate has mean loss at least $cn^{-r}$ for some $f\in\mathcal D$, and the thresholded Haar estimate has at most $C(\log n)^An^{-r}$ for all $f\in\mathcal D$.*
+
+* The second exponent is the smaller one if $b>\frac1{2(\alpha+1)}$. For $\alpha=1$ this is $b>\frac14$.
+* A pole $x^{-\beta}$ is in such a class with $\alpha=1$ and $b=\beta$. So in exponent a single pole is as bad as anything in its class.
+* The lower bound is Birgé's (see [Earlier work](#earlier-work)). He left the rate open. The upper bound uses only Theorem 1 of Reynaud-Bouret, Rivoirard and Tuleau-Malot.
+* The best equal bins at a pole have only half the exponent ([Theorem 7](#4-the-rate-for-every-tame-density)). Efromovich's rate for Sobolev classes gives the same half: $x^{-\beta}$ has smoothness $\alpha=\frac12-\beta$ in $L^2$, and $\frac{2\alpha}{2\alpha+1}=\frac{1-2\beta}{2(1-\beta)}$.
+
+*Proof of the lower bound.* The first exponent is classical, from small bumps on a uniform density. For the second, compare the uniform density with one that is $1-\frac1n$ plus a block of mass $\frac1n$, width $h$ and height $H=c'Lh^{-b}$. Then $h^{1-b}$ is of order $\frac1n$. The block adds at most $2H\min(h,h')^{1/p}\le Lh'^\alpha$ to the norm at step $h'$, up to a constant that is absorbed in $c'$. The likelihood ratio of the samples is at least $(1-\frac1n)^n$, so no test tells the two apart. Their squared distance is of order $H^2h$, which is of order $h^{1-2b}$, that is $n^{-(1-2b)/(1-b)}$.
+
+*Proof of the upper bound.* Write $b_{jk}$ for the Haar coefficients, $m_{jk}$ for the mass of $f$ on the dyadic interval, $\delta=\frac12-b$ and $t^2=\frac{\log n}n$. Then $\sigma^2_{jk}\le2^jm_{jk}$. Constants depend on $\alpha,p,L$, and $q=\frac1b$.
+
+* *Coefficients:* $\bigl(\sum_k|b_{jk}|^p\bigr)^{1/p}\le C2^{-j\delta}$. For $p\ge1$ this is Hölder's inequality. For $p<1$ take constants $s_i$ on the dyadic intervals of level $i$ with $\lVert f-s_i\rVert_p\le C2^{-i\alpha}$. A step function of level $i$ has $L^1$ norm at most $2^{i(1/p-1)}$ times its $L^p$ norm, on each interval. Since $2^{i(1/p-1)}2^{-i\alpha}=2^{-i(1-b)}$, the differences $s_{i+1}-s_i$ can be summed over $i\ge j$.
+* *Masses:* $\bigl(\sum_km_{jk}^q\bigr)^{1/q}\le Cj2^{-j(1-b)}$ for $j\ge1$. Go from level to level. The averages $2^jm_{jk}$ change by $2^{j/2}|b_{jk}|$, and $\lVert b_j\rVert_q\le\lVert b_j\rVert_p$ since $q>2\ge p$.
+* *One level.* Let $a=\frac{1-b}{2\alpha+b}$. Then $0<a\le1$ and $\frac{2a}p+\frac{1-a}q=1$. By Hölder's inequality
+$$\sum_k\min(b_{jk}^2,t^2\sigma_{jk}^2)\le\sum_k|b_{jk}|^{2a}(t^22^jm_{jk})^{1-a}\le C(1+j)\,t^{2(1-a)}2^{je},\qquad e=\frac{2b(\alpha+1)-1}{2\alpha+b}.$$
+* *Sum.* For $2^j\le t^{-2/(2\alpha+1)}$ use $t^22^j$ instead. It sums to order $t^{4\alpha/(2\alpha+1)}$. For $2^{j(1-b)}\ge t^{-2}$ use $\sum_kb_{jk}^2\le C2^{-2j\delta}$, which sums to order $t^{2(1-2b)/(1-b)}$. This also covers the levels beyond $n^2$ that the estimate leaves out. In between, the bound above is geometric in $j$, so it is largest at one of the two ends, where it agrees with these two values up to logarithms. $\square$
+
+### 6. Is this the largest class?
 
 **Paper**, [checked](../reviews/spaces-and-rates.md#the-largest-class).
 
@@ -260,10 +283,12 @@ Very slow. The theorem says nothing useful about sample sizes of interest at a s
 
 The papers on the class and on the number $\frac23$ are in [which-densities](../explore/which-densities.md). Here are those on unbounded densities and the $L^2$ loss.
 
-* **The border $\frac14$ and the exponent at a pole are in [Birgé (2014)](https://doi.org/10.1007/s00440-013-0488-x)**, for a whole class (read in the [2013 version](https://arxiv.org/abs/0808.1416), pp. 1–8 and 12–23). He considers densities with smoothness $\alpha$ in $L^p$, which may be unbounded if $\alpha<\frac1p$. For every estimate the worst loss over such a class is at least of order $n^{-4\delta/(2\delta+1)}$, with $\delta=\alpha+\frac12-\frac1p$. This is slower than the usual rate if $\frac1p>\alpha+\frac1{2(\alpha+1)}$. Put $\alpha=1$. A pole $x^{-\beta}$ is in the class if $\beta\le\frac1p-1$. At equality the condition is $\beta>\frac14$, and the bound is $n^{-(1-2\beta)/(1-\beta)}$, as in our table. He writes that his upper bound does not match, and that he has "no idea about the true minimax rate". He also shows (pp. 3–4) why irregular bins and the $L^2$ loss go badly together at high peaks.
+* **The border $\frac14$ and the exponent at a pole are in [Birgé (2014)](https://doi.org/10.1007/s00440-013-0488-x)**, for a whole class (read in the [2013 version](https://arxiv.org/abs/0808.1416), pp. 1–8 and 12–23). He considers densities with smoothness $\alpha$ in $L^p$, which may be unbounded if $\alpha<\frac1p$. For every estimate the worst loss over such a class is at least of order $n^{-4\delta/(2\delta+1)}$, with $\delta=\alpha+\frac12-\frac1p$. This is slower than the usual rate if $\frac1p>\alpha+\frac1{2(\alpha+1)}$. Put $\alpha=1$. A pole $x^{-\beta}$ is in the class if $\beta\le\frac1p-1$. At equality the condition is $\beta>\frac14$, and the bound is $n^{-(1-2\beta)/(1-\beta)}$, as in our table. He writes that his upper bound does not match, and that he has "no idea about the true minimax rate". [Theorem 8](#5-the-worst-case-over-a-class) gives the rate for $\alpha\le1$, up to logarithms. He also shows (pp. 3–4) why irregular bins and the $L^2$ loss go badly together at high peaks.
 * **Poles are an example in [Reynaud-Bouret and Rivoirard (2010)](https://doi.org/10.1214/08-EJS319)**, Proposition 2.1, for Poisson processes. They show that Haar thresholding has the loss $(\frac{\log n}n)^{(1-2\beta)/3}$ at $x^{-\beta}$. This is only an upper bound. Their Theorem 2.3 describes all $f\in L^1\cap L^2$ with a given rate, and a closer look at the sum in it gives the rates of section 4, as above.
 * **[Reynaud-Bouret, Rivoirard and Tuleau-Malot (2011)](https://doi.org/10.1016/j.jspi.2010.05.017)**, read on pp. 1–10 and 16–26 of the preprint, has the same for densities. Their rates for $p\le2$ assume that $f$ is bounded, and they cite Birgé for why some condition is needed.
 * **[Juditsky and Lambert-Lacroix (2004)](https://doi.org/10.3150/bj/1082380217)**, read on pp. 1–9, treat the whole line. Their densities have a bounded slope of some order, so they have no poles. The tails change the rate there, since it is the worst case over a class.
-* Not read yet: [Efromovich (2008)](https://doi.org/10.1214/009053607000000965) and [Goldenshluger and Lepski (2014)](https://doi.org/10.1007/s00440-013-0512-1).
+* **[Efromovich (2008)](https://doi.org/10.1214/009053607000000965)**, read on pp. 1127–1140, has the rate $n^{-2\alpha/(2\alpha+1)}$ with its sharp constant for Sobolev classes in $L^2$, for every $\alpha>0$. So unbounded densities are allowed. In this scale a pole costs as much as with equal bins.
+* **[Goldenshluger and Lepski (2014)](https://doi.org/10.1007/s00440-013-0512-1)**, read on pp. 479–494, have the rates for smoothness classes in $\mathbb R^d$ and every $L^p$ loss, $1<p<\infty$. They assume $\lVert f\rVert_\infty\le M$ (p. 489). Lepski and Willer ([2017](https://arxiv.org/abs/1704.04420), p. 13) call unbounded densities that are observed directly an open problem.
+* **[Uppal, Singh and Póczos (2019)](https://arxiv.org/abs/1902.03511)** treat Besov classes and many losses, but their theorems assume $\alpha\ge\frac1p$. Only the statements were searched.
 
-So the exponent is not new as a lower bound for a class. In these papers we have not found the integral $M_n$, the limits with $C$ and $\kappa$, or a statement about the best bins for a single density with a pole. This is not a full literature check.
+So the exponent is not new as a lower bound for a class. In these papers we have not found the integral $M_n$, the limits with $C$ and $\kappa$, or a statement about the best bins for a single density with a pole. We also found no paper with Theorem 8, but it follows quickly from known results, so it may be known. This is not a full literature check.
