@@ -103,6 +103,7 @@ $$\int_0^1(\hat f-f)^2\,x\,dx\le2\sup_x|F_n(x)-F(x)|,\qquad \mathbb E\int_0^1(\h
 We followed both proofs, which use integration by parts and Marshall's inequality, and found no gap.
 
 *A check with $n=1$ and $f=1$.* The estimator is $1/X$ on $[0,X]$. Its weighted loss is exactly $1-X$, below the bound $2\max(X,1-X)$. Its loss without the weight is $\frac1X-1$, which has infinite mean. So the weight is what makes the bound possible. It removes the trouble at the left end, where the first bin can be very short and very high.
+For $n=100$ the mean weighted loss is 0.023, and the bound is 0.2. The loss without the weight has median 0.05, but one of 10,000 samples gives 646 (**Simulation**, [grenander-weight.R](../oracle/sim/tautstring/grenander-weight.R)).
 
 *Compared with us.* For one fixed smooth $f$ the order $n^{-1/2}$ is larger than our $n^{-2/3}$. The strength of his bound is that it holds for every $n$ and every nonincreasing $f$. He asks whether $n^{-2/3}$ is possible in this generality (1.14). So his paper says nothing against $G$.
 
