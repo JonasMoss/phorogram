@@ -15,19 +15,20 @@ What changes is the constant.
 * The gain is not reserved for those who know $f$. A **pilot**, that is a first estimate of $f$ from the same data, picks bins that are as good to first order. The common idea, to pick the bins whose histogram
   fits the data best, costs more. The [taut string](#a-price-on-turns-the-taut-string), a rule of this kind with a known constant, gets $0.66$.
 
-The table gives the loss in units of $n^{-2/3}J$, where $J=\int_0^1(f|f'|)^{2/3}$ holds all that depends on $f$. Equal bins have a different integral, never smaller, because one width cannot suit every place.
+The table gives the limit of the mean loss times $n^{2/3}$. Two integrals describe the density. With bins of free width it is $J=\int_0^1(f|f'|)^{2/3}$. With equal bins it is $(\int_0^1f'^2)^{1/3}$, which is never smaller than $J$, because one width cannot suit every place.
 
 | Who picks | From which list | Loss | Section |
 |:--|:--|--:|:-:|
-| Nobody, the bins are fixed before the data | all partitions | 0.825 | [2](#2-nobody-picks) |
-| The oracle | the numbers of equal bins | no better than that | [6](#6-picking-among-few) |
-| The oracle | edges on a list, one per [natural length](#1-the-natural-length) | 0.56 | [3](#3-the-oracle-picks) |
-| The oracle | one cut at a time, never taken back | 0.29 | [3](#3-the-oracle-picks) |
-| The oracle | all partitions | 0.22 | [3](#3-the-oracle-picks) |
-| A pilot | all partitions | 0.22 | [4](#4-a-pilot-picks) |
-| The fit, with a price on ups and downs (the taut string, for piecewise monotone $f$) | all partitions | 0.664 | [5](#5-the-fit-picks) |
+| Nobody, the bins are fixed before the data | equal bins | $0.825\,(\int f'^2)^{1/3}$ | [2](#2-nobody-picks) |
+| Nobody, the bins are fixed before the data | all partitions | $0.825\,J$ | [2](#2-nobody-picks) |
+| The oracle | the numbers of equal bins | $0.825\,(\int f'^2)^{1/3}$ | [6](#6-picking-among-few) |
+| The oracle | edges on a list, one per [natural length](#1-the-natural-length) | $0.56\,J$ | [3](#3-the-oracle-picks) |
+| The oracle | one cut at a time, never taken back | $0.29\,J$ | [3](#3-the-oracle-picks) |
+| The oracle | all partitions | $0.22\,J$ | [3](#3-the-oracle-picks) |
+| A pilot | all partitions | $0.22\,J$ | [4](#4-a-pilot-picks) |
+| The fit, with a price on ups and downs (the taut string, for piecewise monotone $f$) | all partitions | $0.664\,J$ | [5](#5-the-fit-picks) |
 
-The first and the last number come from proofs. The values $0.56$, $0.29$ and $0.22$ are simulated. That $0.22$ stands for a constant which is the same for every density is proved.
+The numbers $0.825$ and $0.664$ come from proofs. The values $0.56$, $0.29$ and $0.22$ are simulated. That $0.22$ stands for a constant which is the same for every density is proved.
 
 **Marks.** **Lean** means that the stated theorem is proved in the proof assistant Lean, and the link goes to the proof. **Paper** means a written proof, here
 always one by an AI agent. **Simulation** means numerical evidence only. The full list is in [AGENTS.md](../AGENTS.md#status-of-a-result). Details and the steps of the proofs are in the
