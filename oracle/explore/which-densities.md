@@ -207,7 +207,25 @@ Brudnyi (2015, p. 8) says the same of the closure of the smooth functions in his
 $$\limsup_{\lambda\to0}\ \lambda^{1/3}\,\#\{\text{disjoint }I:\ b_I^2\ge\lambda,\ \textstyle\sum|I|\le\eta\}\ \to0\qquad(\eta\to0),$$
 with the largest number over all such families, and a slope almost everywhere with $J<\infty$. This is to (A) as weak $L^1$ is to $L^1$.
 
+**The exact class for the rate** (**Paper**, no second agent has checked this). Let $0<m\le f\le M$, and let $N(\lambda)$ be the largest number of disjoint intervals with $b_I^2\ge\lambda$. Then the best bins before the data have loss $O(n^{-2/3})$ if and only if $N(\lambda)=O(\lambda^{-1/3})$.
+
+* *If.* Cut as in statement 1, with $\lambda=\frac Mn$. There are at most $N(\lambda)+1$ bins, and each costs at most $\frac{2M}n$.
+* *Only if.* Take $N=N(\frac1n)$ such intervals and a partition with $k$ bins. At least $N-k+1$ of the intervals have no cut inside. Each of them costs $\frac1n$ in bias. The noise is at least $\frac{mk-M}n$, by $\sum_I\frac{p_I^2}{|I|}\le M$. Together this is at least $\frac{\min(1,m)N-M}n$. $\square$
+
 **Conjecture.** For densities between two positive bounds this weak condition is also necessary. The idea: an interval with $b_I^2\ge\lambda$ needs a cut inside or costs $\lambda$. So about $\lambda^{-1/3}$ of them on a very small set cost order $n^{-2/3}$, which $J$ does not see.
+
+## For rules there is no largest class
+
+**Paper**, no second agent has checked this. Let $\mathcal C_B$ be the set of densities $f\in L^2[0,1]$ for which both the best bins and the rule $B$ have the limit $CJ$.
+
+**Every $\mathcal C_B$ can be enlarged.** *Let $B$ be a rule and $f\notin\mathcal C_B$ a density for which the best bins have the limit $CJ$. Then there is a rule $B'$ with $\mathcal C_{B'}\supset\mathcal C_B\cup\{f\}$.* Such an $f$ always exists, by [Theorem 3](rule-for-rough-densities.md#5-no-rule-at-the-border).
+
+*Proof.* Let $F$ be the distribution function of $f$, and $F_n$ that of the sample. If $\sup|F_n-F|\le\frac{\log n}{\sqrt n}$, $B'$ takes a histogram of the sample whose distance to $f$ is within $\frac1n$ of the smallest. Otherwise it takes the histogram of $B$, but one single bin if that histogram has squared norm above $n$.
+
+* *At $f$.* In the first case the loss is that of the best bins, up to $o(n^{-2/3})$ in the mean. The second case has probability at most $2e^{-2(\log n)^2}$, and its loss is at most $2n+2\int f^2$.
+* *At $g\in\mathcal C_B$, $g\ne f$.* The first case has exponentially small probability, and its loss is bounded. In the second case the single bin is used only if the loss of $B$ is larger anyway, for large $n$. So the upper limit is at most $CJ$, and no histogram beats the best bins. $\square$
+
+So "the largest class" makes sense for the best bins, but not for rules. For a rule one can ask for a natural class, or for a class on which some bound is uniform.
 
 ## Open
 
