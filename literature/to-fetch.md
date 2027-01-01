@@ -68,3 +68,9 @@ The two by Grund, Hall and Marron (1994) and Mammen (1990) matter most.
 | Hall, Kerkyacharian and Picard (1999), *A note on the wavelet oracle* | [doi](https://doi.org/10.1016/S0167-7152%2898%2900282-X) | What the oracle means |
 | Wu and Zhou (2013), *Model selection and sharp asymptotic minimaxity* | [doi](https://doi.org/10.1007/s00440-012-0424-5) | Exact constants for model selection |
 | Jones (1995), *On two recent papers of Y. Kanazawa* | [doi](https://doi.org/10.1016/0167-7152%2894%2900183-9) | To cite Kanazawa (1993) correctly |
+| Chiu and Marron (1990), *The negative correlations between data-determined bandwidths and the optimal bandwidth* | [doi](https://doi.org/10.1016/0167-7152%2890%2990014-X) | Kernels: do the usual scores lean the wrong way there too? |
+| Hall (1987), *Cross-validation and the smoothing of orthogonal series density estimators* | [doi](https://doi.org/10.1016/0047-259X%2887%2990001-7) | Cross-validation over a discrete index |
+| Kneip (1994), *Ordered linear smoothers* | [doi](https://doi.org/10.1214/aos/1176325498), free | Known only through another paper |
+| Scott and Terrell (1987), *Biased and unbiased cross-validation in density estimation* | [doi](https://doi.org/10.1080/01621459.1987.10478550) | The source of a rule in our table |
+| Kou (2003), *On the efficiency of selection criteria in spline regression* | [doi](https://doi.org/10.1007/s00440-003-0277-z) | Compares rules |
+| Girard (1998), *Asymptotic comparison of (partial) cross-validation, GCV and randomized GCV in nonparametric regression* | [doi](https://doi.org/10.1214/aos/1030563988), free | Ranks rules by their distance to hindsight |
