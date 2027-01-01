@@ -9,7 +9,9 @@ The best histogram has the loss $CJn^{-2/3}$, with $J=\int_0^1(f|f'|)^{2/3}$. Th
 * **For tame densities:** these are the ones given by the usual formulas ([definition](#setting)). For the best bins the limit holds *always*. If $J=\infty$, the loss is larger, and [one integral](#4-the-rate-for-every-tame-density) gives its order. There is nothing else to check.
 * **For all densities:** the limit holds on the class $\mathcal F$. It asks that $f^2$ has a finite roughness of some order $p>\frac23$. One rule, computed from the sample alone, has the limit for all of $\mathcal F$. The number $\frac23$ cannot be lowered for rules.
 
-At the pole $x^{-\beta}$ with $\frac14\le\beta<\frac12$ [one histogram computed from the sample](#6-a-histogram-from-the-sample-with-these-rates) still has the rate of the best bins, up to logarithms. Equal bins have [half the exponent](#4-the-rate-for-every-tame-density).
+One simple rule, a [pruned dyadic tree](#6-a-histogram-from-the-sample-with-these-rates), has the loss $O\bigl((\frac{\log n}n)^{2/3}\bigr)$ for every $f\in\mathcal F$, and uniformly if $V_p(f^2)$ is bounded for one $p>\frac23$. It does not have the constant.
+
+At the pole $x^{-\beta}$ with $\frac14\le\beta<\frac12$ [the same rule](#6-a-histogram-from-the-sample-with-these-rates) still has the rate of the best bins, up to logarithms. Equal bins have [half the exponent](#4-the-rate-for-every-tame-density).
 
 Bounded variation and $H^1$ are two steps on this scale, with $p=1$ and $p=2$. So the theorem has no list of cases.
 
@@ -304,7 +306,7 @@ $$\mathbb EL\le C(1+V)^{3/2}\log n\Bigl(\frac{\log n}n\Bigr)^{2/3}.$$
 * *A logarithm is needed.* Fix $M>1$ and $v>0$. Over the densities with $f\le M$ and $V_{2/3}(f)\le v$ no estimator has a better order than $(\frac{\log n}n)^{2/3}$ in the worst case ([table](#2-the-usual-classes-are-steps-on-one-scale)). There $V_{2/3}(f^2)\le(2M)^{2/3}v$, since $b_I(f^2)\le2M\,b_I(f)$. So in a bound that is uniform in $V$ at most one factor $\log n$ could be saved. For $p>\frac23$ [it can](#one-logarithm-less).
 * *It does not contain Theorem 8, nor the other way round.* For $f=(1-\beta)x^{-\beta}$ with $\frac14\le\beta<\frac12$ we have $V=\infty$, but Theorem 8 gives a rate. All $f$ of bounded variation are in both theorems, with the exponent $\frac23$: in Theorem 8 take $\alpha=1$ and $\frac45\le p<1$. But there is a bounded density with $V<\infty$ for which no choice of $\alpha$ and $p$ in Theorem 8 gives an exponent above $1-\frac1{\sqrt5}\approx0.553$.
 
-*Proof of the last claim* (**Paper**, nobody has checked it). Let $f$ be a positive constant plus spikes of height $1$: for each $k\ge k_0$, $\lceil2^k/k^2\rceil$ spikes of width $w_k=8^{-k}$, equally spaced in $[2^{-k},2^{1-k})$. For large $k_0$ the mass can be $1$, and the gaps are longer than the spikes beside them.
+*Proof of the last claim* (**Paper**, [checked](../reviews/roughness.md#finite-roughness-of-order-frac23) by a second AI agent). Let $f$ be a positive constant plus spikes of height $1$: for each $k\ge k_0$, $\lceil2^k/k^2\rceil$ spikes of width $w_k=8^{-k}$, equally spaced in $[2^{-k},2^{1-k})$. For large $k_0$ the mass can be $1$, and the gaps are longer than the spikes beside them.
 
 * A spike has two jumps, so at most two intervals of a family have one of them inside. A spike has squared norm $w_k$. So $V_{2/3}(f)\le2\sum_k\lceil2^k/k^2\rceil w_k^{1/3}<\infty$, and the same holds for $f^2$.
 * At step $h=w_k$ the density changes by $1$ on all spikes of stage $k$. So $\int|f(x+h)-f(x)|^pdx\ge2^kk^{-2}w_k=h^{2/3}k^{-2}$. If $f$ is in the class of Theorem 8, then $\alpha p\le\frac23$. With $s=\frac1p$ this is $\alpha\le\frac{2s}3$, so $b\ge\frac s3$ and $r\le\min\bigl\{\frac{4s}{4s+3},\frac{3-2s}{3-s}\bigr\}$. The first term grows in $s$ and the second falls. They are equal at $s=\frac34(\sqrt5-1)$, with the value $1-\frac1{\sqrt5}$. $\square$
@@ -327,7 +329,7 @@ The family $\{[0,1]\}$ alone gives $b_{[0,1]}(g)\le V^{3/2}$. So $\int f^2=1+b_{
 
 #### One logarithm less
 
-**For $p>\frac23$ the factor $\log n$ in front goes away** (**Paper**, nobody has checked it). *Let $\lambda\ge6\cdot10^4$ and $p>\frac23$. There is $C$, which depends only on $\lambda$ and $p$, such that for every density $f$ with $W=V_p(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
+**For $p>\frac23$ the factor $\log n$ in front goes away** (**Paper**, [checked](../reviews/roughness.md#finite-roughness-of-order-frac23) by a second AI agent). *Let $\lambda\ge6\cdot10^4$ and $p>\frac23$. There is $C$, which depends only on $\lambda$ and $p$, such that for every density $f$ with $W=V_p(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
 $$\mathbb EL\le C(1+W^{1/p})\Bigl(\frac{\log n}n\Bigr)^{2/3}.$$
 
 *Proof.* Take the same tree $T$. Only the bound for the price changes. Let $T$ be nonempty, or the price is $0$.

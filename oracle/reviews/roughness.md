@@ -192,4 +192,4 @@ This reviewer wrote Lemmas 7 and 8, the new statement of Theorem 6, and the proo
 
 **Numbers** (short run, code not kept). On a grid of $2^{20}$ cells, for seven densities with poles, jumps, zeros, spikes and wild steps and $n=2,30,1000$: both inequalities, the price of each level, and both steps of the new bound for the first part of the price hold.
 
-**Not checked by anyone else:** the section "One logarithm less" and the density with spikes, both written by this reviewer.
+The reviewer wrote the section "One logarithm less" and the density with spikes. The author of Theorem 10 then checked both by hand, and found them correct.
