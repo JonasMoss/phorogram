@@ -47,3 +47,39 @@ Theorem 4 holds as stated. Its proof left out one case, which is now added.
 ## Not checked by anyone else
 
 This reviewer wrote the step for intervals across a cut, the case $f\notin L^2$ and the example $s=\frac12$.
+
+## The rate for every tame density
+
+*By another AI agent, which did not write section 4. No human has read this.* Read: section 4 of the entry as of commit `d3792c00` and [the code](../explore/pole_constant.py). Everything was redone by hand. The numbers were computed again.
+
+**Verdict.** Theorem 5 holds as stated. Theorem 6 was wrong for $\frac14<\beta<\frac12$: the constant is not a function of $\beta$ alone. The proof was too short in several places and had wrong steps. It is now in [section 5 of the note](../explore/square.md#5-tame-densities-with-jinfty).
+
+| Claim | Verdict |
+|:--|:--|
+| A pole has an order in $[0,1]$ | Correct, but for each side of the pole. The reason was missing, added |
+| $J=\infty$ and $f\in L^2$ give $\frac14\le\beta\le\frac12$ | Correct |
+| The scaled density and its derivative converge uniformly | Correct |
+| The two terms of $M_n$ | Correct. Zeros of $f$, places with $f'=0$ and poles with $J$ finite add $O(n^{-2/3})$, which is of smaller order if $J=\infty$ |
+| Theorem 5 | Correct. Lower bound repaired (1) |
+| Theorem 6, $\beta=\frac14$ | Correct |
+| Theorem 6, $\beta=\frac12$ | Correct. Lower bound replaced (2) |
+| Theorem 6, $\frac14<\beta<\frac12$ | **Wrong** for poles inside $[0,1]$, statement changed (3). The means converge, with a new proof (4) |
+| "All poles with the same order" | Not needed. The largest order decides |
+| Karamata's theorem, table of $M_n$ | Correct, with all exponents of $\log n$ |
+| Last column of that table | It gave the limit of $L_*/M_n$, but only means were proved. Now it is the mean |
+| The usual limit on dyadic pieces | Correct. "Densities that converge" was not in the cited proof, now Lemma 7 (5) |
+| Cost of cuts between pieces | Correct. It is part of Lemma 7 |
+| Code | The formulas are correct. Only poles at an end of $[0,1]$ were covered (6) |
+
+### Problems and repairs
+
+1. *Bins over the pole.* The proof said that without observations in $(0,x_n]$ a histogram is $0$ up to some $t$ and then constant. At a pole inside $[0,1]$ a bin can also come in from the other side. So there are up to three values. Lemma 8 is for any number of pieces. For bounded $j$ the proof claimed a lower bound that it did not show. It is not needed, since these pieces have at most a constant times $a_n$.
+2. *$\beta=\frac12$.* The height $h$ was claimed to be $O(f(x_n))$. This used the same wrong picture, and it did not treat a bin that starts just before $\varepsilon x_n$. The new argument needs no bound on $h$ and no event: $L\ge a_n-8(K+2)m_n$ for every sample, where $K$ is the number of observations in $(0,x_n]$. Its mean is $a_n-24m_n$.
+3. *The place of the pole.* The limit was taken on $(0,\infty)$, with a cut at the pole. At a pole inside $[0,1]$ no cut is needed there. With the same $f$ on both sides and $\beta=0.4$ the constant is $0.35$ after the data and $0.68$ before the data, and not $0.41$ and $0.74$. If $f$ is of smaller order on the other side, a bin can reach far over the pole. In the simulation this changes little: $0.403$ against $0.411$ for $\beta=0.4$, and nothing before the data. Poles with slow factors can also have different weights, and the weights converge since $f$ is tame.
+4. *Convergence of the means.* The sentence on "$b$-parts" meant that the loss outside a window $(0,Ax_n]$ is a geometric series. That gives the upper bound. For the lower bound one must show that the cut at $Ax_n$ costs little, also if a bin of the best histogram ends just beside it. This was missing. It also shows that $\kappa$ is well defined. Inside the window nothing special is needed near $0$: the least losses for $f$ and for its limit differ by at most the distance of the two densities in $L^2$. Independence of the poles is not needed, since means add up.
+5. *Sequences of densities.* The proof for one bounded density uses it only through its slope and an upper bound, and both are uniform here. Its lower bound already allows any height in the end bins of a block.
+6. *Code.* It now has three cases: a pole at an end, a pole inside with a small $f$ on the other side, and a pole inside with the same $f$ on both sides. It allows three edges between neighbouring points in place of one, and uses 100 and 400 expected observations in place of 60 and 400. The values for 60 were up to $0.01$ too high. As a check before the data, the greedy bins in [the note](../explore/square.md#the-class-mathcal-f) for $\beta=0.4$ and $n=10^{11}$ have loss $0.745M_n$, where the limit of the best bins is $0.744$.
+
+### Not checked by anyone else
+
+This reviewer wrote Lemmas 7 and 8, the new statement of Theorem 6, and the proof that a cut at the end of a window costs little. Whether $\kappa$ is monotone in $\beta$, or has a formula, is open. The simulation leaves an error of about $0.01$ from the finite window.

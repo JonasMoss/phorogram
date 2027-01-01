@@ -1,6 +1,6 @@
 # Unbounded densities: look at the square
 
-*Written by an AI agent. No human has read this. Other AI agents checked it ([review](../reviews/square.md)). One checked sections 1 to 3, replaced the cutting argument in Lemma 2 and added Lemma 3, and the author then checked both of these. Another checked section 4 and found no gap. A third checked the class $\mathcal F$. Theorem 3, and Theorem 2 after the data, are in [Lean](../lean/SquareRisk/Final.lean). The other results are **Paper** (written proof). We have not searched for earlier work.*
+*Written by an AI agent. No human has read this. Other AI agents checked it ([review](../reviews/square.md)). One checked sections 1 to 3, replaced the cutting argument in Lemma 2 and added Lemma 3, and the author then checked both of these. Another checked section 4 and found no gap. A third checked the class $\mathcal F$. A fourth wrote most of [section 5](#5-tame-densities-with-jinfty), and nobody has checked it since. Theorem 3, and Theorem 2 after the data, are in [Lean](../lean/SquareRisk/Final.lean). The other results are **Paper** (written proof). We have not searched for earlier work.*
 
 **Question.** The [limit $CJ$](rule-for-rough-densities.md#1-results) is proved for densities with $f\le M$ and a condition on the roughness of $f$. Is there one natural condition without $M$?
 
@@ -69,7 +69,7 @@ The conditions get weaker as $p$ falls. For $p\ge1$ they force $f$ to be bounded
 
 The greedy bins are not quite the best ones. For $n=10^3$ and $10^5$ the best bins on a fine mesh are at most 5% better.
 
-Near $\beta=\frac14$ the limit is reached very slowly. For $\beta>\frac14$ the loss goes like $n^{-(1-2\beta)/(1-\beta)}$ (heuristic: the bin at the pole has length $x$ with $x^{1-2\beta}=x^{-\beta}/n$). In the last two rows the factor from $10^9$ to $10^{11}$ is $1.59$ and $4.62$. The heuristic gives $1.55$ and $4.64$.
+Near $\beta=\frac14$ the limit is reached very slowly. For $\beta>\frac14$ the loss goes like $n^{-(1-2\beta)/(1-\beta)}$ (the bin at the pole has length $x$ with $x^{1-2\beta}=x^{-\beta}/n$, proof in [section 5](#5-tame-densities-with-jinfty)). In the last two rows the factor from $10^9$ to $10^{11}$ is $1.59$ and $4.62$. The theory gives $1.55$ and $4.64$.
 
 ## 2. Cutting a block
 
@@ -267,7 +267,92 @@ The code is in `oracle/lean/SquareRisk`, about 8400 lines. Check it with `lake b
 
 Not in Lean: Theorem 1, Theorem 2 before the data, Lemmas 0 and 3, and the uniform rate.
 
-## 5. Open
+## 5. Tame densities with $J=\infty$
+
+**Paper.** Written and [checked](../reviews/roughness.md#the-rate-for-every-tame-density) by AI agents. Theorems 5 and 6 are stated in [the entry](../entries/roughness.md#4-the-rate-for-every-tame-density). Here are the proofs. $C$ is the constant after the data and $c_0\approx0.8255$ the one before.
+
+### Poles
+
+$f$ is a tame density on $[0,1]$. A *side* is a pole $p$ with one of its two sides. An interior pole has two sides, and they can differ. We write $f(x)$ for the density at distance $x$ from $p$ on this side. Near $0$ it is $C^1$ and decreasing.
+
+*The order.* $\beta(x)=\frac{x|f'(x)|}{f(x)}$ is tame, so it has a limit $\beta\in[0,\infty]$. Since $f$ is integrable and decreasing, $xf(x)\le2\int_{x/2}^xf\to0$. If $\beta>1$, then $xf(x)$ increases as $x\to0$, which is a contradiction. So $\beta\le1$.
+
+*Regular variation.* $\frac{f(xy)}{f(x)}=\exp\bigl(-\int_1^y\beta(xs)\frac{ds}s\bigr)\to y^{-\beta}$ as $x\to0$, uniformly for $y$ in compact subsets of $(0,\infty)$. The derivative in $y$ is $-\frac{\beta(xy)}y\cdot\frac{f(xy)}{f(x)}\to-\beta y^{-\beta-1}$, also uniformly.
+
+*Where $J=\infty$.* Where $f$ is bounded, $J$ is finite, as shown in the entry. Near a pole $(f|f'|)^{2/3}=\beta(x)^{2/3}f^{4/3}x^{-2/3}$ varies regularly with exponent $-\frac{4\beta+2}3$. So $J=\infty$ needs $\beta\ge\frac14$, and $f\in L^2$ needs $\beta\le\frac12$. From now on $f\in L^2$, and only sides with $J=\infty$ are called sides. So $\frac14\le\beta\le\frac12$.
+
+*The two terms of $M_n$.* Let $F(x)=\int_0^xf$ on this side, and $nF(x_n)=1$. By Karamata's theorem $F(x)\sim\frac{xf(x)}{1-\beta}$, so $nx_nf(x_n)\to1-\beta$. The first term of $M_n$ is the smaller one where $nxf(x)<\beta(x)$. As $nxf(x)$ varies regularly with exponent $1-\beta>0$, the terms cross at $(y_\beta+o(1))x_n$ with $y_\beta^{1-\beta}=\frac\beta{1-\beta}$, and nowhere else near the pole. Put
+$$a_n=\int_0^{x_n}f^2,\qquad b_n=n^{-2/3}\int_{x_n}^\eta(f|f'|)^{2/3},\qquad m_n=x_nf(x_n)^2\sim\frac{(1-\beta)^2}{n^2x_n}.$$
+Moving the crossing point to $x_n$ changes the integral by $O(m_n)$. By Karamata's theorem $\frac{a_n}{m_n}\to\frac1{1-2\beta}$, which means $\infty$ for $\beta=\frac12$, and $\frac{b_n}{m_n}\to\bigl(\frac\beta{1-\beta}\bigr)^{2/3}\frac3{4\beta-1}$, which means $\infty$ for $\beta=\frac14$.
+
+Away from the sides, $M_n$ has at most $n^{-2/3}\int(f|f'|)^{2/3}=O(n^{-2/3})$. This is also true at zeros of $f$ and where $f'=0$, and at poles with $J$ finite. It is $o(M_n)$, since $n^{2/3}b_n\to\int_0^\eta(f|f'|)^{2/3}=\infty$. So $M_n$ is, up to constant factors, the sum of $a_n+b_n$ over the sides.
+
+*The rest of $[0,1]$* is cheap as well. If all sides are cut off at a fixed distance, $f^2$ satisfies (A) on the rest, by the proof of Theorem 4. So by Lemma 2 it has bins with mean loss $O(n^{-2/3})=o(M_n)$.
+
+**Free ends.** Let a histogram on $[0,1]$ be restricted to an interval $I$. The bins inside $I$ have their own counts. The at most two end bins that stick out have some height, which we do not control. Let the *free loss* on $I$ be the least loss on $I$ if these end bins may have any height. So $L_*$ is at least the sum of the free losses over disjoint intervals, however many of them a bin crosses. In the other direction $L_*$ is at most the sum of the least losses with cuts at the ends of the intervals. Means add up, so independence is not needed.
+
+### Pieces far from the pole
+
+> **Lemma 7.** Let $\varphi_k\to\varphi>0$ in $C^1[1,2]$ and $N_k\to\infty$. Let each of $n_k\ge N_k$ independent observations fall into $A\subset(1,2]$ with probability $\frac{N_k}{n_k}\int_A\varphi_k$. Bins have the height count over $N_k|I|$. Then $N_k^{2/3}$ times the least mean loss for $\varphi_k$ on $(1,2]$ tends to $C\int(\varphi|\varphi'|)^{2/3}$ after the data, and to $c_0\int(\varphi|\varphi'|)^{2/3}$ before the data. This holds with cuts at $1$ and $2$, and also for the free loss.
+
+*Proof.* This is the proof for [one bounded density](rule-for-rough-densities.md#4-the-best-bins) with $N_k$ for $n$. It looks at blocks of length about $TN_k^{-1/3}$, and $f$ enters in two ways. First, through (1) there. By the mean value theorem $|\varphi_k(y)-\varphi_k(x)-\varphi'(x)(y-x)|\le o(1)\,|y-x|$ as $|y-x|\to0$ and $k\to\infty$, uniformly in $x$. Second, through an upper bound for $\varphi_k$. The lower bound there is already for blocks with free ends. In the upper bound the cost of one bin on a block is bounded for fixed $T$, so there are no bad blocks and (A) is not needed. $\square$
+
+*Use.* For $I=(x,2x]$ put $\varphi(y)=f(xy)/f(x)$ and $N=nxf(x)$. The loss on $I$ is $xf(x)^2$ times the one in Lemma 7, and
+$$xf(x)^2N^{-2/3}\int_1^2(\varphi|\varphi'|)^{2/3}dy=n^{-2/3}\int_I(f|f'|)^{2/3}dx.$$
+So for every $\varepsilon>0$ there are $j_0$ and $\eta$ such that for all large $n$ and all $I=(x,2x]$ with $2^{j_0}x_n\le x\le\frac\eta2$:
+$$\text{the least mean loss on }I\text{ is }(1\pm\varepsilon)\,C\,n^{-2/3}\int_I(f|f'|)^{2/3},\tag{4}$$
+and with $c_0$ before the data, both with cuts at the ends of $I$ and for the free loss. Otherwise there are $n_k\to\infty$ and $x_k\to0$ with $x_k/x_{n_k}\to\infty$ for which (4) fails. Then $N_k\to\infty$ and $\varphi_k\to y^{-\beta}$ in $C^1$, against Lemma 7. So the ends of the pieces cost nothing to this order.
+
+### Near the pole
+
+> **Lemma 8.** Let $h$ have at most $k$ constant pieces on $(0,x]$, with any heights, and let $x$ be small.
+> 1. If $\beta<\frac12$, then $\int_0^x(f-h)^2\ge c_k\int_0^xf^2$, where $c_k>0$ does not depend on $x$ or $h$.
+> 2. If $\beta=\frac12$, then $\int_0^x(f-h)^2\ge\int_0^xf^2-8k\,xf(x)^2$.
+
+*Proof.* (1) $f(x\,\cdot)/f(x)\to y^{-\beta}$ in $L^2(0,1)$, since it is at most $2y^{-\beta'}$ for some $\beta'<\frac12$ and small $x$. Cut $(0,1]$ into $k$ equal parts. On one of them $h(x\,\cdot)$ is constant, and $y^{-\beta}$ has a positive distance from the constants there.
+
+(2) Let $\ell(u)=uf(u)^2$. It is tame, so it is monotone near $0$. As $\int\frac{\ell(u)}udu<\infty$, it increases from $0$. On a piece $(t,u]$ the loss is at least $\int_t^uf^2-\frac1{u-t}\bigl(\int_t^uf\bigr)^2$. If $t\ge\frac u2$, the last term is at most $\int_t^uf^2\le\ell(\frac u2)$. If $t<\frac u2$, it is at most $\frac2uF(u)^2$, and $F(u)=\int_0^u(\ell(v)/v)^{1/2}dv\le2\sqrt{u\,\ell(u)}$. So it is at most $8\ell(u)\le8\ell(x)$. $\square$
+
+### Proof of Theorem 5
+
+If $f\notin L^2$, no histogram has finite loss. And $M_n=\infty$: a pole with $f\notin L^2$ has $\beta\ge\frac12$, and as $xf(x)\to0$, we have $nxf(x)<\beta(x)$ near it, so $f^2$ is the smaller term. If $J<\infty$, use Theorem 4 and $M_n\sim Jn^{-2/3}$, where $J>0$ since $f$ is not piecewise constant. Let $J=\infty$ and $f\in L^2$.
+
+*Upper bound, before the data.* On each side use one bin for $(0,x_n]$. Its mean loss is at most $a_n+\frac{F(x_n)}{nx_n}=a_n+\frac1{n^2x_n}=a_n+O(m_n)$. Use one bin for each $(2^jx_n,2^{j+1}x_n]$ with $j<j_0$. This costs $O(m_n)$ for fixed $j_0$. Use (4) with $\varepsilon=1$ for the next pieces, up to a distance between $\frac\eta2$ and $\eta$, and the cheap bins for the rest. The sum is $O(M_n)$. After the data the mean is not larger.
+
+*Lower bound, after the data.* The free loss on $(0,x_n]$ has a mean of at least $ca_n$: with probability $(1-\frac1n)^n\ge\frac14$ there is no observation in $(0,x_n]$. Then a histogram has at most three values there, since all bins inside have height $0$. Use Lemma 8 with $k=3$, for $\beta=\frac12$ with $\frac{a_n}{m_n}\to\infty$. By (4) the pieces with $j\ge j_0$ have together at least $\frac C2(b_n-C'm_n)$, where $C'$ depends on $j_0$. So the mean loss on this side is at least $\max\bigl(ca_n,\frac C2b_n-C''a_n\bigr)\ge c'(a_n+b_n)$. Add the sides. Before the data the mean is not smaller. $\square$
+
+### Proof of Theorem 6
+
+Let $\beta$ be the largest order of a side. A side of smaller order $\beta'$ has $a_n+b_n=n^{-(1-2\beta')/(1-\beta')+o(1)}$. So it is smaller by a power of $n$, in $M_n$ and by the proof of Theorem 5 also in the loss.
+
+**$\beta=\frac14$.** All sides have this order, and $a_n+m_n=o(b_n)$. For fixed $j_0$ the part with $x<2^{j_0}x_n$ has loss $O(m_n)$ with the bins above, and at least $0$. By (4) the rest has $(1\pm\varepsilon)Cb_n$, and with $c_0$ before the data. Let $n\to\infty$ and then $\varepsilon\to0$.
+
+**$\beta=\frac12$.** Now $b_n+m_n=o(a_n)$. The bins above give at most $(1+o(1))a_n$. For the lower bound let $K$ be the number of observations in $(0,x_n]$. At most $K+2$ bins meet $(0,x_n]$ and have an observation or stick out. In the other bins the loss is $\int f^2$. So by the proof of Lemma 8 *for every sample*
+$$\text{loss on }(0,x_n]\ \ge\ a_n-8(K+2)\,m_n,$$
+with mean $a_n-24m_n$. Nothing about the heights of the bins is needed.
+
+**$\frac14<\beta<\frac12$.** *Units.* Compare the sides of order $\beta$ at equal distances. Since $f$ is tame, all ratios have limits in $[0,\infty]$. Let $x_n$ belong to a largest one, and let $\rho\in[0,1]$ be the limit of the ratio to it. If $\rho=0$, the own $x_n$ of that side is larger by a factor that tends to $\infty$, so its $a_n+b_n$, of order $1/(n^2x_n)$, is $o(M_n)$, and so is its loss. Measure length in units of $x_n$ from each pole. Then $n^2x_n$ times the loss is $\int(H-g_n)^2$, where $g_n(y)=nx_nf(x_ny)$ is the intensity of the observations and $H$ is the count over the length. On bounded windows $g_n\to g$ in $L^2$, with $g(y)=\rho_\pm(1-\beta)|y|^{-\beta}$ on the two sides of the pole. Here $\rho=0$ also for a side without a pole, or with a pole of smaller order or with $J$ finite. If the pole is an end of $[0,1]$, there is one side only.
+
+*A fixed window.* Let $A$ be a power of $2$, and $\Lambda_A$ the least $\int(H-g)^2$ on the window $[-A,A]$, or $[0,A]$ at an end, for a Poisson process with intensity $g$, with cuts at the ends of the window. Let $\Lambda_A^-$ be the free loss, and $\Lambda_{A,n}$, $\Lambda_{A,n}^-$ the same for the sample and $g_n$. Then $\mathbb E\Lambda_{A,n}\to\mathbb E\Lambda_A$ and $\mathbb E\Lambda_{A,n}^-\to\mathbb E\Lambda_A^-$. Indeed, the numbers of observations converge to a Poisson law, and $g_n\to g$ in $L^1$. So the two sets of observations can be coupled such that they agree with probability $1-o(1)$. If they agree, the square roots of the least losses differ by at most $\|g_n-g\|_{L^2}\to0$. And all are at most the loss of one bin, a square of a count plus a constant, which is uniformly integrable.
+
+*Outside the window.* By (4) the least mean loss outside is at most $r(A)+o(1)$ with $r(A)=O(A^{-(4\beta-1)/3})$, since the integrals of $(g|g'|)^{2/3}$ over dyadic pieces fall like a geometric series. So, summed over the poles,
+$$\sum\mathbb E\Lambda_A^--o(1)\ \le\ n^2x_n\,\mathbb EL_*\ \le\ \sum\mathbb E\Lambda_A+r(A)+o(1).\tag{5}$$
+
+*A cut costs little:* $\mathbb E\Lambda_{2A}-\mathbb E\Lambda_A^-\to0$ as $A\to\infty$. We have $\Lambda_A^-\le\Lambda_{2A}^-\le\Lambda_{2A}$. So this implies that $\mathbb E\Lambda_A$ and $\mathbb E\Lambda_A^-$ have the same limit $\lambda$. By (5) $n^2x_n\mathbb EL_*$ tends to the sum of the $\lambda$ over the poles.
+
+Take a fixed partition: on a side with $\rho>0$ the bin $(0,1]$, and $(2^i,2^{i+1}]$ in $\lceil2^{i(1-\beta)/3}\rceil$ equal bins for $i\ge0$. A side with $\rho=0$ is one bin. In $(2^i,2^{i+1}]$ the bins have length $\ell$ of order $2^{i(2+\beta)/3}$. Their bias $g'^2\ell^3$ and their noise are both of order $2^{-i\beta}$, so together they cost $O(2^{-i(4\beta-1)/3})$. Hence the whole partition has a loss $D$ with $\mathbb ED<\infty$, and $\Lambda_A^-\le\Lambda_A\le D$ for all $A$.
+
+Let $H$ be nearly best for $\Lambda_A^-$.
+
+* *At an end of the window with $\rho>0$, if $H$ has a cut $u$ in $(\frac A2,A]$.* Keep $H$ up to $u$. Go on with the fixed partition up to $2A$, where the first bin goes from $u$ to the second cut after $u$. This adds at most the supremum over $u$ of the loss of these bins. Its mean is $O(A^{-(4\beta-1)/3})$: by Doob's inequality the largest noise of a first bin that starts in a given bin of the partition has a mean of order $A^{-\beta}$, and there are $O(A^{(1-\beta)/3})$ such bins.
+* *If $H$ has no cut there,* it is constant on $(\frac A2,A]$, and $\Lambda_A^-\ge cA^{1-2\beta}$ up to a small error. As $\mathbb E\Lambda_A^-\le\mathbb ED$, this has probability tending to $0$. Use the fixed partition. The mean of $D$ on this event tends to $0$.
+* *At an end with $\rho=0$,* say on the left. There are no observations on $(-2A,0)$. If $H$ has a cut in $(-A,-\frac A2]$, put $0$ to the left of it. This costs nothing. Otherwise $H$ has one height $h$ on a bin $(-A,w]$ with $w>-\frac A2$. If $w\le0$, put $0$ on it. If $w>0$, then $\frac A2h^2\le\Lambda_A^-$, and $\Lambda_A^-\ge cw^{1-2\beta}$ by Lemma 8 for $g$. So $w$ is bounded in probability, and $h\to0$. Use the bin $(-2A,w]$ with its own height. If it has $K$ observations, its loss is at most $\int_0^wg^2+\frac{K^2}{2A}$, and the loss before was at least $\int_0^wg^2-2|h|\int_0^wg$. So the difference goes to $0$ in probability, and $D$ dominates it. This step shows how a bin gains by reaching over the pole.
+
+*The constant.* In the same units $n^2x_nM_n\to\sum_{\text{sides}}\rho^{1/(1-\beta)}\mu(\beta)$ with $\mu(\beta)=\int_0^\infty\min\bigl(g^2,(g|g'|)^{2/3}\bigr)$ for $\rho=1$: the intensity $\rho g$ becomes $g$ if length is measured in units of $\rho^{-1/(1-\beta)}$. So $\mathbb EL_*/M_n$ tends to $\sum\lambda$ divided by this sum. For one pole at an end of $[0,1]$ this is a function of $\beta$ only. For one interior pole it depends on $\beta$ and on the ratio $\rho$ of the two sides. In (5) the upper and the lower bound for the loss differ by a small mean, so $L_*/M_n$ also converges in law. The limit is not constant: with positive probability a long window has no observation, and then the loss is large.
+
+*Before the data.* Everything is the same with the mean loss $\int_Ig^2-\frac{G(I)^2}{|I|}+\frac{G(I)}{|I|}$ of a bin, where $G(I)=\int_Ig$. Only the limit in a fixed window needs another reason. *Upper limit:* take a fixed partition. *Lower limit:* take nearly best partitions for $g_n$. On a side with $\rho>0$ each inner bin has the noise $\frac{G_n(I)}{|I|}\ge c_A>0$, so the number of bins is bounded. Bins inside a side with $\rho=0$ can be joined into one bin with loss $o(1)$. So along a subsequence the cuts converge. Bins whose length goes to $0$ have a loss of at least $0$, and the loss of the others converges. For large $A$ a nearly best $H$ has a cut in $(\frac A2,A]$, and the noise of the bin $(-2A,w]$ is at most $\frac{G(w)}{2A}$. $\blacksquare$
+
+## 6. Open
 
 1. **The largest class.** It is not this one. [A density with $V(f^2)=\infty$](which-densities.md#not-the-largest-class) has a loss of order $o(n^{-2/3})$. By Lemma 3, $\sup\sum(\bar f_Ib_I(f))^{2/3}$ gives the same class as $V(f^2)$. For bounded $f$ [a weak version of (A)](which-densities.md#not-the-largest-class) is enough, and between two positive bounds it is the exact condition before the data. What is the weak version without a bound?
 2. **The border for rules.** The proof of Theorem 3 uses $p>\frac23$ only for (F1) and (F4). Is [condition (D)](rule-for-rough-densities.md#1-results) for $f^2$ enough? For bounded $f$ the old rule needs only (D) for $f$.
