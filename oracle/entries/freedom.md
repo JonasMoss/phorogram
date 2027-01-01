@@ -6,7 +6,7 @@
 
 A partition chosen after seeing the sample beats every partition fixed before it, by [a constant factor](oracle-loss.md). That holds for a choice without limits. Here the choice is limited. How much of the gain is left?
 
-**It is the same curve each time, and only the resource changes.** Measure along the axis in [natural lengths](oracle-loss.md#natural-lengths), the distance over which the change in the density stands out from the noise. There are $\Theta n^{1/3}$ of them, where $\Theta$ depends on the density $f$. Per natural length the least loss is
+**The picture is the same each time: one curve for each resource, and the density only sets the units.** Measure along the axis in [natural lengths](oracle-loss.md#natural-lengths), the distance over which the change in the density stands out from the noise. There are $\Theta n^{1/3}$ of them, where $\Theta$ depends on the density $f$. Per natural length the least loss is
 
 * $C_{\rm fix}\approx0.826$ with no freedom, for the best bins fixed before the data,
 * $C\approx0.220$ with full freedom.
