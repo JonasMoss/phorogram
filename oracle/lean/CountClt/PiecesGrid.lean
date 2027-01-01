@@ -12,7 +12,7 @@ import Mathlib.Tactic
 
 /-! # Windows outside of the zones
 
-For Lemma 9 of `oracle/notes/clt-class-lean.md`, for one sample size n. The grid p has all points
+For Lemma C9 of `oracle/notes/clt-lean.md`, for one sample size n. The grid p has all points
 s i of a row among its points (`IsGrid`, `exists_isGrid`). `offPart` is the count of a window, or 0
 if the window is in a zone. The centred parts satisfy the hypotheses of the normal limit over
 windows (`IsGrid.windows`). The count of [s i, s j) minus the sum of the parts is small if the rest

@@ -7,7 +7,7 @@ import Mathlib.Tactic
 
 /-! # From a nearly optimal partition to the mesh
 
-Sections 4.1 and 4.6 of `oracle/notes/variance-limit-lean.md`. The tilted model cost of the window
+Step 3 of section 10.3 of `oracle/notes/clt-lean.md`. The tilted model cost of the window
 is at most the model cost plus the tilt of the partition, up to a small error. The number of cells
 does not depend on the density. -/
 

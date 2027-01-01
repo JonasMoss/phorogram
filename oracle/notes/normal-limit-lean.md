@@ -95,7 +95,7 @@ $$G(t,u)=\exp\bigl(-\tfrac12(Vt^2+2Ctu+qu^2)\bigr)$$
 
 Files `NormalGrid.lean`, `NormalUnit.lean`. Let $g$ be a continuous density on $[0,1]$ that is positive and consists of finitely many $C^1$ pieces with $g'\ne0$, up to their ends (`PieceSmooth`). Let $0<b<1$ and $q=\int_0^bg$. The window is $[0,b)$.
 
-*Quoted from `CountClt`* ([clt-lean.md](clt-lean.md), [clt-class-lean.md](clt-class-lean.md)), all in Lean:
+*Quoted from `CountClt`* ([clt-lean.md](clt-lean.md)), all in Lean:
 
 * (Q1) There is $v>0$, the same for all $g$ and both counts, with: for every $\vartheta>0$ and all intervals $[a,a')$ of length at least $L(\vartheta)n^{-1/3}$, at most a constant times $n^{-1/3}$, and without a point of a finite set inside, $|\operatorname{Var}T_{[a,a')}-vn\int_a^{a'}g|\le\vartheta n\int_a^{a'}g$ and $|\operatorname{Cov}(T_{[a,a')},N)|\le\vartheta n\int_a^{a'}g$ for large $n$, in the Poisson model (`PieceSmooth.long_close`, `exists_rate`, `window_near`).
 * (Q2) If an interval is cut into $R$ blocks of length at least $b_0n^{-1/3}$, then the count of the interval minus the sum of the counts of the blocks has a variance of at most $C_1Rn^{2/3}$ (`defect_variance`).

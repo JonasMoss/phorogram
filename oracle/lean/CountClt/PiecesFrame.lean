@@ -5,7 +5,7 @@ import Mathlib.Tactic
 
 /-! # The frame of the zones
 
-For Lemma 9 of `oracle/notes/clt-class-lean.md`. The ends of the zones around the critical points
+For Lemma C9 of `oracle/notes/clt-lean.md`. The ends of the zones around the critical points
 and the two cuts q₁, q₂ divide [0,1] into at most 2|Z|+3 gaps (`exists_frame`). Each gap is a zone,
 or all its points have distance at least ϑ from Z. The bound for the number of gaps does not depend
 on ϑ. -/

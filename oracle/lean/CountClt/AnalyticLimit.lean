@@ -6,7 +6,7 @@ import Mathlib.Tactic
 
 /-! # The number of bins for analytic densities
 
-Section 4 of `oracle/notes/clt-class-lean.md`. Let f be a positive density on [0,1] that is analytic
+Section 11 of `oracle/notes/clt-lean.md`. Let f be a positive density on [0,1] that is analytic
 on a neighbourhood of [0,1] and not uniform on [0,1]. Then the least and the greatest optimal number
 of bins have a variance of the exact order n and a normal limit (`count_normal_analytic`). The
 variance divided by n converges to the constant v of all densities with smooth pieces and critical
