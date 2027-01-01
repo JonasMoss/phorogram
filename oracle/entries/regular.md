@@ -21,7 +21,7 @@ $X_1,\dots,X_n$ are independent with density $f$ on $[0,1]$. $H_m$ is the histog
 $$
 R^*=\inf_{m\ge1}\mathbb E L_m,\qquad \Gamma=R^*-\mathbb E\inf_{m\ge1}L_m .
 $$
-$R^*$ is the expected loss of the best number fixed beforehand, and $\Gamma$ is the **hindsight gain**. The conditions are
+$R^*$ is the expected loss of the best number fixed beforehand, and $\Gamma$ is the **hindsight gain**. Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md). The conditions are
 
 * **(A)** $f\in H^1[0,1]$, that is, $f$ is the integral of a derivative with $\int f'^2<\infty$. And $f$ is not constant.
 * **(S)** For some $a$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le at$. Corners are allowed. A bounded second derivative is enough (Lean, [`unit_of_second`](../lean/SmallClaims/TwoDerivs.lean)).
@@ -82,8 +82,8 @@ Between the two cases, let $0<b\le\frac12$, and let the integral in (S) be at mo
 | Differences of counts up to $K\ge1$ bins apart, with the [best weights](../notes/regular-ranking.md#1-results) | $\bigl(1-\frac3{(K+1)(2K+1)(2K+3)}\bigr)^{1/2}$ | probability | Lean, [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) with [`bestWeights_share`](../lean/RegularSecond/Select/Weights.lean) |
 | $K=1$, biased cross-validation: least $\frac m{n^2}\bigl[10n+\sum_j(N_{j+1}-N_j)^2\bigr]$, with counts $N_j$ | $3/\sqrt{10}$ | probability | Lean, [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) with [`bcv_share`](../lean/RegularSecond/GoalsUnit.lean) |
 | $m_0$ with an estimate of $\int f'^2$, if its relative error is $o(n^{-1/12}(\log n)^{1/4})$ in probability, rounded to a [coarse list](../notes/regular-ranking.md#1-results) | $0$ | probability | Paper, AI-refereed |
-| Leave-one-out cross-validation | $-(1+3u)^{-1/2}$ | mean | Lean, [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean) |
-| AIC, for likelihood loss and if $f\ge\varepsilon>0$ | $-\frac12$ | mean | Lean, [`classical_cost`](../lean/RegularSecond/AIC/LogCosts.lean) |
+| Leave-one-out cross-validation | $-(1+3u)^{-1/2}$ | mean | Lean, [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean); short: [`cross_cost`](../lean/Survey/EqualBins.lean) |
+| AIC, for likelihood loss and if $f\ge\varepsilon>0$ | $-\frac12$ | mean | Lean, [`classical_cost`](../lean/RegularSecond/AIC/LogCosts.lean); short: [`aic_cost`](../lean/Survey/EqualBins.lean) |
 
 The first four rules choose from the range of $m$ above, the last two from all $m\ge1$. The [table of selectors](../notes/regular-results.md) has more rules, on all domains, and says where the proofs are.
 

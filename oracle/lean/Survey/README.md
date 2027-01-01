@@ -13,17 +13,26 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 | File | Statements | Entry |
 |---|---|---|
 | [Oracle](Oracle.lean) | `oracle_loss`, `constant`, `fixed_constant`, `fixed_bins`, `more_observations`, `any_fine_edges`, `shares` | [oracle-loss](../../entries/oracle-loss.md) |
+| [Formula](Formula.lean) | `one_formula`, `weighted_loss` | [oracle-loss](../../entries/oracle-loss.md) |
 | [Edges](Edges.lean), words in [Curves](Curves.lean) | `menu_curve`, `bin_curve`, `bins_needed`, `bins_limit`, `menu_limit`, `best_menu`, `best_density`, `bins_tail`, `menus_tail`, `curves`, `few_edges`, `menu_order` | [oracle-loss](../../entries/oracle-loss.md) |
 | [Domains](Domains.lean) | `jumps`, `unbounded` | [oracle-loss](../../entries/oracle-loss.md), [attainment](../../entries/attainment.md) |
+| [Lists](Lists.lean) | `list_length` | [freedom](../../entries/freedom.md) |
 | [Attainment](Attainment.lean) | `use_twice`, `attain`, `spline_pilot`, `every_class`, `linear_time` | [attainment](../../entries/attainment.md) |
 | [OneRule](OneRule.lean) | `one_rule`, `no_uniform`, `bins_rule` | [attainment](../../entries/attainment.md) |
+| [TwoSlopes](TwoSlopes.lean) | `factor_five` | [attainment](../../entries/attainment.md) |
 | [TautString](TautString.lean) | `string_exists`, `string_shortest`, `shortest_iff`, `string_convex`, `string_minimizes`, `string_risk`, `string_constant`, `string_rule`, `string_fails`, `local_bound` | [taut-string](../../entries/taut-string.md) |
 | [BinNumber](BinNumber.lean), words in [Counts](Counts.lean) | `gap_four`, `gap_two`, `perfect_matches`, `held_out_matches`, `spline_matches`, `charged_matches`, `perfect_fails`, `hindsight_beaten` | [bin-number](../../entries/bin-number.md) |
+| [NumberPrice](NumberPrice.lean) | `number_price` | [bin-number](../../entries/bin-number.md) |
 | [WidthPrice](WidthPrice.lean), words in [Prices](Prices.lean) | `slope_loss`, `wide_fit`, `price_loss`, `price_floor` | [width-and-price](../../entries/width-and-price.md) |
 | [Trees](Trees.lean) | `large_floor`, `small_floor`, `rate_iff`, `real_cuts`, `balanced_exists`, `balanced_counts` | [fitted-trees](../../entries/fitted-trees.md) |
 | [TreePrices](TreePrices.lean) | `similar_neighbours`, `high_price`, `low_width` | [fitted-trees](../../entries/fitted-trees.md), [width-and-price](../../entries/width-and-price.md) |
 | [Greedy](Greedy.lean) | `one_bin`, `safe_start`, `equal_shares`, `stuck` | [greedy](../../entries/greedy.md) |
 | [GreedyStarts](GreedyStarts.lean) | `odd_parts`, `sample_rule` | [greedy](../../entries/greedy.md) |
+| [EqualBins](EqualBins.lean), words in [EqualWords](EqualWords.lean) | `aic_cost`, `cross_cost` | [regular](../../entries/regular.md) |
+| [Contents](Contents.lean) | `number_and_contents`, `few_suffice` | [best-partition](../../entries/best-partition.md) |
+| [CountLimit](CountLimit.lean) | `normal_limit`, `no_variance_limit` | [best-partition](../../entries/best-partition.md) |
+| [OneBest](OneBest.lean) | `one_best` | [best-partition](../../entries/best-partition.md) |
+| [GridBins](GridBins.lean) | `grid_order` | [best-partition](../../entries/best-partition.md) |
 
 Each topic has a file `...Check.lean` that applies most of the theorems to a concrete density, mostly $\frac12+x$, and
 prints the axioms. They are the three standard ones. To run one:
@@ -56,6 +65,8 @@ folder, so any two files that fit into memory can be imported together.
 | `loss f (hist X B)` | `histLoss` (Basic) |
 | `best P` | `oracleLoss`, `knotLoss` and others, one for each class $P$ (Basic, Curves) |
 | `IsPartition` | `FreePartition`, `PartitionOn`, `PartOn` (Basic) |
+| `fewest`, `most` | `TameBins.least`, `TameBins.greatest`, whose histograms are lists of edges (CountLimit) |
+| `aic`, `crossVal`, `klLoss`, `squareLoss` | `classical`, `lscv`, `kl`, `lossAt`, with bins closed on the right (EqualBins) |
 | `lossOn`, `oracleOn`, `samplesOn` | `lineLoss`, `halfLoss`, `lineOracle`, `halfOracle`, `tailLaw`, `halfLaw` (Domains) |
 
 ## Not here

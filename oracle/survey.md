@@ -68,7 +68,7 @@ If $\psi$ is one number $K$, the right side is $KJ$, since $\theta f=(f|f'|)^{2/
 **What is proved.** Formula (1) has two halves. That a rule really has a local cost is a limit theorem, and each rule needs its own. They follow in the next sections. The other half is a change of units,
 and it can be stated once. Let $c(a,b,s)$ be the limiting cost per unit of $x$ where the slope is $a$, the density is $b$, and the rule has $sn^{1/3}$ of its resource per unit of $x$.
 
-**Theorem 1.1 (one formula)** (**Lean**, [`one_formula`](lean/OneFormula/Basic.lean)). *Let $f$ be a density in $H^1[0,1]$. Suppose that $c(a,b,s)=\theta b\,\psi(s/\theta)$ with $\theta=(a^2/b)^{1/3}$, for all $a,b,s>0$. Let
+**Theorem 1.1 (one formula)** (**Lean**, [`one_formula`](lean/Survey/Formula.lean)). *Let $f$ be a density in $H^1[0,1]$. Suppose that $c(a,b,s)=\theta b\,\psi(s/\theta)$ with $\theta=(a^2/b)^{1/3}$, for all $a,b,s>0$. Let
 $s(x)>0$ for almost all $x$, and let $c(|f'|,f,s)$ be integrable. Then, with $r=s/\theta$,*
 $$
 \int_0^1c(|f'|,f,s)\,dx=\int_{f'\ne0}\theta f\,\psi(r)\,dx+\int_{f'=0}c(0,f,s)\,dx .
@@ -79,7 +79,7 @@ can use one long bin there. The theorem proves no limit for any histogram. Its u
 that different rules can be drawn in one picture ([all of them](entries/oracle-loss.md#one-formula)).
 
 **Other losses.** With a weight $v$ in the loss, $\int v(H-f)^2$, each natural length counts $v$ times as much and nothing else changes. For the best partition of the sample this is proved for every continuous $v>0$
-(**Lean**, [`oracle_weighted`](lean/LossWeight/Main.lean)). With $v=1/f$ every natural length counts the same. This is also what one expects for likelihood, where the loss is close to
+(**Lean**, [`weighted_loss`](lean/Survey/Formula.lean)). With $v=1/f$ every natural length counts the same. This is also what one expects for likelihood, where the loss is close to
 $\frac12\int(H-f)^2/f$, but there it is proved [for some rules only](simplify/natural-length.md).
 
 ## 2. Nobody picks
@@ -195,7 +195,7 @@ least. An oracle with a list has to move *every* edge to the next allowed point,
 
 **Few choices, no gain.** Now give the oracle a list of whole partitions. The list may depend on $f$ but not on the sample.
 
-**Theorem 3.5 (how much freedom)** (**Lean**, [`budget_iff`](lean/Information/Main.lean), [`sharp_budget_iff`](lean/HaarRisk/FiniteRate.lean)). *Let $f$ be a density in $H^1[0,1]$ that is not constant, and consider lists of at most $e^{b_n}$ partitions.*
+**Theorem 3.5 (how much freedom)** (**Lean**, [`list_length`](lean/Survey/Lists.lean)). *Let $f$ be a density in $H^1[0,1]$ that is not constant, and consider lists of at most $e^{b_n}$ partitions.*
 
 * *The best lists beat the best fixed partition by a fixed factor, for all large $n$, if and only if $b_n\ge cn^{1/3}$ for some $c>0$ and all large $n$.*
 * *They reach $C\int(f|f'|)^{2/3}$ in the limit if and only if $b_n/n^{1/3}\to\infty$.*
@@ -265,7 +265,7 @@ with $|f(x)-f(y)|\le A|x-y|$, at which the rule has at least $1+c$ times the mea
 
 For a very weak trend the price of not knowing $f$ is a simple number.
 
-**Theorem 4.4 (the factor five)** (**Lean**, [`ratio_five`](lean/WeakTrend/Main.lean)). *Let $b_n\ne0$ and $\sqrt n\,b_n\to0$, and take the two densities $1\pm b_n(x-\frac12)$ on $[0,1]$. For an estimator, take the ratio of its mean loss to that of the best histogram for the
+**Theorem 4.4 (the factor five)** (**Lean**, [`factor_five`](lean/Survey/TwoSlopes.lean)). *Let $b_n\ne0$ and $\sqrt n\,b_n\to0$, and take the two densities $1\pm b_n(x-\frac12)$ on $[0,1]$. For an estimator, take the ratio of its mean loss to that of the best histogram for the
 sample, and the larger of the two ratios. The least possible value of this, over all measurable estimators, histograms or not, tends to $5$.*
 
 *Idea.* With $n=1000$ and $b=0.01$ the slope is a tenth of its own standard error. Nobody can see its sign, so nobody beats one flat bin, which costs $b^2/12$. The truth knows the sign. It cuts where the empirical and the true
@@ -325,7 +325,7 @@ Every fixed price, such as AIC's, is too low in the end. The price of BIC grows.
 
 **Choosing a number of bins is not another way out.** One can fit with each number of bins $k$, and then choose $k$. At widths of order $n^{-1/3}$ this is the same as a price.
 
-**Theorem 5.3 (a number is a price)** (**Lean**, [`prices`](lean/NumberPrice/Main.lean), [`number_is_price`](lean/NumberPrice/Main.lean), [`price_is_number`](lean/NumberPrice/Main.lean), [`hindsight_price`](lean/NumberPrice/Main.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$ that is not uniform, and $n^{1/3}w\to c>0$.
+**Theorem 5.3 (a number is a price)** (**Lean**, [`number_price`](lean/Survey/NumberPrice.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$ that is not uniform, and $n^{1/3}w\to c>0$.
 For each $k\le1/w$ let $H_k$ be a measurable least squares fit with $k$ bins of width at least $w$. Let its score $T_k$ be within $\tau\ge0$ of the least, with $nw\tau\to0$, and let $L_k$ be its loss. There is a function $D$ on the real line, which depends on $f$ and $c$ only, such that:*
 
 * *Every $z\in(0,1)$ has a price $p$: if $kw\to z$, then $nw\,\mathbb EL_k\to D(p)$.*
@@ -400,7 +400,7 @@ R^*=\inf_{m\ge1}\mathbb E L_m,\qquad \Gamma=R^*-\mathbb E\inf_{m\ge1}L_m .
 $$
 $R^*$ is the expected loss of the best fixed number, and $\Gamma$ is the **hindsight gain**.
 
-**Theorem 6.1 (AIC loses half of what hindsight gains)** (**Lean**, [`classical_cost`](lean/RegularSecond/AIC/LogCosts.lean)). *Let $f$ be a density in $H^1[0,1]$ that is not constant, with $f\ge\varepsilon>0$ and*
+**Theorem 6.1 (AIC loses half of what hindsight gains)** (**Lean**, [`aic_cost`](lean/Survey/EqualBins.lean)). *Let $f$ be a density in $H^1[0,1]$ that is not constant, with $f\ge\varepsilon>0$ and*
 $$
 \int_0^{1-t}(f'(x+t)-f'(x))^2dx\le At\quad\text{for some }A\text{ and all }0<t\le1. \qquad\text{(S)}
 $$
@@ -415,7 +415,7 @@ The first-order part was known in close forms ([earlier work](entries/regular.md
 *Idea.* When chance puts a grid close to $f$, it tends to give it a poor training score. After removing what all grids share, the noise in the loss and the noise in AIC have correlation $-\frac12$. So AIC leans away from the grids that hindsight would
 take. The cause is not the penalty: with the exact expected correction in its place the limit is the same $\frac12$ ([details](entries/regular.md#aic-and-cross-validation)).
 
-**Theorem 6.2 (cross-validation)** (**Lean**, [`squared_costs`](lean/RegularSecond/AIC/Squared.lean)). *Take the loss $\int(H_m-f)^2$ and leave-one-out cross-validation instead. Under the same conditions on $f$, now with zeros allowed, the same holds with $\frac12$ replaced by*
+**Theorem 6.2 (cross-validation)** (**Lean**, [`cross_cost`](lean/Survey/EqualBins.lean)). *Take the loss $\int(H_m-f)^2$ and leave-one-out cross-validation instead. Under the same conditions on $f$, now with zeros allowed, the same holds with $\frac12$ replaced by*
 $$
 \frac1{\sqrt{1+3u}},\qquad u=\frac{\int ff'^2}{\int f'^2\int f^2}.
 $$
@@ -465,7 +465,7 @@ and most of them hold a handful of observations.
 
 A best partition need not exist, because an edge may want to be just before or just after an observation. So we look at partitions whose loss is almost the least, and count their occupied bins.
 
-**Theorem 7.1 (number and contents)** (**Lean**, [`oracle_count_ae`](lean/AlmostSure/FinalMain.lean) and [`oracle_contents_ae`](lean/AlmostSure/FinalMain.lean)). *Let $f\in H^1[0,1]$ be a density. Almost surely the following holds for all sequences of partitions with loss within $\tau_n$ of the
+**Theorem 7.1 (number and contents)** (**Lean**, [`number_and_contents`](lean/Survey/Contents.lean)). *Let $f\in H^1[0,1]$ be a density. Almost surely the following holds for all sequences of partitions with loss within $\tau_n$ of the
 least, where $n^{7/3}\tau_n\to0$. The number $m$ of occupied bins has*
 $$
 \frac m{n^{2/3}}\;\to\;\kappa\int_0^1(f|f'|)^{1/3}dx ,
@@ -484,13 +484,13 @@ Crossings come in clusters, like the zeros of a random walk. Take the natural le
 the shortest gap is about $1/N$. This gives about $\sqrt N$ bins, which is of order $n^{1/3}$. There are of order $n^{1/3}$ natural lengths, and the product is $n^{2/3}$.
 
 **They are not needed.** Cutting a gap of length $x$ saves a bias of order $x^3$, which is next to nothing for short gaps. In section 3, two bins per natural length were within about one percent of the least loss. That is $20$ bins at $n=1000$, not $51$. In general, let
-$f\in H^1[0,1]$ be positive and not uniform, and $n^{2/3}\tau_n\to0$ with $\tau_n>0$. The least number of bins with a loss within $\tau_n$ of the least is of order $\min\{(n/\tau_n)^{1/5},n^{2/3}\}$ in probability (**Lean**, [`needed_small_order`](lean/Tolerance/Order.lean)).
+$f\in H^1[0,1]$ be positive and not uniform, and $n^{2/3}\tau_n\to0$ with $\tau_n>0$. The least number of bins with a loss within $\tau_n$ of the least is of order $\min\{(n/\tau_n)^{1/5},n^{2/3}\}$ in probability (**Lean**, [`few_suffice`](lean/Survey/Contents.lean)).
 
 So the number of bins says little about the quality of a histogram. A rule with a pilot can have the same number and the same contents as the truth, to first order (**Lean**, [`one_rule`](lean/Survey/OneRule.lean)). Another reaches the same risk on a grid of at most $2\sqrt n$ cells (**Lean**, [`linear_time`](lean/Survey/Attainment.lean), [`square_bound`](lean/LinearTime/Work.lean)).
 
 ### How much the number varies
 
-**Theorem 7.2 (normal limit)** (**Lean**, [`named_normalLimit`](lean/TameBins/NormalPlainNamed.lean)). *Let $f$ be a normal, Cauchy, exponential or Gamma density, or a Beta density that is not uniform. On an unbounded interval the bins are bounded, lie in the interval and cover the sample. Let $m$ be the least number of occupied bins of partitions with loss arbitrarily close to the least, or the greatest. Then*
+**Theorem 7.2 (normal limit)** (**Lean**, [`normal_limit`](lean/Survey/CountLimit.lean)). *Let $f$ be a normal, Cauchy, exponential or Gamma density, or a Beta density that is not uniform. On an unbounded interval the bins are bounded, lie in the interval and cover the sample. Let $m$ be the least number of occupied bins of partitions with loss arbitrarily close to the least, or the greatest. Then*
 $$
 \frac{m-\mathbb Em}{\sqrt n}\;\to\;N(0,v)\quad\text{in law},
 $$
@@ -499,20 +499,20 @@ $$
 Simulations give $v=0.375\pm0.015$ (**Simulation**), so the standard deviation is about $610$ at $n=10^6$.
 
 *Idea.* In one natural length the number of bins has a size of order $\sqrt N$ and varies by as much, so its variance is of order $N$. Distant natural lengths are nearly independent, so the variances add up. But the sum of all $N$ is $n$, the whole sample. This is why $f$ drops out. Some other
-smooth densities behave differently. There are some, constant on no interval, for which the variance divided by $n$ has no limit (**Lean**, [`noVarianceLimit`](lean/TwoNormal/NoLimit.lean)).
+smooth densities behave differently. There are some, constant on no interval, for which the variance divided by $n$ has no limit (**Lean**, [`no_variance_limit`](lean/Survey/CountLimit.lean)).
 
 ### Flat pieces
 
 Where $f$ is constant, the natural length is infinite and one bin is enough. But the empirical distribution function still crosses the line. A cut there adds no noise, and there is no bias to save. So there are ties. For the uniform density the least number of bins is $1$. The greatest
 has mean about $\sqrt{\pi n/2}$ (**Lean**, [`uniform_oracle_mean_tendsto`](lean/StepCounts/Asymptotics.lean)), which is $40$ at $n=1000$. All these partitions give the same histogram, the flat one.
 
-More generally, if $f$ is positive with two continuous derivatives on $[0,1]$, flat pieces allowed, then all best partitions give the same function, with probability at least $1-Ce^{-cn^{1/6}}$ for some $c,C>0$ that depend on $f$ (**Lean**, [`one_histogram`](lean/OneFunction/Main.lean)).
+More generally, if $f$ is positive with two continuous derivatives on $[0,1]$, flat pieces allowed, then all best partitions give the same function, with probability at least $1-Ce^{-cn^{1/6}}$ for some $c,C>0$ that depend on $f$ (**Lean**, [`one_best`](lean/Survey/OneBest.lean)).
 
 ### Edges on a grid
 
 Programs search a grid. Then the crossings are missed by a little, and the shortest bins no longer pay.
 
-**Theorem 7.3 (grids)** (**Lean**, [`grid_count_full`](lean/GridH1/FullCount.lean)). *Let $f\in H^1[0,1]$ be a positive density that is not uniform. Let $m_M$ be the least number of occupied bins of a best partition with edges at multiples of $1/M$. There are $c,C>0$ such that for all large $n$ and all $M\ge1$ at once $\mathbb Em_M$ is
+**Theorem 7.3 (grids)** (**Lean**, [`grid_order`](lean/Survey/GridBins.lean)). *Let $f\in H^1[0,1]$ be a positive density that is not uniform. Let $m_M$ be the least number of occupied bins of a best partition with edges at multiples of $1/M$. There are $c,C>0$ such that for all large $n$ and all $M\ge1$ at once $\mathbb Em_M$ is
 between $c$ and $C$ times*
 $$
 \min\bigl\{M,\;n^{4/15}M^{1/5},\;n^{2/3}\bigr\}.
