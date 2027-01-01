@@ -80,32 +80,36 @@ theorem flat (h : Piece f s p R) (hS : SDens f) (hr : 0 < r) (hrR : r ≤ R) {H 
   rw [Real.norm_of_nonneg (rate_nonneg' hS.nonneg _)]
   exact hb y hy
 
-/-- The case of a slow change. -/
-theorem fine_slow (h : Piece f s p R) (hS : SDens f)
-    (hc : ∀ y ∈ Ioo 0 R, y*|deriv f (pt s p y)| ≤ f (pt s p y)/5) : Fine f s p := by
+/-- If f changes slowly, f(x) |x-p|^(1/5) increases with the distance. -/
+theorem slow_up (h : Piece f s p R) (hc : ∀ y ∈ Ioo 0 R, y*|deriv f (pt s p y)| ≤ f (pt s p y)/5) :
+    MonotoneOn (fun y => y^(1/5:ℝ) * f (pt s p y)) (Ioo 0 R) := by
   have hd (y) (hy : y ∈ Ioo 0 R) := pt_deriv (h.diffAt hy)
   have hE (y D : ℝ) (hy : 0 < y) (h1 : HasDerivAt (fun y => f (pt s p y)) D y) :
       HasDerivAt (fun y => y^(1/5:ℝ) * f (pt s p y)) (1/5*y^(1/5-1:ℝ) * f (pt s p y) + y^(1/5:ℝ)*D) y :=
     (Real.hasDerivAt_rpow_const (Or.inl hy.ne')).mul h1
-  have hup : MonotoneOn (fun y => y^(1/5:ℝ) * f (pt s p y)) (Ioo 0 R) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ioo _ _) (fun y hy => ?_) (fun y hy => ?_) fun y hy => ?_
-    · obtain ⟨D, h1, -⟩ := hd y hy
-      exact (hE y D hy.1 h1).continuousAt.continuousWithinAt
-    · have hy := interior_subset hy
-      obtain ⟨D, h1, -⟩ := hd y hy
-      exact (hE y D hy.1 h1).differentiableAt.differentiableWithinAt
-    · have hy := interior_subset hy
-      obtain ⟨D, h1, h2⟩ := hd y hy
-      have hy0 := hy.1
-      rw [(hE y D hy.1 h1).deriv]
-      have e : y^(1/5:ℝ) = y^(1/5-1:ℝ)*y := by
-        nth_rewrite 3 [← Real.rpow_one y]; rw [← Real.rpow_add hy0]; norm_num
-      have h3 := hc y hy
-      have h4 := mul_le_mul_of_nonneg_left (neg_abs_le D) hy0.le
-      rw [h2] at h4
-      have h5 : 0 ≤ y^(1/5-1:ℝ)*(f (pt s p y)/5 + y*D) := mul_nonneg (by positivity) (by linarith)
-      refine h5.trans_eq ?_
-      rw [e]; ring
+  refine monotoneOn_of_deriv_nonneg (convex_Ioo _ _) (fun y hy => ?_) (fun y hy => ?_) fun y hy => ?_
+  · obtain ⟨D, h1, -⟩ := hd y hy
+    exact (hE y D hy.1 h1).continuousAt.continuousWithinAt
+  · have hy := interior_subset hy
+    obtain ⟨D, h1, -⟩ := hd y hy
+    exact (hE y D hy.1 h1).differentiableAt.differentiableWithinAt
+  · have hy := interior_subset hy
+    obtain ⟨D, h1, h2⟩ := hd y hy
+    have hy0 := hy.1
+    rw [(hE y D hy.1 h1).deriv]
+    have e : y^(1/5:ℝ) = y^(1/5-1:ℝ)*y := by
+      nth_rewrite 3 [← Real.rpow_one y]; rw [← Real.rpow_add hy0]; norm_num
+    have h3 := hc y hy
+    have h4 := mul_le_mul_of_nonneg_left (neg_abs_le D) hy0.le
+    rw [h2] at h4
+    have h5 : 0 ≤ y^(1/5-1:ℝ)*(f (pt s p y)/5 + y*D) := mul_nonneg (by positivity) (by linarith)
+    refine h5.trans_eq ?_
+    rw [e]; ring
+
+/-- The case of a slow change. -/
+theorem fine_slow (h : Piece f s p R) (hS : SDens f)
+    (hc : ∀ y ∈ Ioo 0 R, y*|deriv f (pt s p y)| ≤ f (pt s p y)/5) : Fine f s p := by
+  have hup := h.slow_up hc
   have hr := half_pos h.pos
   have hrR : R/2 < R := by linarith [h.pos]
   set C := (R/2)^(1/5:ℝ) * f (pt s p (R/2)) with hC

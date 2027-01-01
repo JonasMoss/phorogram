@@ -89,10 +89,9 @@ The rule is a dyadic tree, pruned with a price that depends on the count. Its de
 | E4 | Theorem 9: the inequality for the pruned tree | M | The moment step in [`chernoff`](TameBins/SparseProbCount.lean) | Tail bound for a count; comparison of trees; the bad event |
 | E5 | The pruned tree has the rate $M_n$ up to logarithms at $(1-\beta)x^{-\beta}$, without knowing $\beta$ | M | E4, [`pow_deriv`](TameRisk/Shape/Power.lean) | One tree: at level $j$ cut the first $K_j$ intervals |
 | E6 | Theorem 8, upper bound | L | E4, the class [`InClass`](ClassRisk/Basic.lean) | Haar coefficients and masses of the class, also for $p<1$ |
-| E7 | Theorem 5: the order of the best bins is $M_n$. First for $(1-\beta)x^{-\beta}$, then for tame $f$ | L | [`piecesCheap`](TameRisk/Pieces/Cheap.lean), [`lowerInfinite`](TameRisk/Infinite/Main.lean), [`block_limit`](TameRisk/Infinite/Patch.lean) | A bound below on each $(x,2x]$, uniform in $x$ (Lemma 7 of [square](../explore/square.md#5-tame-densities-with-jinfty)) |
 | E8 | Theorem 6: the constants $\kappa$ | XL | | On hold, as other constants |
 
-**Order.** E4, then E5 and E6. E7 beside them. Done: E1, equal bins at poles ([`tame_equal`](PoleRisk/Tame.lean), [`equal_poles`](Survey/Poles.lean)); E2 and E3, the lower bound of Theorem 8 with both exponents ([`class_lower`](ClassRisk/Main.lean)), and that poles are in the class ([`pole_class`](ClassRisk/Pole.lean)).
+**Order.** E4, then E5 and E6. Done: E7, the order $M_n$ of the best bins for every tame density and the three rates at $(1-\beta)x^{-\beta}$ ([`best_rate`, `best_poles`](Survey/BestRate.lean)); E1, equal bins at poles ([`tame_equal`](PoleRisk/Tame.lean), [`equal_poles`](Survey/Poles.lean)); E2 and E3, the lower bound of Theorem 8 with both exponents ([`class_lower`](ClassRisk/Main.lean)), and that poles are in the class ([`pole_class`](ClassRisk/Pole.lean)).
 
 **In the survey** there would be two statements. *At a pole:* equal bins lose half the exponent, and one rule reaches the exponent of the best bins (E1, E5, E7). *Over a class:* no estimator does better, and the same rule does as well, up to logarithms (E6; the first half is [`class_bound`](Survey/ClassBound.lean)). Each needs the density $(1-\beta)x^{-\beta}$ as its example.
 
