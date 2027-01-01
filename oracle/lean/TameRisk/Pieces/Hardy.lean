@@ -64,8 +64,8 @@ theorem kernel {μ : Measure ℝ} [SFinite μ] {H : ℝ → ℝ≥0∞} (hH : Me
     gcongr
   · rw [lintegral_mul_const _ (by fun_prop), ← sq]
 
-/-- An interval with a bounded derivative: the difference of the values. -/
-theorem diff_le (hlr : l ≤ r) (hi : IntervalIntegrable (deriv g) volume l r) :
+/-- The integral of g' is at most that of its absolute value. -/
+theorem diff_le (hlr : l ≤ r) :
     ‖∫ t in l..r, deriv g t‖ₑ ≤ ∫⁻ t in Ioo l r, ‖deriv g t‖ₑ := by
   rw [intervalIntegral.integral_of_le hlr, integral_Ioc_eq_integral_Ioo]
   exact eNorm_integral_le_lintegral_eNorm _
@@ -107,7 +107,7 @@ theorem piece_anti (hlr : l < r) (hd : DifferentiableOn ℝ g (Ioo l r))
     rw [diff_eq hd hx hm ((hi x hx).trans (hi m hm).symm)] at h1
     linarith
   rw [e, eNorm_neg]
-  refine pow_le_pow_left₀ zero_le ((diff_le hx.2.le (hi x hx)).trans ?_) 2
+  refine pow_le_pow_left₀ zero_le ((diff_le hx.2.le).trans ?_) 2
   change _ ≤ ∫⁻ t in {t : ℝ | x < t}, ‖deriv g t‖ₑ ∂volume.restrict (Ioo l r)
   rw [Measure.restrict_restrict (show MeasurableSet {t : ℝ | x < t} from measurableSet_Ioi)]
   exact lintegral_mono_set fun t ht => ⟨ht.1, hx.1.trans ht.1, ht.2⟩
@@ -135,7 +135,7 @@ theorem piece_mono (hlr : l < r) (hd : DifferentiableOn ℝ g (Ioo l r))
     rw [diff_eq hd hm hx ((hi m hm).symm.trans (hi x hx))] at h1
     linarith
   rw [e]
-  refine pow_le_pow_left₀ zero_le ((diff_le hx.1.le (hi x hx)).trans ?_) 2
+  refine pow_le_pow_left₀ zero_le ((diff_le hx.1.le).trans ?_) 2
   change _ ≤ ∫⁻ t in {t : ℝ | t < x}, ‖deriv g t‖ₑ ∂volume.restrict (Ioo l r)
   rw [Measure.restrict_restrict (show MeasurableSet {t : ℝ | t < x} from measurableSet_Iio)]
   exact lintegral_mono_set fun t ht => ⟨ht.2, ht.1, ht.2.trans hx.2⟩

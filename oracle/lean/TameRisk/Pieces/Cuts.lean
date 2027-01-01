@@ -29,7 +29,7 @@ theorem ends_mem {x : ℝ} (h : x ∈ ends E) : 0 ≤ x ∧ x ≤ 1 := by
 /-- There is no cut inside (l,r). -/
 def Free (E : Finset ℝ) (l r : ℝ) : Prop := Disjoint (Ioo l r) (E : Set ℝ)
 
-theorem cover (hl : 0 ≤ l) (hlr : l ≤ r) (hr : r ≤ 1) (h : Free E l r) :
+theorem cover (hl : 0 ≤ l) (hr : r ≤ 1) (h : Free E l r) :
     ∃ a ∈ ends E, ∃ b ∈ ends E, a ≤ l ∧ r ≤ b ∧ Free E a b := by
   obtain ⟨a, ha, ha'⟩ := Finset.exists_max_image ((ends E).filter (· ≤ l)) id
     ⟨0, by simp [ends, hl]⟩
@@ -54,7 +54,7 @@ theorem cover_ae (E : Finset ℝ) : ∀ᵐ x ∂unitVol,
   have h : ∀ᵐ x ∂(volume : Measure ℝ), x ∉ (ends E : Set ℝ) :=
     (ends E).finite_toSet.countable.ae_notMem _
   filter_upwards [ae_restrict_of_ae h, ae_restrict_mem measurableSet_Ioc] with x hx hx1
-  obtain ⟨a, ha, b, hb, h1, h2, h3⟩ := cover (E := E) hx1.1.le le_rfl hx1.2 (by simp [Free])
+  obtain ⟨a, ha, b, hb, h1, h2, h3⟩ := cover (E := E) hx1.1.le hx1.2 (by simp [Free])
   exact ⟨a, ha, b, hb, ⟨h1.lt_of_ne fun e => hx (e ▸ ha), h2.lt_of_ne fun e => hx (e ▸ hb)⟩, h3⟩
 
 open Classical in
