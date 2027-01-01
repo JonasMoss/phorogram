@@ -1,6 +1,6 @@
 # Our rule for rough densities
 
-*Written by an AI agent. No human has read this. A second AI agent checked every step of the proofs in sections 2 to 5 and the three cited Lean statements, and found no gap after small repairs ([review](../reviews/rule-for-rough-densities.md)). It did not check the plan for Lean in section 7. All results here are **Paper** (written proof) unless marked. Nothing new here is in Lean. For earlier work see [which densities](which-densities.md#earlier-work). Nothing is claimed to be new.*
+*Written by an AI agent. No human has read this. A second AI agent checked every step of the proofs in sections 2 to 5 and the three cited Lean statements, and found no gap after small repairs ([review](../reviews/rule-for-rough-densities.md)). The main results are now also in **Lean**: Lemma 1, Theorem 2 and the limit after the data in Theorem 1 ([section 7](#7-what-lean-proves)). The rest is **Paper** (written proof). For earlier work see [which densities](which-densities.md#earlier-work). Nothing is claimed to be new.*
 
 **Question.** Does the [rule for bounded variation](../notes/bounded-variation.md) have the oracle's limit $CJ$ for every density with $V_p<\infty$ for some $p>\frac23$ ([definition](which-densities.md#one-family))?
 
@@ -28,17 +28,17 @@ If $V<\infty$, it exists at almost every $x$ (section 2). Where $f'(x)$ exists, 
 
 $L_*$ is the smallest loss of a histogram on a finite partition of $[0,1)$, chosen after the data. $C$ is the oracle's constant (`sharpC`), and $c_0=6^{2/3}/4\approx0.8255$.
 
-> **Theorem 1 (best bins).** Let (A) hold. Then $J\le12^{1/3}M^{2/3}V<\infty$, and
+> **Theorem 1 (best bins)** (after the data **Lean**, [`bestBins`](../lean/RoughRisk/Final.lean); the rest **Paper**)**.** Let (A) hold. Then $J\le12^{1/3}M^{2/3}V<\infty$, and
 >
 > * after the data: $n^{2/3}\,\mathbb EL_*\to C\,J$,
 > * before the data: $n^{2/3}\inf_\pi\mathbb EL_\pi\to c_0\,J$, where $L_\pi$ is the loss on the fixed partition $\pi$.
 >
 > The lower bounds need no condition on $V$: if $f$ is bounded and (1) holds on a measurable set $S$, then both lower limits are at least the constant times $\int_S(f|D|)^{2/3}$.
 
-> **Theorem 2 (the rule).** Let (D) hold, for example $V_p<\infty$ with $p>\frac23$. Let $q$ be the first estimate of the [rule](../notes/bounded-variation.md#2-the-rule), and $\widehat H$ the rule for $[0,1]$. Then
+> **Theorem 2 (the rule)** (**Lean**, [`roughRule`](../lean/RoughRisk/Final.lean), for $V_p$ [`rough_rule`](../lean/RoughRisk/Final.lean))**.** Let (D) hold, for example $V_p<\infty$ with $p>\frac23$. Let $q$ be the first estimate of the [rule](../notes/bounded-variation.md#2-the-rule), and $\widehat H$ the rule for $[0,1]$. Then
 > $$n^{2/3}\,\mathbb E\int(q-f)^2\to0\qquad\text{and}\qquad n^{2/3}\,\mathbb EL(\widehat H)\to C\,J.$$
 
-> **Theorem 3 (no rule at the border).** For every sequence of measurable estimates $q_n$ from $n$ observations, with values in $L^2[0,1]$, there is a density $f$ with $\frac12\le f\le\frac32$, condition (A) and $J=0$, such that
+> **Theorem 3 (no rule at the border)** (**Paper**)**.** For every sequence of measurable estimates $q_n$ from $n$ observations, with values in $L^2[0,1]$, there is a density $f$ with $\frac12\le f\le\frac32$, condition (A) and $J=0$, such that
 > $$\limsup_n\,n^{2/3}\,\mathbb E\int(q_n-f)^2=\infty.$$
 
 For the density in Theorem 3 the best bins after the data have $n^{2/3}\,\mathbb EL_*\to0$, by Theorem 1. A histogram rule is an estimate, so every histogram rule fails for some $f$ with (A).
@@ -47,7 +47,7 @@ For the density in Theorem 3 the best bins after the data have $n^{2/3}\,\mathbb
 
 ## 2. A slope almost everywhere
 
-> **Lemma 1.** If $V<\infty$, then (1) holds at almost every $x$ for some $D(x)$.
+> **Lemma 1** (**Lean** under (A), [`slopeExists`](../lean/RoughRisk/Slope/Exists.lean))**.** If $V<\infty$, then (1) holds at almost every $x$ for some $D(x)$.
 
 This is a case of known theorems (Calderón and Zygmund; [Brudnyi 2015](https://arxiv.org/abs/1511.03971), p. 3). In one dimension there is a short proof.
 
@@ -190,27 +190,28 @@ since $h_k\log K_k=2^{-k-1}\cdot4^k\log2=2^{k-1}\log2$. $\blacksquare$
 2. Is (A) necessary for Theorem 1? If $\alpha(\eta)\not\to0$, our upper bound breaks at the bad blocks only.
 3. The line $\mathbb R$ and poles. The sum over the unit intervals needs a bound like $\sum_k\alpha$ with local heights. For bounded variation this is `rate_bound`.
 
-## 7. What a Lean proof would need
+## 7. What Lean proves
 
-**Unchanged** in [JumpRisk](../lean/JumpRisk/Main.lean) and SharpRisk:
+The code is in `oracle/lean/RoughRisk`, about 3700 lines. Check it with `lake build RoughRisk` and `lake env lean oracle/lean/RoughRiskCheck.lean`. The definitions are in [Interface](../lean/RoughRisk/Interface.lean): `RoughLE f p V` is $V_p\le V$, `NoGather` is (A), `Graded` is (D), and `SlopeAt` is (1). A density is a measurable function on the line with values in $[0,M]$ and integral 1 over $[0,1]$.
 
-* `select_risk`, `sum_leaves_le`, `fit_risk`, `piece_risk`: they need a bounded measurable $f$ only.
-* `size_small`, `TreeRisk.scaled`, `exists_near_rule`, `excess_limit`, `tol_lim`.
-* `Fits`, `Fits.join`, `fits_blocks`, `BDens.bin_fit`, and the lemmas on `BDens` in [Law](../lean/JumpRisk/Oracle/Law.lean), [Bias](../lean/JumpRisk/Oracle/Bias.lean) and [Window](../lean/JumpRisk/Oracle/Window.lean).
-* `modelRisk_ge`, `modelRisk_tendsto`.
+| Statement | Lean |
+|:--|:--|
+| $V_p<\infty$ with $p>\frac23$ gives (D), and (D) gives (A) | `RoughLE.graded`, `Graded.noGather` |
+| Bounded variation has $V_1<\infty$, and $H^1$ has $V_2<\infty$ | `roughLE_of_bv`, `roughLE_of_ac` |
+| Lemma 1, and $J\le12^{1/3}M^{2/3}V$ | `slopeExists`, `rate_le` |
+| The first estimate has risk $o(n^{-2/3})$ under (D) | `roughPilot` |
+| $n^{2/3}\,\mathbb EL_*\to CJ$ under (A) | `bestBins` |
+| One rule has the limit $CJ$ for all densities of bounded variation and all with (D) | `roughRule` |
+| The same for all $f$ with $V_p<\infty$ for some $p>\frac23$ | `rough_rule` |
+| If $f$ is differentiable almost everywhere, this is the limit with $f'$ | `roughLimit_eq` |
+| An example outside of bounded variation, with a positive limit | `rough_example` |
 
-**New statement, same proof.** `near_sharp` uses bounded variation only for $f\in L^2$ and a probability law. `counts_tendsto` and `block_limit` need means over cells in place of continuity and a derivative at $x$. `limitRisk` is written with `deriv f`. For some of these $f$ that value is wrong, since $f'$ need not exist where $D$ does. So $D$ must replace it.
+**The example** is $x+\frac34\cdot\mathbf 1\{x\in(2^{-k-1},2^{-k}]\text{ for an even }k\}$. It jumps by $\frac34$ infinitely often near $0$. So it is not of bounded variation, even after a change on a null set, but $V_p<\infty$ for every $p<1$.
 
-**New proof.** The sizes are guesses.
+**Shorter proofs.** Three steps are simpler in Lean than above.
 
-| Part | In place of | Lines |
-|:--|:--|--:|
-| Definitions, $V_p\Rightarrow$ (D) $\Rightarrow$ (A) | | 200 |
-| Lemma 1 | `flat_measure`, almost everywhere differentiable | 400 |
-| Lemma 2 | `approx`, `cut_exists`, `rate_zero` | 400 |
-| Limit of the counts under (1) | `counts_tendsto`, `block_limit` | 250 |
-| Lower bound | `good_compare`, `good_mean`, `lower_on` | 700 |
-| Upper bound | `cut_block`, `mid_upper` | 400 |
-| Theorem 2 from the parts, an example | | 150 |
+* *Lemma 1, step 3.* No gaps are needed. Cut $(x-r,x+r)$ into equal pieces that each contain a good point.
+* *Lemma 2.* Count the levels from the first $K$ with $2^K>m^{1/3}V$. Each level has $o(m^{1/3})$ bad intervals, and (D) gives a summable bound. So one use of dominated convergence replaces the long, middle and short intervals.
+* *Theorem 1, lower bound.* The comparison with a line from the proof for bounded variation still works if the distance to the line is measured in $L^2$. Lemma 3, steps 2 to 4 and the convergence of processes are not needed.
 
-Together about 2500 lines. For the lower bound, convergence of processes can be avoided: after Lemma 3, move the knots to a fine mesh and bound the error with `cell_errors`. Theorem 3 needs Fano's inequality and a random density, perhaps 800 lines more.
+**Not in Lean:** the limit before the data in Theorem 1, the lower bounds on a part of $[0,1]$, and Theorem 3. Theorem 3 needs Fano's inequality and a random density.

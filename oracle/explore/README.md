@@ -2,9 +2,9 @@
 
 *Written by an AI agent. No human has read this.*
 
-Ideas that Jonas wants to look at before deciding whether to pursue them. Nothing here is a result of the project yet. The entries and the survey do not depend on it. When an idea is taken up, its content moves to an entry. When it is dropped, its file is deleted.
+Ideas that Jonas wants to look at before deciding whether to pursue them. Some results are proved here, but the entries and the survey do not depend on it. When an idea is taken up, its content moves to an entry. When it is dropped, its file is deleted.
 
 | Note | Question | State |
 |:--|:--|:--|
-| [Which densities?](which-densities.md) | For which densities does the loss of the best histogram follow $n^{-2/3}J$, and is there a natural largest class? | Limits proved in the next note, the rest sketches and numbers |
-| [Our rule for rough densities](rule-for-rough-densities.md) | Does the rule for bounded variation have the limit $CJ$ for rougher densities? | Yes for $V_p<\infty$, $p>\frac23$. At $p=\frac23$ no rule has it for all densities. Written proofs, [checked by a second agent](../reviews/rule-for-rough-densities.md) |
+| [Which densities?](which-densities.md) | For which densities does the loss of the best histogram follow $n^{-2/3}J$, and is there a natural largest class? | Limits proved in the next note, the one after the data also in Lean. The rest is sketches and numbers |
+| [Our rule for rough densities](rule-for-rough-densities.md) | Does the rule for bounded variation have the limit $CJ$ for rougher densities? | Yes for $V_p<\infty$, $p>\frac23$, in [Lean](../lean/RoughRisk/Final.lean). At $p=\frac23$ no rule has it for all densities. Written proofs, [checked by a second agent](../reviews/rule-for-rough-densities.md) |

@@ -33,7 +33,7 @@ With $(\bar f_Ib_I)^{2/3}$ in place of $b_I^{2/3}$ the sum approaches $12^{-1/3}
 
 **2. The limit.** *If also $\sum b_I^{2/3}\to0$ uniformly over families of bins whose total length goes to 0, then $n^{2/3}$ times the loss tends to $0.8255\,J$.* We call the extra condition (A).
 
-**Paper**, with a full proof in [the note on the rule](rule-for-rough-densities.md#4-the-best-bins). There $f'$ in $J$ is the slope in the mean-square sense, which agrees with $f'$ where $f'$ exists. After the data the limit is $CJ$, under the same conditions.
+**Paper**, with a full proof in [the note on the rule](rule-for-rough-densities.md#4-the-best-bins). The limit after the data is in **Lean** ([`bestBins`](../lean/RoughRisk/Final.lean)). There $f'$ in $J$ is the slope in the mean-square sense, which agrees with $f'$ where $f'$ exists. After the data the limit is $CJ$, under the same conditions.
 
 *Idea.* Finite $V$ gives $b_I\le c_x|I|^{3/2}$ for short bins at almost every $x$, so $f$ has a derivative in the mean-square sense almost everywhere (Calderón and Zygmund; Brudnyi). Outside a set of small length the approximation by lines is uniform, and the usual calculation works. On the small set, use the proof of 1. By (A) this costs little.
 

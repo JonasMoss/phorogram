@@ -3,6 +3,7 @@ module
 public import RoughRisk.Pilot.Main
 public import RoughRisk.Lower.Main
 public import RoughRisk.Block.Upper
+public import RoughRisk.Slope.Classes
 public import JumpRisk.Oracle.Main
 
 /-! # One histogram rule for densities rougher than bounded variation
@@ -64,20 +65,13 @@ theorem near_rough (h : BDens f M) {q : ∀ n : ℕ, (Fin n → ℝ) → ℝ →
   have h2 : 0 ≤ (2 / η + 4) * τ n := mul_nonneg (by positivity) (h0 n)
   linarith
 
-/-- Condition (D) gives condition (A). -/
-theorem Graded.noGather' (h : Graded f) : NoGather f := by
-  obtain ⟨a, ha, H⟩ := h
-  intro ε hε
-  obtain ⟨i, hi⟩ := (ha.tendsto_atTop_zero.eventually (ge_mem_nhds hε)).exists
-  exact ⟨(1/2)^i, by positivity, fun S hS hl => (H i S hS hl).trans hi⟩
-
 theorem rule_of (hS : SlopeExists) : RoughRule := by
   obtain ⟨q, hb, hr⟩ := roughPilot
   choose B hR hB using fun n => exists_near_rule ((hb _ uniform_bv).l2 n)
     (by positivity : (0:ℝ) < 1 / ((n:ℝ) + 1))
   refine ⟨B, hR, fun n X => (hB n X).1, fun f h => ?_, fun f M h hD => ?_⟩
   · exact near_sharp h (hb f h) (fun n => by positivity) tol_lim hR hB (oracleLimit f h)
-  · have hA := hD.noGather'
+  · have hA := hD.noGather
     exact near_rough h (hr f M h hD (hS f M h hA).1) (fun n => by positivity) tol_lim hR hB
       (bestBins_of hS h hA)
 
