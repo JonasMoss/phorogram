@@ -863,7 +863,7 @@ best-partition	deleted	oracle/notes/wip/local-tail.md	266	0
 best-partition	deleted	oracle/notes/wip/zeros.md	535	0
 attainment	entry	oracle/entries/attainment.md	3841	0
 freedom	entry	oracle/entries/freedom.md	3482	0
-regular	entry	oracle/entries/regular.md	2303	0
+regular	entry	oracle/entries/regular.md	2925	0
 attainment	proof	oracle/notes/general-pilots.md	2642	1
 attainment	proof	oracle/notes/two-theorems.md	690	0
 attainment	proof	oracle/notes/bounded-variation.md	2731	2
@@ -908,6 +908,7 @@ freedom	keep	oracle/reviews/translated-haar-referee.md	1952	0
 width-and-price	keep	oracle/reviews/allowed-bins-referee.md	1881	0
 fixed-bins	keep	oracle/reviews/fixed-bin-referee.md	1745	0
 fixed-bins	keep	oracle/reviews/fixed-bins-entry.md	647	0
+regular	keep	oracle/reviews/regular-entry.md	1101	0
 fitted-trees	keep	oracle/reviews/cart-width-referee.md	1821	0
 greedy	keep	oracle/reviews/greedy-one-bin-referee.md	1804	0
 greedy	keep	oracle/reviews/greedy-starts-referee.md	1877	0

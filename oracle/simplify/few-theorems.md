@@ -155,7 +155,7 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 | 2, every density in $H^1$ | Independent | | |
 | 1, the value | Independent of the list | It follows from the formula in Theorem 2, and so does the range $[0,2/\sqrt3]$, [below](#the-hindsight-gain-of-equal-bins). That some $f$ fill the range does not | Paper |
 | 3, hindsight can be found | Independent | It is about the exact minimizer, not the loss | |
-| 4, shares | Independent | One statement for squared error, [the general theorem](../entries/regular.md#one-number-describes-a-rule). AIC has the same argument for another loss | Lean, [`share_law`](../lean/RegularSecond/Share/Main.lean), in probability. The estimate of $m_0$, the shares in the mean and AIC have their own proofs |
+| 4, shares | Independent | One statement for squared error, [the general theorem](../entries/regular.md#the-general-theorem). AIC has the same argument for another loss | Lean, [`share_law`](../lean/RegularSecond/Share/Main.lean), in probability. The estimate of $m_0$, the shares in the mean and AIC have their own proofs |
 | **[Taut string](../entries/taut-string.md)** | | | |
 | 1, the constant | On the list, 10 | The version on the line is a separate proof | |
 | 2, its size | On the list, 10 | | |
