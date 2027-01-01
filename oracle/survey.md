@@ -422,6 +422,9 @@ $$
 
 For $\frac12+x$ this is $0.52$.
 
+*The first-order part is Burman's* ([1985](https://doi.org/10.1007/BF00532670)). Let $f$ be any bounded density on $[0,1]$ that is not itself a histogram with equal bins, and allow $m\le n^{2-\delta}$ for a small $\delta>0$. He proves that the least loss divided by the least expected loss tends to one in probability, and that cross-validation, in a form that differs from ours by factors $1+O(\frac1n)$,
+has loss divided by the least loss tending to one (Corollary to Lemma 2.1 and Theorem 2.3, pp. 612–615). So it was known that hindsight over the number of equal bins gains nothing to first order. We add expected values, all $m\ge1$, and the second order.
+
 **Second order is not small.** The gain $\Gamma$ is a share of order $\sqrt{\log n}\,/\,n^{1/6}$ of the loss, and $n^{1/6}$ is only 10 for a million observations. For $\frac12+x$ and likelihood loss
 (**Simulation**, [table](entries/regular.md#aic-at-real-sample-sizes)):
 

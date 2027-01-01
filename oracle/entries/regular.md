@@ -6,7 +6,7 @@
 
 Cut $[0,1]$ into $m$ equal bins. Someone who knows the density *and* the sample can pick the best $m$ for that sample. How much does this hindsight gain over the best number fixed beforehand, and how much of it does a rule like AIC get?
 
-**To first order there is nothing to gain.** One number chosen from the data cannot change the leading term of the loss, of order $n^{-2/3}$. With free edges hindsight divides the loss by nearly four, but that takes a choice in every [natural length](oracle-loss.md#natural-lengths) ([freedom](freedom.md)).
+**To first order there is nothing to gain.** One number chosen from the data cannot change the leading term of the loss, of order $n^{-2/3}$. In probability this is [Burman's](#earlier-work) (1985). With free edges hindsight divides the loss by nearly four, but that takes a choice in every [natural length](oracle-loss.md#natural-lengths) ([freedom](freedom.md)).
 
 **At second order one number describes a rule.** Hindsight gains $\Gamma$, of order $n^{-5/6}\sqrt{\log n}$. A rule gets a share $\rho$ of it, and $\rho$ is the correlation between the noise in its score and the noise in the loss. Hindsight has $\rho=1$, and the best fixed number has $\rho=0$.
 
@@ -30,7 +30,7 @@ The density $\frac12+x$ satisfies both. The scales are
 $$
 m_0=\Bigl(\frac n6\int f'^2\Bigr)^{1/3},\qquad \gamma_n=\Bigl(\int f^2\Bigr)^{1/2}\frac{\sqrt{m_0\log m_0}}n .
 $$
-The best $m$ is about $m_0$. Under (A) $n^{2/3}R^*\to C_{\rm fix}(\int f'^2)^{1/3}$ with $C_{\rm fix}\approx0.8255$ (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean)), and hindsight has the same limit (Lean, [`subcritical_oracle`](../lean/PseudoRegular/StageB.lean) with one run).
+The best $m$ is about $m_0$. Under (A) $n^{2/3}R^*\to C_{\rm fix}(\int f'^2)^{1/3}$ with $C_{\rm fix}\approx0.8255$ (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean); known, [Freedman and Diaconis 1981](https://doi.org/10.1007/BF01025868), Theorem 1.7), and hindsight has the same limit (Lean, [`subcritical_oracle`](../lean/PseudoRegular/StageB.lean) with one run).
 Under (S) hindsight gains about $\gamma_n$, by Theorem 1. That is the share $\frac23(\int f^2)^{1/2}\sqrt{\log m_0/m_0}$ of $R^*$, or 16 percent for $f=6x(1-x)$ and $n=5\cdot10^5$, where $m_0=100$.
 
 ## One number describes a rule
@@ -145,8 +145,10 @@ The [table of selectors](../notes/regular-results.md) has more results and sharp
 
 The [literature check](../../literature/bins-and-penalties.md#equal-bins) has the details.
 
+* **Hindsight and cross-validation at first order: Burman** ([1985](https://doi.org/10.1007/BF00532670)). Let $f$ be bounded on $[0,1]$ and not a histogram with equal bins, and let $m\le n^{2-\delta}$ with a small $\delta>0$. Every density with (A) is allowed. Then $L_m/\mathbb EL_m\to1$ in probability, uniformly in $m$ (Lemma 2.1, p. 612). So the least loss is the least expected loss to first order (its Corollary).
+  The minimizer of $-\frac{n+2}n\int H_m^2+\frac{2m}n$, nearly our cross-validation, has loss and expected loss within $1+o(1)$ of the least, in probability (Theorem 2.3, p. 613, and section 3a, p. 615). Ours adds expected values, all $m\ge1$ and the second order, which Burman does not treat.
 * **AIC and cross-validation match hindsight to first order.** For AIC this is known in close forms (Hall [1990](https://doi.org/10.1007/BF01203164), Saumard and Navarro [2018](https://arxiv.org/abs/1803.02078), by heuristics Taylor [1987](https://doi.org/10.1093/biomet/74.3.636)).
-  Rudemo (1982) has the criterion of cross-validation. Results under various conditions are due to Stone (1985, [report of 1984](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf)), Celisse ([2014](https://doi.org/10.1214/14-AOS1240)), and Arlot and Lerasle ([2016](https://jmlr.org/papers/volume17/14-296/14-296.pdf)).
+  Rudemo (1982) has the criterion of cross-validation. Besides Burman's, results under various conditions are due to Stone (1985, [report of 1984](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf)), Celisse ([2014](https://doi.org/10.1214/14-AOS1240)), and Arlot and Lerasle ([2016](https://jmlr.org/papers/volume17/14-296/14-296.pdf)).
 * **The exact correction.** Arlot and Lerasle (Theorem 6) show that it leaves the variance of differences of the criterion unchanged, up to smaller terms. They link this to the loss by a heuristic.
 * **Kernel estimates have other answers.** Hall and Marron ([1987](https://doi.org/10.1007/BF00363516)) and Hall and Johnstone ([1992](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x)) find that hindsight gains order $\frac1n$ there, and that no rule gets all of it.
   The loss of a kernel estimate is smooth in the width, while histograms with different $m$ have nearly independent noise. Hall and Johnstone also smooth before they score.
