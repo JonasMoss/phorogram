@@ -112,56 +112,55 @@ $$M_n(f)=\int_0^1\min\Bigl(f^2,\ n^{-2/3}(f|f'|)^{2/3}\Bigr)dx.$$
 
 **Reading.** The second term is the usual loss at $x$. The first is the loss of an empty bin. They are equal where $n f^2=|f'|$, and there one [natural length](oracle-loss.md#natural-lengths) holds one observation. So $f^2$ counts only where a natural length holds less than one observation, and there the best histogram might as well be $0$.
 
-> **Theorem 5 (the rate)** (**Paper**, no second agent has checked this). Let $f$ be a tame density on $[0,1]$, not piecewise constant. There are $0<c<A$, which depend on $f$, such that for all large $n$ the mean loss of the best bins after the data, and that of the best bins before the data, lie between $cM_n$ and $AM_n$. Both are infinite if and only if $M_n=\infty$, that is, if $f\notin L^2$.
+> **Theorem 5 (the rate)** (**Paper**, [checked](../reviews/roughness.md#the-rate-for-every-tame-density) by a second AI agent). Let $f$ be a tame density on $[0,1]$, not piecewise constant. There are $0<c<A$, which depend on $f$, such that for all large $n$ the mean loss of the best bins after the data, and that of the best bins before the data, lie between $cM_n$ and $AM_n$. Both are infinite if and only if $M_n=\infty$, that is, if $f\notin L^2$.
 
 If $J<\infty$, then $M_n\sim Jn^{-2/3}$, by dominated convergence. So this contains the usual rate.
 
-**The sharp constant.** At a pole $p$ of a tame density $\frac{|x-p|\,|f'|}f$ has a limit $\beta\in[0,1]$, the *order* of the pole. So $f$ is $|x-p|^{-\beta}$ times a factor that varies slowly, such as a power of a logarithm. If $J=\infty$ and $f\in L^2$, then the poles with $J=\infty$ near them have $\frac14\le\beta\le\frac12$.
+**Seen and unseen.** Let $0$ be the only pole with $J=\infty$ near it, at an end of $[0,1]$, and let $nf^2=|f'|$ at $x_n'$. Then for large $n$, up to $O(n^{-2/3})$,
+$$M_n=\int_0^{x_n'}f^2+n^{-2/3}\int_{x_n'}^1(f|f'|)^{2/3}.$$
+The second part is the usual loss, with $J$ cut off where the sample stops to see. The first part is the density that it does not see. If $f\sim ax^{-\beta}$ with $\frac14<\beta<\frac12$, then $x_n'\sim(\frac\beta{an})^{1/(1-\beta)}$, the first part is $\frac{4\beta-1}{3(1-2\beta)}$ times the second, and
+$$M_n\sim\frac{2(1-\beta)\,\beta^{(1-2\beta)/(1-\beta)}}{(1-2\beta)(4\beta-1)}\;a^{1/(1-\beta)}\;n^{-(1-2\beta)/(1-\beta)}.$$
+So the steepness $\beta$ gives the power of $n$, and the strength $a$ gives the constant. The rest of $f$ does not matter. If $\beta=\frac14$, then $M_n\sim\frac43(\frac{a^2}4)^{2/3}n^{-2/3}\log n$.
 
-> **Theorem 6 (the constant)** (**Paper**, no second agent has checked this). Let $J=\infty$, $f\in L^2$, and let all poles with $J=\infty$ near them have the same order $\beta$. Then
-> $$\frac{\mathbb EL_*}{M_n}\to\kappa(\beta),\qquad \frac{\inf_\pi\mathbb EL_\pi}{M_n}\to\kappa_0(\beta),$$
-> with $\kappa(\frac14)=C$, $\kappa_0(\frac14)=0.8255$ and $\kappa(\frac12)=\kappa_0(\frac12)=1$.
+**The sharp constant.** At a pole $p$ of a tame density $\frac{|x-p|\,|f'|}f$ has a limit $\beta\in[0,1]$ from each side, the *order* of the pole on that side. So $f$ is $|x-p|^{-\beta}$ times a factor that varies slowly, such as a power of a logarithm. If $J=\infty$ and $f\in L^2$, then $J=\infty$ near some pole, and every such pole has $\frac14\le\beta\le\frac12$ on a side with $J=\infty$.
 
-| Order | $M_n$ for $f$ like $x^{-\beta}(\log\frac1x)^{-s}$ at $0$, up to a constant | Limit of $L_*/M_n$ |
+> **Theorem 6 (the constant)** (**Paper**, [checked](../reviews/roughness.md#the-rate-for-every-tame-density) by a second AI agent, who changed the statement and the proof for $\frac14<\beta<\frac12$. The first agent then checked these changes). Let $f$ be tame with $J=\infty$ and $f\in L^2$, and let $\beta$ be the largest order of its poles. Then $\mathbb EL_*/M_n$ and $\inf_\pi\mathbb EL_\pi/M_n$ converge to positive numbers $\kappa$ and $\kappa_0$.
+>
+> * If $\beta=\frac14$, then $\kappa=C$ and $\kappa_0=0.8255$.
+> * If $\beta=\frac12$, then $\kappa=\kappa_0=1$.
+> * If $\frac14<\beta<\frac12$ and there is one pole of order $\beta$, at an end of $[0,1]$, then $\kappa$ and $\kappa_0$ depend on $\beta$ only. For a pole inside $[0,1]$ they also depend on the limit of the ratio of $f$ on its two sides. Several poles of order $\beta$ give a weighted mean.
+
+So for $\frac14<\beta<\frac12$ the place of the pole matters. At a pole inside $[0,1]$ one bin can reach over the pole, and at an end it cannot.
+
+| Order | $M_n$ for $f$ like $x^{-\beta}(\log\frac1x)^{-s}$ at $0$, up to a constant | Limit of $\mathbb EL_*/M_n$ |
 |:--|:--|:--|
 | $\beta<\frac14$, or $\beta=\frac14$ and $s>\frac34$ | $n^{-2/3}$ | $C$ |
 | $\beta=\frac14$, $s=\frac34$ | $n^{-2/3}\log\log n$ | $C$ |
 | $\beta=\frac14$, $s<\frac34$ | $n^{-2/3}(\log n)^{1-4s/3}$ | $C$ |
-| $\frac14<\beta<\frac12$ | $n^{-\frac{1-2\beta}{1-\beta}}(\log n)^{-\frac s{1-\beta}}$ | random, with mean $\kappa(\beta)$ |
+| $\frac14<\beta<\frac12$ | $n^{-\frac{1-2\beta}{1-\beta}}(\log n)^{-\frac s{1-\beta}}$ | $\kappa$, and $L_*/M_n$ stays random |
 | $\beta=\frac12$, $s>\frac12$ | $(\log n)^{1-2s}$ | $1$ |
-| $\beta=\frac12$ and $s\le\frac12$, or $\beta>\frac12$ | $\infty$ | |
+| $\beta=\frac12$ and $s\le\frac12$, or $\frac12<\beta<1$ | $\infty$ | |
 
-So every exponent between $0$ and $\frac23$ occurs. As the pole gets steeper, what hindsight gains goes from a factor of nearly four to nothing.
+Here $f$ is tame, not piecewise constant, and bounded outside of every neighbourhood of $0$. Every exponent between $0$ and $\frac23$ occurs. As the pole gets steeper, what hindsight gains goes from a factor of nearly four to nothing.
 
-**Simulation** of the constants in the local limit ([code](../explore/pole_constant.py)). Standard errors are at most $0.003$. The last column is the standard deviation of $L_*/M_n$ in the limit.
+**Simulation** of the constants in the local limit ([code](../explore/pole_constant.py)). "Inside" is a pole with the same $f$ on both sides. The values after the data are for 100 expected observations on each side, with standard errors of at most $0.003$. With 400 they differ by at most $0.01$. The rows $\frac14$ and $\frac12$ are from Theorem 6. The last column is the standard deviation of $L_*/M_n$ in the limit, for a pole at an end.
 
-| $\beta$ | $\kappa$, after the data | $\kappa_0$, before the data | Spread after the data |
-|:--|--:|--:|--:|
-| $\frac14$ | $0.22$ | $0.826$ | $0$ |
-| $0.3$ | $0.25$ | $0.75$ | $0.06$ |
-| $0.35$ | $0.31$ | $0.72$ | $0.08$ |
-| $0.4$ | $0.42$ | $0.74$ | $0.08$ |
-| $0.45$ | $0.62$ | $0.83$ | $0.07$ |
-| $0.48$ | $0.82$ | $0.92$ | $0.04$ |
-| $\frac12$ | $1$ | $1$ | $0$ |
+| $\beta$ | $\kappa$, at an end | $\kappa$, inside | $\kappa_0$, at an end | $\kappa_0$, inside | Spread after the data |
+|:--|--:|--:|--:|--:|--:|
+| $\frac14$ | $0.22$ | $0.22$ | $0.826$ | $0.826$ | $0$ |
+| $0.3$ | $0.25$ | $0.23$ | $0.75$ | $0.71$ | $0.07$ |
+| $0.35$ | $0.31$ | $0.26$ | $0.72$ | $0.66$ | $0.10$ |
+| $0.4$ | $0.41$ | $0.35$ | $0.74$ | $0.68$ | $0.10$ |
+| $0.45$ | $0.61$ | $0.55$ | $0.83$ | $0.77$ | $0.08$ |
+| $0.48$ | $0.81$ | $0.78$ | $0.92$ | $0.89$ | $0.04$ |
+| $\frac12$ | $1$ | $1$ | $1$ | $1$ | $0$ |
 
-*Proof.* Theorem 4 covers $J<\infty$. So let $J=\infty$, and let $0$ be a pole with $J=\infty$ near it. Let $F(x)=\int_0^xf$ and let $x_n$ be given by $nF(x_n)=1$: about one observation is left of $x_n$.
+*Idea of the proof* ([full proof](../explore/square.md#5-tame-densities-with-jinfty)). Theorem 4 covers $J<\infty$. So look at one side of a pole with $J=\infty$, and let $x$ be the distance to the pole. Let $x_n$ be the distance within which one observation is expected, and $m_n=x_nf(x_n)^2$. The two terms of $M_n$ are equal at a bounded multiple of $x_n$.
 
-*Regular variation.* Since $\frac{x|f'|}f\to\beta$, we have $\frac{f(xy)}{f(x)}\to y^{-\beta}$ as $x\to0$, and the same for the derivatives in $y$, uniformly for $y$ in compact subsets of $(0,\infty)$. So $F(x)\sim\frac{xf(x)}{1-\beta}$, and $nx_nf(x_n)\to1-\beta$. The two terms of $M_n$ are equal where $nxf(x)=\frac{x|f'|}f$, which is at a bounded multiple of $x_n$. Put
-$$a_n=\int_0^{x_n}f^2,\qquad b_n=n^{-2/3}\int_{x_n}^\eta(f|f'|)^{2/3},\qquad m_n=x_nf(x_n)^2 .$$
-Then $M_n$ is of the order of the sum of $a_n+b_n$ over the poles. By Karamata's theorem $a_n\sim\frac{m_n}{1-2\beta}$ if $\beta<\frac12$, and $\frac{a_n}{m_n}\to\infty$ if $\beta=\frac12$. Also $b_n$ is of order $m_n$ if $\beta>\frac14$, and $\frac{b_n}{m_n}\to\infty$ if $\beta=\frac14$.
-
-*Away from the pole.* Let $I$ be a dyadic piece $(x,2x]$ with $x=2^jx_n$, scaled to $(1,2]$. There the density, divided by $f(x)$, is close to $y^{-\beta}$ with its derivative, and the sample has about $nxf(x)$ observations in $I$, which grows like $2^{j(1-\beta)}$. So as $j\to\infty$ the loss of the best bins in $I$ is $(C+o(1))\,n^{-2/3}\int_I(f|f'|)^{2/3}$ in the mean, and with $0.8255$ before the data. This is the [usual limit](../explore/square.md#3-the-limit) for densities that converge with their derivatives. A cut at the ends of $I$ costs $\frac{f(x)}n$, which is smaller by the factor $(nxf(x))^{-1/3}$. For bounded $j\ge0$ the loss is between two positive constants times $m_n$.
-
-*Upper bound.* Use one bin for $(0,x_n]$. Its mean loss is at most $a_n+\frac{F(x_n)}{nx_n}=a_n+\frac1{n^2x_n}$, and the last term is of order $m_n$. Use the bins above for the rest. Away from the poles the loss is of order $n^{-2/3}$.
-
-*Lower bound.* With probability at least a constant there is no observation in $(0,x_n]$. Then every histogram is $0$ on some $(0,t]$ and has one value $h$ on $(t,x_n]$. By regular variation $\int_0^tf^2+\int_t^{x_n}(f-h)^2\ge c\,a_n$ for all $t$ and $h$. Add the pieces above. This proves Theorem 5.
-
-*The constant, $\beta=\frac14$.* Here $\frac{b_n}{m_n}\to\infty$, and $a_n$ is of order $m_n$. So for each $j_0$ the part left of $2^{j_0}x_n$ does not count, and the rest has the constants $C$ and $0.8255$.
-
-*The constant, $\frac14<\beta<\frac12$.* Measure length in units of $x_n$. The counts converge to a Poisson process with intensity $g(y)=(1-\beta)y^{-\beta}$ on $(0,\infty)$, and $n^2x_nL_*$ converges in distribution to the least $\int_0^\infty(H-g)^2$ over its histograms. The pieces far from $0$ have a part that goes to $0$ uniformly, as $\sum_jb$-parts are geometric. Close to $0$ the loss is at most $\int_0^\varepsilon g^2$ plus the cost of a cut. So the means converge too. $\kappa(\beta)$ is the mean of the limit, divided by $\int_0^\infty\min(g^2,(g|g'|)^{2/3})$. Several poles have independent limits, and their means add up.
-
-*The constant, $\beta=\frac12$.* Here $\frac{a_n}{m_n}\to\infty$, and $a_n\sim\int_0^{\varepsilon x_n}f^2$ for each $\varepsilon>0$. The upper bound is $(1+o(1))a_n$. For the lower bound, with probability near $1$ there is no observation in $(0,\varepsilon x_n]$. On it every histogram is then $0$ up to some $t$, and after it a constant $h$ of at most order $\frac1{\varepsilon nx_n}$, hence $O_\varepsilon(f(x_n))$. So the loss is at least $(\sqrt{a_n(1-o(1))}-O_\varepsilon(\sqrt{m_n}))^2=(1-o(1))a_n$. $\square$
+* *Far from the pole,* on a piece $(x,2x]$ with $x/x_n$ large, $f$ looks like $x^{-\beta}$ with many observations. So the usual limit holds there, with $C$ or $0.8255$ times the second term of $M_n$.
+* *Near the pole,* one bin for $(0,x_n]$ costs at most $\int_0^{x_n}f^2$ plus a term of order $m_n$. With probability at least $\frac14$ there is no observation in $(0,x_n]$. Then a histogram has at most three values there, and it misses a fixed share of $\int_0^{x_n}f^2$.
+* *For $\beta=\frac14$* the integral of the second term grows without bound in units of $m_n$, so only the far pieces count. *For $\beta=\frac12$* the same is true of $\int_0^{x_n}f^2$, and a bin with observations regains only a term of order $m_n$.
+* *In between* both parts are of order $m_n$. In units of $x_n$ the sample near the pole becomes a Poisson process with intensity $(1-\beta)y^{-\beta}$, and $\kappa$ is the mean least loss for it, divided by the integral for $M_n$.
 
 ### 5. Is this the largest class?
 
