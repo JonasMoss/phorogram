@@ -1,10 +1,10 @@
 # Review of the note on unbounded densities
 
-*Written by an AI agent that did not write the note. No human has read this.*
+*Written by two AI agents that did not write what they checked: one for sections 1 to 3, one for [section 4](#section-4-the-rule). No human has read this.*
 
 Read: [the note](../explore/square.md), sections 1 to 3, as of commit `766aafca`. All steps were redone by hand, with the steps of [the note on the rule](../explore/rule-for-rough-densities.md) that they use. Nothing here is in Lean. Earlier work was not searched.
 
-## Verdict
+## Verdict on sections 1 to 3
 
 Theorems 1 and 2 hold as stated, with the constant 10. Two steps of the proofs were not valid as written. Both are repaired in the note.
 
@@ -42,3 +42,38 @@ With $W(f)=\sup\sum(\bar f_Ib_I(f))^{2/3}$ we have $W(f)\le V(f^2)\le10W(f)$. Th
 * *Lemma 3.* The same functions. The largest $V(f^2)/W(f)$ was $2.03$.
 * *Spikes that gather at a point.* With heights $h_k>2^k$ at distance $2^{-k}$ and tiny widths, $b_I^2>\bar f_I/n$ for arbitrarily short bins at this point, and $V(f^2)<\infty$. If they come from the left, the old cut makes infinitely many bins. The new one does not.
 * *Zeros on a set of positive length without intervals.* The compact set $Z'$ handles them: bins that meet $Z'$ have bias $o(|I|^3)$, and the rest of their blocks has length going to $0$.
+
+## Section 4: the rule
+
+Read: section 4 as of commit `6d04cbcd`, with step 5 of the [old rule](../notes/bounded-variation.md#5-from-the-first-estimate-to-the-histogram). All steps were redone by hand.
+
+**Verdict.** Theorem 3 and the uniform rate hold. No step was wrong. Some statements were incomplete, and a side result was removed.
+
+| Result | Verdict |
+|:--|:--|
+| Rule, measurability | Correct almost surely, ties added (1) |
+| (2), orthogonality | Correct |
+| Lemma 4, few observations | Correct. $N_I=0,1$ added (2) |
+| Lemma 4, many observations | Correct. No independence of threshold and step is used (3) |
+| Lemma 4, quantifiers | Correct, now stated (4) |
+| (F1) to (F4) | Correct |
+| Lemma 5 | Correct. $f(x)=0$ added |
+| Lemma 6 | Correct |
+| Choice by sample B | Correct. $L^{4+\delta}$ is enough (5) |
+| From $q$ to the histogram | Correct |
+| Uniform rate | Correct. Small $n$ added |
+| Bounded $f$ with (D) | Removed, with the old estimate as a candidate (6) |
+| Simulation | Repeated with more samples. The slow fall for poles is predicted (7) |
+
+1. *Ties.* "Finitely many $I$ with $N_I\ge2$" fails if two observations are equal. This has probability 0.
+2. *No or one observation.* For $K>C_1$ one observation never passes (1). With none the step is $0$. So an unused step always has $\int\widehat D_I^2\le\widehat T_I$, which the clear case needs. In the unclear case at least $k$ observations are needed, and the binomial tail pays for $(1+u)^{-3}$, since $k\ge\frac K{C_1}(1+\log(1+a))$. The factor $N^2$ makes the sum over the short intervals finite: for $z\le1$ the terms of $F$ are at most $z^{8/5}$.
+3. *Same sample.* The proof bounds the event $N_I<N/4$ and the event of a large deviation of $\widehat D_I$ one by one. Then Cauchy and Schwarz is used with the fourth moment. So dependence does no harm.
+4. *Quantifiers.* $K_0$, $C$ and $\delta_K$ depend on nothing but $C_1$ and the constants in Bernstein's inequality. First $n\to\infty$ for fixed $K$, then $K\to\infty$.
+5. *Choice.* The cross term is $4G\sqrt{\mu s/m}$ with $G=m^{1/3}$ and $\mu=O(t^{-3-\delta})$. The exponents of $m$ add up to $-\frac23-\frac\delta6$, which beats all powers of $\log m$. With $L^4$ alone this argument would not be enough. The other term is of order $m^{-2/3}/\log m$.
+6. *Simpler rule.* The old estimate served only bounded $f$ with (D), where the old rule already has the limit.
+7. *Poles.* The ideal rule, which knows the steps of $f$, has the same error as the simulation up to about 15% for $K=8$. For $\beta=0.2$ it falls steadily only after $n=10^{10}$, and for $\beta=0.1$ it falls by 7% from $10^4$ to $10^6$.
+
+**Attempts to break it.**
+
+* *Densities with $f(x)=0$ on a set of positive length, and intervals whose mean is far from $f(x)$.* (F3) bounds $\bar f_I$ by $\sqrt{6Rw}$ there, for both too large and too small means.
+* *Extra noise in one cell.* For a flat $f$, the left side of Lemma 4 was simulated for $N$ from $0.03$ to $300$ and $a$ from $10^{-3}$ to $10^6$, with 40000 samples each. Divided by $\frac N{m^2w}\min(N^2,(1+u)^{-3})$ it is at most $0.01$ for $K=16$ and $0$ for $K=32$. For $K=4$ it can be $96$. So a lower bound on $K$ is needed.
