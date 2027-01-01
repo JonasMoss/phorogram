@@ -2,9 +2,13 @@
 
 Prints n^(2/3) times the squared error of the thresholded lines q_K for several K,
 and of the one chosen by the second half of the sample. (The clipping at m^(1/3)
-and the old estimate as an extra candidate are left out.)
+is left out.)
+With the argument "ideal" it prints, without random numbers, the error of the rule that
+knows which steps of f pass the threshold: noise of the steps kept plus bias of the others.
 Coefficients: two halves of an interval, two orthonormal line functions on each.
 """
+import sys
+
 import numpy as np
 
 GX, GW = np.polynomial.legendre.leggauss(16)
@@ -98,12 +102,53 @@ def run(f, n, Ks, rng, depth=38):
     return np.array(err + [err[int(np.argmin(crit))]]) * n**(2 / 3)
 
 
-if __name__ == "__main__":
+def ideal(beta, n, K):
+    """Mean error of the rule with the true steps in the test, pole at 1/3.
+
+    Cells are numbered from the cell of the pole, so that deep levels stay exact:
+    the pole is at 1/3 (even level) or 2/3 (odd level) of its cell.
+    """
+    f = Pole(beta, 1 / 3)
+    f.x0 = 0.0                                  # positions are relative to the pole
+    m, q = n / 2, 1 - 2 * beta
+    F = lambda t: np.sign(t) * np.abs(t)**q / q
+    j = max(0, int(np.floor(np.log2(m**(1 / 3) / K))))
+    s = np.arange(2**j) - 2**j // 3
+    noise, bias = 2 * 2**j / m, 0.0             # mean of the two squared lines is about 2
+    while len(s):
+        w, a = 2.0**-j, (1 if j % 2 == 0 else 2)
+        lo = (s - a / 3) * w
+        ch = np.stack([2 * s, 2 * s + 1]).T.ravel() - (a == 2)
+        p = f.coef(lo, w)
+        h = f.coef((ch - (3 - a) / 3) * w / 2, w / 2)
+        d = (detail(p, h[:, ::2], h[:, 1::2])**2).sum(0)
+        cnt = m * p[0] * w**.5
+        keep = d >= K * (1 + np.log1p(cnt / (m**(4 / 3) * w * w))) * cnt / (m * m * w)
+        mid = lo + w / 2
+        far = np.abs(mid) > 1.5 * w
+        v = f.c * np.abs(np.where(far[:, None], mid[:, None] + w / 2 * GX, 1.0))**-beta
+        line = p[0][:, None] / w**.5 + 12**.5 * p[1][:, None] / w**.5 * GX / 2
+        e = np.where(far, w / 2 * ((v - line)**2 @ GW),
+                     f.c**2 * (F(mid + w / 2) - F(mid - w / 2)) - (p**2).sum(0))
+        bias += e[~keep].sum()
+        noise += 2 * cnt[keep].sum() / (m * m * w)
+        s = ch.reshape(-1, 2)[keep].ravel()
+        j += 1
+    return (noise + bias) * n**(2 / 3)
+
+
+if __name__ == "__main__" and "ideal" in sys.argv:
+    Ks = [2, 4, 8, 16, 32]
+    for beta in (.1, .2):
+        for e in (3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20):
+            r = [ideal(beta, 10.0**e, K) for K in Ks]
+            print(beta, f"1e{e}", " ".join(f"{v:7.2f}" for v in r), f"  best {min(r):.2f}")
+elif __name__ == "__main__":
     Ks = [2, 4, 8, 16, 32]
     rng = np.random.default_rng(1)
     print("beta  x0     n       " + "".join(f"K={K:<6d}" for K in Ks) + "chosen")
     for beta, x0 in [(0., 1 / 3), (.1, 1 / 3), (.2, 1 / 3)]:
         f = Pole(beta, x0)
-        for n, reps in [(10**3, 60), (10**4, 20), (10**5, 5), (10**6, 1)]:
+        for n, reps in [(10**3, 200), (10**4, 100), (10**5, 30), (10**6, 8)]:
             r = np.mean([run(f, n, Ks, rng) for _ in range(reps)], 0)
             print(f"{beta:<5} {x0:<6.3f} 1e{round(np.log10(n))}   " + "".join(f"{v:<8.2f}" for v in r), flush=True)
