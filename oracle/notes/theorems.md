@@ -105,7 +105,6 @@ So (T) is needed only for the upper bound and the limit. In particular $I(f)=\in
 | Lower bound $c_*I(f)$ | **none, every density on $\mathbb R$** | Refereed | [lower-bound-referee.md](../reviews/lower-bound-referee.md) |
 | Limit in $L^1$ | bounded interval, piecewise $C^1$, $\inf f>0$ | Refereed, repairs reread | [mean-constant.md](mean-constant.md) |
 | Limit in $L^1$ | $C^1$ near almost every point with $f\lvert f'\rvert>0$ | Refereed, given the line above | general-densities.md, section 9 |
-| Limit almost surely and in $L^1$ | $H^1$ on a bounded interval | [Refereed](../reviews/almost-sure-referee.md) | [count-almost-sure.md](count-almost-sure.md) |
 | Limit almost surely | $H^1[0,1]$ | Lean | [AlmostSure](../lean/AlmostSure/FinalMain.lean) |
 | Limit in probability | $H^1(\mathbb R)$ or $H^1[0,\infty)$, monotone far out, $\mathbb E\lvert X\rvert^\delta<\infty$ | Lean | [LineCount](../lean/LineCount.lean) |
 | **Theorem A as stated**, in every $L^p$ | none | [**Refereed**](../reviews/limit-referee-a.md), repairs reread | [limit-theorem.md](limit-theorem.md) |
