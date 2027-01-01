@@ -19,9 +19,9 @@ Second order is not small. For $f=\frac12+x$, likelihood loss and $n=10^5$, hind
 
 $X_1,\dots,X_n$ are independent with density $f$ on $[0,1]$. $H_m$ is the histogram with $m$ equal bins, and $L_m$ is its loss. This is $\int_0^1(H_m-f)^2$, unless we say likelihood. Put
 $$
-R^*=\inf_{m\ge1}\mathbb E L_m,\qquad \Gamma=R^*-\mathbb E\inf_{m\ge1}L_m .
+\bar L=\inf_{m\ge1}\mathbb E L_m,\qquad \Gamma=\bar L-\mathbb E\inf_{m\ge1}L_m .
 $$
-$R^*$ is the expected loss of the best number fixed beforehand, and $\Gamma$ is the **hindsight gain**. Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md). The conditions are
+$\bar L$ is the expected loss of the best number fixed beforehand, and $\Gamma$ is the **hindsight gain**. Names after *short:* are readable restatements of the theorems in Lean, collected in [one folder](../lean/Survey/README.md). The conditions are
 
 * **(A)** $f\in H^1[0,1]$, that is, $f$ is the integral of a derivative with $\int f'^2<\infty$. And $f$ is not constant.
 * **(S)** For some $a$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le at$. Corners are allowed. A bounded second derivative is enough (Lean, [`unit_of_second`](../lean/SmallClaims/TwoDerivs.lean)).
@@ -30,8 +30,8 @@ The density $\frac12+x$ satisfies both. The scales are
 $$
 m_0=\Bigl(\frac n6\int f'^2\Bigr)^{1/3},\qquad \gamma_n=\Bigl(\int f^2\Bigr)^{1/2}\frac{\sqrt{m_0\log m_0}}n .
 $$
-The best $m$ is about $m_0$. Under (A) $n^{2/3}R^*\to C_{\rm fix}(\int f'^2)^{1/3}$ with $C_{\rm fix}\approx0.8255$ (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean); known, [Freedman and Diaconis 1981](https://doi.org/10.1007/BF01025868), Theorem 1.7), and hindsight has the same limit (Lean, [`subcritical_oracle`](../lean/PseudoRegular/StageB.lean) with one run).
-Under (S) hindsight gains about $\gamma_n$, by Theorem 1. That is the share $\frac23(\int f^2)^{1/2}\sqrt{\log m_0/m_0}$ of $R^*$, or 16 percent for $f=6x(1-x)$ and $n=5\cdot10^5$, where $m_0=100$.
+The best $m$ is about $m_0$. Under (A) $n^{2/3}\bar L\to C_{\rm fix}(\int f'^2)^{1/3}$ with $C_{\rm fix}\approx0.8255$ (Lean, [`equal_limit`](../lean/FixedPlaces/Main.lean); known, [Freedman and Diaconis 1981](https://doi.org/10.1007/BF01025868), Theorem 1.7), and hindsight has the same limit (Lean, [`subcritical_oracle`](../lean/PseudoRegular/StageB.lean) with one run).
+Under (S) hindsight gains about $\gamma_n$, by Theorem 1. That is the share $\frac23(\int f^2)^{1/2}\sqrt{\log m_0/m_0}$ of $\bar L$, or 16 percent for $f=6x(1-x)$ and $n=5\cdot10^5$, where $m_0=100$.
 
 ## One number describes a rule
 
@@ -40,7 +40,7 @@ Two grids with different $m$ soon fall out of step. So their noises have a part 
 
 **A rule sees another noise.** Suppose that its score is a multiple of the mean loss, plus a term common to all $m$, plus noise. It chooses among nearly the same $N$ grids, but takes one where the noise of the *score* is about lowest. Let $\rho$ be the correlation of the two noises, after removing what all grids share. Where the noise of the score is lowest, the noise of the loss is expected to be $\rho$ times its own lowest value. So
 $$
-\text{loss of the rule}\;=\;R^*-\rho\,\Gamma+o(\Gamma).
+\text{loss of the rule}\;=\;\bar L-\rho\,\Gamma+o(\Gamma).
 $$
 We call $\rho$ the **share** of the rule.
 
@@ -66,7 +66,7 @@ $$
 * (R1) *$|R|\le\theta\alpha_nM$ for all these $m$,*
 * (R2) *$|R|\le\theta\,[\alpha_n(M-\min M)+\gamma_n]$ if $|m-m_0|\le\frac12m_0$.*
 
-*Then every $\hat m$ with the least score in this range has $(R^*-L_{\hat m})/\Gamma\to\rho$ in probability.*
+*Then every $\hat m$ with the least score in this range has $(\bar L-L_{\hat m})/\Gamma\to\rho$ in probability.*
 
 Lean divides by $\gamma_n$. The step to $\Gamma$ is [`HasShare.over_gain`](../lean/RegularSecond/Share/Rows.lean). For $f=\frac12+x$ the theorem applies to hindsight, biased cross-validation and cross-validation (Lean, [`ramp_shares`](../lean/RegularSecond/Share/Example.lean)).
 In Lean $\rho$ is the formula above. That it is the limit of the correlation is separate (Paper, AI-refereed, [Theorem 1 of the note](../notes/regular-ranking.md#1-results), which also allows other local forms).
@@ -81,7 +81,7 @@ For AIC the same argument gives $\rho=-\frac12$ (Paper, AI-refereed, [section 13
 
 Without (S) the mean loss can have bumps as a function of $m$. Then the number of good grids matters.
 
-**Theorem 2 (every density in $H^1$).** *Assume (A). Let $N_n(t)$ be the number of $m\ge1$ with $\mathbb E L_m\le R^*+t\gamma_n$.*
+**Theorem 2 (every density in $H^1$).** *Assume (A). Let $N_n(t)$ be the number of $m\ge1$ with $\mathbb E L_m\le \bar L+t\gamma_n$.*
 
 * *Hindsight gains what the lowest of $N_n(t)$ noises gives, minus the price $t$ of admitting so many grids* (Lean, [`formula_unit`](../lean/RegularSecond/Formula/Main.lean)):
 $$
@@ -101,7 +101,7 @@ Between the two cases, let $0<b\le\frac12$, and let the integral in (S) be at mo
 
 *Idea.* The best loss stands out. The chance that the second best is within $\varepsilon\sqrt{m_0}/(n\sqrt{\log n})$ of it is at most $C\varepsilon$ for large $n$, already under (A) (Lean, [`second_rare`](../lean/RegularSecond/Gap/Final.lean)). This distance is of order $\varepsilon\gamma_n/\log n$. The error of the spline score is smaller, except on a few grids, too few to contain the winner.
 
-**Theorem 4 (shares).** *Assume (A) and (S). The rules in the table have the share $\rho$. Let $\hat m$ be the choice. "Mean" says that $(R^*-\mathbb E L_{\hat m})/\Gamma\to\rho$, and "probability" says that $(R^*-L_{\hat m})/\Gamma\to\rho$ in probability. As before, $u=\int ff'^2/(\int f'^2\int f^2)$.*
+**Theorem 4 (shares).** *Assume (A) and (S). The rules in the table have the share $\rho$. Let $\hat m$ be the choice. "Mean" says that $(\bar L-\mathbb E L_{\hat m})/\Gamma\to\rho$, and "probability" says that $(\bar L-L_{\hat m})/\Gamma\to\rho$ in probability. As before, $u=\int ff'^2/(\int f'^2\int f^2)$.*
 
 | Rule | Share $\rho$ | Sense | Status |
 |:--|--:|:--|:--|
@@ -132,7 +132,7 @@ Without this change the expected loss of AIC is infinite for every $n\ge2$, alre
 
 **Cross-validation** minimizes $-\int H_m^2+\frac2{n-1}\bigl(m-\int H_m^2\bigr)$.
 
-* **The sizes for likelihood.** Put $a=\bigl(\frac n6\int f'^2/f\bigr)^{1/3}$ and $\gamma_n'=\sqrt{a\log a}/(2n)$. Under the conditions for AIC, $\Gamma/\gamma_n'\to1$ (Lean, [`gain_limit`](../lean/RegularSecond/AIC/LogCosts.lean)) and $R^*=\frac{3a}{4n}+o(\Gamma)$ (Lean, [`risk_level`](../lean/RegularSecond/AIC/LogCosts.lean)).
+* **The sizes for likelihood.** Put $a=\bigl(\frac n6\int f'^2/f\bigr)^{1/3}$ and $\gamma_n'=\sqrt{a\log a}/(2n)$. Under the conditions for AIC, $\Gamma/\gamma_n'\to1$ (Lean, [`gain_limit`](../lean/RegularSecond/AIC/LogCosts.lean)) and $\bar L=\frac{3a}{4n}+o(\Gamma)$ (Lean, [`risk_level`](../lean/RegularSecond/AIC/LogCosts.lean)).
 * **A better penalty does not help.** Replace the penalty by the exact expected gap between loss and training score, up to a constant, which only someone who knows $f$ can do. The shares stay the same, for AIC (Lean, [`perfect_cost`](../lean/RegularSecond/AIC/LogCosts.lean)) and for cross-validation (Lean, part of [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean)).
 * **Example.** For $\frac12+x$ we have $u=\frac{12}{13}$, so cross-validation has the share $-\sqrt{13}/7\approx-0.52$ (Lean, [`ramp_lscv`](../lean/RegularSecond/AIC/Example.lean)). AIC has $-\frac12$ (Lean, [`ramp_aic`](../lean/RegularSecond/AIC/Example.lean)), with $\int f'^2/f=\log3$ (Lean, [`ramp_fisher`](../lean/RegularSecond/AIC/Example.lean)). These are shares of two different gains.
 
@@ -142,7 +142,7 @@ We have no result on the squared error of the number that AIC picks.
 
 Take $f=\frac12+x$ and likelihood loss (Simulation, [code](../sim/regular/aic/ramp.py), [output](../sim/regular/aic/ramp.csv)). Standard errors are at most 0.012 for the gain and 0.03 for the extra loss, in units of $\gamma_n'$.
 
-| $n$ | Best fixed $m$ | Hindsight gain $/\gamma_n'$ (limit 1) | Extra loss of AIC over $R^*$ $/\gamma_n'$ (limit $\frac12$) | Extra loss / gain (limit $\frac12$) | AIC loss / hindsight loss (limit 1) |
+| $n$ | Best fixed $m$ | Hindsight gain $/\gamma_n'$ (limit 1) | Extra loss of AIC over $\bar L$ $/\gamma_n'$ (limit $\frac12$) | Extra loss / gain (limit $\frac12$) | AIC loss / hindsight loss (limit 1) |
 |--:|--:|--:|--:|--:|--:|
 | 1,000 | 6 | 0.59 | 1.37 | 2.33 | 2.08 |
 | 10,000 | 12 | 0.63 | 0.98 | 1.55 | 1.64 |

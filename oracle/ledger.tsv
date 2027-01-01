@@ -717,7 +717,7 @@ best-partition	deleted	oracle/notes/wip/gridh1-lower.md	237	0
 best-partition	proof	oracle/notes/wip/no-jump.md	4954	0
 best-partition	proof	oracle/notes/wip/paper-grid.md	1366	0
 best-partition	proof	oracle/notes/wip/sample-to-limit.md	4915	0
-oracle-loss	entry	oracle/entries/oracle-loss.md	3621	0
+oracle-loss	entry	oracle/entries/oracle-loss.md	5457	0
 oracle-loss	deleted	oracle/notes/grid-excess-lower.md	2176	0	oracle/notes/many-knots-rate.md section 5.5 (Lean menu_excess_ranges)
 oracle-loss	proof	oracle/notes/grid-excess-upper.md	2197	0
 oracle-loss	proof	oracle/notes/bin-budget.md	5963	0
@@ -863,7 +863,7 @@ best-partition	deleted	oracle/notes/wip/local-tail.md	266	0
 best-partition	deleted	oracle/notes/wip/zeros.md	535	0
 attainment	entry	oracle/entries/attainment.md	4043	0
 freedom	entry	oracle/entries/freedom.md	3482	0
-regular	entry	oracle/entries/regular.md	2925	0
+regular	entry	oracle/entries/regular.md	3027	0
 attainment	proof	oracle/notes/general-pilots.md	2642	1
 attainment	proof	oracle/notes/two-theorems.md	690	0
 attainment	proof	oracle/notes/bounded-variation.md	2731	2
@@ -918,7 +918,7 @@ oracle-loss	keep	oracle/simplify/few-theorems.md	5508	0
 oracle-loss	keep	oracle/simplify/map.md	296	0
 oracle-loss	keep	oracle/simplify/natural-length.md	2966	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
-survey	entry	oracle/survey.md	9257	1
+survey	entry	oracle/survey.md	9561	1
 survey	keep	oracle/notes/survey-sources.md	7385	0
 survey	keep	oracle/reviews/survey-text-2.md	1405	0
 survey	keep	oracle/reviews/survey-text-3.md	550	0

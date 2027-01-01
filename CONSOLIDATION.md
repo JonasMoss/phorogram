@@ -102,8 +102,8 @@ The argument is in [the proposal](oracle/simplify/natural-length.md#verdict). Th
 | Section | Holds | Main entries |
 |:--|:--|:--|
 | 1. The natural length | the local model, one formula, what other losses change | [oracle-loss](oracle/entries/oracle-loss.md) |
-| 2. Nobody picks | bins fixed before the data: Scott, Kogure, few bins | [oracle-loss](oracle/entries/oracle-loss.md), [regular](oracle/entries/regular.md) |
-| 3. The oracle picks | the least loss, then the price of each limit: bins, edges, runs, information, trees, greedy cuts | [oracle-loss](oracle/entries/oracle-loss.md), [freedom](oracle/entries/freedom.md), [greedy](oracle/entries/greedy.md) |
+| 2. The oracle before the data | bins fixed before the data: Scott, Kogure, few bins | [oracle-loss](oracle/entries/oracle-loss.md), [regular](oracle/entries/regular.md) |
+| 3. The oracle after the data | the least loss, then the price of each limit: bins, edges, runs, information, trees, greedy cuts | [oracle-loss](oracle/entries/oracle-loss.md), [freedom](oracle/entries/freedom.md), [greedy](oracle/entries/greedy.md) |
 | 4. A pilot picks | matching the oracle from the sample | [attainment](oracle/entries/attainment.md) |
 | 5. The fit picks | width, price, number of bins, trees, the taut string | [width-and-price](oracle/entries/width-and-price.md), [bin-number](oracle/entries/bin-number.md), [fitted-trees](oracle/entries/fitted-trees.md), [taut-string](oracle/entries/taut-string.md) |
 | 6. Picking among few | equal bins and AIC at second order, a fixed number of bins | [regular](oracle/entries/regular.md), [fixed-bins](oracle/entries/fixed-bins.md) |

@@ -36,6 +36,7 @@ The entries and the [survey](survey.md) use these letters with these meanings on
 | $\theta=(f'^2/f)^{1/3}$, $\Theta=\int\theta$ | Natural lengths per unit of $x$, and on the whole range, both in units of $n^{1/3}$. $\theta=0$ where $f'=0$ or $f=0$ |
 | $\ell(x)=1/(\theta n^{1/3})$ | The [natural length](entries/oracle-loss.md#natural-lengths): how far the change in $f$ takes to stand out from the noise |
 | $J=\int\theta f=\int(f\lvert f'\rvert)^{2/3}$ | How much structure $f$ has. Most limits are a constant times $J$ |
+| $R=\int f'^2$ | The roughness that goes with equal bins. $J\le R^{1/3}$ |
 | $r$ | Bins, or allowed edges, per natural length |
 | $\nu$ | Budget: at most $\nu n^{1/3}$ bins or allowed edges. With $r$ the same everywhere, $\nu=r\Theta$ |
 | $B(\nu)$, $B_{\rm edge}(\nu,\rho)$, $B_{\rm run}(\nu)$ | Least limiting $n^{2/3}L$ at a budget $\nu$: for [bins](entries/oracle-loss.md#2-how-many-bins-are-needed), for [allowed edges](entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data) with density $\rho$, and for [runs](entries/freedom.md#2-runs) of equal bins |
@@ -48,7 +49,7 @@ The entries and the [survey](survey.md) use these letters with these meanings on
 | $\lambda$ | Price per bin in a penalized fit. For likelihood it is the same for each bin. For least squares it is the same for each bin or proportional to the height, and each theorem says which |
 | $\Lambda=2\log(n^{-1/3}/w)$ | The [critical price](entries/width-and-price.md#2-the-jump-at-the-critical-price) |
 | $R(\delta,\lambda)$ | Loss per natural length of a [penalized fit](entries/width-and-price.md#1-width-of-order-n-13) with least width $\delta$ and price $\lambda$ |
-| $R^*$ | Expected loss of the best number of [equal bins](entries/regular.md) fixed before the data |
+| $\bar L$ | Expected loss of the best number of [equal bins](entries/regular.md) fixed before the data |
 | $\kappa\approx0.52$ | Constant in the number of bins of the best partition, $\kappa n^{2/3}\int(f\lvert f'\rvert)^{1/3}$ |
 | $\tau$ | Tolerance: how far a choice may be from the least value |
 
