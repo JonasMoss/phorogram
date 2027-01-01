@@ -149,7 +149,7 @@ For all densities in `Model` (Lean):
 * **The best price to first order.** The bound from below is attained at the explicit price $(1+\sqrt{e_n})\Lambda$ ([`Model.sharp_floor`](../lean/Penalised/FastOptimum.lean),
   [`Model.sqrt_attains`](../lean/Penalised/FastOptimum.lean)). Just above $\Lambda$ the number of bins, divided by $(n/\Lambda)^{1/3}$, tends in probability to $2C_0=6^{-1/3}\int\theta$ ([`Model.bin_count`](../lean/Penalised/FastTransfer.lean)).
 * **Low prices.** If $\limsup\lambda/\Lambda\le\frac12$, the scaled loss tends to infinity
-  ([`Model.expected_escape`](../lean/Penalised/FastUniversal.lean)). This does not mean that the histogram is inconsistent.
+  ([`Model.expected_escape`](../lean/Penalised/FastUniversal.lean)). This does not mean that the histogram is inconsistent. If the longest bin tends to zero almost surely, the loss does too ([Zhao, Krishnaiah and Chen 1990](https://doi.org/10.1137/1135057), Theorem 2, p. 398).
 * **High prices.** If $\lambda/\Lambda\to q\ge1$, the bias part tends to $q^{2/3}C_\gamma$ ([`Model.bias_fixed`](../lean/Penalised/FastOptimal.lean)).
   For $q>1$ this is the limit of $\bar L_n(\lambda)$ itself ([`price_above`](../lean/PriceSides/AboveMain.lean) and [`price_above_pieces`](../lean/PriceSides/AboveMain.lean), for the two classes above). The price $8\Lambda$ costs $4C_1$ for $f=\frac12+x$, $w=n^{-1/2}$ and squared error ([`linear_above`](../lean/PriceSides/AboveMain.lean)).
 * **Mixing** is not needed for $\gamma>0$ ([`Model.expected_power`](../lean/Penalised/FastPowerMean.lean)).
@@ -230,7 +230,8 @@ analogue.
 | Penalty | Price, as a share $q$ of $\Lambda$ | Loss over $C_\gamma$ by Theorem 2 |
 |:--|:--|:--|
 | AIC | $0$ | $\infty$ |
-| BIC | $\frac34$ | $s^2+2/s\approx3.15$ |
+| BIC, counting heights only: $\log n$ | $\frac34$ | $s^2+2/s\approx3.15$ |
+| BIC of [Yao (1988)](https://doi.org/10.1016/0167-7152%2888%2990118-6), which counts places too: $2\log n$ | $\frac32$ | $q^{2/3}\approx1.31$ |
 | Rozenholc, Mildenberger and Gather (RMG) | $1$, at the margin $\Lambda+O(\log \Lambda)$ | On the bad side of the window |
 
 **For fast widths the last row is a theorem** (Lean, [`rmg_below`](../lean/PriceSides/BelowMain.lean)). Let $f\in C^2$ be positive with $f'\ne0$ and $nw/(\log n)^3\to\infty$.
@@ -244,7 +245,7 @@ divided by $J$, at $n=10^3,10^4,10^5$.
 | Rule | $\frac12+x$ | $0.9+10e^{-100x}$ |
 |:--|:--|:--|
 | RMG | 2.13, 2.52, 2.58 | 1.99, 2.43, 2.77 |
-| BIC | 4.52, 5.38, 7.13 | 2.22, 2.31, 2.87 |
+| BIC, price $\log n$ | 4.52, 5.38, 7.13 | 2.22, 2.31, 2.87 |
 | Equal bins, rule of Birgé and Rozenholc | 1.02, 1.01, 0.94 | 5.63, 6.01, 5.57 |
 
 So fitted bins lose clearly on a smooth density and win clearly on a sharp peak, at sample sizes up to $10^5$.
@@ -284,7 +285,7 @@ The steps of the Lean proofs, with their files, are in the notes: [Theorem 1](..
 *From the older notes and a [literature check](../../literature/bins-and-penalties.md#all-partitions-with-a-price-per-bin) by an AI agent.*
 
 **The lower price $\frac12\Lambda$ is known for regression.** Take all partitions of a grid, Gaussian noise and any signal. [Sorba (2017)](https://theses.hal.science/tel-01515957), Proposition 8.7, p. 54, proves that the loss is too large if the price of $k$ bins on a grid of $N$ cells is below $q\cdot2\log\frac Nk$ each, for some $q<\frac12$.
-His reason is the one here: to isolate a noise bin takes two new cuts (p. 50). He leaves the prices between $\frac12\Lambda$ and $\Lambda$ open. Theorem 2 describes them.
+His reason is the one here: to isolate a noise bin takes two new cuts (p. 50). Yao (1988), Lemma 5, p. 187, already has the count as an upper bound, for step functions. He leaves the prices between $\frac12\Lambda$ and $\Lambda$ open. Theorem 2 describes them.
 
 **The price $\Lambda$** is known for another problem. For choosing among all subsets of $N$ variables, [Birgé and Massart (2007)](https://doi.org/10.1007/s00440-006-0011-8), Proposition 2 and (34), pp. 45–47, find the borderline penalty $D(1+2\log\frac ND)$: below it the loss can be of larger order.
 With $N=1/w$ and $D=n^{1/3}$ that is a price $\Lambda$. For partitions they show only that a price of this order suffices. Barron, Birgé and Massart ([1999](https://doi.org/10.1007/s004400050210)) have this for densities, all grids $\{j/N\}$ at once and every $n$. Their penalty for $D$ unequal bins is $K[2+2\log\frac ND+\log(1+\sqrt{N/D})]\frac Dn$ ((3.17), p. 328).
