@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodGapSum
 import Mathlib.Tactic
 
 /-! A simultaneous scan for the observed minus population log score.
-See oracle/notes/likelihood-count.md, "Histogram block paths in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open MeasureTheory Set Real
 noncomputable section
 @[expose] public section

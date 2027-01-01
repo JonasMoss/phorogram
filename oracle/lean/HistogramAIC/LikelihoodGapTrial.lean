@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodOverhead
 import Mathlib.Tactic
 
 /-! One-observation bins for a reference-price trial.
-See oracle/notes/likelihood-count.md, "A common grid across counts in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set Real
 noncomputable section
 @[expose] public section

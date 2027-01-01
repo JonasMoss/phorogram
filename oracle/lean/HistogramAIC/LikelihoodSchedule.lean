@@ -4,7 +4,7 @@ public import HistogramAIC.LikelihoodBias
 import Mathlib.Tactic
 
 /-! A common grid and price interval for all the target counts.
-See oracle/notes/likelihood-count.md, "Explicit pair budgets in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory Real Filter
 open scoped Topology
 noncomputable section

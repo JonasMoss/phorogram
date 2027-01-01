@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodBudget
 import Mathlib.Tactic
 
 /-! Two-sided one-bin bounds for the price comparison.
-See oracle/notes/likelihood-count.md, "Residual bounds in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory Real
 noncomputable section
 @[expose] public section

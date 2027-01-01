@@ -5,7 +5,7 @@ import Mathlib.Probability.Independence.Integration
 import Mathlib.Tactic
 
 /-! Exponential spacings and a geometric mesh in log rate.
-See oracle/notes/likelihood-count.md, "Rate meshes in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory ProbabilityTheory Real
 noncomputable section
 @[expose] public section
