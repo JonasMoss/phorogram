@@ -302,23 +302,26 @@ Both results are **Lean**. The [note](../notes/allowed-bins.md) has the proofs o
 
 ### 6. Usual penalties
 
-For cuts at observations, $w=1/n$, which is outside Theorem 2. With $\Lambda\approx\frac43\log n$ as a formal
-analogue, AIC has $q=0$ and BIC has $q=\frac34$, where $s^2+2/s\approx3.15$. The penalty of
-Rozenholc, Mildenberger and Gather charges $\Lambda+O(\log \Lambda)$ at the margin, which has $q=1$. For fast widths that price is on the bad side of the window
-(Lean, [`rmg_below`](../lean/PriceSides/BelowMain.lean)): let $f\in C^2$ be positive with $f'\ne0$ and $nw/(\log n)^3\to\infty$.
+Usual rules put cuts at observations, $w=1/n$. This is outside Theorem 2, but $\Lambda\approx\frac43\log n$ is a formal
+analogue.
+
+| Penalty | Price, as a share $q$ of $\Lambda$ | Loss over $C_\gamma$ by Theorem 2 |
+|:--|:--|:--|
+| AIC | $0$ | $\infty$ |
+| BIC | $\frac34$ | $s^2+2/s\approx3.15$ |
+| Rozenholc, Mildenberger and Gather (RMG) | $1$, at the margin $\Lambda+O(\log \Lambda)$ | On the bad side of the window |
+
+**For fast widths the last row is a theorem** (Lean, [`rmg_below`](../lean/PriceSides/BelowMain.lean)). Let $f\in C^2$ be positive with $f'\ne0$ and $nw/(\log n)^3\to\infty$.
 Then for every constant $c>0$ the price $2\log(h/w)+2=\Lambda+\frac23\log \Lambda+O(1)$ with $h=c(\Lambda/n)^{1/3}$, the order of a good bin length, costs $3C_\gamma$ in the limit.
-[`linear_rmg`](../lean/PriceSides/BelowMain.lean) (Lean) is the case $f(x)=\frac12+x$, $w=n^{-1/2}$ with squared error, and has no hypotheses left. The same holds in the local model
-(Paper, [refereed](../reviews/logarithm-referee.md) by an AI agent). For $w=1/n$ itself it is open.
+The same holds in the local model
+(Paper, [AI-refereed](../reviews/logarithm-referee.md)). For $w=1/n$ itself it is open for squared error. For Kullback–Leibler loss and $f(x)=\frac12+x$ [the RMG penalty matches the best number of bins](bin-number.md#4-likelihood) (Computer-assisted, AI-refereed).
 
-That comparison is for squared error. For forward KL at $w=1/n$ and $f(x)=\frac12+x$, the same penalty matches the best number of bins
-(Computer-assisted, AI-refereed), as does a rule that corrects the score with a fitted line (Lean). See [likelihood](bin-number.md#4-likelihood) in the entry on the number of bins.
-
-At real sample sizes this says little (Simulation, [design and code](../sim/lscount/README.md)). The table gives $n^{2/3}$ times the squared error,
+**At real sample sizes this says little** (Simulation, [design and code](../sim/lscount/README.md)). The table gives $n^{2/3}$ times the squared error,
 divided by $J$, at $n=10^3,10^4,10^5$.
 
 | Rule | $\frac12+x$ | $0.9+10e^{-100x}$ |
 |:--|:--|:--|
-| Rozenholc, Mildenberger and Gather | 2.13, 2.52, 2.58 | 1.99, 2.43, 2.77 |
+| RMG | 2.13, 2.52, 2.58 | 1.99, 2.43, 2.77 |
 | BIC | 4.52, 5.38, 7.13 | 2.22, 2.31, 2.87 |
 | Equal bins, rule of Birgé and Rozenholc | 1.02, 1.01, 0.94 | 5.63, 6.01, 5.57 |
 
