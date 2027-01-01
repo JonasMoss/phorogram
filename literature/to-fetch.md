@@ -63,3 +63,8 @@ The two by Grund, Hall and Marron (1994) and Mammen (1990) matter most.
 | Neveu and Pitman (1989), *Renewal property of the extrema and tree property of the excursion of a one-dimensional Brownian motion*, Séminaire de Probabilités XXIII | none | The solved relative of the problem with a price. DOI not found |
 | Wittich, Kempe, Winkler and Liebscher (2008), *Complexity penalized least squares estimators: analytical results* | [doi](https://doi.org/10.1002/mana.200510627) | Any result on the jumps of pure noise |
 | Cohen, Daubechies, Guleryuz and Orchard (2002), *On the importance of combining wavelet-based nonlinear approximation with coding strategies* | [doi](https://doi.org/10.1109/TIT.2002.1013132) | The logarithm for saying where the pieces are |
+| Plaskota (2018), *On linear versus nonlinear approximation in the average case setting* | [doi](https://doi.org/10.1007/978-3-319-72456-0_46) | What is known on free knots for random functions |
+| Ferger and Venz (2017), *Density estimation via best $L^2$-approximation on classes of step functions* | [doi](https://doi.org/10.14736/kyb-2017-2-0198) | Best step functions from a sample |
+| Hall, Kerkyacharian and Picard (1999), *A note on the wavelet oracle* | [doi](https://doi.org/10.1016/S0167-7152%2898%2900282-X) | What the oracle means |
+| Wu and Zhou (2013), *Model selection and sharp asymptotic minimaxity* | [doi](https://doi.org/10.1007/s00440-012-0424-5) | Exact constants for model selection |
+| Jones (1995), *On two recent papers of Y. Kanazawa* | [doi](https://doi.org/10.1016/0167-7152%2894%2900183-9) | To cite Kanazawa (1993) correctly |

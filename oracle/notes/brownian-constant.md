@@ -202,6 +202,8 @@ $$
 
 The same smoothing problem works in both directions. For a lower bound, the polygon through the knots must approximate the path if the bins are short. For an upper bound, take an exponential smoother and put knots wherever it meets the path.
 
+The smoothing problem itself is solved in [Kabluchko and Lifshits (2015)](https://arxiv.org/abs/1506.08369). They minimize $\int_0^T(f-W)^2+f'^2$ over all smooth enough $f$, given the path. The mean minimum per unit of time tends to $\frac12$ (Theorem 3.1 and (18), p. 12), and with the weight $b^2$ on the first term to $b/2$ (Remark 3.4, p. 13, and a short integral). The minimizer is close to the exponential smoother ((7), p. 7). They have no partitions, and no bounds on $C$.
+
 ### Lower bound
 
 For a partition let $v$ interpolate $W$ at its knots. Then $Q=\int v'^2$. Write $D_v=\int_0^T(W-v)^2$. For any $b>0$, even if $v$ is chosen after seeing the path,
