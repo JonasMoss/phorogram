@@ -318,6 +318,11 @@ name = "JumpRisk"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "RoughRisk"
+srcDir = "oracle/lean"
+roots = ["RoughRisk.Interface"]
+
+[[lean_lib]]
 name = "GridPilot"
 srcDir = "oracle/lean"
 
