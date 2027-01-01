@@ -720,7 +720,7 @@ best-partition	proof	oracle/notes/wip/sample-to-limit.md	4915	0
 oracle-loss	entry	oracle/entries/oracle-loss.md	3621	0
 oracle-loss	proof	oracle/notes/grid-excess-lower.md	2176	0
 oracle-loss	proof	oracle/notes/grid-excess-upper.md	2124	0
-oracle-loss	proof	oracle/notes/bin-budget.md	6088	0
+oracle-loss	proof	oracle/notes/bin-budget.md	5963	0
 oracle-loss	proof	oracle/notes/any-knots.md	1593	0
 oracle-loss	proof	oracle/notes/brownian-constant.md	26653	0
 oracle-loss	proof	oracle/notes/constant-c.md	10019	0
@@ -846,7 +846,7 @@ best-partition	proof	oracle/notes/tail-criterion.md	5467	0
 best-partition	proof	oracle/notes/tail-order-criterion.md	3281	0
 best-partition	proof	oracle/notes/tame-almost-sure.md	1280	2
 best-partition	proof	oracle/notes/tolerance-extension.md	2087	0
-best-partition	proof	oracle/notes/tolerance-general.md	6858	2
+best-partition	proof	oracle/notes/tolerance-general.md	6573	2
 best-partition	proof	oracle/notes/tolerance.md	5390	0
 best-partition	proof	oracle/notes/unbounded-densities.md	5075	0
 best-partition	proof	oracle/notes/phi-values.md	769	0
