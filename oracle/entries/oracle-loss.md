@@ -212,7 +212,7 @@ $$n^{2/3}L_*\;\to\;CJ\qquad\text{in mean and almost surely.}$$
 
 **Before and after the data** (Lean, [`fixed_tendsto`](../lean/Information/BestFixed.lean)). *For every density $f\in H^1[0,1]$ the least mean loss over partitions fixed before the data, times $n^{2/3}$, tends to $C_{\rm fix}J$.* Such a partition may depend on $f$ and $n$. The result is classical for smoother $f$. So for nonuniform $f$ hindsight divides the loss by $C_{\rm fix}/C$, the same for all $f$. This is about $3.75$ (Simulation, as $C$) and more than $2.5$ (Lean, from `sharpC_between`).
 
-**In sample sizes** (Lean, [`sample_factor`](../lean/Information/SampleFactor.lean); short: [`fixed_bins`](../lean/Survey/Oracle.lean), [`hindsight`](../lean/Survey/Oracle.lean)). *Let $N(n)$ be the least $N\ge1$ at which the best partition fixed in advance has, with $N$ observations, at most the mean loss of hindsight with $n$. Then for every nonuniform $f\in H^1[0,1]$*
+**In sample sizes** (Lean, [`sample_factor`](../lean/Information/SampleFactor.lean); short: [`fixed_bins`](../lean/Survey/Oracle.lean), [`more_observations`](../lean/Survey/Oracle.lean)). *Let $N(n)$ be the least $N\ge1$ at which the best partition fixed in advance has, with $N$ observations, at most the mean loss of hindsight with $n$. Then for every nonuniform $f\in H^1[0,1]$*
 $$\frac{N(n)}n\to\Bigl(\frac{C_{\rm fix}}C\Bigr)^{3/2}=\frac3{4C^{3/2}}>1.$$
 The limit is about $7.3$ (Simulation). It lies between $4.046$ and $18.45$, and so does $N(n)/n$ for all large $n$ (Lean, [`factor_between`](../lean/BrownianRange/Main.lean), [`hindsight_between`](../lean/BrownianRange/Main.lean)). The sharper bounds on $C$ give $6.45<3/(4C^{3/2})<10.45$ (Computer-assisted).
 

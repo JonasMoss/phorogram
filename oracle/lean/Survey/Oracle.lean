@@ -88,7 +88,7 @@ def sizeNeeded (f : ℝ → ℝ) (n : ℕ) : ℕ :=
 
 /-- **What hindsight is worth.** Without hindsight one needs 3/(4 C^(3/2)) times as many observations,
 for every density in H¹[0,1] that is not uniform. This factor lies between 4.046 and 18.45. -/
-theorem hindsight (hf : Density f) (hu : NotUniform f) :
+theorem more_observations (hf : Density f) (hu : NotUniform f) :
     (∀ᶠ n in atTop, IsLeast {N | 0 < N ∧ fixedRisk f N ≤ ∫ X, oracle f X ∂samples f n}
       (sizeNeeded f n)) ∧
     Tendsto (fun n : ℕ => (sizeNeeded f n : ℝ) / n) atTop (𝓝 (3 / (4 * C^(3/2:ℝ)))) ∧

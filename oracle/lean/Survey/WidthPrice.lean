@@ -4,6 +4,7 @@ import PriceSides.AboveMain
 import PriceSides.InProbMain
 import WidthPower.Mean
 import Penalised.HomogeneousFloor
+import BrownianC.Width
 
 /-! # Least width and price per bin
 
@@ -11,16 +12,17 @@ The main statements of oracle/entries/width-and-price.md. Fit a histogram by the
 the bins, over all partitions with bins of width at least w. The loss is the integrated squared error.
 `Survey/Prices.lean` has the definitions.
 
+* `K`, `slope_loss`: the loss of the rule for Brownian motion with a slope.
 * `wide_fit`: at widths c n^(-1/3) the risk has the size n^(-2/3), at every fixed price.
 * `price_loss`: at smaller widths the loss is a function of the price divided by L = 2 log(n^(-1/3)/w), and it
   jumps by the factor three at L.
 * `price_floor`: no price does better than the price just above L, and prices up to L/2 do much worse.
 
 With fewer partitions a fixed price is enough at much smaller widths, see `Survey/TreePrices.lean`.
-Not here: the best price to second order, and the results for Brownian motion with a slope. -/
+Not here: the best price to second order, and more results for Brownian motion with a slope. -/
 
-open MeasureTheory Set Filter
-open scoped Topology
+open MeasureTheory ProbabilityTheory Set Filter
+open scoped Topology NNReal
 noncomputable section
 namespace Survey
 open OracleCount OracleCount.GeneralPilot OracleCount.SharpRisk
@@ -28,22 +30,44 @@ variable {n : ℕ} {f : ℝ → ℝ} {B : Bins}
 
 /-! ## Widths of order n^(-1/3) -/
 
-/-- **At widths c n^(-1/3) every price gives the rate** (Theorem 1). There is one function K of a slope and a
-price with the following property. Let f be a density in H¹[0,1] that is not uniform, zeros allowed. Let
+/-- The partition B of [0,T) has bins of width at least one, and among these it has the largest sum of
+(ΔY)²/ℓ - price over its bins, where ℓ is the width of a bin and ΔY the increment of Y over it. -/
+def BestFit (Y : ℝ → ℝ) (price T : ℝ) (B : Bins) : Prop :=
+  (Cuts 0 T B ∧ ∀ e ∈ B, 1 ≤ e.2 - e.1) ∧ ∀ D : Bins, (Cuts 0 T D ∧ ∀ e ∈ D, 1 ≤ e.2 - e.1) →
+    ∑ e ∈ D, ((Y e.2 - Y e.1)^2 / (e.2 - e.1) - price) ≤ ∑ e ∈ B, ((Y e.2 - Y e.1)^2 / (e.2 - e.1) - price)
+
+/-- K(s, price) is the loss per unit of length of the penalised fit for Brownian motion with slope s. This is the
+theorem `slope_loss`. -/
+def K : ℝ → ℝ → ℝ := Penalised.Local.lossConstant
+
+/-- **What K is.** Let W be a Brownian motion and observe Y(x) = W(x) + s x²/2, so that dY = s x dx + dW. Fit
+s x on [0,m) by the mean slope ΔY/ℓ of Y in each bin of a best partition for the price. Such a partition exists. Its
+squared error divided by m has a mean that tends to K(s, price), whichever best partitions are taken. -/
+theorem slope_loss {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ} (h : IsBrownianReal W P)
+    (s : ℝ) {price : ℝ} (hp : 0 ≤ price) :
+    let Y (ω : Ω) (x : ℝ) : ℝ := W x.toNNReal ω + s*x^2/2
+    (∀ m : ℕ, ∀ᵐ ω ∂P, ∃ B, BestFit (Y ω) price m B) ∧
+    ∀ B : ℕ → Ω → Bins, (∀ m : ℕ, ∀ᵐ ω ∂P, BestFit (Y ω) price m (B m ω)) →
+      Tendsto (fun m : ℕ => (∫ ω, ∑ e ∈ B m ω, (∫ x in e.1..e.2,
+        ((Y ω e.2 - Y ω e.1) / (e.2 - e.1) - s*x)^2) ∂P) / m) atTop (𝓝 (K s price)) := by
+  intro Y
+  have e (ω : Ω) (T : ℝ) (B : Bins) :
+      BestFit (Y ω) price T B ↔ BrownianC.BestWide s price T (BrownianC.path W ω) B := by
+    simp only [BestFit, BrownianC.BestWide, BrownianC.WideOn, cuts_iff]; rfl
+  simp only [e]
+  exact ⟨fun m => BrownianC.bestWide_ae h s price m, fun B hB => BrownianC.slopeLoss_tendsto h s hp hB⟩
+
+/-- **At widths c n^(-1/3) every price gives the rate** (Theorem 1). Let f be a density in H¹[0,1] that is not uniform, zeros allowed. Let
 n^(1/3) w → c > 0 and let the price be fixed. Then the fit has the risk a n^(-2/3), with
 a = (1/c) ∫ f K(c^(3/2) f'/√f, price), and a ≥ C J(f). The power α of the score is not in the limit. The
-tolerance τ may be any constant if α ≤ 2.
-
-K(s, price) is the loss per unit of length of the same rule for Brownian motion with slope s and least width 1.
-The statement only says that some K works. For what K is see `OracleCount.SmallClaims.width_loss`. -/
-theorem wide_fit : ∃ K : ℝ → ℝ → ℝ, ∀ {f : ℝ → ℝ}, Density f → NotUniform f →
-    ∀ {α c price τ : ℝ} {w : ℕ → ℝ} {B : ∀ n, Sample n → Bins}, 0 ≤ α → α ≤ 2 → 0 < c → 0 ≤ price → 0 ≤ τ →
-      Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ) * w n) atTop (𝓝 c) →
-      IsRule B → (∀ᶠ n in atTop, ∀ X, B n X ∈ wideBins (w n) ∧
-        ∀ D ∈ wideBins (w n), priced α price X D ≤ priced α price X (B n X) + τ) →
-      let a := (∫ x in Ioc (0:ℝ) 1, f x * K (c^(3/2:ℝ) * deriv f x / √(f x)) price) / c
-      HasRisk f (fun n X => loss f (hist X (B n X))) a ∧ C * J f ≤ a := by
-  refine ⟨Penalised.Local.lossConstant, fun {f} hf hu {α c price τ w B} hα hα' hc hp hτ hw hB h => ?_⟩
+tolerance τ may be any constant if α ≤ 2. For K see `slope_loss`. -/
+theorem wide_fit (hf : Density f) (hu : NotUniform f) {α c price τ : ℝ} {w : ℕ → ℝ} {B : ∀ n, Sample n → Bins}
+    (hα : 0 ≤ α) (hα' : α ≤ 2) (hc : 0 < c) (hp : 0 ≤ price) (hτ : 0 ≤ τ)
+    (hw : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ) * w n) atTop (𝓝 c)) (hB : IsRule B)
+    (h : ∀ᶠ n in atTop, ∀ X, B n X ∈ wideBins (w n) ∧
+      ∀ D ∈ wideBins (w n), priced α price X D ≤ priced α price X (B n X) + τ) :
+    let a := (∫ x in Ioc (0:ℝ) 1, f x * K (c^(3/2:ℝ) * deriv f x / √(f x)) price) / c
+    HasRisk f (fun n X => loss f (hist X (B n X))) a ∧ C * J f ≤ a := by
   have hw0 : Tendsto w atTop (𝓝 0) := by
     have h1 : Tendsto (fun n : ℕ => (n:ℝ)^(-(1/3):ℝ)) atTop (𝓝 0) :=
       (tendsto_rpow_neg_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop

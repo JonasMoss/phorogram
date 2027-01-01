@@ -1,5 +1,5 @@
 import Survey.Basic
-import Greedy.RateTheorem
+import Greedy.RateChoice
 import Greedy.SafeRate
 import Greedy.CubicShares
 import Greedy.StuckLinear
@@ -34,23 +34,31 @@ theorem greedy_loss (hf : Density f) (X : Sample n) {cs : List ℝ} (hcs : Incre
 
 /-- **Greedy splitting from one bin has the usual rate.** Let the density be tame: continuous, with finitely many
 pieces on which it is constant, or C¹ with a derivative that has no zero inside and behaves like a power at the
-ends. There is C₁ such that the risk is at most C₁ n^(-2/3) for every n ≥ 1, for every greedy rule with a
-measurable loss. The limit of n^(2/3) times the risk, if there is one, is at least C J. Every sample has a greedy
-rule (`Survey/GreedyCheck.lean`). That one of them has a measurable loss is not proved. -/
-theorem one_bin (h : Tame f) : ∃ C₁ : ℝ, 0 < C₁ ∧
-    ∀ pick : ∀ n, ∀ X : Sample n, GreedyStuck.Rule (List.ofFn X),
-      (∀ n, (∀ᵐ X ∂samples f n, Greedy f (pick n X)) ∧
-        AEStronglyMeasurable (fun X => treeLoss f (pick n X)) (samples f n)) →
-      (∀ n : ℕ, 0 < n → Integrable (fun X => treeLoss f (pick n X)) (samples f n) ∧
-        (n:ℝ)^(2/3:ℝ) * ∫ X, treeLoss f (pick n X) ∂samples f n ≤ C₁) ∧
-      ∀ a < C * J f, ∀ᶠ n : ℕ in atTop, a ≤ (n:ℝ)^(2/3:ℝ) * ∫ X, treeLoss f (pick n X) ∂samples f n := by
-  obtain ⟨C₁, h1, h2⟩ := greedy_one_bin h
-  refine ⟨C₁, h1, fun pick hp => ?_⟩
-  simp only [samples_eq] at hp ⊢
-  obtain ⟨h3, h4⟩ := h2 pick fun n => ⟨(hp n).1, (hp n).2⟩
-  refine ⟨h3, fun a ha => ?_⟩
-  have h5 := h4 (C * J f - a) (sub_pos.mpr ha)
-  rwa [show OracleCount.SharpRisk.sharpC * (∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ)) = C * J f from rfl, sub_sub_cancel] at h5
+ends.
+
+1. There is C₁ such that for every n ≥ 1 one variable U with mean at most C₁ n^(-2/3) bounds the loss of all greedy
+   rules at once, for almost every sample. No greedy rule does better than the oracle, whose loss is C J n^(-2/3).
+2. There is a greedy rule for every sample whose loss is a measurable function of the sample. So its risk exists,
+   and lies between these two bounds. -/
+theorem one_bin (h : Tame f) :
+    (∃ C₁ : ℝ, 0 < C₁ ∧ ∀ n : ℕ, 0 < n → ∃ U : Sample n → ℝ, Integrable U (samples f n) ∧
+      (n:ℝ)^(2/3:ℝ) * ∫ X, U X ∂samples f n ≤ C₁ ∧
+      ∀ᵐ X ∂samples f n, ∀ pick : GreedyStuck.Rule (List.ofFn X), Greedy f pick →
+        oracle f X ≤ treeLoss f pick ∧ treeLoss f pick ≤ U X) ∧
+    ∃ pick : ∀ n, ∀ X : Sample n, GreedyStuck.Rule (List.ofFn X),
+      ∀ n, (∀ X, Greedy f (pick n X)) ∧ Measurable fun X => treeLoss f (pick n X) := by
+  constructor
+  · obtain ⟨C₁, h1, h2⟩ := greedy_rate h
+    obtain ⟨L, _, _, _, _, _, _, _, hd, _⟩ := h.lipschitz
+    refine ⟨C₁, h1, fun n hn => ?_⟩
+    obtain ⟨U, -, -, h3, h4, h5⟩ := h2 n hn
+    have hn' : (0:ℝ) < n := Nat.cast_pos.mpr hn
+    simp only [samples_eq, oracle_eq]
+    refine ⟨U, h3, (mul_le_mul_of_nonneg_left h4 (by positivity)).trans_eq ?_, ?_⟩
+    · rw [mul_left_comm, ← Real.rpow_add hn']; norm_num
+    · filter_upwards [h5, oracle_le_tree hd.h1 hn] with X h6 h7 pick hp using ⟨h7 pick hp, h6 pick hp⟩
+  · choose pick h1 h2 using h.exists_selection
+    exact ⟨pick, fun n => ⟨h1 n, h2 n⟩⟩
 
 /-- **A safe start.** Start from k equal bins, and add cuts in any way that lowers the true loss each time.
 
