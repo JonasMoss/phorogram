@@ -11,12 +11,12 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 
 | File | Statements | Entry |
 |---|---|---|
-| [Oracle](Oracle.lean) | `oracle_loss`, `constant`, `fixed_constant`, `fixed_bins`, `hindsight`, `any_fine_edges`, `shares` | [oracle-loss](../../entries/oracle-loss.md) |
+| [Oracle](Oracle.lean) | `oracle_loss`, `constant`, `fixed_constant`, `fixed_bins`, `more_observations`, `any_fine_edges`, `shares` | [oracle-loss](../../entries/oracle-loss.md) |
 | [Edges](Edges.lean), words in [Curves](Curves.lean) | `bins_needed`, `bins_limit`, `menu_limit`, `best_menu`, `best_density`, `bins_tail`, `menus_tail`, `curves`, `few_edges`, `menu_order` | [oracle-loss](../../entries/oracle-loss.md) |
 | [Domains](Domains.lean) | `jumps`, `unbounded` | [oracle-loss](../../entries/oracle-loss.md), [attainment](../../entries/attainment.md) |
 | [Attainment](Attainment.lean) | `use_twice`, `attain`, `spline_pilot`, `every_class`, `linear_time` | [attainment](../../entries/attainment.md) |
 | [OneRule](OneRule.lean) | `one_rule`, `no_uniform`, `bins_rule` | [attainment](../../entries/attainment.md) |
-| [TautString](TautString.lean) | `string_exists`, `string_minimizes`, `string_risk`, `string_constant`, `string_rule`, `string_fails`, `local_bound` | [taut-string](../../entries/taut-string.md) |
+| [TautString](TautString.lean) | `string_exists`, `string_shortest`, `shortest_iff`, `string_convex`, `string_minimizes`, `string_risk`, `string_constant`, `string_rule`, `string_fails`, `local_bound` | [taut-string](../../entries/taut-string.md) |
 | [BinNumber](BinNumber.lean), words in [Counts](Counts.lean) | `gap_four`, `gap_two`, `perfect_matches`, `held_out_matches`, `spline_matches`, `charged_matches`, `perfect_fails`, `hindsight_beaten` | [bin-number](../../entries/bin-number.md) |
 | [WidthPrice](WidthPrice.lean), words in [Prices](Prices.lean) | `wide_fit`, `price_loss`, `price_floor` | [width-and-price](../../entries/width-and-price.md) |
 | [Trees](Trees.lean) | `large_floor`, `small_floor`, `rate_iff`, `real_cuts`, `balanced_counts` | [fitted-trees](../../entries/fitted-trees.md) |

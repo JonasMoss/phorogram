@@ -228,7 +228,7 @@ condition on the tails, and the integral is finite in all these cases.
 [One command](../sim/constc/README.md#verify-the-bounds) checks the numerical
 certificates for $C$, the grid correction $c_\varphi$ and the sample-size comparison below.
 
-**Before and after the data** (Lean, [`fixed_tendsto`](../lean/Information/BestFixed.lean), [`sample_factor`](../lean/Information/SampleFactor.lean); short: [`fixed_bins`](../lean/Survey/Oracle.lean), [`hindsight`](../lean/Survey/Oracle.lean)). Let the partition depend on $f$ and $n$ but not on the sample, with any number of bins.
+**Before and after the data** (Lean, [`fixed_tendsto`](../lean/Information/BestFixed.lean), [`sample_factor`](../lean/Information/SampleFactor.lean); short: [`fixed_bins`](../lean/Survey/Oracle.lean), [`more_observations`](../lean/Survey/Oracle.lean)). Let the partition depend on $f$ and $n$ but not on the sample, with any number of bins.
 *For every density $f\in H^1[0,1]$, $n^{2/3}\inf_\pi\mathbb E\,L(H_\pi)\to C_{\rm fix}J$* (classical for smoother $f$). For nonuniform $f$ the ratio of the two limits is $C/C_{\rm fix}$, the same for all $f$, and
 about $0.27$ (Simulation, as $C$). In terms of sample size, let $N(n)$ be the least $N\ge1$ at which the best partition fixed in advance does as well with $N$
 observations as hindsight does with $n$:

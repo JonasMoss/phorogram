@@ -65,7 +65,27 @@ example := local_bound line_density (by unfold line; fun_prop)
 example := string_constant.1 _ _ _ _ OracleCount.StringShare.right_brownian OracleCount.StringShare.left_brownian
   OracleCount.StringShare.sides_indep
 
+/-- `string_convex` for the length and for the energy. -/
+example {n : ℕ} {X : Sample n} {ε : ℝ} {B : Bins} {v : ℝ × ℝ → ℝ} (h : IsString X ε B v) :=
+  And.intro (@string_convex _ _ _ _ _ h _ OracleCount.TautString.unitLen_convex)
+    (@string_convex _ _ _ _ _ h _ (Even.strictConvexOn_pow even_two two_ne_zero))
+
+/-- The two functions of the slope, written out. -/
+example : OracleCount.TautString.unitLen = fun s => √(1 + s^2) := rfl
+
+/-- One observation at 1/2 and radius 1/2. The diagonal is in the tube, so it is the shortest path. -/
+example : InTube (fun _ : Fin 1 => (1/2:ℝ)) (1/2) id := by
+  constructor <;> norm_num [upTo, below]
+  · intro x h0 h1; split_ifs <;> linarith
+  · intro x h0 h1; split_ifs <;> linarith
+
+example := shortest_iff (X := fun _ : Fin 1 => (1/2:ℝ)) (ε := 1/2) one_pos
+  ⟨Function.injective_of_subsingleton _, fun _ => by norm_num⟩ (by norm_num)
+
 #print axioms string_exists
+#print axioms string_shortest
+#print axioms shortest_iff
+#print axioms string_convex
 #print axioms string_minimizes
 #print axioms string_risk
 #print axioms string_constant

@@ -1,5 +1,6 @@
 import Survey.Oracle
 import TautString
+import TautString.Shortest
 import TautRange.Digits
 import StringEnds.Examples
 import LocalMinimax.Theorem
@@ -7,11 +8,12 @@ import LocalMinimax.Theorem
 /-! # The taut string
 
 The main statements of oracle/entries/taut-string.md. The string is a path in the tube of radius ε
-around the empirical distribution function that turns only at the walls. It is known to be the shortest path in the
-tube. The statements do not use that, and it is not proved here. The bins of the string and the usual heights are a
+around the empirical distribution function that turns only at the walls. It is the shortest path in the tube, which is
+the usual definition. The bins of the string and the usual heights are a
 histogram.
 
 * `string_exists`, `string_minimizes`: there is one string, and it is a penalized least squares fit.
+* `string_shortest`, `shortest_iff`, `string_convex`: it is the shortest path in the tube, and no other path is.
 * `string_risk`: its risk is G J(f) n^(-2/3), also if the radius depends on the sample.
 * `string_constant`: what G is, and 0.6635 < G < 0.6645.
 * `string_rule`: one rule for all densities, compared with the two oracles.
@@ -94,6 +96,63 @@ theorem string_exists (hn : 0 < n) (hX : Distinct X) (hε : 1/n ≤ 2*ε) :
   refine ⟨B, v, isString_iff.mpr h, fun D u h1 => ?_⟩
   obtain ⟨h2, h3, h4⟩ := TautString.string_unique h (isString_iff.mp h1) hX.2 hn h0
   exact ⟨h2.symm, h3.symm, fun e he => (h4 e he).symm⟩
+
+/-- `R` runs from (0,0) to (1,1) inside the tube of radius ε. It may be any such function on [0,1]. -/
+structure InTube (X : Sample n) (ε : ℝ) (R : ℝ → ℝ) : Prop where
+  first : R 0 = 0
+  last : R 1 = 1
+  low : ∀ x ∈ Ioo (0:ℝ) 1, upTo X x - ε ≤ R x
+  high : ∀ x ∈ Ioo (0:ℝ) 1, R x ≤ below X x + ε
+
+/-- The length of the graph of `R` over [0,1]: the supremum of the lengths of its inscribed polygons. -/
+def length (R : ℝ → ℝ) : ℝ≥0∞ :=
+  eVariationOn (fun x => (!₂[x, R x] : EuclideanSpace ℝ (Fin 2))) (Icc 0 1)
+
+theorem inTube_iff {R : ℝ → ℝ} : InTube X ε R ↔ TautString.InTube X ε R :=
+  ⟨fun h => ⟨h.first, h.last, h.low, h.high⟩, fun h => ⟨h.first, h.last, h.low, h.high⟩⟩
+
+theorem IsString.inTube (h : IsString X ε B v) : InTube X ε (path B v) :=
+  inTube_iff.mpr (isString_iff.mp h).inTube
+
+/-- **The string is shorter than every other path in the tube.** Its length is finite. -/
+theorem string_shortest (h : IsString X ε B v) : length (path B v) < ⊤ ∧ ∀ R, InTube X ε R →
+    (∃ x ∈ Icc (0:ℝ) 1, R x ≠ path B v x) → length (path B v) < length R := by
+  have h1 := isString_iff.mp h
+  refine ⟨(h1.shortest (inTube_iff.mp h.inTube)).1.lt_top, fun R hR ⟨x, hx, hne⟩ => ?_⟩
+  by_contra hle
+  exact hne ((h1.shortest (inTube_iff.mp hR)).2.2 (not_lt.mp hle) x hx)
+
+/-- **The usual definition and ours agree.** Let the observations be distinct and in (0,1), and ε ≥ 1/(2n). A path in
+the tube is a shortest one if and only if it is the string. -/
+theorem shortest_iff (hn : 0 < n) (hX : Distinct X) (hε : 1/n ≤ 2*ε) (R : ℝ → ℝ) :
+    (InTube X ε R ∧ ∀ Q, InTube X ε Q → length R ≤ length Q) ↔
+      ∃ B v, IsString X ε B v ∧ ∀ x ∈ Icc (0:ℝ) 1, R x = path B v x := by
+  constructor
+  · rintro ⟨h1, h2⟩
+    obtain ⟨B, v, h, -⟩ := string_exists hn hX hε
+    refine ⟨B, v, h, ?_⟩
+    by_contra! h3
+    exact ((string_shortest h).2 R h1 h3).not_ge (h2 _ h.inTube)
+  · rintro ⟨B, v, h, hR⟩
+    have hp := h.inTube
+    have e : length R = length (path B v) := eVariationOn.congr fun x hx => by simp only [hR x hx]
+    refine ⟨⟨?_, ?_, fun x hx => ?_, fun x hx => ?_⟩, fun Q hQ => ?_⟩
+    · rw [hR 0 (by simp)]; exact hp.first
+    · rw [hR 1 (by simp)]; exact hp.last
+    · rw [hR x ⟨hx.1.le, hx.2.le⟩]; exact hp.low x hx
+    · rw [hR x ⟨hx.1.le, hx.2.le⟩]; exact hp.high x hx
+    · rw [e]; exact ((isString_iff.mp h).shortest (inTube_iff.mp hQ)).2.1
+
+/-- **The string has the least ∫ φ(R') for every strictly convex φ**, among the absolutely continuous paths R in the
+tube. With φ(s) = √(1+s²) this is the length, and with φ(s) = s² the energy. We ask that φ(R') is integrable. If it is
+not, its integral is +∞, because φ is above a linear function. -/
+theorem string_convex (h : IsString X ε B v) {φ : ℝ → ℝ} (hφ : StrictConvexOn ℝ univ φ) {R : ℝ → ℝ}
+    (hR : InTube X ε R) (hc : AbsolutelyContinuousOnInterval R 0 1)
+    (hi : IntervalIntegrable (fun x => φ (deriv R x)) volume 0 1) (hne : ∃ x ∈ Icc (0:ℝ) 1, R x ≠ path B v x) :
+    ∫ x in (0:ℝ)..1, φ (steps B v x) < ∫ x in (0:ℝ)..1, φ (deriv R x) := by
+  by_contra hle
+  obtain ⟨x, hx, hne⟩ := hne
+  exact hne (((isString_iff.mp h).convex (inTube_iff.mp hR) hφ.convexOn hc hi).2 hφ (not_lt.mp hle) x hx)
 
 /-- **The string is a penalized fit.** Its slope s minimizes ½ ∫ g² - (1/n) ∑ g(X_i) + ε TV(g) over all g
 of bounded variation. Every other g is worse by ½ ∫ (g - s)² at least. Here g(X_i) is the larger of the
