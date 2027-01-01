@@ -22,7 +22,67 @@ Not yet written.
 
 ## 4. A pilot picks
 
-Not yet written.
+**Can a rule that sees only the sample do as well as the truth?** Yes, to first order, and the recipe is short. First estimate the density, by any good method. Call this estimate $g$ the **pilot**. Then
+take the histogram that is closest to $g$. Its heights are the usual ones, computed from the counts. So the sample is used twice: once to decide where the bins go, and once to fill them.
+
+One inequality carries the section. Write $L(H)=\int(H-f)^2$ for the loss of a histogram $H$.
+
+**Theorem 4.1 (use the sample twice)** (**Lean**, [`use_twice`](lean/Survey/Attainment.lean)). *Let $f$ be a density in $H^1[0,1]$, $g$ a square integrable function on $[0,1]$, and $\tau\ge0$. Take any list of partitions.
+Let $\widehat H$ be a histogram of the sample from this list, with $\int(\widehat H-g)^2$ within $\tau$ of the least value in the list. Let $L_*$ be the least loss in the list. Then*
+$$
+\sqrt{L(\widehat H)}\;\le\;\sqrt{L_*}+2\sqrt{\int(g-f)^2}+\sqrt\tau .
+$$
+
+*Proof.* Replacing $f$ by $g$ changes the distance to any histogram by at most the distance between $f$ and $g$. We pay this once for $\widehat H$ and once for its best competitor. That is the factor two. $\square$
+
+Nothing here is random, so it does no harm that pilot and heights come from the same data.
+
+**How good must the pilot be?** The loss of the truth is of order $n^{-2/3}$. So a pilot with a mean squared error of smaller order is enough
+(**Lean**, [`attain`](lean/Survey/Attainment.lean)). A histogram of the sample is never that good, unless $f$ is uniform. But many smooth estimates are. They follow the slope of $f$ and average over many natural lengths.
+
+**Theorem 4.2 (one rule for all densities)** (**Lean**, [`spline_pilot`](lean/Survey/Attainment.lean) and [`every_class`](lean/Survey/Attainment.lean)). *Let $g_n$ be the least squares fit to the sample by a continuous function that is linear on each of $q$ equal
+intervals, where $q$ is a power of two with $q^3\le n$, chosen by cross-validation. Then $n^{2/3}\,\mathbb E\int(g_n-f)^2\to0$ for every density $f\in H^1[0,1]$.*
+
+*For each $n$ fix a list of partitions before the data: all of them, or all with at most $K_n\ge1$ bins, or any nonempty countable list. One rule, computed from the sample alone, picks from the list a histogram whose squared distance
+to $g_n$ is within $n^{-3}$ of the least. For every density $f\in H^1[0,1]$ and every number $a$: if $n^{2/3}\,\mathbb EL_*\to a$, then $n^{2/3}\,\mathbb EL(\widehat H)\to a$.*
+
+For all partitions $a=CJ$ with $C\approx0.22$, as in [section 3](#3-the-truth-picks). For a shorter list the rule matches the truth with the same list. Other pilots work too: a Gaussian kernel with cross-validated width, for $H^1$ densities on the whole line
+(**Lean**, [`gauss_cv_rule`](lean/KernelCv/Kernels.lean)). There is also a rule for every density of bounded variation on $[0,1]$, so jumps are allowed (**Lean**, [`jumps`](lean/Survey/Domains.lean)). A kernel with one fixed width does not work there. It turns a jump into a ramp,
+and the histogram follows the ramp.
+
+**Why does this not chase noise?** The rules of the [next section](#5-the-fit-picks) choose the bins by their fit to the sample, and they do chase it. The two kinds of rule look almost the same. Both make a score small:
+$$
+\text{fit: }\int H^2-\frac2n\sum_iH(X_i),\qquad\text{pilot: }\int H^2-2\int Hg .
+$$
+Suppose that five observations happen to lie close together. A narrow bin around them is tall. The first score likes this, since the same five observations vouch for the bar. The second score asks the pilot. It has averaged
+over hundreds of neighbours, sees nothing special there, and counts the tall bar as an error. So the noise in the heights is judged by something that hardly shares it.
+
+**The pilot need not even be close to $f$.** It only has to rank the partitions. Add a constant to it, and the same bins are chosen, because all histograms have the same integral. So the pilot $f+100$ is perfect
+(**Lean**, [`shift_exact`](lean/SmallClaims/Shift.lean)). What matters is its slope.
+
+**How soon is this true?** Suppose we know that our density $\frac12+x$ is a line, and fit one. This pilot has mean squared error $\frac{11}{12n}$ (**Paper**: only the slope is estimated). By Theorem 4.1 the mean loss is then at most about
+$5.3$ times that of the truth at $n=10^3$, $2.0$ times at $10^6$ and $1.3$ times at $10^9$. In practice it is better. With the spline, and edges on a fine grid, the average ratio over six densities was $2.65$, $1.84$ and $1.46$ at $n=125$, $500$ and $2000$
+(**Simulation**, [table](entries/attainment.md#2-one-pilot-for-many-partition-classes)).
+
+### What is impossible
+
+So far $f$ was fixed while $n$ grew. No sample size works for all densities at once.
+
+**Theorem 4.3 (no uniform rule)** (**Lean**, [`no_uniform`](lean/Survey/OneRule.lean)). *There is $c>0$ such that for every $A>0$ and all large $n$ the following holds. For every rule that computes a partition from the sample there is a density $f\ge\frac12$ on $[0,1]$
+with $|f(x)-f(y)|\le A|x-y|$, at which the rule has at least $1+c$ times the mean loss of the best histogram for the sample.*
+
+*Idea.* Add small waves to $f$, about as long as a natural length. The sample hardly shows which way each wave goes, but the best cuts depend on it.
+
+For a very weak trend the price of not knowing $f$ is a simple number.
+
+**Theorem 4.4 (the factor five)** (**Lean**, [`ratio_five`](lean/WeakTrend/Main.lean)). *Let $b_n\ne0$ and $\sqrt n\,b_n\to0$, and take the two densities $1\pm b_n(x-\frac12)$ on $[0,1]$. For an estimator, take the ratio of its mean loss to that of the best histogram for the
+sample, and the larger of the two ratios. The least possible value of this, over all estimators, histograms or not, tends to $5$.*
+
+*Idea.* With $n=1000$ and $b=0.01$ the slope is a tenth of its own standard error. Nobody can see its sign, so nobody beats one flat bin, which costs $b^2/12$. The truth knows the sign. It cuts where the empirical and the true
+distribution function happen to agree. Such cuts add no noise, and they bring the loss down to about $b^2/60$.
+
+*Earlier work.* To estimate first and then approximate is a known plan. Kon and Plaskota ([2005](https://doi.org/10.1016/j.jco.2004.11.001)) study it for random functions with a known prior. The [entry](entries/attainment.md) says what differs here,
+and has more pilots, tails, a rule that takes linear time, and rules without a pilot.
 
 ## 5. The fit picks
 
