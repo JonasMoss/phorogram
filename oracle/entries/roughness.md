@@ -298,13 +298,15 @@ This is geometric in $j$, or constant if $e=0$. At the lower end it is $t^{4\alp
 
 **Finite roughness of order $\frac23$.** For an interval $I$ let $b_I(g)^2=\int_I(g-\bar g_I)^2$, and infinite if $g\notin L^2(I)$. Then $V_{2/3}(g)=\sup\sum_Ib_I(g)^{2/3}$ over finite families of disjoint intervals.
 
-**Theorem 10** (**Paper**, [checked](../reviews/roughness.md#finite-roughness-of-order-frac23) by a second AI agent). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f$ on $[0,1]$ with $V=V_{2/3}(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
+**Theorem 10** (**Lean**, [`rough_rate`](../lean/Survey/RoughRate.lean), with $C=5600\lambda+216$). *Let $\lambda\ge6\cdot10^4$. There is $C$, which depends only on $\lambda$, such that for every density $f$ on $[0,1]$ with $V=V_{2/3}(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
 $$\mathbb EL\le C(1+V)^{3/2}\log n\Bigl(\frac{\log n}n\Bigr)^{2/3}.$$
 
-* *It contains both classes.* On $\mathcal F$ we have $V_{2/3}\le V_p^{2/(3p)}<\infty$ by Hölder's inequality. Condition [(A)](../explore/square.md#1-results) for $f^2$ asks for $V<\infty$, and also that the sums go to $0$ with the total length of the intervals. By the proof of Theorem 4 every tame density with $J<\infty$ has (A). So the theorem holds for all of these.
+In Lean $\int f^4<\infty$ is a separate hypothesis. On paper it is part of $V<\infty$.
+
+* *It contains both classes* (**Lean**, [`Rough.two_thirds`, `ConditionA.two_thirds`, `tame_two_thirds`](../lean/Survey/RoughRate.lean)). On $\mathcal F$ we have $V_{2/3}\le V_p^{2/(3p)}<\infty$ by Hölder's inequality. Condition [(A)](../explore/square.md#1-results) for $f^2$ asks for $V<\infty$, and also that the sums go to $0$ with the total length of the intervals. By the proof of Theorem 4 every tame density with $J<\infty$ has (A). So the theorem holds for all of these.
 * *It is uniform,* since $f$ enters only through $V$. The limit $CJ$ is not uniform over such a class.
-* *A logarithm is needed.* Fix $M>1$ and $v>0$. Over the densities with $f\le M$ and $V_{2/3}(f)\le v$ no estimator has a better order than $(\frac{\log n}n)^{2/3}$ in the worst case ([table](#2-the-usual-classes-are-steps-on-one-scale)). There $V_{2/3}(f^2)\le(2M)^{2/3}v$, since $b_I(f^2)\le2M\,b_I(f)$. So in a bound that is uniform in $V$ at most one factor $\log n$ could be saved. For $p>\frac23$ [it can](#one-logarithm-less).
-* *It does not contain Theorem 8, nor the other way round.* For $f=(1-\beta)x^{-\beta}$ with $\frac14\le\beta<\frac12$ we have $V=\infty$, but Theorem 8 gives a rate. All $f$ of bounded variation are in both theorems, with the exponent $\frac23$: in Theorem 8 take $\alpha=1$ and $\frac45\le p<1$. But there is a bounded density with $V<\infty$ for which no choice of $\alpha$ and $p$ in Theorem 8 gives an exponent above $1-\frac1{\sqrt5}\approx0.553$.
+* *A logarithm is needed* (**Paper**). Fix $M>1$ and $v>0$. Over the densities with $f\le M$ and $V_{2/3}(f)\le v$ no estimator has a better order than $(\frac{\log n}n)^{2/3}$ in the worst case ([table](#2-the-usual-classes-are-steps-on-one-scale)). There $V_{2/3}(f^2)\le(2M)^{2/3}v$, since $b_I(f^2)\le2M\,b_I(f)$. So in a bound that is uniform in $V$ at most one factor $\log n$ could be saved. For $p>\frac23$ [it can](#one-logarithm-less).
+* *It does not contain Theorem 8, nor the other way round* (**Paper**). For $f=(1-\beta)x^{-\beta}$ with $\frac14\le\beta<\frac12$ we have $V=\infty$, but Theorem 8 gives a rate. All $f$ of bounded variation are in both theorems, with the exponent $\frac23$: in Theorem 8 take $\alpha=1$ and $\frac45\le p<1$. But there is a bounded density with $V<\infty$ for which no choice of $\alpha$ and $p$ in Theorem 8 gives an exponent above $1-\frac1{\sqrt5}\approx0.553$.
 
 *Proof of the last claim* (**Paper**, [checked](../reviews/roughness.md#finite-roughness-of-order-frac23) by a second AI agent). Let $f$ be a positive constant plus spikes of height $1$: for each $k\ge k_0$, $\lceil2^k/k^2\rceil$ spikes of width $w_k=8^{-k}$, equally spaced in $[2^{-k},2^{1-k})$. For large $k_0$ the mass can be $1$, and the gaps are longer than the spikes beside them.
 
@@ -329,7 +331,7 @@ The family $\{[0,1]\}$ alone gives $b_{[0,1]}(g)\le V^{3/2}$. So $\int f^2=1+b_{
 
 #### One logarithm less
 
-**For $p>\frac23$ the factor $\log n$ in front goes away** (**Paper**, [checked](../reviews/roughness.md#finite-roughness-of-order-frac23) by a second AI agent). *Let $\lambda\ge6\cdot10^4$ and $p>\frac23$. There is $C$, which depends only on $\lambda$ and $p$, such that for every density $f$ with $W=V_p(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
+**For $p>\frac23$ the factor $\log n$ in front goes away** (**Lean**, [`rough_rate`](../lean/Survey/RoughRate.lean), with $\int f^4<\infty$ as a separate hypothesis). *Let $\lambda\ge6\cdot10^4$ and $p>\frac23$. There is $C$, which depends only on $\lambda$ and $p$, such that for every density $f$ with $W=V_p(f^2)<\infty$ and every $n\ge2$ the pruned tree has*
 $$\mathbb EL\le C(1+W^{1/p})\Bigl(\frac{\log n}n\Bigr)^{2/3}.$$
 
 *Proof.* Take the same tree $T$. Only the bound for the price changes. Let $T$ be nonempty, or the price is $0$.
