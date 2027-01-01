@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogLocalize
 
 /-! # Sharp bounds at full-menu winners
-See oracle/notes/regular-ranking.md sections 13.2 and 15.14. -/
+See oracle/notes/regular-ranking.md sections 13.2 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

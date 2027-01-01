@@ -1,6 +1,6 @@
 # Knots placed by an estimated score
 
-**Status.** Complete proofs on paper. Two other agents read them as referees: [report A](../reviews/score-knots-referee-a.md) (sections 0, 2, 5) and [report B](../reviews/score-knots-referee-b.md) (sections 0, 3, 4, 6, 7). Neither found a fatal error. Their repairs are made here, see the table. No human has read the proofs. The parts marked "new" in the table were written after the reports and have no second reader. Nothing here is in Lean except Theorem 1 and the results marked so. Simulations are marked and prove nothing.
+**Status.** Complete proofs on paper. Two other agents read them as referees: [report A](../reviews/score-knots-referee-a.md) (sections 0, 2, 5) and [report B](../reviews/score-knots-referee-b.md) (sections 0, 3, 4, 6, 7). Neither found a fatal error. Their repairs are made here, see the table. No human has read the proofs. The parts marked "new" in the table were written after the reports and have no second reader. In Lean are Theorem 1, the results marked so, and Theorem 11 for deterministic densities of knots and for the rule from the sample (see the end of section 5). Simulations are marked and prove nothing.
 
 | Repair | Place | Done |
 |---|---|---|
@@ -46,12 +46,12 @@
 | Theorem 4(a) | count and risk on critical grids | `grid_critical_count`, `grid_critical_risk`, Lean |
 | Theorem 4(b) | the lattice problem and $\psi(\theta)\to0$ as $\theta\to0$, and (E) | [grid-law.md](grid-law.md) section 3, [mesh-excess.md](mesh-excess.md) |
 | Theorem 11(a), upper bound | (E) | [mesh-excess.md](mesh-excess.md), Theorem 2, upper half (its section 4) |
-| Theorem 11(b), (c) | (H) | nobody has a proof |
+| Theorem 11(b), (c) | (H) | [phi-law-finite.md](phi-law-finite.md), Lean `phi_limit` |
 | Lemma 10 | risk $o(n^{-2/3})$ of the spline | [general-pilots.md](general-pilots.md), Lean `cvSpline_risk` |
 
 The only inequality needed from mesh-excess.md is
 $$\varphi(r)-C\le c_2r^{-1/2}\qquad\text{for all real }r\ge1,\text{ with a finite }c_2.\tag{E}$$
-It is proved there on paper. [A referee](../reviews/mesh-excess-referee.md) found the proof correct, and the points of that report are repaired. It is not in Lean. (Theorem 1 of that note, $\varphi(r)>\varphi(2r)\ge C$, is in Lean. It is not needed here.) The lower half of Theorem 2 there is not needed. Proposition 3 gives it again, and for unequal spacing. Nothing is used from [placement.md](placement.md).
+It is proved there on paper. [A referee](../reviews/mesh-excess-referee.md) found the proof correct, and the points of that report are repaired. It is in Lean too (`mesh_excess_upper`). (Theorem 1 of that note, $\varphi(r)>\varphi(2r)\ge C$, is in Lean. It is not needed here.) The lower half of Theorem 2 there is not needed. Proposition 3 gives it again, and for unequal spacing. Nothing is used from [placement.md](placement.md).
 
 *For which rules is optimality claimed?*
 
@@ -396,6 +396,7 @@ For a fixed level, $\mathbb EA_c\le\int_cf^{1/3}\mathbf 1_{f<\alpha}\le\alpha^{1
 
 Here $\lambda\to\infty$ after $n\to\infty$. Consider the hypothesis
 $$r^{1/2}(\varphi(r)-C)\to c\in(0,\infty)\qquad(r\to\infty).\tag{H}$$
+It holds: `phi_limit` in [LawFinal](../lean/PhiFinite/LawFinal.lean), with $c=$ `lawC` $>0$.
 
 **Theorem 11.** Let $f\in H^1[0,1]$ be a nonuniform density, $O=C\int(f|f'|)^{2/3}$ the limit for the free oracle. Let $\varepsilon_\lambda\to0$ with $\varepsilon_\lambda^2\lambda^{3/2}\to\infty$, for example $\varepsilon_\lambda=\lambda^{-1/2}$, and let $\lambda$ be so large that $\varepsilon_\lambda<1$.
 
@@ -435,6 +436,11 @@ Suppose $A=J^{3/2}$. Then both inequalities are equalities. The second one gives
 * *A fixed $\varepsilon$.* Given (H), $\lambda^{1/2}(R(\lambda,\rho_\varepsilon)-O)\to c\int f^{1/2}|f'|\rho_\varepsilon^{-1/2}$, by the dominated convergence in the proof of (b). By (c) this is larger than $cJ^{3/2}$, unless $\rho^*=1$. It is at most $(1-\varepsilon)^{-1/2}cJ^{3/2}$.
 * *If only the order of $\varphi(r)-C$ is known,* then $\rho^*$ has the best order, but it is not proved that $\rho^*$ is asymptotically the best density.
 * *Another power.* If $r^p(\varphi(r)-C)\to c$ for some $p>0$, the same Hölder argument gives $\rho\propto f^{\frac1{1+p}-\frac13}|f'|^{2/3}$ and the least excess $c\lambda^{-p}\bigl(\int f^{\frac1{1+p}-\frac13}|f'|^{2/3}\bigr)^{1+p}$. By (E) and Proposition 3 only $p=\frac12$ is possible.
+
+**In Lean.** `menu_score_lower`, `menu_score_attains`, `menu_score_unique` and `menu_sample_sharp` in [LawFinal](../lean/PhiFinite/LawFinal.lean), for nonuniform $f\in H^1[0,1]$, without the hypotheses (E) and (H). The limits are iterated: first $n\to\infty$ for fixed $\lambda$, then $\lambda\to\infty$. The lower bound compares densities of knots that do not depend on the sample. The proof differs from the one above in two places:
+
+* Young's inequality at each point, with a price per knot, replaces Hölder's inequality. With $w=f^{1/3}|f'|^{2/3}$, $s$ knots per unit length and $A=\sqrt{J/\lambda}$ it is $w^{3/2}s^{-1/2}+\frac12A^3s\ge\frac32Aw$, with equality only for $s=w/A^2$.
+* The integral $\int(f'^2/f)^{1/3}$ need not be finite, so the error for small $r$ cannot be integrated directly. The bound $\varphi(r)-C\ge\kappa(r+M)^{-1/2}$ for all $r>0$ is used. The shift $M$ costs a factor $(1-A^2Mf^{-2/3}/3)_+$, which tends to one by dominated convergence.
 
 ## 6. The line
 
@@ -533,8 +539,7 @@ The recommended rule is (b), smooth. The cut $\kappa_n=2T^{-1/2}$ is $0.63$, $0.
 
 ## 8. Open, and where to look first
 
-1. $\varphi_*=\varphi$, that is, equal spacing is best at every $r$. To first order as $r\to\infty$ this is proved on paper ([uneven-menus.md](uneven-menus.md)), so the lower bounds $R_*(\lambda)$ and $\inf_\rho R(\lambda,\rho)$ have the same first order excess.
-2. (H). Without it $\rho^*$ is only of the best order. With it, Theorem 11(c) says that no other fixed density reaches the constant $cJ^{3/2}$.
-3. Rates in $n$, so that $\lambda$ may grow at a given speed.
+1. $\varphi_*=\varphi$, that is, equal spacing is best at every $r$. To first order as $r\to\infty$ this is proved ([uneven-menus.md](uneven-menus.md), in Lean on a mesh), so the lower bounds $R_*(\lambda)$ and $\inf_\rho R(\lambda,\rho)$ have the same first order excess.
+2. Rates in $n$, so that $\lambda$ may grow at a given speed.
 
 **A next reader should start with** the parts that no one else has read: Theorem 11(c), Lemma 5.1(c) as stated here, and the lower bounds on the line at the end of Theorem 13.

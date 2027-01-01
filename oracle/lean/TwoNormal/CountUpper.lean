@@ -1,7 +1,7 @@
 module
 
 public import TwoNormal.Interface
-public import TwoNormal.CountStable
+public import TameBins.FlatStable
 public import TameBins.FlatMove
 import Mathlib.Tactic
 

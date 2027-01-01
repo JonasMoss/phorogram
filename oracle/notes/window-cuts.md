@@ -2,7 +2,7 @@
 
 *Part of [Why CART fails and greedy splitting works](cart.md), which has the results in short.*
 
-*By an AI agent. Proof on paper. Another agent refereed it, found the theorem correct and one step of the proof incomplete, and the repairs that it gave are made below. Nothing here is in Lean, and no human has checked it. It uses no other draft.*
+*By an AI agent. The orders in $\varepsilon$ are in Lean, the limits (1) and (2) are on paper. Another agent refereed the paper proof, found the theorem correct and one step of the proof incomplete, and the repairs that it gave are made below. That report was not kept. A third agent read the proof again before writing the Lean proof and found no error. No human has checked it. It uses no other draft.*
 
 [Why trees fail](why-cart-fails.md) needs cuts near the ends of the bins. Here such cuts are forbidden: a bin may be cut only near its middle. The trees still differ, and in the same direction.
 
@@ -35,6 +35,15 @@ $$g(l)=4\kappa\,E\sum_{v\in T_0}|Z_v|\;+\;8\kappa\sum_v\Pr(v\text{ reached})\,\p
 *Example.* Per length at $l=32$, $D_0=0.691$ with slope $+0.03$, and $G_0=0.692$ with slope $-2.04$. So the harm is small and the help is large, but the sign is not in doubt.
 
 **What this does not say.** It is for windows that are small, and how small may depend on $l$. The same trees started from very long bins need the statement uniformly in $l$, which I expect but have not proved. For windows that are not small, such as the middle half, there are only simulations. Nothing is said about samples.
+
+**What Lean proves** (**Lean**, [`window_cuts`](../lean/WindowCuts/Main.lean)). For every $l>0$ there are $c>0$, $C$ and $\varepsilon_0>0$ with
+$$c\sqrt\varepsilon\le D_\varepsilon(l)-D_0(l)\le C\sqrt\varepsilon,\qquad c\sqrt\varepsilon\le G_0(l)-G_\varepsilon(l)\le C\sqrt\varepsilon\qquad(0<\varepsilon\le\varepsilon_0).$$
+Here $D_\varepsilon$ is [`cartCost`](../lean/WindowCuts/Tail.lean) and $G_\varepsilon$ is [`greedyCost`](../lean/WindowCuts/Tail.lean), both with the noise of the root, and ties go to the leftmost cut. The means exist ([`costs_integrable`](../lean/WindowCuts/Main.lean)). An example is $l=1$ ([`unit_interval`](../lean/WindowCuts/Main.lean)).
+Lean does not show that the limits exist, and it has no part of (1) and (2).
+
+*Its proof is shorter than the one below.* Replace the nodes one at a time by nodes of the middle tree with fresh noise. For one node, fix the path outside the tent of (7). The noise at the cut $p$ is then $\kappa_p(m\xi+\alpha_p)$, where $\xi$ is a fresh standard normal variable, $\kappa_p-1$ and $m-1$ are small and $\alpha_p$ has mean square of order $\varepsilon l/r$.
+A shift of $\xi$ by $\alpha$ changes the mean of an *even* bounded function only by order $\alpha^2$ ([`even_shift`](../lean/WindowCuts/Even.lean)). So one node changes the mean cost in the wrong direction by at most order $\varepsilon$, and all nodes down to a depth $K$ together by at most order $2^K\varepsilon$. At the root the change in the right direction is at least of order $E|\alpha_{1/2+\varepsilon}-\alpha_{1/2}|$, which is of order $\sqrt\varepsilon$.
+Take $2^K$ to be a small multiple of $\varepsilon^{-1/2}$. What lies deeper costs at most order $4^{-K}$, which is of order $\varepsilon$.
 
 ## Numbers
 

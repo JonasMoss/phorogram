@@ -1,5 +1,7 @@
 # Bin counts on fine grids: the logarithm removed, and the gap that is left
 
+**Update.** For the least count the order is now proved in Lean on every grid, for every positive nonuniform density in $H^1[0,1]$ ([`grid_count_full`](../lean/GridH1/FullCount.lean), by another route: [count-upper-gap.md](count-upper-gap.md)). So the gap below is closed for the least count, without Lemma M.
+
 **Status.** Written by an AI agent and [refereed](../reviews/fine-grid-counts-referee.md) by a second one. The referee found no error in the proof of Theorem F. A false claim about Lemma M, a reading of the simulations that claimed too much, and smaller points are repaired here. Not formalized, no human has read it. Section 2 proves Theorem F. It removes the logarithms from the lower bounds of Theorem D1 of [grid-general.md](grid-general.md) for $n^{8/9}\le G\le n^2$. The proof uses quoted lemmas, marked [Q], and one new lemma (Lemma T), proved here. It does **not** close the gap $n^{1/30}$. Section 3 sharpens the missing lemma of grid-general.md, section 5.2, and explains why the method of section 2 cannot give more. Section 4 is on the constant for $T\ll G\ll n^{3/4}$. It has a reduction and numbers, no proof. Section 5 has the simulations, with scripts in `oracle/sim/finegrid/`. Marks: **[P]** proved here, **[Q]** quoted, **[H]** heuristic, **[N]** numerical.
 
 ## 0. Setting
@@ -222,4 +224,4 @@ grid-law.md has $0.935$ at $u=0.031$ and $0.953$ at $u=0.011$. Longest bin $785<
 
 *Check first.* (1) Lemma T: the shift from the cell of a zero to the cell two steps before it, the local factor $\mathbf 1\{Y'_t\ge2^{j-1}\}$ in (Q3), and the dyadic sum with the trivial bound $Y\le\sqrt{3\lambda}/a$. (2) Lemma D4 at the strip $h=K_hn^{1/3}G^{-1/2}$ with the short window $W=C_*q_b$: the term $CA\nu/(Th^2)=CA/K_h^2$. (3) That D3 needs nothing about the position of the window except the strip.
 
-*Open.* The order for $n^{8/9}\ll G\ll n^2$: the gap is now the factor $\kappa^{1/2}\le n^{1/30}$, and Lemma M would close it. The constant for $T\ll G\ll n^{3/4}$: existence of $c_*$, item (1) and (2) of grid-general.md 5.5. Whether $m_G^-/J$ has the same limit $c_*\int(f'^2/f)^{4/15}$ also for $n^{3/4}\ll G\ll n^2$, as the simulations allow, is open even heuristically, since there the arithmetic of the heights enters.
+*Open.* The constant for $T\ll G\ll n^{3/4}$: existence of $c_*$, item (1) and (2) of grid-general.md 5.5. Whether $m_G^-/J$ has the same limit $c_*\int(f'^2/f)^{4/15}$ also for $n^{3/4}\ll G\ll n^2$, as the simulations allow, is open even heuristically, since there the arithmetic of the heights enters.

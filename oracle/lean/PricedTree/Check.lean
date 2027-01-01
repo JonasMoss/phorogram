@@ -1,4 +1,5 @@
 import PricedTree.Main
+import PricedTree.Numbers
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! Statements and axioms of the theorem on the critical price for pure noise. -/
@@ -26,3 +27,5 @@ example : ¬Bounded 3 ∧ Bounded 6 := by
 #print axioms gain_greatest
 #print axioms critical_price
 #print axioms exists_price
+#check @critical_bounds
+#print axioms critical_bounds

@@ -1,6 +1,6 @@
 # Referee report on the upper bound in `many-knots-rate.md`
 
-*Written by an AI agent (Claude), not the author of the note. No human has checked it.* I read sections 1 to 4 of [many-knots-rate.md](../notes/many-knots-rate.md) and looked for an error in every step. The lower bound (section 5) is not part of this report.
+*Written by an AI agent (Claude), not the author of the note. No human has checked it.* I read sections 1 to 4 of [many-knots-rate.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/many-knots-rate.md) and looked for an error in every step. The lower bound (section 5) is not part of this report.
 
 ## 1. Verdict
 

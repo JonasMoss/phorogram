@@ -18,8 +18,8 @@ noncomputable section
 @[expose] public section
 namespace TwoNormal
 open CantorBins
-open OracleCount (iidLaw inside mem_inside)
-open TameBins.FlatPiece (uniformLaw)
+open OracleCount (iidLaw inside mem_inside uniformLaw)
+
 open FreeCuts (below)
 
 variable {n m : ℕ}

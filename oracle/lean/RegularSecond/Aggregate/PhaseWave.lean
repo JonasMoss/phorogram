@@ -1,6 +1,6 @@
 module
 
-public import RegularSecond.Aggregate.PhaseCurvature
+public import RegularSecond.Aggregate.PhaseKernel
 
 /-! # Oscillatory integrals with fixed spline knots and shifted histogram bins -/
 

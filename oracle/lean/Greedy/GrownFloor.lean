@@ -3,9 +3,9 @@ import Greedy.GrownFit
 /-!
 # CART with a floor of order n^(-1/3)
 
-Theorem 1, upper parts, of oracle/entries/fitted-trees.md. `floor_rate`: cuts at midpoints, least
-width w, least count k. If h = max(w, k/n) is at least c n^(-1/3), the expected loss is of order h^2
-at most. Section 1 of oracle/note/cart-width.tex.
+Theorem 2, upper parts, of oracle/entries/fitted-trees.md, as a case of Theorem 1.
+`floor_rate`: cuts at midpoints, least width w, least count k. If h = max(w, k/n) is at least
+c n^(-1/3), the expected loss is of order h^2 at most. Section 1 of oracle/note/cart-width.tex.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter

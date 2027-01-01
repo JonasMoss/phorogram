@@ -1,84 +1,41 @@
-# Fixed-bin histogram limits · handoff
+# Fixed number of bins: proofs, checks and files
 
-**Lean.** One positive, strictly increasing degree-six density gives
-[two sharp rates and no deterministic two-sided rate](#two-rates-in-lean)
-for both the fitted cut and the pair of fitted heights. The
-[conditional laws](#conditional-cut-and-height-laws-in-lean) are Brownian
-argmax laws with quartic and quadratic drift.
+The results are in the entry [A fixed number of fitted bins](../../entries/fixed-bins.md), with their status and hypotheses.
+This page has what the entry leaves out: the only written proof of Theorem 2 there, the limit laws for tied and flat optima in full,
+the steps of the Lean proofs, the comparison with earlier papers, and how to check everything.
 
-For a unique optimum, start with [VI, pp. 1–2](histogram-universal-laws.pdf)
-and the [two-scale example](histogram-two-scale-limit.pdf). For several
-optima, see [finite ties](#finite-ties), the
-[polynomial example](#an-explicit-degree-six-density) and
-[simultaneous universality](#simultaneous-universality).
-We fit the splits and bin heights jointly from an i.i.d. sample on $[0,1]$,
-holding $k$ fixed. The main examples are least squares and forward KL.
-The heights are bin averages. After fitting them, the remaining objective
-depends only on the splits.
+AI agents wrote these proofs. No human has read them. An AI agent
+[refereed Notes I to V](../../reviews/fixed-bin-referee.md) and found their main statements correct. The repairs are included.
+Another one refereed Note VI and the sections on [finite ties](#finite-ties) and [simultaneous universality](#simultaneous-universality).
+It found small omissions, now fixed, and took the KMT coupling as known. That report was not kept.
 
-AI agents wrote these proofs. No human has read them. An independent AI
-agent refereed Note VI and the paper arguments on [finite ties](#finite-ties)
-and simultaneous universality. The reviewer found small omissions, now
-fixed, and took the KMT coupling as known. That report was not kept. The formal proof below uses
-the KMT theorem proved in this repository. Another AI agent
-[refereed Notes I to V](../../reviews/fixed-bin-referee.md) and found their
-main statements correct. The repairs are included. The [literature comparison](#earlier-work) traces
-the regular cube-root law for fitted masses to Moss (2015).
+## Files
 
-| Note | What to look for | Source | Status |
-| --- | --- | --- | --- |
-| [I. Curvature](histogram-curvature.pdf) | Regular cube-root limit, Gaussian selection among tied optima, and two meanings of genericity in $H^1$ | [TeX](histogram-curvature.tex) | **Paper**, refereed by an AI agent |
-| [II. Margin rates](histogram-margin-rates.pdf) | When the margin gives a sharp scale and what it loses about the two sides | [TeX](histogram-margin-rates.tex) | **Paper**, refereed by an AI agent |
-| [III. Two scales](histogram-two-scale-limit.pdf) | Why a point mass at zero on the outer scale hides a second distribution | [TeX](histogram-two-scale-limit.tex) | **Paper**, refereed by an AI agent |
-| [IV. Multiscale limits](histogram-multiscale.pdf) | Brownian approximation for two bins, arbitrary optimal sets and separated scales | [TeX](histogram-multiscale.tex) | **Paper**, refereed by an AI agent |
-| [V. Every law on $[1,2]$](histogram-universality.pdf) | Two constructions, using finite laws or Ornstein–Uhlenbeck excursions | [TeX](histogram-universality.tex) | **Paper**, refereed by an AI agent |
-| [VI. Universal laws](histogram-universal-laws.pdf) | General fixed $k$, sharp normalization criterion, joint limits of signs and exponents | [TeX](histogram-universal-laws.tex) | **Paper**, refereed by an AI agent |
+| Note | What is in it | Source |
+| --- | --- | --- |
+| [I. Curvature](histogram-curvature.pdf) | Regular cube-root limit, Gaussian selection among tied optima, two meanings of genericity | [TeX](histogram-curvature.tex) |
+| [II. Margin rates](histogram-margin-rates.pdf) | When the margin gives a sharp scale and what it loses about the two sides | [TeX](histogram-margin-rates.tex) |
+| [III. Two scales](histogram-two-scale-limit.pdf) | Why a point mass at zero on the outer scale hides a second distribution | [TeX](histogram-two-scale-limit.tex) |
+| [IV. Multiscale limits](histogram-multiscale.pdf) | Brownian approximation for two bins, arbitrary optimal sets and separated scales | [TeX](histogram-multiscale.tex) |
+| [V. Every law on $[1,2]$](histogram-universality.pdf) | Two constructions, using finite laws or Ornstein–Uhlenbeck excursions | [TeX](histogram-universality.tex) |
+| [VI. Universal laws](histogram-universal-laws.pdf) | General fixed $k$, sharp normalization criterion, joint limits of signs and exponents | [TeX](histogram-universal-laws.tex) |
 
-**Simulation.** The two paths in III, p. 1 illustrate the scale choice.
-The probability in that example comes from the reflection principle.
+All six are **Paper**. The regular limit of Note I at a unique optimum is **Lean** in the form of Theorem 1 of the entry.
+Positive widths, distinct neighbouring heights and the equation for the density at a cut (Note I, p. 1) are **Lean** for squares and $x\log x$, see [Where a target cuts](../../entries/fixed-bins.md#setting).
 
-## Where to resume
+* IV proves its relative approximation for two bins only. For general $k$ cite [the section below](#relative-accuracy-on-all-scales).
+* VI redoes the finite-law argument of V, and the second construction in V is Theorem 4 of IV.
+* VI has a positive smooth density and a unique optimum. For ties see I, p. 4, IV, pp. 2–3, and the extension below.
+* *Still to add in VI, p. 6*, where the patch is shown to keep one optimum: choose the fixed box so small that the maximization over the other splits is strictly concave for all the masses used.
+* The two paths in III, p. 1 are simulated (**Simulation**). The probability there comes from the reflection principle.
+* Keep the width floor and fitting tolerance from each note. For expected risk under a fixed width floor, see [the separate argument](../../notes/count-optimism.md#2-fixed-count-and-a-width-floor-with-slack), including its scoring convention for empty bins under KL.
 
-**What to cite.** Note I for the regular limit and ties, II for the sharp scale.
-IV proves its relative approximation for two bins only. For general $k$
-cite [the section below](#relative-accuracy-on-all-scales).
-VI redoes the finite-law argument of V.
-
-Lean covers the [two rates](#two-rates-in-lean) and the
-[joint and conditional laws](#conditional-cut-and-height-laws-in-lean)
-for the degree-six least-squares example. The [general theory](#beyond-two-bins)
-and KL remain paper results.
-
-To add in VI, p. 6, where the patch is shown to keep one optimum: choose the
-fixed box so small that the maximization over the other splits is strictly
-concave for all the masses used.
-
-VI uses the tridiagonal curvature matrix to reduce possible degeneracy to one
-direction. Move the first split, reoptimize the others, then prescribe the
-resulting scalar loss. At well-separated distances, Brownian maxima act like
-independent tests. Their thresholds determine the law of the error exponent
-$-\log\lVert\hat t_n-s\rVert/b_n$. Think of $b_n=\log\log n$ for universality
-and $b_n=\log n$ for a deterministic exponent. The density is fixed before
-the target law is chosen. Only the deterministic subsequence depends on that law.
-
-## Scope
-
-VI assumes a smooth positive density and a unique optimum. For ties, see
-I, p. 4 and IV, pp. 2–3 for the regular and two-bin cases. The extension
-below allows a different order of flatness at each of finitely many optima.
-
-Keep the width floor and fitting tolerance from each note. For expected
-risk under a fixed width floor, see [the separate count-selection argument](../../notes/count-optimism.md#2-fixed-count-and-a-width-floor-with-slack),
-including its scoring convention for empty bins under KL.
+**Symbols.** The notes and this page maximize a score $M$. The entry minimizes the loss $D=\int\phi(f)-M$. Here $D_{sj}$ is a jump, which is $c_j$ in the entry. $J_s$ is $a'(s)$, $G$ is $Y$, and $\Delta_s(h)$ is $D(s+h)-D(s)$.
 
 ## Finite ties
 
-**Paper. Gaussian selection and local errors.** Asymptotically the fit chooses among
-the population optima by a Gaussian score comparison. Conditional on a given
-winner, its local error has the same asymptotic law as if the search had been
-restricted to that neighborhood. This statement allows the comparison law
-to vary with $n$. In particular, with exactly two optima the limiting odds
-are even, however different their local rates are.
+**Paper.** This is the proof of [Theorem 2 of the entry](../../entries/fixed-bins.md#2-one-theorem-for-all-shapes-of-the-loss). The
+statement allows the comparison law to vary with $n$.
 
 ### Setting
 
@@ -250,7 +207,7 @@ independence. Conditioning on $S_n=s$ is legitimate because $p_s>0$.
 
 ## Different orders at the winning cut
 
-**Paper. Conditional limits.** In the [finite-tie setting](#setting) now
+**Paper.** These are the limit laws behind the [exponents in the entry](../../entries/fixed-bins.md#3-the-size-of-the-error). In the [finite-tie setting](#setting) now
 take $f$ smooth ($C^\infty$). At each $s$ displace its first cut by $u$
 and locally reoptimize the remaining cuts. Call this population curve
 $\tau_s(u)$ and write
@@ -472,7 +429,7 @@ to differ from a deterministic sequence by $o_p(1)$. Both optima have finite ord
 [`population_maxima`](../../lean/FixedBin.lean) and
 [`gap_bounds_of_interior`](../../lean/FixedBin/Gap.lean)
 locate the optima at $1/2$ (quartic) and $11/20$ (quadratic).
-See [the sample theorem](#two-rates-in-lean) for the precise fit and limit law.
+The limit law for the sample is [Theorem 4 of the entry](../../entries/fixed-bins.md#4-two-rates-for-one-density).
 
 **Paper.** The tangent construction below explains how to find the coefficients.
 The formal proof uses the resulting algebraic constants directly. Set
@@ -677,28 +634,38 @@ also at infinity. On the ordinary $\log n$ scale the same density gives
 equal probabilities at $1/3$ and zero. With two flat optima the conditional
 laws can both be arbitrary on the smaller normalization.
 
+## The regular limit in Lean
+
+The statement and the example are [Theorem 1 of the entry](../../entries/fixed-bins.md#1-the-regular-case).
+In its example $V$ has the law of $4^{2/3}$ times the point where $W(v)+v^2$ is smallest (**Paper**, by Brownian scaling).
+The fixed-width factor four in the means is [`factor_four`](../../lean/FactorFour/Main.lean).
+
+**Proof.**
+
+1. The training gain near $s$ is noise minus excess loss, with an error that is
+   small next to the excess loss (`Scores`). The KMT coupling replaces the noise by
+   Brownian motions. Both steps come from the proof of `factor_four`.
+2. On a good event the fitted cuts are close to a displacement that nearly
+   maximizes the Gaussian process ([`shadow`](../../lean/CutLaw/Shadow.lean)).
+3. The limit process has one highest point almost surely
+   ([`ae_peak`](../../lean/CutLaw/Peak.lean)), and near maximizers of paths close to it
+   lie close to that point ([`stable`](../../lean/CutLaw/Peak.lean)). This gives the
+   law of the cuts and the gain ([`place_law`](../../lean/CutLaw/Weak.lean)).
+4. The heights and the loss follow by Taylor expansion at $s$
+   ([`report_law`](../../lean/CutLaw/Report.lean)).
+5. Multiply $Q$ by $b$. By scaling the mean height of $Z$ changes by the factor
+   $b^{-1/3}$, and the derivative at $b=1$ is $-E\,Q(U)$.
+
+**What Note I has beyond this.** It is still **Paper** for several optima, for a width floor
+that shrinks with $n$, for a tolerance that is $o_p(n^{-2/3})$ only in
+probability, and for $f\in H^1$ that is differentiable just at the best cuts.
+[`CutLawCheck.lean`](../../lean/CutLawCheck.lean) prints the axioms.
+
 ## Two rates in Lean
 
-**Lean.** For [the degree-six density](#an-explicit-degree-six-density),
-[`OracleCount.FixedBin.two_rates`](../../lean/FixedBin.lean) gives a joint
-limit under the original i.i.d. sample law. Use two bins and least squares,
-with left mass $n^{-1}\#\{i:X_i<t\}$ and heights given by the two empirical
-masses divided by their widths. For every $n\ge1$ take any measurable rule
-returning a cut in $[w_n,1-w_n]$ whose score is within $1/n$ of the feasible
-supremum on every sample. Assume $0<w_n\le1/2$, $w_n\to0$ and $\sqrt n\,w_n\to\infty$.
-[`exists_fitsWidths`](../../lean/FixedBin/WidthFit.lean) proves existence,
-including for irrational floors. The unconditional
-[`counterexample`](../../lean/FixedBin.lean) takes $w_n=n^{-1/4}/2$.
-
-Let $S_n$ be the nearest of $1/2$ and $11/20$, choosing $1/2$ at the midpoint.
-Write $D_n=|\hat t_n-S_n|$ and $H_n=\|\hat a_n-a(S_n)\|_\infty$. For
-$E_n(x)=\log^+(1/x)/\log n$, with $E_n(0)=+\infty$ and $n\ge2$, the limit is
-
-$$
-(S_n,E_n(D_n),E_n(H_n))\Rightarrow
-\tfrac12\delta_{(1/2,1/7,1/7)}
-+\tfrac12\delta_{(11/20,1/3,1/3)}.
-$$
+The statement is [Theorem 4 of the entry](../../entries/fixed-bins.md#4-two-rates-for-one-density), parts 1 and 2. The left mass is $n^{-1}\#\{i:X_i<t\}$.
+Fits exist also for irrational floors. Errors of the heights are in maximum norm, $S_n$ is $1/2$ at the midpoint, and an exact hit has exponent $+\infty$.
+Let $D_n$ and $H_n$ be the errors of the cut and of the heights.
 
 The underlying [`width_rates`](../../lean/FixedBin/WidthRates.lean)
 bound is stronger. Set $r_n(1/2)=n^{-1/7}$ and $r_n(11/20)=n^{-1/3}$.
@@ -762,43 +729,9 @@ have diverging ratio.
 
 ### Conditional cut and height laws in Lean
 
-**Lean.** For the [same degree-six example and fit](#two-rates-in-lean),
-the winner determines both the scale and the shape of the limit law.
-At $s=1/2$ the drift is quartic. At $s=11/20$ it is quadratic.
-Theorems [`argmax_laws`](../../lean/FixedBin.lean) for shrinking widths
-and [`fixed_argmax_laws`](../../lean/FixedBin.lean) for the fixed interval
-establish this case of the [general paper result](#different-orders-at-the-winning-cut).
-
-Let $m_{1/2}=4$, $m_{11/20}=2$, and let $c_s$ be the coefficient of
-$(t-s)^{m_s}$ in $65/64-M(t)$ at $s$. The [exact factorization](../../lean/FixedBin/Gap.lean)
-gives $c_s>0$. Put $a_L=F(s)/s$, $a_R=(1-F(s))/(1-s)$ and $D_s=2(a_L-a_R)$.
-For a standard two-sided Brownian motion $W$, define
-
-$$
-Q_s=\underset{u\in\mathbb R}{\arg\max}\,
-\left\{D_s W(u)-\frac{c_s}{f(s)^{m_s}}u^{m_s}\right\},
-\qquad
-H_s(u)=\frac{u}{f(s)}
-\left(1,\frac{f(s)-a_L}{s},\frac{a_R-f(s)}{1-s}\right).
-$$
-
-Here $u$ measures the change in probability mass divided by $r_n(s)$.
-The factor $1/f(s)$ converts the maximizer $Q_s$ to the cut coordinate.
-Conditionally on $S_n=s$ the three signed errors satisfy
-
-$$
-\frac{(\hat t_n-s,\ \hat a_{n,L}-a_L,\ \hat a_{n,R}-a_R)}{r_n(s)}
-\ \Rightarrow\ H_s(Q_s).
-$$
-
-In particular, both height errors are multiples of the same random
-displacement in the limit. [`jointLimit`](../../lean/FixedBin/SelectorLaw.lean)
-describes the joint law of the winner and the vector scaled at that winner.
-Draw $S$ uniformly from the two centers, independently of $W$, and report
-$(S,H_S(Q_S))$. This specifies the law of the observed winner and its
-errors. It makes no claim about the joint errors of two hypothetical fits.
-[`argmax_example`](../../lean/FixedBin.lean) instantiates the joint result
-with $w_n=n^{-1/4}/2$.
+These are parts 3 and 4 of [Theorem 4 of the entry](../../entries/fixed-bins.md#4-two-rates-for-one-density). [`argmax_example`](../../lean/FixedBin.lean) is the joint
+result with $w_n=n^{-1/4}/2$, and [`jointLimit`](../../lean/FixedBin/SelectorLaw.lean) is its limit. It makes no claim about the joint errors of two hypothetical fits.
+The displacement $u$ is measured in probability mass divided by $r_n(s)$, and $H_s(u)=\frac u{f(s)}(1,a'(s))$ turns it into the errors of the cut and of the two heights.
 
 **Proof.** Three points matter when passing from bounds to laws.
 
@@ -839,8 +772,9 @@ lake env lean oracle/lean/FixedBinCheck.lean
 
 ## Lean feasibility
 
-The general fixed-$k$ theory and universality results remain **Paper**.
-The checked example adds no Lake dependency. It includes one
+What is not in Lean are the rows K1 to K8 of the [queue](../../lean/QUEUE.md). We recommend leaving the theory of ties and
+flat optima and the universality results on paper: the proofs are long and a survey of histograms needs only the regular case.
+The degree-six example adds no Lake dependency. It includes one
 [Apache-2.0](../../../vendor/kmt/LICENSE) source file from Tetsuya Kaji's
 lean-empirical-process, adapted to Lean modules. Its [header](../../lean/FixedBin/GaussianArgmax.lean)
 records the upstream commit and changes.
@@ -878,7 +812,7 @@ handles the passage to the limit directly with bounded tests.
 
 ### Beyond two bins
 
-* **Finite orders.** Extend the two-bin result to KL, including empty
+* **Finite orders.** Extend the degree-six result to KL, including empty
   empirical bins. For general fixed $k$, prove the tridiagonal Hessian
   formula, invertibility after deleting the first row and column by the
   kernel recurrence, and quadratic loss transverse to the optimizing
@@ -935,6 +869,8 @@ v4.37.1 sources in a temporary directory. It leaves the clones and Lake
 dependencies alone.
 
 ## Earlier work
+
+The entry has [a short version](../../entries/fixed-bins.md#earlier-work). This is the comparison passage by passage.
 
 **The regular fixed-bin cube-root law has a direct precedent.** Moss (2015)
 already states it for cuts and fitted masses under KL and least squares.

@@ -1,6 +1,6 @@
 # CART and Kakutani histograms — research status
 
-**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a computer-assisted draft for arbitrary depth on that block. A node selected by earlier CART cuts need not have the same noise law as a fresh block. A [joint randomized test](cart-peaks.md#5-outcome) has now passed over the full starting octave for one long root. The deterministic long-root inequality remains open.
+**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a proof for arbitrary depth on that block that is in Lean apart from three numerical bounds. A node selected by earlier CART cuts need not have the same noise law as a fresh block. A [joint randomized test](cart-peaks.md#5-outcome) has now passed over the full starting octave for one long root. The deterministic long-root inequality remains open.
 
 ## Long-root handoff
 
@@ -16,8 +16,8 @@ In the Brownian model the best equal width is $h=\sqrt[3]6$. A fresh block has l
 
 | Growth inside each prescribed block | Keep block boundaries | Allow merges of whole blocks | Evidence |
 |---|---:|---:|---|
-| One CART split, kept or undone | ≥ 3.006 | > 3.001 | [Lean in bridge coordinates](cart-blocks.md#lean-scope-and-reproduction) |
-| Arbitrary depth | ≥ 3.020 | ≥ 3.015 | [Computer-assisted draft](cart-two.md), awaiting independent review |
+| One CART split, kept or undone | ≥ 3.006 | > 3.001 | [Lean](cart-blocks.md#lean-scope-and-reproduction), 3.001 also for samples, 3.006 in bridge coordinates |
+| Arbitrary depth | ≥ 3.020 | ≥ 3.015 | Lean, conditional on three numerical bounds ([note](cart-two.md#5-status)). The bounds are Computer-assisted |
 
 The second argument gives a sharper bound even though the oracle has more options. The first bound was conservative. The key step is to keep the noise cost of the first two generations and allow free refinement below them. The draft bounds the expected savings over stopping by $0.024+1.371+0.585=1.980$. Subtracting from 4 and restoring one unit of root noise gives 3.020.
 
@@ -96,7 +96,7 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.
 2. Reproduce the [upper sums and error bounds](../sim/cart/two/README.md). The root and child bounds use different grids. The two reported sums were 1.369873011 and 0.584291245. Repeating the calculation reproduced the displayed digits.
-3. Formalize the probability and numerical steps. [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the pruning reduction, the finite sum over child score bounds and the final comparison **assuming** the three expectation bounds. The sample transfer is on paper. From the repository root run
+3. Formalize the probability and numerical steps. [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the pruning reduction, the finite sum over child score bounds and the final comparison **assuming** the three expectation bounds. [DeepCut](../lean/DeepCut/Local.lean) proves the result for Brownian blocks from the three expectation bounds. The sample transfer is on paper. From the repository root run
 
    ```sh
    lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch HaarRisk.CartAnchor HaarRisk.CartGrid HaarRisk.CartSweep HaarRisk.CartPeaks HaarRisk.CartAudit HaarRisk.CartSpine HaarRisk.CartShort HaarRisk.CartGate HaarRisk.CartSigned HaarRisk.CartWedge HaarRisk.CartMidpoint HaarRisk.CartLayers HaarRisk.CartParent HaarRisk.CartRanges HaarRisk.CartWallStep
@@ -113,6 +113,6 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 
 ## Related results
 
-* [Kakutani and fixed hierarchies](haar-risk-lean.md) allow arbitrary pruning of prescribed balanced cuts. The lower bound near 0.686 is per unit length. It does not apply directly to empirical CART. [Finite menus](tree-histograms.md) also allow a global oracle to choose split locations using descendants.
+* [Kakutani and fixed hierarchies](haar-risk-lean.md) allow arbitrary pruning of prescribed balanced cuts. The lower bound near 0.686 is per unit length. It does not apply directly to empirical CART. [Finite menus](../entries/freedom.md#3-cuts-at-a-few-fractions) also allow a global oracle to choose split locations using descendants.
 * [Global fitting and CART](../note/adaptive-trees.tex) studies price pruning. [Minimum widths and counts](../note/cart-width.tex) searches midpoints of observation gaps. [Mirror and continuous cuts](../note/cart-limits.tex) treats tied fractions and absolute width floors. These drafts, [refereed by an AI agent](../reviews/cart-width-referee.md), address other growth rules. An absolute width floor allows fractions close to the ends of long nodes.
 * [Earlier CART results](cart.md) cover divergence when cuts approach the ends and the effect of a shrinking window around the midpoint. Neither argument settles the fixed middle half on long intervals.

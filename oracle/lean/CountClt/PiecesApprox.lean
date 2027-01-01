@@ -10,7 +10,7 @@ import Mathlib.Tactic
 
 /-! # The normal limit for densities with critical points
 
-Lemma 9 of `oracle/notes/clt-class-lean.md`. The variance of the count of a short zone around a
+Lemma C9 of `oracle/notes/clt-lean.md`. The variance of the count of a short zone around a
 critical point is small (`ZoneVar`, from `zone_variance`). So the count is close to a sum of centred
 counts over the windows outside of the zones (`Bumpy.exists_approx`). First the zones are made
 short, then the windows long, then n large. With `Bumpy.variance_low` this gives the order of the

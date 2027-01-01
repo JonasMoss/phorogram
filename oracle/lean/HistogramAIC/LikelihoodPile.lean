@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodIIDScan
 import Mathlib.Tactic
 
 /-! From fixed-sample spacings to observation-cut pairs.
-See oracle/notes/likelihood-count.md, "Fixed sample spacings in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory Real
 noncomputable section
 @[expose] public section

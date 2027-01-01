@@ -32,7 +32,7 @@ budget. [FullCount](../lean/GridH1/FullCount.lean) proves both statements.
 A comparable theorem allowing zeros and the general pilot comparison
 remain open.
 
-**Lean update for the linear oracle.** The [middle proof](grid-middle-lean-plan.md)
+**Lean update for the linear oracle.** The [middle proof](../lean/GridMiddle/Main.lean)
 reaches $n^2/(\log n)^{21}$, hence every fixed power strictly between
 $n$ and $n^2$. The [quadratic proof](grid-quadratic.md) gives order
 $n^{2/3}$ for every fixed $D>0$ and $G\ge Dn^2$, including $G=n^2$.
@@ -50,7 +50,7 @@ lower bound $n^{5/12}/(1+\log n)$ up to a fixed factor in mean and
 with probability tending to one throughout $n^{3/4}\le G\le n^2$.
 [EdgeLower](../lean/GridH1/EdgeLower.lean) improves this to
 $n^{1/6}G^{1/4}/\sqrt{1+\log n}$ up to a constant for $C_f n\le G\le n^2$
-by [counting visits inside the edge strips](grid-h1-sites.md#counting-visits-inside-the-edge-strips).
+by [counting visits inside the edge strips](count-upper-gap.md#what-holds-for-densities-with-zeros).
 [FineLower](../lean/GridH1/FineLower.lean) adds the lower bound
 $n^{2/3}/(1+n/\sqrt G)$ for $G\ge C_f n$ in both senses. This
 gives the conjectured lower order $n^{2/3}$ on $G\ge Dn^2$ for
@@ -59,7 +59,7 @@ bounds the expected supremum of the largest occupied count over all
 grid sizes by $C_f n^{2/3}$, even for the uniform density. Thus both
 extremal means have order $n^{2/3}$ for nonuniform densities throughout
 $G\ge Dn^2$.
-For strictly positive $H^1$ densities the [strict merging proof](grid-h1-strict.md)
+For strictly positive $H^1$ densities the [strict merging proof](../lean/GridH1/AllUpper.lean)
 gives the least-count mean upper bound
 $C_f\min\{G,n^{4/15}G^{1/5},n^{2/3}\}$ for every grid size. The matching
 lower bound is formalized in particular on
@@ -67,14 +67,7 @@ $n^{319/240}\le G\le a_f n^{13/9}$ in mean
 ([CriticalOrder](../lean/GridH1/CriticalOrder.lean)).
 The all-grid Lean theorem above covers the remaining grids for strictly
 positive nonuniform densities.
-[The local site estimate](grid-h1-sites.md) reaches $G=n^2$ without
-logarithms. [The occupied-bin reduction](../lean/GridH1/Excess.lean)
-localizes the remaining problem above $n^{3/4}$ to excess visits inside
-occupied bins of controlled slope. The excess tail remains open.
-For $C_fn\le G\le n^2$, the [two-width alternative](grid-h1-sites.md#crossings-in-a-family-of-rational-bands)
-forces order $n^{2/3}$ robust crossings in intermediate bins if the
-conjectured lower bound fails, and bounds the contribution of any
-collection of separated rational bands.
+
 
 | Question | Paper result |
 |---|---|
@@ -228,3 +221,15 @@ See [the fixed-end phase argument](grid-phase.md) for a proposed justification
 of phase averaging at irrational resolutions and a transfer to positive
 linear densities when $G/n^2$ tends to a fixed positive constant. The
 draft includes a secondary tie rule and a rational counterexample.
+
+## More on the order
+
+These points go with [Theorem 6 of the entry](../entries/best-partition.md#5-edges-on-a-grid). The grid has $M$ cells on $[0,1]$, called $G$ above.
+
+* *The greatest number.* In Lean it has the same order as the least for $n^{1/3}\le M\le n^{3/4}$ ([`grid_count_order`](../lean/GridH1/CountOrder.lean)) and for $M\ge Dn^2$ ([`grid_quadratic_order`](../lean/GridH1/FineUpper.lean)). In between Lean only has the upper bound of order $n^{2/3}$, for all grids at once ([`grid_sup_upper`](../lean/GridH1/FineUpper.lean)). For densities with finitely many pieces of slope bounded away from zero the order is right there too (Paper, AI-refereed, [equal heights](grid-subdivisions.md)).
+* *Zeros.* For $n^{1/3}\le M\le n^{3/4}$ isolated zeros of power $a<2$ change nothing, if near them $f$ is between multiples of $|x-z|^a$ and $\int_{|x-z|\le t}f'^2$ is at most of order $t^{2a-1}$ (Lean, [`grid_count_order_zero`](../lean/GridH1/SpotOrder.lean)). Wilder zeros can ruin the order (Paper, AI-refereed, [grid law](grid-law.md)).
+* *Near $M=n^2$* one meets the single observations, and the two counts can differ by a factor. For positive linear densities and $M/n^2\to d>0$ both have limits. They differ for small $d$, and for large $d$ they are equal and the same as for free edges (Paper, AI-refereed, [phases](grid-phase.md), [ties](grid-ties.md)).
+
+## No jump at price zero
+
+A grid with $r$ places per natural length acts like a price $r^{-6/5}$ per bin ([why](../entries/best-partition.md#why)). In the local model let every bin cost a small multiple $h$ of this price extra, or as much less. [`NoJump`](../lean/GridCounts/PricePsi.lean) says that the number of bins changes only by a small share if $h$ is small: first $r\to\infty$ for fixed $h$, then $h\to0$. It is open. With it the ratio of the counts of a kernel pilot and the oracle tends to one for $M\le n^a$ and $a<\frac7{11}$, without it for $a<\frac{22}{51}$.

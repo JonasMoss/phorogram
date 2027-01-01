@@ -1,4 +1,4 @@
-# Brute force check of level.cpp on tiny cases, straight from the definitions in phi-law-stage9.lean
+# Brute force check of level.cpp on tiny cases, straight from the definitions in lean/PhiFinite/LevelDefs.lean
 # (without the tax): all pairs of outer knots, lev_u from the inequalities, the integral over u by a sum
 # over the jumps, and G_c by complete solutions. Usage: check_level.py R T e file
 import sys

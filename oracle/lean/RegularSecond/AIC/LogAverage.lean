@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogBand
 public import RegularSecond.Noise.Avg
 /-! # A negligible likelihood window average
-See oracle/notes/regular-ranking.md sections 13.3 and 15.10. -/
+See oracle/notes/regular-ranking.md sections 13.3 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

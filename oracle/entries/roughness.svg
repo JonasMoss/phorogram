@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="Helvetica,Arial,sans-serif"><rect width="900" height="470" fill="#fff"/>
+<rect x="12" y="12" width="876" height="446" rx="14" fill="#ffffff" stroke="#257de0" stroke-width="1" stroke-dasharray='5 4'/>
+<text x="30" y="42" font-size="19" font-weight="400" fill="#191919">Best bins: also some densities beyond (A)</text><text x="30" y="66" font-size="15" fill="#444">spikes of height 1, width (i log i)⁻³ at 1/i</text>
+<rect x="38" y="92" width="824" height="357" rx="14" fill="#eef4fd" stroke="#257de0" stroke-width="1" />
+<text x="56" y="122" font-size="19" font-weight="400" fill="#191919">Condition (A): best bins have the limit CJ</text><text x="56" y="146" font-size="15" fill="#444">x^(-1/4) / log(1/x).  No rule works for all of this class</text>
+<rect x="64" y="172" width="772" height="268" rx="14" fill="#d3e4fb" stroke="#257de0" stroke-width="2.5" />
+<text x="82" y="202" font-size="19" font-weight="700" fill="#191919">𝓕: one rule has the limit CJ for all</text><text x="82" y="226" font-size="15" fill="#444">poles x^(-β) with β &lt; 1/4, endless wiggles</text>
+<rect x="90" y="252" width="720" height="179" rx="14" fill="#a9cbf6" stroke="#257de0" stroke-width="1" />
+<text x="108" y="282" font-size="19" font-weight="400" fill="#191919">Bounded variation, p = 1</text><text x="108" y="306" font-size="15" fill="#444">jumps</text>
+<rect x="116" y="332" width="668" height="90" rx="14" fill="#7fb2f1" stroke="#257de0" stroke-width="1" />
+<text x="134" y="362" font-size="19" font-weight="400" fill="#191919">H¹, p = 2: equal bins have the rate too</text><text x="134" y="386" font-size="15" fill="#444">1/2 + x</text>
+</svg>

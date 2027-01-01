@@ -5,7 +5,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
-/-! The explicit small-width range in oracle/notes/count-optimism.md, section 6.
+/-! The range up to c = 1/12 in oracle/notes/count-optimism.md, section 6.
 The drawup count, trial cost and convex minorant comparison are paper inputs. -/
 open Real
 noncomputable section
@@ -43,16 +43,6 @@ theorem noise_tail : (15 * tail 18 + tail 11)/16 < 52/1000 := by
   have t11 : tail 11 < (27/4)/21.6 := div_lt_div_of_pos_left (by norm_num) (by norm_num) h11
   linarith [single_tail]
 
-/-- The fixed count fraction 1/180 needs only the single charge and drift bound. -/
-theorem fixed_bound (a b ν : ℝ) (ha : 0 ≤ a) (hmax : a ≤ 1/125) (hb : 0 ≤ b)
-    (hn : ν ≤ 18/180 + tail 18)
-    (hfit : b ≤ a^2 * 180^2 / 12 + ν + √(12*b)/16 + 24*a) :
-    b + ν < 82/100 := by
-  have hs : a^2 ≤ (1/125:ℝ)^2 := pow_le_pow_left₀ ha hmax 2
-  have hroot : √(12*b) ≤ (12*b+9)/6 := by
-    nlinarith [sq_nonneg (√(12*b)-3), Real.sq_sqrt (by positivity : 0 ≤ 12*b)]
-  linarith [single_tail]
-
 theorem trial (v : ℝ) (hv : 49/50 ≤ v) :
     57/16 - √6 * (2/√π - 1/8) * v ≤ 6/5 := by
   have hπ : √π ≤ 16/9 := (sqrt_le_iff).mpr ⟨by norm_num, by linarith [pi_lt_d2]⟩
@@ -81,7 +71,6 @@ theorem count_bound (c b ν j v : ℝ) (hc : 0 < c) (hmax : c ≤ 1/12)
     linarith
 
 #print axioms count_bound
-#print axioms fixed_bound
 #print axioms long_bin
 
 end OracleCount.HistogramAIC.CountRange

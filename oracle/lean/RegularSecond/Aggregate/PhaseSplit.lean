@@ -3,7 +3,7 @@ module
 public import RegularSecond.Aggregate.PhaseFine
 public import RegularSecond.Aggregate.PhaseExceptional
 public import RegularSecond.Aggregate.PhaseDiag
-public import RegularSecond.Aggregate.PhaseCompare
+public import RegularSecond.Aggregate.Phases
 public import RegularSecond.LineSpline.Drift
 
 /-! # A single common center for the residuals of all eight phases -/

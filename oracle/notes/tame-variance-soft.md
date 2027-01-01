@@ -303,7 +303,7 @@ N[l,x_1)\le\tfrac32V(l,x_1)+B,\qquad N(x_2,r]\le2V(x_2,r)+B .\tag{7.1}
 $$
 Then every best histogram on an interval $I'\supset[x_1,x_2]$ in $\bar U$ (as in (S1)) has the knot $\tau$ with the right count. This includes the parts of best histograms between two knots, with any counts at the ends.
 
-This is Lemma 8 of [tame-cuts.md](tame-cuts.md), with the proof there. In Lean it is `sparseKnot` in [EdgeSparseKnot.lean](../lean/TameBins/EdgeSparseKnot.lean). The idea: suppose that the bin with $\tau$ goes on behind $\tau$. There are few observations behind $\tau$ within a multiple of $\tau$, so the bin is low there. If the last knot before $\tau$ is far away, a cut at $\tau$ gains. If it is close, replace the knots just before $\tau$ by $q'$ and $\tau$, where $V(q',\tau)=\frac G2$. The bin $[q',\tau]$ costs at most $-\frac{G-1}\tau$, and all changes elsewhere cost at most $\frac{CL}\tau$. Both are exchanges of finitely many bins. No knot is moved by a small amount.
+The proof is in Lean: `sparseKnot` in [EdgeSparseKnot.lean](../lean/TameBins/EdgeSparseKnot.lean). The idea: suppose that the bin with $\tau$ goes on behind $\tau$. There are few observations behind $\tau$ within a multiple of $\tau$, so the bin is low there. If the last knot before $\tau$ is far away, a cut at $\tau$ gains. If it is close, replace the knots just before $\tau$ by $q'$ and $\tau$, where $V(q',\tau)=\frac G2$. The bin $[q',\tau]$ costs at most $-\frac{G-1}\tau$, and all changes elsewhere cost at most $\frac{CL}\tau$. Both are exchanges of finitely many bins. No knot is moved by a small amount.
 
 *The lemma is for best histograms and not for near fits.* If the bin with $\tau$ ends a little behind $\tau$, the gain of the exchange tends to $0$. So no fixed tolerance is possible here, other than in Lemma 3. For near fits one could prove only that the bin with $\tau$ has no observation behind $\tau$, which is enough for counts. It is not needed, because best histograms are attained in the setting with knots with left and right counts.
 
@@ -332,7 +332,7 @@ $$
 
 **Lemma 7.** Let $z=0$ be a pole of the critical arm $U$, and $q=\frac12a_n$, so $V(0,q)\ge\Lambda^2$. For large $n$, off an event with a probability of at most $n^{-2}$ for exactly $n$ observations, every best histogram on every interval $I\supset U$ has a knot in $[0,2q]$. $f$ is arbitrary outside of $U$, and $n$ is large independently of $f$ if $2^J\ge4q$.
 
-This is Lemma 7 of [tame-cuts.md](tame-cuts.md) with the repair in [its report](../reviews/tame-cuts-referee.md). In Lean it is `poleKnot` in [EdgePole.lean](../lean/TameBins/EdgePole.lean), with $(\log n)^2$ in place of $\Lambda^2$.
+The repair in a [report](../reviews/tame-cuts-referee.md) on an earlier proof is included. In Lean it is `poleKnot` in [EdgePole.lean](../lean/TameBins/EdgePole.lean), with $(\log n)^2$ in place of $\Lambda^2$.
 
 *Proof.* *Event.* For all intervals $Q$ with one end in $\{0,q,2q\}$ and $n\int_Qf<\infty$
 $$
@@ -374,7 +374,7 @@ If no cell is good, the sum covers all of $I_n$. Beyond $a_n$ the bins are count
 
 *Exactly $n$ observations.* $E_1$ is a function of the data in $\bar U$, and $P(U)\le\frac12$. So (2.4) gives $\mathbb E_{\text{fixed }n}E_1^2\le C\,\mathbb E_{\text{Poisson}}E_1^2=o(n)$. And $n^2\Pr(B)\le2=o(n)$. So $\mathbb E(N_P(U)-Y)^2=o(n)$. $\blacksquare$
 
-*Why no guards at a large distance are needed.* Each $S_j$ stops at the ends of $\bar U$. All that depends on data outside of $\bar U$ is in $B$, and $B$ is so rare that $n^2\Pr(B)$ is small. The error $E_1+n\mathbf 1_B$ is *not* a function of the data in $\bar U$, and it cannot be replaced by one (section 12 of tame-cuts.md). This is why `SmallArm` in [RestInterface.lean](../lean/TameBins/RestInterface.lean) asks only for $Y$ to be such a function.
+*Why no guards at a large distance are needed.* Each $S_j$ stops at the ends of $\bar U$. All that depends on data outside of $\bar U$ is in $B$, and $B$ is so rare that $n^2\Pr(B)$ is small. The error $E_1+n\mathbf 1_B$ is *not* a function of the data in $\bar U$, and it cannot be replaced by one. For example, with a small positive probability all data outside of the arm are so close together that one wide bin covers the arm, whatever the data in the arm are. This is why `SmallArm` in [RestInterface.lean](../lean/TameBins/RestInterface.lean) asks only for $Y$ to be such a function.
 
 *In the Poisson model* the same proof gives the same result. There $n\mathbf 1_B$ is replaced by the number of observations on $B$.
 
@@ -435,58 +435,22 @@ $$
 
 In each case one needs that two best histograms for the same data meet in a common knot. Section 7 shows how little is needed for this if the observations are sparse. In the dense case I know no way around the knot of [A, Lemma F], which is in Lean.
 
-## 10. Lean plan
+## 10. In Lean
 
-**The interface.** The statements of sections 2 to 5 are in [ZoneInterface.lean](../lean/TameBins/ZoneInterface.lean) (namespace `TameBins.Zone`) and [LongInterface.lean](../lean/TameBins/LongInterface.lean). They are definitions of propositions, and each may be used as a hypothesis for the next. All of them are now theorems (`noLongBin`, `zoneMap`, `zoneCuts`, `zoneVariance`, `zoneEnvelope`, `winParts`, `zoneCompare`, `armPlain`, `armThin`). The table and the text below are the plan from before. All are for exactly $n$ observations but `ZoneVariance`. The proofs of `ZoneMap`, `WinParts`, `NoLongBin` and `ArmThin` need none of the others.
+All statements are theorems. Those of sections 2 to 5 are stated in [ZoneInterface.lean](../lean/TameBins/ZoneInterface.lean) and [LongInterface.lean](../lean/TameBins/LongInterface.lean), those of sections 6 and 7 in [EdgeInterface.lean](../lean/TameBins/EdgeInterface.lean). All are for exactly $n$ observations but `zoneVariance`. Together they give `Rest.armSmall` in [NormalLimitAll.lean](../lean/TameBins/NormalLimitAll.lean).
 
-| Statement | Content | Follows from | Lines |
-|---|---|---|---:|
-| `Long.NoLongBin` | Lemma 3, for all histograms within a fixed number of the least loss | (2.1), (2.3), (2.4) | 400 to 650 |
-| `ZoneMap` | A zone as a part of one class | `exists_fill` | 250 to 400 |
-| `ZoneCuts` | (Q1) for a part of a zone, as `Gap.Cuts` | `ZoneMap`, `exists_local_cuts`, `cuts_of_local`, `transfer_window` | 200 to 350 |
-| `ZoneVariance` | Lemma 1 | `ZoneMap`, the tools of `DefectVar.lean` | 250 to 400 |
-| `ZoneEnvelope` | (Q2), second and third moment | `EnvelopeNear`, `transfer_window` | 400 to 600 |
-| `WinParts` | $m(Z)$ is the least number of bins of the best parts between the knots $a$ and $b$ | `segMin`, `seg_limit` | 150 to 300 |
-| `ZoneCompare` | Lemma 5, in the form (4.2) | `NoLongBin`, `ZoneCuts`, `ZoneEnvelope`, `WinParts`, `best_with_cut` | 400 to 600 |
-| `ArmPlain` | Theorem A | `ZoneVariance`, `ZoneCompare`, `ZoneEnvelope` | 600 to 900 |
-| `ArmThin` | $\Lambda(U)\to0$ at the ends that are not critical | `Shape` | 250 to 400 |
-| | **All ends that are not critical** | | **2,900 to 4,600** |
-
-`armSmall_of_parts` (proved) says that `ArmPlain`, `ArmThin` and `ArmCritical` give `Rest.ArmSmall`. `ArmCritical` is `SmallArm` at the critical ends, by sections 6 and 7. `smallArm_of_plain` (proved) is the part without critical ends.
-
-**How each step follows.**
-
-* *`ZoneMap`.* The map of section 2, with $t=-\sigma a$. The statement has $n'^{1/3}\ge cK$, so $K\ge K_0$ makes $n'$ large, and "for all large $n'$" in `exists_local_cuts` becomes $K\ge K_0$.
-* *`ZoneCuts`.* Divide the image of $[p_0,q_0]$ into blocks of length $b$ to $2b$ in units of $n'^{-1/3}$. There are at least $cK'-1$ of them if $[p_0,q_0]$ has $K'$ units. Couple the data in $Z$ with those of the problem for $(g,n')$, as in `cuts_likely` in [GapCuts.lean](../lean/TameBins/GapCuts.lean), but with another number $n'$ of expected observations. A cut on the image is a cut in $Z$ (`cuts_of_local`). The event depends on the data in $Z$ only, so `transfer_window` gives it for fixed $n$ with a constant factor. For few blocks the bound is at least 1 for a large $C$.
-* *`ZoneVariance`.* The class of `ZoneMap`, and the variance of the count of an interval as in `window_variance_at`, whose constants depend on the class only. $Kn'^{2/3}\asymp KN\le4nP(Z)$.
-* *`ZoneEnvelope`.* The map described after (Q2), with $S$ for the slope. A part with right counts at its ends is approximated by parts with left counts (`shift`, `loss_ends`), which are nearly best, so that `EnvelopeNear` with any fixed tolerance applies. Then the mean over the data outside of the window, and `transfer_window` for the second and the third power. For less than a fixed number of expected observations count them. The field `core` follows from `part` with `isBest_part`.
-* *`WinParts`.* Nearly best partitions with left counts converge to a best part, with the same contents (`seg_limit`). In the other direction shift the knots with right counts a little to the right.
-* *`ZoneCompare`.* The proof of Lemma 5. $E_i$ are stretches by `IsZone.stretch`, and `cube_eq` gives $H^3$. Take $[p_0,q_0]$ in the interior of $E_2$, so that the knots in $E_1$ and $E_3$ satisfy the strict inequalities of `best_with_cut`. `ZoneEnvelope` is used for $E$, $E'$ (second moment) and $Z$ (third moment), with $S=8s$. The knots $\kappa$ come from `Short.best`. The least and the greatest number: each best core has a list of contents in `best` (`IsBest.mem_best`).
-* *`ArmPlain`.* Section 5, with the last remark there. The bound (4.2) is `fuzz`. $Y$ is the finite sum of the `winLo`, or `winHi`, of the good zones. They are independent by `field_iIndep`. Observations at the finitely many division points have probability 0.
-* *`ArmThin`.* The four cases in section 1. Near the end $f$ is monotone. The bound $f\le Ct^{-L'}$ comes from $\theta$ by integration of $(\log f)'$.
-
-**Critical ends.** The statements are in [EdgeInterface.lean](../lean/TameBins/EdgeInterface.lean) (namespace `TameBins.Edge`). There `armCritical_of_parts` is proved: `ArmMove`, `SlowEnd`, `TipExists`, `RowGoal`, `RowVar` and `EdgeError` give `Zone.ArmCritical`. Also proved is `rowGoal_of_parts`: `SmallCell`, `DenseCell`, `SparseCell`, `Division` and `RunBound` give `RowGoal`. All statements on best histograms are for lists of knots, for a sample of any size and for a mass function that is not tied to this size. So they serve the Poisson model and exactly $n$ observations. All rows of the table are theorems now, by several agents (files `Edge*.lean`, `LongMono*.lean`). With them [NormalLimitAll.lean](../lean/TameBins/NormalLimitAll.lean) has `Zone.armCritical`, `Rest.armSmall` and `normalLimit`.
-
-| Statement | Content | Section |
-|---|---|---|
-| `ArmMove`, `SlowEnd` | All ends in the coordinate $t$, and (6.1) from $\theta\in[\frac78,\frac98]$ | 1, 6 |
-| `PartsWin`, `OptExists`, `CutInsert` | Counts of a window, existence, the exchange (2.5) | 2 |
-| `LineBound`, `PoissonEnvelope` | (2.2), and (Q2) for data in the Poisson model | 2 |
-| `Long.tame`, `Long.tame_far` | Lemma 4, with a fixed gain | 3 |
-| `SparseKnot` | Lemma 6 | 7 |
-| `SmallCell`, `DenseCell`, `SparseCell` | (S1), (S2), (S3) | 6, 7 |
-| `Division`, `RunBound` | The row of cells with (7.2), and runs of bad cells | 6, 7 |
-| `RowCut` | (6.2) | 6 |
-| `EfronCuts`, `RowVar` | Lemma 2, and the first part of Theorem B | 2, 6 |
-| `TipExists`, `PoleKnot` | $a_n$, and Lemma 7 | 7 |
-| `OuterEnd` | The knot $\tau^\circ$ at the outer end | 7 |
-| `EdgeError` | (7.3), the norm of $E_1$ and the transfer | 7 |
-
-Stage 6 of [tame-lean-plan.md](tame-lean-plan.md) was estimated at 12,000 to 18,000 lines.
-
-**Points to watch.**
-
-* *Tolerance.* Lemma 3 has a gain of at least $\frac{\mathcal H}{300}$ for all bins and all samples. So no random tolerance is needed. (`LongInterface.lean` has $\frac{\mathcal H}{256n^2}$ as the bound, in the units of the loss. This asks for a smaller $\vartheta_0$ than in section 3: the gain is $\frac{\mathcal H}{128}$ minus four times $\vartheta_0\mathcal H$, so $\vartheta_0<\frac1{1024}$ is enough.)
-* *Lemma 6 has no gain that is bounded below* (report B, finding 3), see section 7. It is used for best histograms (`Gap.IsBest`), which are attained, so a strict gain is enough.
-* *Order of quantifiers.* `exists_local_cuts` has $C,c$ first and then "for all large $n$", uniformly over the class. This is what is needed.
-* *Constants.* $K_0$ is very large. With $\vartheta_0=\frac1{1000}$ the bound of Lemma 3 is less than 1 only for $H^3$ of the order $10^4$ or more.
+| Here | In Lean |
+|---|---|
+| Lemma 3, also for histograms close to the least loss. The bound there is $\frac{\mathcal H}{256}$ and not $\frac{\mathcal H}{300}$, so $\vartheta_0$ is smaller | `noLongBin` |
+| A zone as a part of one class, and (Q1) for it | `zoneMap`, `zoneCuts` |
+| Lemma 1 | `zoneVariance` |
+| (Q2) | `zoneEnvelope`, from `envelopeNear` |
+| Lemma 5, in the form (4.2) | `zoneCompare` |
+| Theorem A | `armPlain` |
+| $\Lambda(U)\to0$ at the ends that are not critical | `armThin` |
+| Lemma 4 | `Long.noLongBin_mono`, `Long.tame` |
+| Lemma 6. It has no gain that is bounded below, so it is for best histograms only | `sparseKnot` |
+| (S1) to (S3), (6.2) and Lemma 2 | `SmallCell`, `DenseCell`, `SparseCell`, `RowCut`, `EfronCuts` |
+| Lemma 7 | `poleKnot` |
+| The second part of Theorem B, (7.3) | `EdgeError` |
+| Theorem B for short arms | `Zone.armCritical` |

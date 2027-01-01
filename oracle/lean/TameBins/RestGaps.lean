@@ -138,7 +138,7 @@ theorem CurvedOn.window (h : CurvedOn f a b) {u w : ℝ} (hu : u ∈ seg a b) (h
   have hs : Ioo (u - min (u - p) (q - w)) (w + min (u - p) (q - w)) ⊆ Ioo p q := fun x hx =>
     ⟨by linarith [hx.1, min_le_left (u - p) (q - w)],
       by linarith [hx.2, min_le_right (u - p) (q - w)]⟩
-  exact ⟨huw, _, lt_min (sub_pos.2 h1.1) (sub_pos.2 h2.2), hc.smooth.mono hs,
+  exact ⟨huw, _, lt_min (sub_pos.2 h1.1) (sub_pos.2 h2.2), (hc.smooth.mono hs).of_le (by norm_num),
     fun x hx => ⟨hc.pos x (hs hx), hc.slope x (hs hx)⟩⟩
 
 theorem CurvedOn.around (h : CurvedOn f a b) {u w : ℝ} (hu : u ∈ seg a b) (hw : w ∈ seg a b) :

@@ -67,6 +67,6 @@ theorem exceptional [IsProbabilityMeasure μ] {Y N : (Fin n → ℝ) → ℝ}
     (by simpa only [zero_mul,add_zero] using hc)
   rw [integral_add (hn.const_mul A) (integrable_const B),integral_const_mul,integral_const,
     probReal_univ,one_smul,zero_mul,add_zero] at h₁
-  exact h₁
+  exact (abs_integral_le_integral_abs ..).trans h₁
 
 end OracleCount.Penalised.Extreme.Fast.LocateEmpirical

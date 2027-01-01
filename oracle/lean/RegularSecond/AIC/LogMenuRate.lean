@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogTail
 
 /-! # Uniform approximation of all sample score differences
-See oracle/notes/regular-ranking.md sections 13.2 and 15.13. -/
+See oracle/notes/regular-ranking.md sections 13.2 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

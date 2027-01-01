@@ -30,24 +30,24 @@ theorem uniform_ae (n : ℕ) : ∀ᵐ X ∂iidLaw uniformLaw n,
 
 /-- The cells of a uniform sample are uniform on the n^n assignments. -/
 theorem cell_law (hn : 0 < n) (Q : (Fin n → ℕ) → Prop) [DecidablePred Q] :
-    (iidLaw uniformLaw n).real {X | Q (cell X)} =
+    (iidLaw uniformLaw n).real {X | Q (unitCell X)} =
       (((cells (Fin n) n).filter Q).card : ℝ) / (n : ℝ) ^ n := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   let R : (Fin n → ℕ) → Set (Fin n → ℝ) := fun c =>
     univ.pi fun i => Ico ((c i : ℝ) / n) (((c i : ℝ) + 1) / n)
   have hR (X : Fin n → ℝ) (hX : ∀ i, X i ∈ Ico (0 : ℝ) 1) (c : Fin n → ℕ) :
-      X ∈ R c ↔ cell X = c := by
-    simp only [R, mem_univ_pi, funext_iff, cell]
+      X ∈ R c ↔ unitCell X = c := by
+    simp only [R, mem_univ_pi, funext_iff, unitCell]
     refine forall_congr' fun i => ?_
     rw [Nat.floor_eq_iff (mul_nonneg hn'.le (hX i).1), mem_Ico, div_le_iff₀ hn', lt_div_iff₀ hn',
       mul_comm]
-  have hae : {X | Q (cell X)} =ᵐ[iidLaw uniformLaw n] ⋃ c ∈ (cells (Fin n) n).filter Q, R c := by
+  have hae : {X | Q (unitCell X)} =ᵐ[iidLaw uniformLaw n] ⋃ c ∈ (cells (Fin n) n).filter Q, R c := by
     filter_upwards [uniform_ae n] with X hX
-    change Q (cell X) ↔ X ∈ ⋃ c ∈ (cells (Fin n) n).filter Q, R c
+    change Q (unitCell X) ↔ X ∈ ⋃ c ∈ (cells (Fin n) n).filter Q, R c
     simp only [mem_iUnion, exists_prop, hR X hX.1]
     constructor
     · intro h
-      refine ⟨cell X, Finset.mem_filter.mpr ⟨mem_cells.mpr fun i => ?_, h⟩, rfl⟩
+      refine ⟨unitCell X, Finset.mem_filter.mpr ⟨mem_cells.mpr fun i => ?_, h⟩, rfl⟩
       exact (Nat.floor_lt (mul_nonneg hn'.le (hX.1 i).1)).mpr (by nlinarith [(hX.1 i).2])
     · rintro ⟨c, hc, rfl⟩
       exact (Finset.mem_filter.mp hc).2
@@ -94,7 +94,7 @@ theorem uniform_oracle_law {r : ℕ} (hr : 1 ≤ r) (hrn : r ≤ n) :
   have hn : 0 < n := by omega
   have hn' : (n : ℝ) ≠ 0 := by positivity
   have hae : {X | IsGreatest (oracleCounts flat X) r} =ᵐ[iidLaw uniformLaw n]
-      {X | (meetTimes (cell X) n).card = r} := by
+      {X | (meetTimes (unitCell X) n).card = r} := by
     filter_upwards [uniform_ae n] with X hX
     have h := uniform_greatest hn hX.1 hX.2
     exact ⟨fun h' => h.unique h', fun h' => h' ▸ h⟩
@@ -118,7 +118,7 @@ theorem uniform_oracle_tail {r : ℕ} (hr : 1 ≤ r) (hrn : r ≤ n) :
   classical
   have hn : 0 < n := by omega
   have hae : {X | ∃ m ∈ oracleCounts flat X, r ≤ m} =ᵐ[iidLaw uniformLaw n]
-      {X | r ≤ (meetTimes (cell X) n).card} := by
+      {X | r ≤ (meetTimes (unitCell X) n).card} := by
     filter_upwards [uniform_ae n] with X hX
     have h := uniform_greatest hn hX.1 hX.2
     exact ⟨fun ⟨m, hm, hr⟩ => hr.trans (h.2 hm), fun h' => ⟨_, h.1, h'⟩⟩

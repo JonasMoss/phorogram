@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodMesh
 import Mathlib.Tactic
 
 /-! Histogram paths with fixed artificial endpoints.
-See oracle/notes/likelihood-count.md, "Histogram block paths in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open MeasureTheory Set
 noncomputable section
 @[expose] public section

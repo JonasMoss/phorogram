@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodRandom
 import Mathlib.Tactic
 
 /-! Avoiding a loss scan by comparing training gain to population grids.
-See oracle/notes/likelihood-count.md, "Training comparison in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped Topology
 noncomputable section

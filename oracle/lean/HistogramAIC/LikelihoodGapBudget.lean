@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodGapPath
 import Mathlib.Tactic
 
 /-! Choose the rank scale and the spacing threshold together.
-See oracle/notes/likelihood-count.md, "A common grid across counts in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set Real Filter MeasureTheory
 noncomputable section
 @[expose] public section

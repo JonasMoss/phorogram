@@ -1,6 +1,6 @@
 # Plain greedy splitting from one bin, for densities that are not linear
 
-*By an AI agent. **Paper**, except Theorems 2 and 3. Another AI agent [refereed it](../reviews/greedy-one-bin-referee.md), and the repairs are included. No human has read it. Theorem 2 is also proved in **Lean**, in another way ([`greedy_one_bin`](../lean/Greedy/RateTheorem.lean)), and so is Theorem 1(a) ([`equal_shares`](../lean/Greedy/Shares.lean)). Theorems 1 and 2 have proofs on paper that use no draft except section 2 of [greedy-risk.md](greedy-risk.md), which stands alone. Theorem 3 is conditional, and its proof is a sketch: it uses the drafts [greedy-risk.md](greedy-risk.md) (sections 3 to 5) and [greedy-entrance-audit.md](greedy-entrance-audit.md). Nothing else here is in Lean.*
+*By an AI agent. **Paper**, except Theorems 2 and 3. Another AI agent [refereed it](../reviews/greedy-one-bin-referee.md), and the repairs are included. No human has read it. Theorem 2 is also proved in **Lean**, in another way ([`greedy_one_bin`](../lean/Greedy/RateTheorem.lean)), and so are Theorem 1(a) ([`equal_shares`](../lean/Greedy/Shares.lean)) and the bound $\varepsilon_I=O(w^3)$ in (d) ([`cubic_shares`](../lean/Greedy/CubicShares.lean)). Theorems 1 and 2 have proofs on paper that use no draft except section 2 of [greedy-risk.md](greedy-risk.md), which stands alone. Theorem 3 is conditional, and its proof is a sketch: it uses the drafts [greedy-risk.md](greedy-risk.md) (sections 3 to 5) and [greedy-entrance-audit.md](greedy-entrance-audit.md). Nothing else here is in Lean.*
 
 Setting: $n$ independent draws from a known density $f$ on $[0,1]$. Start from the bin $[0,1]$. In each bin make the cut that lowers $\int(\hat f-f)^2$ most, among **all** cuts, and stop if none lowers it. Heights are empirical. $T=n^{1/3}$, $L$ is the limit of the loss as the depth grows, $J=\int_0^1(f|f'|)^{2/3}$, and $P$ is the profile of the Brownian model with slope one (continuous, period one, numerically about $0.29$, not known to be constant). The loss falls at every cut, so the limit exists. The cutting itself need not stop: for $f=6x(1-x)$ and one observation at $\frac12$, the best cuts remove an empty piece on the left, then on the right, and so on for ever. For linear $f$ the drafts give $n^{2/3}E\,L=\int f^{2/3}P(\log_2T-\frac13\log_2f)+o(1)$ if $f'=1$.
 
@@ -30,7 +30,7 @@ $$\lim_k\bigl(k+\log_2w_k(x)\bigr)=\log_2m(I_0)-\tfrac23\log_2|f'(x)|+E(x).$$
 
 *Wide bins.* $f$ is strictly monotone on $I_0$. So for bins of width at least $\delta$ the maximum of $B_I$ is bounded below and $B_I$ vanishes at the ends, uniformly by compactness. The best cuts then stay away from the ends, and narrow bins are reached after a bounded number of steps.
 
-**Lean.** Part (a) is [`equal_shares`](../lean/Greedy/Shares.lean), for bins of every width, and [`exists_bestCut`](../lean/Greedy/Shares.lean) says that a best cut exists. Parts (b) to (d) are Paper.
+**Lean.** Part (a) is [`equal_shares`](../lean/Greedy/Shares.lean), for bins of every width, and [`exists_bestCut`](../lean/Greedy/Shares.lean) says that a best cut exists. The bound $\varepsilon_I=O(w^3)$ in (d) is [`cubic_shares`](../lean/Greedy/CubicShares.lean), with one constant for all bins inside an interval where $f\in C^4$ and $f'\ne0$. The rest of (d), and (b) and (c), are Paper.
 
 *Proof.* (a) Let $f'>0$, $m_1,m_2$ the means of $f$ on the two parts, $p$ the fraction of the cut and $q=1-p$. $B_I=w\,pq(m_2-m_1)^2$, and $m_2-m_1=\frac{wb}2(1+O(w^\alpha))$ with $b=f'$ at the centre, uniformly in $p$. So the best $p$ tends to $\frac12$ with $w$. The derivative of $B_I$ is $(m_1-m_2)(2f(u)-m_1-m_2)$, so the best cut satisfies
 $$f(u)=\tfrac12(m_1+m_2).\tag{1}$$
@@ -39,7 +39,7 @@ If $u$ has distance $\delta$ to the centre, the left side is $f_0+b\delta+O(w^{1
 
 (b), (c) By (a) the widths shrink geometrically, so $E(x)=\sum_k\log_2(1\pm2\varepsilon_{I_k(x)})$ converges uniformly. $m(I_k(x))=w_k(x)|f'(x)|^{2/3}(1+o(1))$ gives (c). Two points in the same bin of width $w$ differ in the later terms only, which sum to $O(w^\alpha)$.
 
-(d) For linear $f$ the best cut is the middle. For $f\in C^4$ expand $\varepsilon_I=e_1w+e_2w^2+O(w^3)$ around the centre of $I$. $e_j$ is a combination of products of the ratios $f^{(i+1)}/f'$ of total order $j$. Reflection of the bin multiplies $e_j$ by $(-1)^j$ and must change the sign of $\varepsilon_I$, so $e_2=0$. For $e_1$ insert $f=f_0+bs+\frac{f''}2s^2$ in (1) with $h=w/2$: this gives $\frac{b\delta}2=\frac{f''h^2}6$ to leading order, so $\delta=\frac{f''h^2}{3b}$. The median of $|f'|^{2/3}\approx b^{2/3}(1+\frac{2f''}{3b}s)$ is at $\frac12\cdot\frac{2f''}{3b}h^2$, which is the same point. So $e_1=0$. $\square$
+(d) For linear $f$ the best cut is the middle. For $f\in C^4$ expand $\varepsilon_I=e_1w+e_2w^2+O(w^3)$ around the centre of $I$. $e_j$ is a combination of products of the ratios $f^{(i+1)}/f'$ of total order $j$. Reflection of the bin multiplies $e_j$ by $(-1)^j$ and must change the sign of $\varepsilon_I$, so $e_2=0$. For $e_1$ insert $f=f_0+bs+\frac{f''}2s^2$ in (1) with $h=w/2$: this gives $\frac{b\delta}2=\frac{f''h^2}6$ to leading order, so $\delta=\frac{f''h^2}{3b}$. The median of $|f'|^{2/3}\approx b^{2/3}(1+\frac{2f''}{3b}s)$ is at $\frac12\cdot\frac{2f''}{3b}h^2$, which is the same point. So $e_1=0$. The proof in Lean does without the reflection: it expands $f$ to third order and $|f'|^{2/3}$ to second order at the centre, where the even terms cancel and all errors are $O(h^4)$. $\square$
 
 In words: greedy cuts share out $\int|f'|^{2/3}$ equally. This is the density of bins that gives all bins the same bias.
 
@@ -163,7 +163,7 @@ I do not know whether $\mu_k(f)\ne0$ for generic $f$ far from lines. It can be s
 
 * No sample ended with a single bin. With $M$ random candidates the last two densities do not have the usual limit from one bin: the flat one for no $M$ (Proposition D of the note on samples), the other not for $M\le4$ (Theorem F(d), a triple zero of $F(x)-x$).
 * Except for the density with a flat stretch the ratio is below $0.29$ and rises slowly. That is the behaviour of the linear density too.
-* *Following the tree.* The median of $T^2w|\hat u-u^*|$, the scaled error $e_k$ of section 3, for $n=10^3$ and $3\cdot10^4$: at the first cut $0.94$, $1.48$ (linear), $0.26$, $0.27$ (exponential), $0.24$, $0.25$ (cosine). For the linear density $n=3\cdot10^5$ gives $1.36$.
+* *Following the tree.* The median of $T^2w|\hat u-u^*|$, the scaled error $e_k$ of section 3, for $n=10^3$ and $3\cdot10^4$: at the first cut $0.94$, $1.48$ (linear), $0.26$, $0.27$ (exponential), $0.24$, $0.25$ (cosine). For the linear density $n=3\cdot10^5$ gives $1.36$. For $f=\frac12+x$ the noiseless first cut is $\frac12$, and the cut from the sample misses it by $0.009$ at $n=1000$ and by $0.0003$ at $n=300{,}000$ (medians).
 
 The simulation cannot show the phase itself. The oscillation is far below its noise.
 

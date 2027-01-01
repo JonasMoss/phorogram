@@ -1,6 +1,6 @@
 # Earlier work on tree histograms and their constants
 
-*By an AI agent. No human has checked this note.* The claims are in [split-constants.md](split-constants.md), [split-rate.md](split-rate.md), [split-patterns.md](split-patterns.md), [haar-risk-lean.md](haar-risk-lean.md) and [class-rule.md](class-rule.md). The splitting and renewal literature has [its own note](split-literature-kakutani.md).
+*By an AI agent. No human has checked this note.* The claims are in [split-constants.md](split-constants.md), [split-rate.md](split-rate.md), [split-patterns.md](split-patterns.md), [haar-risk-lean.md](haar-risk-lean.md) and [the entry on matching the oracle](../entries/attainment.md#2-one-pilot-for-many-partition-classes). The splitting and renewal literature has [its own note](split-literature-kakutani.md).
 
 **Contents.** What published methods do and how they compare with our constants: [section F](#f-what-the-methods-do). Whether our own results were known: sections A to E.
 
@@ -10,9 +10,9 @@
 |:--|:--|
 | Whole paper, as text extracted from the PDF, with some damaged formulas | Engel (1994, 1997), Kogure (1987), Kanazawa (1988, 1992), Schmidberger and Frank, Mohlin, Cho and Fryzlewicz, Klemelä (2009) |
 | The parts on the algorithm | Ram and Gray, Blanchard et al., Donoho (1997), Davies and Kovac (2004), Li et al., Gey and Nédélec |
-| Relevant sections, found by searching the text | Chatterjee and Goswami, Kolaczyk and Nowak, Cai, Castillo and Ročková, Jeong and Ročková, Boysen et al., Arlot and Lerasle, Slassi, Janson, Janson and Neininger |
+| Relevant sections, found by searching the text | Donoho and Johnstone (1998), Hall and Patil (1995), Chatterjee and Goswami, Kolaczyk and Nowak, Cai, Castillo and Ročková, Jeong and Ročková, Boysen et al., Arlot and Lerasle, Slassi, Janson, Janson and Neininger |
 | Abstract or introduction | Gach, Nickl and Spokoiny, Cattaneo, Klusowski and Tian, Devroye and Hamdan, Dunlap, Xu, Ghosh and Tan |
-| Abstract or search summary only | Donoho and Johnstone (1998), Nobel, Fryzlewicz (2007), Pötzelberger |
+| Abstract or search summary only | Nobel, Fryzlewicz (2007), Pötzelberger |
 
 "Nothing found" below means a limited search, not a proof of novelty.
 
@@ -28,14 +28,19 @@
 
 ## B. With midpoint cuts the risk oscillates
 
-**Verdict: the phenomenon is known for minimax risk in wavelet models. For the risk at a fixed density, or for histograms, we found nothing earlier.**
+**Verdict: a periodic factor is known for minimax risk in wavelet models. For the risk at a fixed density, or for histograms, we found no earlier statement.**
 
-* **Donoho and Johnstone (1998)**, as reported by **Cai** ([arXiv:1203.4911](https://arxiv.org/abs/1203.4911), eq. (23)). In the Gaussian sequence model with a dyadic wavelet structure, the minimax Bayes risk over a Besov ball of radius $M$ is
-$$\gamma(Mn^{1/2})\,M^{2/(1+2\alpha)}n^{-2\alpha/(1+2\alpha)}(1+o(1)),$$
-where $\gamma$ is a continuous, positive, periodic function of $\log_2(Mn^{1/2})$. For some of the balls this is also the minimax risk.
-* **What differs.** That is a worst case over a ball, in a Gaussian model. Ours is the risk of the best tree histogram at one density. What we saw does not say that $\gamma$ is not constant. For halving we show this, and that linear densities have no limit.
+* **Donoho and Johnstone (1998)**, [doi](https://doi.org/10.1214/aos/1024691081), Theorem 1 with (5), p. 882, also quoted by Cai ([arXiv:1203.4911](https://arxiv.org/abs/1203.4911), (23)). For regression with Gaussian noise $\sigma$ at $n$ points, the minimax risk over a Besov ball of radius $C$, with indices $p\le q$ and smoothness $\alpha$, is asymptotically
+$$\gamma(C\sqrt n/\sigma)\,C^{2(1-r)}n^{-r},\qquad r=\frac{2\alpha}{2\alpha+1},$$
+where $\gamma$ is a continuous, positive, periodic function of $\log_2(C\sqrt n/\sigma)$. The periodic factor comes from Theorems 4 and 6, pp. 890 and 895, by shifting the levels of the wavelet basis.
+* **What differs.** That is a worst case over a ball, in a Gaussian model. Ours is the risk of the best tree histogram at one density. We found no statement in their paper that $\gamma$ is not constant. For halving we show this, and that linear densities have no limit.
+* **Hall and Patil (1995)**, [doi](https://doi.org/10.1214/aos/1176324628), pp. 905–912 and 923–925, is the closest for a fixed density: wavelet estimates that start at resolution $p$ and keep a finer coefficient if it exceeds a threshold $\delta$ of order at least $\sqrt{\log n/n}$.
+  * *At a good starting resolution there is no gain over equal bins.* By (2.8), p. 909, the risk is $\frac pn+\frac1{12p^2}\int f'^2$ to first order for the Haar basis. That is the formula for $p$ equal bins. The gain is that it also holds if $f$ has jumps (Theorem 2.2, p. 912). Since $p$ need not be a power of two, nothing oscillates.
+  * *If $p$ is too small, a periodic factor appears, and it seems to be missing in print.* Proposition 2.1, pp. 910–911, gives the limit $C(\ell)$ of the risk over $\delta^{4r/(2r+1)}$ when $p^{2r+1}\delta^2\to\ell$. Here $r$ is the number of derivatives used, and $\kappa$ a constant of the wavelet. There are separate formulas for $\ell>0$ and $\ell=0$. Take $r=1$, the Haar case, and $f'$ constant, in units where $|\kappa f'|=1$.
+    The formula for $\ell>0$ is then $C(\ell)=\ell^{-2/3}\sum_{i\ge0}4^{-i}\,\mathbf 1\{8^i\ell\ge1\}$. It satisfies $C(\ell/8)=C(\ell)$ for $\ell<1$, and runs between $\frac13$ and $\frac43$. The formula for $\ell=0$ is the top value, $\frac43$. So for a linear density we get oscillation where the paper states a limit. The last step of the proof (p. 925) replaces the first kept level by a real number, which is exact only if that number is on the grid $p2^i$.
+    The authors do not mention oscillation. This is our reading (**Paper**, not refereed). It does not touch their main results, Theorems 2.1 and 2.2.
 * Pötzelberger (search summary only) has the same split into a limit and a periodic profile for optimal quantization of self-similar measures.
-* Searched without success: oscillation or log-periodicity of the risk of wavelet thresholding, dyadic histograms, tree approximation and $N$-term approximation. The formulas of Hall and Patil (1995) and the exact risk study of Marron et al. (1998) were not open to us and may contain a remark.
+* Searched without success: oscillation or log-periodicity of the risk of wavelet thresholding, dyadic histograms, tree approximation and $N$-term approximation. The exact risk study of Marron et al. (1998) was not open to us and may contain a remark.
 
 ## C. Pruning gains little, moving the edges gains much
 
@@ -92,9 +97,8 @@ Write $N_I$ for the count of a bin, $w_I$ for its width, and $G=\frac{(\text{hei
 
 ## To open in full
 
-1. **Donoho and Johnstone (1998)**, *Minimax estimation via wavelet shrinkage*, the section on Besov bodies. For the exact periodic statement in B, and whether $\gamma$ is shown to vary. Must be cited.
-2. **Pötzelberger**, *The quantization error of self-similar distributions*. Closest in form to A and B.
-3. **Marron, Adak, Johnstone, Neumann and Patil (1998)** and **Hall and Patil (1995)**. For oscillation of exact wavelet risks.
-4. **Fryzlewicz (2007)**. For any numerical comparison of balanced and unbalanced bases.
+1. **Pötzelberger**, *The quantization error of self-similar distributions*. Closest in form to A and B.
+2. **Marron, Adak, Johnstone, Neumann and Patil (1998)**. For oscillation of exact wavelet risks.
+3. **Fryzlewicz (2007)**. For any numerical comparison of balanced and unbalanced bases.
 
 Also searched, with nothing on constants for trees: Nobel (1996), Lugosi and Nobel (1996), Scott, Freedman and Diaconis, Birgé and Rozenholc, Rozenholc, Mildenberger and Gather, Kanazawa, and optional Pólya trees.

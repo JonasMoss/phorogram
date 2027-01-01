@@ -6,7 +6,7 @@ public import Mathlib.Data.Set.Countable
 /-!
 # Chains of stationary bins for the intensity `lam / x`: definitions and the goal
 
-See section 2 of `oracle/notes/contents-lean.md`.
+See section 9 of `oracle/notes/one-formula.md`.
 -/
 
 open Set

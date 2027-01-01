@@ -1,6 +1,6 @@
 # A first estimate that is good at practical sample sizes
 
-*By an AI agent. Another agent refereed the theorem and found it correct after small repairs, which are built in ([report](../reviews/practical-first-estimate-referee.md)). Lemma 1 below is the referee's version. The proof is not in Lean, and no human has checked it. No literature search was made. The parts are standard (Bayesian mixtures over trees, fractional posteriors), and nothing here is claimed to be new.*
+*By an AI agent. Another agent refereed the theorem and found it correct after small repairs, which are built in ([report](../reviews/practical-first-estimate-referee.md)). Lemma 1 below is the referee's version. Lean proves the theorem for a close variant of the rule ([section 2](#2-the-theorem)). No human has checked the proof here or the one in Lean. No literature search was made. The parts are standard (Bayesian mixtures over trees, fractional posteriors), and nothing here is claimed to be new.*
 
 The rule of [bounded-variation.md](bounded-variation.md) has the oracle's constant for every density of bounded variation, but it is poor in practice. Here is a rule with the same theorem that is good for $n=10^3$ to $10^6$. The first estimate $q$ is a mean over dyadic trees with constants and lines, weighted by likelihood. The histogram is the one closest to $q$, as before.
 
@@ -36,7 +36,25 @@ Then $q$ is $(\tilde q-\theta)/(1-\theta)$, clipped to $[0,\widehat B]$. The cap
 >
 > If $f\ge c$ almost everywhere for some $c>0$, both also hold for $\theta=0$.
 
-The second part follows from the first by `near_sharp` in [Fit.lean](../lean/JumpRisk/Fit.lean) and `oracleLimit`, as $q$ is a function of the sample. `exists_near_rule` gives a measurable choice. The theorem is for exact integrals and exact minimization.
+**Status.** *Paper* for the rule of section 1. **Lean** for [the variant below](#the-rule-in-lean): [`lik_pilot`](../lean/JumpRisk/Weights/Main.lean) is the first part, with $\theta=0$ allowed if $f\ge c$, and [`lik_rule`](../lean/JumpRisk/Weights/Main.lean) is the second part for $\theta>0$. The second part follows from the first by `near_sharp` in [Fit.lean](../lean/JumpRisk/Fit.lean) and `oracleLimit`, as $q$ is a function of the sample. `exists_near_rule` gives a measurable choice. The theorem is for exact integrals and exact minimization.
+
+### The rule in Lean
+
+The prior on $t$, the probabilities $\frac12,\frac14,\frac14$, the pseudo-counts, the power $\alpha$ and the cap are those of section 1. The variant differs as follows.
+
+* The lines are exact and the likelihood uses the $X_i$ themselves, not counts in cells. Any $J$ with $2^J\ge n$ is allowed.
+* The root is $[0,1]$. Every node above depth $J$ is split with probability $\frac12$ and carries a constant or a line with probability $\frac14$ each, also one with two cells. A node at depth $J$ carries a constant.
+* A shift moves the sample around the circle, so no node is cut off by $0$ or $1$. The shifts are $S\ge1$ fixed numbers in $[0,1]$ and need no rounding. The estimate is moved back after the mean is taken, and then averaged over the shifts.
+
+Lean does not cover the special prior for nodes that are cut off, the remark on the best tree, or the program. It checks the theorem for the density $\frac12+x$ with $\alpha=0.9$, $\theta=0.01$ and 16 shifts, and for a density with a jump with $\theta=0$.
+
+The proof in Lean has the same steps, with two simplifications. Lemma 1 is stated for the prior restricted to a set of densities ([`mixture_bound`](../lean/JumpRisk/Weights/MixtureRisk.lean)). The error in step 3 is bounded in $L^2$ down the tree, in place of the chain rule for $K$ ([`near_err`](../lean/JumpRisk/Weights/NearError.lean)).
+
+*The idea in three steps.*
+
+1. Let $A$ be a set of densities that are at least a constant $a>0$. The mean squared Hellinger distance of the weighted mean from $f_1$ is at most a constant, which depends on $\alpha$ and $a$, times $\sup_{g\in A}\int(g-f_1)^2+\frac1N\log\frac1{\Pi(A)}$ ([`mixture_bound`](../lean/JumpRisk/Weights/MixtureRisk.lean)).
+2. Take a dyadic tree with about $\varepsilon n^{1/3}$ pieces whose lines are close to $f_1$. Let $A$ be the trees with this shape and nearly the same $t$. Then $\log\frac1{\Pi(A)}$ is at most about $\varepsilon n^{1/3}\log\frac1\varepsilon$, so the bound is $o(n^{-2/3})$ as $\varepsilon\to0$ ([`tree_rate`](../lean/JumpRisk/Weights/RateLimit.lean)).
+3. With high probability the cap is between $\sup f$ and a multiple of it. Then squared error is at most a multiple of the squared Hellinger distance.
 
 ### Step 1. A bound for the mixture
 
@@ -110,7 +128,7 @@ Outside of $\mathcal A$ the loss is at most $2\widehat B^2+2M_f^2=O(n^{3/2})$. F
 
 **The constants** are finite, and the theorem needs no more. For $\alpha=0.9$ Lemma 1 has the factors $9$ and $10$, and then comes a factor of about $12M_f$. So the proof does not explain the numbers below. For $\alpha=1$, the usual posterior mean, it fails. The report has a proof for $\alpha=1$ at a random sample size.
 
-**Quadratic loss.** With $\int g^2-2P_ng$ in place of the likelihood the proof is much shorter and needs no pseudo-counts, but the rule is worse in practice (section 5 of the [report](../reviews/practical-first-estimate-referee.md)).
+**Quadratic loss.** With $\int g^2-2P_ng$ in place of the likelihood the proof is much shorter and needs no pseudo-counts, but the rule is worse in practice (section 5 of the [report](../reviews/practical-first-estimate-referee.md)). A rule of this kind is in Lean, too: [`average_pilot`](../lean/JumpRisk/AverageMain.lean) averages clipped least squares lines over all dyadic trees ([entry](../entries/attainment.md#6-other-ways-to-attain-the-risk)).
 
 **The whole line.** That version extends to all densities of bounded variation on $\mathbb R$, with two parts of the sample. For the likelihood there is a sketch (section 6 of the report).
 
@@ -184,3 +202,15 @@ All other tables are in [table.txt](../sim/treepilot/table.txt): ratios, the los
 * No test density has a zero, which is the case that needs the pseudo-counts. Many jumps were not tried. There are only eight samples at $n=10^6$.
 * $\alpha$ was chosen with a look at five of the six densities.
 * Open: is $\alpha=1$ covered, are the pseudo-counts needed, and is there a rule with a smaller cost per jump?
+
+## Weights from squares
+
+**Lean** ([`average_pilot`](../lean/JumpRisk/AverageMain.lean), [`average_rule`](../lean/JumpRisk/AverageMain.lean), on $\mathbb R$ [`average_pilot_line`](../lean/JumpRisk/AverageMain.lean)). The theorem of section 2 also holds for a mean over trees with weights from a least squares score, if the sample is cut into three parts of size $m=\lfloor n/3\rfloor$.
+
+1. The first part gives the least squares line on every piece of every dyadic tree of depth at most $m$, clipped to $[0,B]$. Call the fit $g_T$.
+2. The second part $W_1,\ldots,W_m$ gives a tree with $L_T$ pieces the weight $e^{-mS_T/(2B)}$, where
+   $$S_T=\int_0^1g_T^2-\frac2m\sum_ig_T(W_i)+\frac{32B}mL_T .$$
+   The pilot is the weighted mean of all $g_T$.
+3. The third part chooses $B$ from $2\lfloor\log_2m\rfloor+4$ values by its own least squares score.
+
+The [entry](../entries/attainment.md#6-other-ways-to-attain-the-risk) has the idea of the proof.

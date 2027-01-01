@@ -38,18 +38,19 @@ not need. Section 2 gives the limiting regret for a fixed versus a free
 split and explains why one versus two bins is an easier comparison.
 
 **With growing counts, perfect CIC matches hindsight to first order**
-in the least-squares setting of section 6. This is a paper proof for
+in the least-squares setting of section 6. The ratio of expected losses
+is in Lean ([`perfect_matches`](../lean/CountCurve/Main.lean)) for
 strictly positive nonconstant $C^1$ densities, all feasible counts and
 minimum width $w\to0$ with $n^{1/3}w$ tending to a positive constant
 or to infinity. It uses exact expected optimism at each count. The
-proof includes a limit formula at the maximum count. For the linear
+limit of the loss is in Lean too when $n^{1/3}w$ tends to a positive constant ([`perfect_limit`](../lean/NumberPrice/Main.lean), [`number_top`](../lean/NumberPrice/Main.lean) at the maximum count). For the linear
 density that count is [locally best](#does-perfect-cic-take-the-largest-count)
-in the limit but loses for small positive width constants (Paper).
+in the limit (Paper) but loses for small positive width constants (Lean for $c\le1/25$).
 The Brownian derivative at signed prices and the final selection
-bound are in Lean.
+bound of the paper proof are in Lean too.
 
 **One split of the sample** suffices to estimate the correction when
-$n^{1/3}w$ tends to a positive finite constant (Paper). See
+$n^{1/3}w$ tends to a positive finite constant (Lean, [`halves_match`](../lean/CountCurve/Halves.lean)). See
 [the one-sample rule](one-sample-cic.md).
 
 [Section 7](#7-perfect-cic-below-the-cube-root-width) extends the risk
@@ -70,7 +71,7 @@ For the same density at $w=1/n$, with observation cuts and no mixing,
 [irregular RMG with coefficient one](likelihood-count.md#removing-the-count-cap)
 matches forward KL hindsight (Computer-assisted, AI-refereed).
 Its penalty [exceeds perfect optimism to first order](likelihood-count.md#rmg-and-perfect-optimism)
-at the critical count (Paper, unrefereed).
+at the critical count (Lean, [`rmg_exceeds`](../lean/RmgGap/Main.lean)).
 The [clipped linear pilot alone](likelihood-count.md#a-lower-bound-for-hindsight)
 attains forward KL hindsight in Lean.
 A [pilot correction with reduced RMG weight](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
@@ -83,7 +84,7 @@ cluster argument, and found no gap ([sections 6 and 7](../reviews/perfect-cic-re
 [three further AI reports](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d). [Section 2](../reviews/fixed-count-cic-referee.md)
 is refereed too. Sections 3 and 4 are unrefereed drafts, except the formulas for the linear density. The literature
 check is incomplete. Build the Lean results with* `lake build HistogramAIC`
-*from the repository root,* `lake build FactorFour` *for section 2, and* `lake build ClosePair` *for the failure in section 7.*
+*from the repository root,* `lake build FactorFour` *for section 2,* `lake build CountCurve` *for section 6, and* `lake build ClosePair` *for the failure in section 7.*
 
 ## 1. Three problems with different targets
 
@@ -339,7 +340,8 @@ An [AI referee](../reviews/growing-count-cic-referee.md#attainment-and-inefficie
 
 **Paper.** The [fixed-bin notes](../note/fixed-bin/README.md) give the
 [split and height limit](../note/fixed-bin/histogram-curvature.pdf) on
-page 4 for a vanishing width floor.
+page 4 for a vanishing width floor. **Lean** for a fixed floor and a unique
+optimum: [`square_law`](../entries/fixed-bins.md#1-the-regular-case).
 
 **Paper.** For any deterministic reference $g_k^*$ and finite expectations put
 $$
@@ -371,7 +373,9 @@ limit $C/3$ is positive and the same for all fits. In the proof $C$ is the mean 
 proves the same two limits, again for every $k\ge2$ and with ratio four. The fit is within
 $o(n^{-2/3})$ of the best plain likelihood, and is scored after the mixing described below. Heights that differ
 follow from uniqueness here too ([log_coef_ne](../lean/FactorFour/LikeLocal.lean)). The conditions hold for
-$f(x)=1/2+x$ and two bins ([line_factor_four_log](../lean/FactorFour/LikeExample.lean)).
+$f(x)=1/2+x$, two bins and every $w\le9/20$, and the best cut then lies between $0.456$ and $0.458$ ([line_factor_four_log](../lean/FactorFour/LikeExample.lean)).
+Such fits exist ([exists_log_fits](../lean/FactorFour/LikeExists.lean)). The limit of $n^{2/3}$ times the extra loss is $0.214$ there, against $0.418$ for least squares
+(Simulation, [referee's run](../reviews/fixed-count-cic-referee.md#findings)).
 
 Prescribed masses remain on paper.
 [Where the Lean proof differs](#how-the-lean-proof-differs) is described below.
@@ -517,6 +521,17 @@ both losses, with these changes.
   Taylor bound above. Otherwise the scores are $O(1+\log n)$ and $e_n^2$ is bounded below. So the second moment of $e_n$ is
   enough, and the exponential DKW bound is not used.
 
+### Other shapes of the loss
+
+The scaling argument for the factor four gives $2p$ if the loss grows like $|u|^p$ around the best cut.
+
+* **Lean** for Brownian motion, for every $p>1/2$ and all cuts whose score comes within a tolerance tending to zero of the maximum ([`meanMax_scale`](../lean/HistogramAIC/PowerFactor.lean),
+  [`power_factor`](../lean/HistogramAIC/PowerFactor.lean)).
+* **Paper**, [AI-refereed](../reviews/fixed-count-cic-referee.md), for a fixed density with $p>1$. The window around the best cut then holds more and more observations. A smooth density has $p=2$, and that case is Lean for samples as well.
+* The case $p=1$ describes a jump that shrinks slowly as $n$ grows. Its factor is two, as in the AIC of [Ninomiya (2005)](../../literature/bins-and-penalties.md#ye-efron-and-ninomiya), which charges 6 per change point.
+* At a jump of *fixed* size only finitely many observations lie in the window. The factor then depends on the jump, and was 1.6 to 2.0 (**Simulation**,
+  [table](../reviews/fixed-count-cic-referee.md#findings)).
+
 ### Two bins under iid sampling
 
 **Lean.** For least squares, empirical heights, $f(x)=1/2+x$ and
@@ -640,7 +655,7 @@ strictly in $Z$ from points near the supremum, so no maximiser is needed.
 **Simulation.** [Code](../sim/cic/selection.cpp) and
 [output](../sim/cic/selection.txt) give $\Pr(M>4C/3)\approx0.2493$
 and scaled regret $0.1879$, compared with $C/3\approx0.4185$ for always
-fitting freely. The Monte Carlo standard errors are $0.0004,0.0002,0.0003$,
+fitting freely. In samples of size $n=1000$ the first share is $0.35$ ([table](../reviews/fixed-count-cic-referee.md#findings)). The Monte Carlo standard errors are $0.0004,0.0002,0.0003$,
 respectively. Each of 32 independent batches uses 16,384 paths and
 estimates its own threshold. On $[-12,12]$ replace the parabola by
 chords of length $h=1/16$, shifting the maximum by at most $h^2/16$.
@@ -873,7 +888,11 @@ so that the remaining blocks see the full density profile.
 
 ### The result
 
-**Paper.** Let $f$ be a strictly positive, nonconstant $C^1$ probability
+**Lean** for the ratio of expected losses, [`perfect_matches`](../lean/CountCurve/Main.lean), for all $w\to0$ with $\liminf n^{1/3}w>0$.
+**Lean** for the limits of the two expected losses when $n^{1/3}w\to c>0$, [`perfect_limit`](../lean/NumberPrice/Main.lean) and [`hindsight_price`](../lean/NumberPrice/Main.lean).
+**Paper** for the rest below, [AI-refereed](../reviews/perfect-cic-referee.md).
+
+Let $f$ be a strictly positive, nonconstant $C^1$ probability
 density on $[0,1]$. The derivative can vanish or change sign. Let
 $w=w_n$ satisfy $n^{1/3}w\to c\in(0,\infty)$ and $T=1/w$.
 Use least squares and empirical heights. At **each** count
@@ -901,8 +920,27 @@ The same proof applies to section 5 with $\theta\ne0$,
 $T\to\infty$, cost tolerance $o(T)$, training cost $S$, loss $D$,
 correction $E(D-S)$ and normalisation $1/T$ in place of $nw$. The proof
 below treats both experiments together. It uses the signed derivative
-in Lean. The uniform stochastic bounds and their assembly for these
-experiments are paper arguments.
+in Lean. Its uniform stochastic bounds and their assembly for these
+experiments are paper arguments. The Lean proof of the ratio goes another way.
+
+### How the Lean proof of the ratio differs
+
+The files are in [oracle/lean/CountCurve](../lean/CountCurve/Main.lean). Write $G_k$ for the realised gap $D_k-S_k$, divided by $T$.
+The ratio needs only that the differences $G_k-G_l$ become deterministic, for all $k,l\ge\delta T$ at once.
+It does not need the limits $s,d$ or supporting prices.
+
+* **All counts at once** ([`Control`](../lean/CountCurve/Row.lean)). One random variable with a bounded second moment controls the gap
+  and the loss of every partition with widths at least $w$. This replaces (3) and (4).
+* **Wide bins** ([`ratio_wide`](../lean/CountCurve/WideRegime.lean)). If $nw^3\to\infty$, that bound alone gives the ratio.
+* **Critical widths** ([`ratio_critical`](../lean/CountCurve/CriticalRegime.lean)). If $n^{1/3}w\to c>0$, it reduces the claim to the settled differences.
+* **Settled differences** ([`settle`](../lean/CountCurve/Settle.lean)). Cut $[0,1]$ into blocks of width $Jw$ and couple each to its own Brownian motion.
+  Take a finite ladder of prices $p$ and the weights $q\in\{0,\pm\eta\}$ of the loss. The sum over the blocks of the least score plus $q$ times loss plus $p$ per bin is
+  a lower bound for every partition, up to small errors.
+* **An exact count without reserve blocks** ([`sweep`](../lean/CountCurve/Sweep.lean)). For the upper bound at a given $k$, lower the price block by block along the ladder.
+  The number of bins changes by a bounded amount at each switch, so some switch hits $k$ up to one block. Equal bins in the short strip at the
+  right end make it exact ([`build`](../lean/CountCurve/Split.lean)).
+* **The largest counts** ([`packed_low`](../lean/CountCurve/PackedMean.lean)). At very negative prices the cost of a block is close to that of the unit grid.
+  This is affine in $q$ on average, so one small $\eta$ serves all prices ([`Profile.tilt_all`](../lean/CountCurve/CurveEnds.lean)). No separate argument at $k=T$ is needed.
 
 ### The count curve
 
@@ -934,6 +972,16 @@ $$
  \left(\left|S_k/T-s(k/T)\right|+\left|D_k/T-d(k/T)\right|\right)\to0.
  \tag{1}
 $$
+**Lean** ([NumberPrice](../lean/NumberPrice/Main.lean)). For $kw\to z\in(0,1]$ the mean loss, times $nw$, tends to $d(z)$, and the
+mean gap to $d(z)-s(z)$ ([`number_is_price`](../lean/NumberPrice/Main.lean), [`number_top`](../lean/NumberPrice/Main.lean)). All maximisers $p_z$ give the same $d(z)$
+([`same_loss`](../lean/NumberPrice/Main.lean)). For $p\ne0$ the best fit at the price $p$ has about $h'(p)/w$ bins and the loss $d(h'(p))$
+([`price_is_number`](../lean/NumberPrice/Main.lean)). The mean of the least loss tends to $\inf_pd(h'(p))$, written there as
+the infimum over $p$ of $\int vC_{\theta_x}(p/v)$ ([`hindsight_price`](../lean/NumberPrice/Main.lean)).
+Lean proves the loss half of (1) and the gap half in probability, uniformly in $k$ ([`values`](../lean/NumberPrice/Number.lean)), and not in $L^1$.
+It does not state that $d$ is continuous or that its minimum is attained, and it does not cover the homogeneous experiment.
+The proof keeps the settled differences of the ratio proof. At each $z$ they come with a price $p$ and a small weight $q$ at which the
+block costs touch the curve. Concavity in $q$ and the derivative at $q=0$ then give the loss.
+
 The supremum only includes feasible integers. The common random
 reference $R_n(f)$ is crucial when estimating fluctuations and cancels
 from the choice of count. Its expectation is $R(f)$.
@@ -1335,13 +1383,35 @@ also converge almost surely.
 
 ### Does perfect CIC take the largest count?
 
-**Paper.** No. For $f(x)=1/2+x$ the largest count is a **strict local**
+**In Lean, for $c\le1/25$.** No. For $f(x)=1/2+x$ and each $0<c\le1/25$
+there is a $\rho>0$ with the following property. With probability
+tending to one every fit with at least $(1-\rho)/w$ bins has loss at least
+$1/(20nw)$ above hindsight
+([`hindsight_leaves`](../lean/CountCurve/Avoid.lean)). Every choice of $k$
+whose mean loss matches hindsight then takes fewer than $(1-\rho)/w$ bins
+([`match_leaves`](../lean/CountCurve/Avoid.lean)). This holds for the
+perfect correction ([`perfect_leaves`](../lean/CountCurve/Avoid.lean), with
+$w=(n+1)^{-1/3}/25$ as the example). The proof has two parts.
+
+* **Few bins.** The limiting loss at $kw=1/180$ is at most $0.91$
+  ([below](#an-explicit-range)).
+* **Many bins.** For every positive nonconstant $C^1$ density, the losses of all fits with $kw$
+  close to one are close to $(1+\frac{c^3}{12}\int f'^2)/(nw)$, in probability
+  ([`top_loss`](../lean/CountCurve/TopLoss.lean)) and in mean
+  ([`top_mean`](../lean/CountCurve/TopMean.lean)). At width
+  $1/\lfloor1/w\rfloor$ the largest count forces equal bins, whose loss is
+  computed directly ([`even_top`](../lean/CountCurve/Packed.lean)). Since
+  the losses settle at one curve for both widths, this gives the value near one.
+
+The rest of this part is not in Lean: the strict local minimum at every
+$c$, the exact behaviour as $c\downarrow0$, and the range $1/25<c\le1/12$.
+
+**Paper.** For $f(x)=1/2+x$ the largest count is a **strict local**
 minimum of the limiting loss for every fixed $c>0$. But for small
 fixed $c$ it loses to counts far below it. An AI agent refereed the
-paper arguments through the elementary range $c\le1/50$ and the local
-comparison ([report](../reviews/growing-count-cic-referee.md)). The
+local comparison ([report](../reviews/growing-count-cic-referee.md)). The
 [extension through $1/12$](#an-exclusion-through-one-twelfth) has
-not had independent AI review. No human has read these proofs.
+been refereed by an AI too ([report](../reviews/fixed-count-cic-referee.md)). No human has read these proofs.
 
 With very little spare width, freeing the cuts lets the fit capture
 extra noise faster than the number of fitted heights decreases. Far
@@ -1375,6 +1445,11 @@ Thus the optimal fraction and the ratio of the optimal loss to the
 packed loss both tend to zero. These are limits of the curves obtained
 by first sending $n$ to infinity at fixed $c$.
 
+**Lean** has a weaker form for every positive nonconstant $C^1$ density: $\inf_zd_c(z)/c\to\infty$
+([`price_gain`](../lean/NumberPrice/Gain.lean)). The fit at any price is best for its own number of bins, so its loss is at
+least that of the best number in the local model ([`best_count`](../lean/BestCount/Main.lean)). Equal bins with $kw\to c$ have a loss
+of order $c$, so they win by any factor when $c$ is small ([`even_gain`](../lean/NumberPrice/Gain.lean)).
+
 To see this, take arbitrary $c_j\downarrow0$, $z_j\in Z_{c_j}$.
 At each fixed $c_j$ use $w=c_j n^{-1/3}$ and a deterministic feasible
 count nearest $z_j/w$. Use fits within one unit of total score,
@@ -1396,60 +1471,46 @@ no uniformity in $c$ of the fixed-width theorem.
 
 #### An explicit range
 
-**Paper.** For every $0<c\le1/50$,
+**Lean** ([`lin_dual`](../lean/CountCurve/LinDual.lean)). For $f(x)=1/2+x$ and
+every $0<c\le1/25$,
 $$
- d_c(1/500)<0.83<d_c(1).
+ d_c(1/180)\le0.91<1\le d_c(1).
 $$
-Consequently for each such $c$, with probability tending to one both
-perfect CIC and hindsight leave a positive fraction of the bins unused,
-by [count localisation](#the-limiting-correction-also-works).
-This conservative bound needs no small-width asymptotic.
+In Lean the left side is the number at which the losses of all fits with
+$kw$ near $1/180$ settle. No human has read this proof.
 
-Take $k/T\to1/500$, put $a=\sqrt{nw^3}$ and use $B,N,X$ from
-[the path bound](#a-uniform-path-bound) for the fitted partition.
-Write $b=\limsup E B/T$, finite by (4). In $E N/T$ and $E X/T$ we
-may replace $U$ by $U^0$ while keeping the selected cuts. Indeed the
-uniform coupling error $e$ excluding the bridge is $o_{L^2}(1)$.
-Its noise sum divided by $T$ is at most $4e^2 k/T$ and the bridge's
-is bounded by $9U^0(T)^2/(4T^2)$. Apply Cauchy–Schwarz and (3) to
-the mixed terms. In $X/T$, integration by parts costs at most $2ae$
-for the coupling error. The bridge has derivative bounded by
-$3|U^0(T)|/(2T)$, so Cauchy–Schwarz against $\sqrt{B/T}$ suffices.
+The proof uses the block curve directly. On a Brownian path $W$ with
+slope $\theta$ give a bin $e=[a,b]$ of length $L\ge1$ the cost
+$$
+ (1+q)\frac{\theta^2L^3}{12}-(1-q)\frac{(W_b-W_a)^2}{L}+2\theta X_e+p ,
+ \qquad X_e=\int_e\Big(\frac{W_a+W_b}2-W_t\Big)\,dt .
+$$
+The least mean cost of tilings per unit length is concave in $(p,q)$. Its
+slope in $q$ at $q=0$ is the loss. So a lower bound at one negative $q$,
+here $q=-9/10$, bounds the loss from above
+([`Profile.curveAt_chord`](../lean/CountCurve/Chord.lean)). With $K$ such that
+every tiling costs at least $-K$ per unit length at $q=-9/10$ and price
+$p'/f$, and equal bins of length $L$ as the trial at $q=0$,
+$$
+ \tfrac9{10}\,d_c(1/L)\le \frac{c^3L^2}{12}-\frac1L+\frac{p'}L+K .
+$$
+Take $L=180$ and $p'=63$. What is left is $K\le0.279$.
 
-For lengths in $[h,2h)$, $h=1,2,4,\ldots\le T$, group starts in
-cells of length $h$. At most one such bin starts in each cell.
-Its contribution to $N$ is bounded by $Y$, the squared oscillation
-of $U^0$ over that cell and the next two, truncated at $T$, divided
-by $h$. On this window $U^0$ runs for at most $9h/2$ units of Brownian time.
-Thus $\Pr(Y>u)\le4e^{-u/9}$. Indeed the maximum rise and fall each
-have the law of the maximum of absolute Brownian motion by reflection
-at the running minimum or maximum. Use the reflection principle and
-the bound $\Pr(Z>x)\le e^{-x^2/2}/2$ for standard normal $Z$, $x\ge0$.
-Charge 81 per selected bin and
-$(Y-81)_+$ for **all** cells, at most $2T+O(\log T)$ over all scales.
-This gives
-$$
- \limsup E N/T\le81/500+72e^{-9}<0.171.
-$$
+**All cuts at once.** Let $t$ be any point of a bin. The increment over the bin is at
+most the largest rises of $W$ on the two sides of $t$ above lines of
+slope $d$, plus $dL$. These two suprema are independent with tail
+$e^{-2da}$. Charge the cost of the bin to its points, evenly. No mesh of cuts is needed.
 
-For the cross term take $r=0.06$ and
-$M_x=\sup_{0\le y\le T}\{U^0(x)-U^0(y)-r|x-y|\}$.
-In either direction the Brownian clock runs at speed at most $3/2$,
-so the supremum on that side is bounded in law by the all-time
-maximum of Brownian motion with drift $-2r/3$, of mean $3/(4r)$.
-Hence $E M_x\le25$. On $I=[l,u]$ the contribution to $-2X$ is
-$$
- a\int_I[2U^0(x)-U^0(l)-U^0(u)]\,dx
- \le a r |I|^2+2a\int_I M_x\,dx .
-$$
-Since $a\sum_I |I|^2\le\sqrt{12TB}$, this bounds $-2E X/T$ by
-$r\sqrt{12 E B/T}+50a+o(1)$. The equal-width trial at this count
-has expected training cost per length at most $a^2(T/k)^2/12$,
-with limit at most $1/6$. Optimality for $B-N+2X$ now gives
-$$
- b\le1/6+0.171+0.06\sqrt{12b}+50(1/50)^{3/2},
-$$
-so $b<0.65$ and (1) gives the claim.
+* Noise ([`noise_point`](../lean/CountCurve/PointPrice.lean)). For $L\in[h,2h]$ take
+  $d=1.927/\sqrt h$. The price $p'/f\ge42$ leaves, per point, an excess with
+  mean at most $0.0217/h$. Sum over $h=1,2,4,\dots$ to get $0.0434$.
+* Cross term ([`cost_bin`](../lean/CountCurve/PointSum.lean)). With slope $r=1/19$,
+  $-2\theta X_e\le|\theta|\int_e A_t\,dt+|\theta|rL^2$, where $A_t$ is the sum of the two
+  rises and has mean at most $1/r$. A tenth of the bias pays for
+  $|\theta|rL^2$ up to $30r^2L$. This gives $19|\theta|+30/361$ per unit length.
+
+With $\theta=c^{3/2}/\sqrt f$ the average with weight $f$ is at most
+$0.0434+19/125+30/361<0.279$.
 
 #### An exclusion through one twelfth
 
@@ -1462,8 +1523,8 @@ $$
 Thus perfect CIC and hindsight both leave a positive fraction of bins
 unused with probability tending to one, for each such fixed $c$.
 This compares to equal bins at the **width floor**. Equal bins at
-their own best width are a different comparison. This extension has
-had no independent AI review. No human has read this proof.
+their own best width are a different comparison. An AI
+refereed this extension ([report](../reviews/fixed-count-cic-referee.md)). No human has read this proof.
 
 **Proof.** Take $k/T\to z=c/6$. Write $a_n=\sqrt{nw^3}\to a=c^{3/2}$
 for the slope in the [path bound](#a-uniform-path-bound). For the
@@ -1472,9 +1533,15 @@ $$
  b=\limsup E B/T,\qquad \nu=\limsup E N/T,\qquad
  j=\liminf E\#\{I:|I|\ge16\}/T .
 $$
-These are finite by (4). By (1), $d_c(z)\le b+\nu$. In expectations
-of $N/T$ and $X/T$ use the Brownian clock $U^0$ as in
-[the elementary bound](#an-explicit-range). All bounds on the fitted
+These are finite by (4). By (1), $d_c(z)\le b+\nu$. In $E N/T$ and $E X/T$ we
+may replace $U$ by $U^0$ while keeping the selected cuts. Indeed the
+uniform coupling error $e$ excluding the bridge is $o_{L^2}(1)$.
+Its noise sum divided by $T$ is at most $4e^2 k/T$ and the bridge's
+is bounded by $9U^0(T)^2/(4T^2)$. Apply Cauchy–Schwarz and (3) to
+the mixed terms. In $X/T$, integration by parts costs at most $2ae$
+for the coupling error. The bridge has derivative bounded by
+$3|U^0(T)|/(2T)$, so Cauchy–Schwarz against $\sqrt{B/T}$ suffices.
+All bounds on the fitted
 partition below hold for cuts selected using the entire path.
 
 **Counting large noise increments.** For $h=1,4,16,\ldots$ and
@@ -1626,28 +1693,6 @@ checks the pointwise length inequality in `CountRange.long_bin`. The drawup coun
 trial construction, Brownian area estimate and sample transfer are
 inputs to the argument above.
 
-#### A fixed count fraction without the Airy estimate
-
-**Paper.** For $0<c\le1/25$ we have $d_c(1/180)<0.82<d_c(1)$.
-No independent AI agent has checked this argument. No human has read it.
-
-Take $k/T\to1/180$. Charge 18 on every scale in the
-[drawup count](#an-exclusion-through-one-twelfth), which applies to
-every partition. This gives $\nu\le18/180+R(18)<0.134$.
-In the [elementary bound](#an-explicit-range) take $r=1/16$.
-Use a separate $M_x^-$ for $y\le x$ and $M_x^+$ for $y\ge x$
-in the definition of $M_x$. Bound the difference from the left endpoint
-by $M_x^-+r(x-l)$ and the one from the right by $M_x^++r(u-x)$.
-Each supremum has mean at most $3/(4r)=12$. Thus comparison with
-deterministic equal bins gives, for $a=c^{3/2}\le1/125$,
-$$
- b\le a^2\,180^2/12+\nu+\sqrt{12b}/16+24a .
-$$
-Use $\sqrt{12b}\le(12b+9)/6$ to get $b+\nu<0.82$.
-
-**Lean, conditional.** [CountRange.fixed_bound](../lean/HistogramAIC/CountRange.lean)
-checks the numerical implication from the noise and training bounds.
-
 #### Why removing a small fraction of the bins hurts
 
 **Paper.** For each $c>0$ there is $\eta_c>0$ with
@@ -1752,7 +1797,7 @@ uniformly over the slopes in question. Multiply by $v\ge1/2$ and
 integrate at $P=p_z/v$ to obtain $d_c(z)-d_c(1)\ge K(1-z)$.
 
 Finally the set of $c$ with $1\in Z_c$ is relatively closed by
-continuity and misses $(0,1/25]$ by the fixed fraction proof. The
+continuity and misses $(0,1/25]$ by [the explicit range](#an-explicit-range). The
 computer-assisted bound excludes $(0,1/12]$. If nonempty the set
 has a least element.
 Approach that point from below and choose any minimisers. They stay
@@ -1815,7 +1860,7 @@ leave the location of any transition for real cuts open.
 
 ### Larger minimum widths
 
-**Paper.** Still assume $f>0$ nonconstant and $C^1$. If $w\to0$
+**Paper** for the limits. The ratio is in Lean, see [the result](#the-result). Still assume $f>0$ nonconstant and $C^1$. If $w\to0$
 and $n^{1/3}w\to\infty$, the same three losses divided by $w^2$
 converge to $\int_0^1 f'(x)^2\,dx/12$ (in $L^1$ for the random
 losses). Use the same accuracy requirement or, more generally,
@@ -1917,12 +1962,9 @@ and `/tmp/full-cic`.
 
 ### Next Lean steps
 
-For fixed count, extend the two-bin proof to several coupled split
-locations and formalise the tied comparison in section 2. For growing
-counts, formalise the block averages in (5), then the distributed
-reserve and the phase estimate at saturation. The remaining step is
-to instantiate the full-range bound with the empirical estimates (1)
-and (4).
+For fixed count, the factor four and the near tie between the fixed midpoint and the fitted cut
+are in Lean (section 2). Prescribed masses are on paper. For growing
+counts the ratio and the limits of the losses are done ([the count curve](#the-count-curve)).
 
 ## 7. Perfect CIC below the cube-root width
 
@@ -1968,6 +2010,26 @@ $6^{-1/3}\int |f'|^{2/3}$. These results concern ordinary least
 squares. They leave the separate likelihood question in
 [Fit then count, section 4](fit-then-count.md#4-the-rmg-penalty-with-an-imposed-width-of-1n-is-a-separate-question)
 open.
+
+**Lean.** [`perfect_dense`](../lean/ScanCount/Main.lean) proves the first limit in (9) for positive nonconstant
+$f\in C^1[0,1]$ when $w\to0$ and $nw/\log n\to\infty$. The training scores may be within any $\tau$ of the best with $n^{2/3}\tau\to0$ and
+$nw\tau\to0$. This includes $w$ of order $n^{-1/3}$ and above, and sequences that move between the ranges.
+[`equal_dense`](../lean/ScanCount/Main.lean) gives the order $[\log(n^{-1/3}/w)/n]^{2/3}$ of the hindsight loss when
+$n^{1/3}w\to0$. An [example](../lean/ScanCount/Example.lean) has $f=\frac12+x$ and $w=(n+1)^{-1/2}$.
+Not in Lean: the constant $r_*$, the limits of the counts, jumps of $f'$ at these widths, and widths up to a constant times $\log n/n$.
+
+### How the Lean proof differs above logarithmic counts
+
+This is for $n^{1/3}w\to0$ and $nw/\log n\to\infty$. Put $\Lambda=2\log(n^{-1/3}/w)$ and $d=(n/\Lambda)^{1/3}$.
+
+* **One inequality for all partitions.** For every price $p$ from $\frac12\max f$ to any fixed bound and every weight $0\le q\le8$, $q$ times the squared bias, minus the squared error,
+  plus $p$ per bin is at least $q^{1/3}$ times a limit curve at $p$ ([`Reg.facts`](../lean/ScanCount/Facts.lean)). Trial partitions reach the curve ([`Reg.trial`](../lean/ScanCount/Trial.lean)).
+* **The loss comes from the score.** Using $q=1\pm\theta$ shows that the squared bias is a third of the curve. So score and loss are
+  functions of $k/d$ up to small errors, for $k$ between two multiples of $d$ ([`Reg.moderate`](../lean/ScanCount/Moderate.lean)). No limit process is needed.
+* **Many bins.** For $k\ge d$ bins, the amount by which the fit improves on its mean score has a fourth moment of order at most $(k\log n/n^2)^2$ ([`Reg.center_fourth`](../lean/ScanCount/Fourth.lean)). Summed over
+  all $k$ this is small enough. It replaces (11). For $kw$ near one, where few partitions are left, equal bins bound the mean score ([`Reg.even_low`](../lean/ScanCount/EvenLow.lean)).
+* **All widths together.** Every subsequence has one on which $n^{1/3}w$ tends to zero, to a positive number or to infinity. The last two are in
+  [section 6](#how-the-lean-proof-of-the-ratio-differs).
 
 ### Why expected optimism is enough
 
@@ -2288,6 +2350,24 @@ See [which clusters matter](fit-then-count.md#which-clusters-matter)
 for all the transitions and [the local optimisation](fit-then-count.md#the-local-optimisation)
 for the exceptional constants.
 
+**Lean.** [`perfect_short`](../lean/ShortBins/Main.lean) proves the sufficient half, with the
+constant, for positive nonuniform $f\in H^1[0,1]$ when $n^\kappa\le n^2w\le n^{3/5-\kappa}$ for some $\kappa>0$.
+This is $7/5<\beta<2$ in the power law above. The tolerance of the training score may be any
+$o((n^2w)^{-2/3})$. The number $k/d$ of bins that is chosen is not in the Lean statement.
+
+### How the Lean proof differs at short widths
+
+It uses no scan and no limit process.
+
+* **One short bin or two.** On a calm sample a short bin adds at most about $4/(n^2w)$ to the squared error,
+  and so do two neighbours together ([`noise_le`](../lean/ShortBins/Ceiling.lean)). Triples of
+  observations are charged separately. Their mean is small because $w\ll n^{-7/5}$.
+* **Lower bounds** put narrow bins on close pairs near the points of a good mesh ([`trial`](../lean/ShortBins/Trial.lean)).
+* **All $k$ at once.** The Efron–Stein inequality bounds the variance of each best score
+  ([`gain_var`](../lean/ShortBins/Spread.lean)). The counts are then grouped by the level of their mean score.
+  No eighth moment is needed.
+* **More than $1/(2w)$ bins.** A sum over all pairs of observations bounds every score ([`Chain.gain_top`](../lean/ShortBins/Top.lean)).
+
 ### Sufficiency even for a slowly growing number of bins
 
 If $n^2w\to\infty$, every subsequence has a further subsequence
@@ -2472,6 +2552,20 @@ Here the select-and-fit loss need not stay large on typical samples.
 The rare event matters to the **mean**. In both cases the hindsight
 loss is bounded above by $H$, proving necessity in (13).
 
+### Where the proofs are
+
+This lists the proofs of [Theorem 2 of the entry](../entries/bin-number.md#2-when-does-the-perfect-correction-match-hindsight) by width.
+
+| Width | On paper | In Lean |
+|:--|:--|:--|
+| $\liminf n^{1/3}w>0$ | [Section 6](#6-perfect-cic-over-all-feasible-counts), [refereed by an AI](../reviews/perfect-cic-referee.md) | [Another way](#how-the-lean-proof-of-the-ratio-differs) |
+| Down to about $1/n$ | [Section 7](#7-perfect-cic-below-the-cube-root-width), [refereed by an AI](../reviews/perfect-cic-referee.md) | [Another way](#how-the-lean-proof-differs-above-logarithmic-counts), if $nw/\log n\to\infty$ |
+| Few observations per bin | [Sparse counts](fit-then-count.md#6-sparse-counts-and-exceptional-clusters). AI-refereed, but the report was not kept | [Close pairs](#how-the-lean-proof-differs-at-short-widths) |
+| The threshold $n^{-2}$ | [This section](#8-the-threshold-for-perfect-cic). AI-refereed, but the report was not kept | One density, [`perfect_fails`](../lean/ClosePair/Main.lean) |
+
+At the other widths Lean has only the last step (Lean, conditional on uniform bounds on the scores:
+[`Row.oracle_limit`](../lean/HistogramAIC/FullRange.lean), [`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)).
+
 ### Remaining questions
 
 The threshold concerns the exact expected optimism for the whole
@@ -2509,6 +2603,19 @@ section 8. Both rules satisfy $E L_{\hat k}/E\min_k L_k\to1$ for
 rule is fully observable. Both logarithmic choices are asymptotic devices.
 For example one can cap $h$ at $n^{-8/5}$ without changing the eventual
 sequence. The record depends on the fits and need not be ancillary.
+
+**Lean.** [`charge_matches`](../lean/ShortBins/ChargeMain.lean) proves a stronger form of the second rule. The cutoff is $h=1/n$, and
+the range is $c_n\le n^{1/8}$. The density may be any in $H^1[0,1]$ but the uniform one, and may vanish. The tolerance of the training score may be up to 1, not $1/n$.
+The rule is $2A_k$ alone, for $n^2w\le n^{1/8}$. The first correction and the combination with
+the perfect correction at larger $c_n$ are not in Lean.
+
+The Lean proof is simpler in two places. Let every interval of length $1/n$ hold at most $M=n^{o(1)}$ observations.
+
+* *Error of the charge.* A bin longer than $1/n$ has height at most $2M$, and the error of its mass is at most $2\sup|F_n-F|$. So it adds
+  $O(M n^{-1/2+o(1)})$ to $U_k$, with no Bernstein bound for single intervals ([`charge_err`](../lean/ShortBins/Charge.lean)). This is why the cutoff $1/n$ is enough.
+* *Loss at large counts.* Cut $[0,1]$ into cells of width $w$ up to the point where $j$ observations have been met, and merge empty neighbours. This gives
+  at most $2j+2$ bins and a reward of at least $(j-2M)/c_n$, for every $w\le1/n$ and with no count of
+  occupied cells ([`many_lose`](../lean/ShortBins/Lose.lean)).
 
 **Proof.** It suffices to work along $c_n\le b$, by (13) on the
 complementary subsequence. Put $r_k=\min(k,n)$, $F=\max f$,
@@ -2688,7 +2795,7 @@ has limiting probability $\exp(-500D)(1-p_*)>0$, proving the claim.
 fits with a given least width, [`list_attains`](../lean/BinNumber/Lists.lean) for any countable list.
 Lean uses the mean of the least loss ([`oracle_tendsto`](../lean/SharpRisk/Main.lean)) in place of the event
 below. The bound at each sample size, with an error that does not
-depend on the list, is [`list_risk`](../lean/BinNumber/Lists.lean). The ratio in probability is **Paper**. The [spline rule for classes of partitions](class-rule.md)
+depend on the list, is [`list_risk`](../lean/BinNumber/Lists.lean). The ratio in probability is **Paper**. The [spline rule for classes of partitions](../entries/attainment.md#2-one-pilot-for-many-partition-classes)
 also selects among the histograms already fitted at each count. This
 closes the gap between the [split](one-sample-cic.md) and
 [short-bin](#a-correction-from-short-fitted-bins) rules for least-squares
@@ -2820,6 +2927,12 @@ by adding $1/(12k^2)$ and $(k/n)(1-\sum_I P(I)^2)$.
 Thus either CIC risk divided by the equal-grid risk is asymptotic
 to $(24^{2/3}/13)n^{1/3}$.
 
+**Lean.** For $f\in C^1[0,1]$, $n^{1/3}w\to0$ and $nw/\log n\to\infty$ the first assertion is [`perfect_dense`](../lean/ScanCount/Main.lean). There [`equal_dense`](../lean/ScanCount/Main.lean) gives
+$H_n\to0$ and that $H_n$ divided by the loss of the equal grid tends to infinity.
+On the range of [`perfect_short`](../lean/ShortBins/Main.lean) the first assertion, and
+$H_n\to0$, are proved. [`equal_beat`](../lean/ShortBins/Equal.lean) proves that $H_n$ divided by the
+loss of the equal grid tends to infinity. The leading terms $R_{\rm perf}\sim H_n$ in the example are [`linear_short`](../lean/ShortBins/Example.lean).
+
 **Proof.** The first two assertions follow from (13), section 10 and
 $R_{\rm perf}\ge H_n$. For the last one it suffices to prove
 $n^{2/3}H_n\to\infty$ and the consistency claim. The density is
@@ -2863,7 +2976,7 @@ observations for the training block. This keeps the count and width
 unchanged, even at a transition where a particular cluster size first
 affects risk. At the smallest widths charge short fitted bins directly
 on the full sample and estimate only the remaining gap on the split.
-No AI agent has refereed this section and no human has read it.
+An AI agent has refereed this section, see [below](#check-of-this-section). No human has read it.
 
 ### Rule
 
@@ -2908,6 +3021,37 @@ list. Generating it may be impractical at tiny widths.
 satisfies $E L_{\hat k}/H_n\to1$. For $w=o(n^{-1/3})$ the cost of restricting
 the list in section 11 still applies. The [balanced split](one-sample-cic.md)
 at a fixed cube-root constant uses a different transfer of counts.
+
+### A simpler rule: plain hold-out
+
+**Lean**, [`hold_out`](../lean/HoldOut/Main.lean) and [`hold_out_short`](../lean/HoldOut/Short.lean). The hypotheses are in [the entry](../entries/bin-number.md#without-a-smooth-estimate), Theorem 5. No human has read this.
+
+**Rule.** Fit every $k$ at least width $w$ to $b=n-v$ observations. Choose the $k$ with the least validation loss $\int\hat g_k^2-2P_V\hat g_k$ on the other $v$, and return that fit. There is no corrected training score. The rule returns the fit to $b$ observations, not the fit to the whole sample as the rule above does. Lean says nothing about the full-sample fit at the chosen $k$.
+
+**Selection** (Lean, [`selection`](../lean/HoldOut/Choose.lean)). Let $F>0$ bound $f$, let $0<w\le1$ and $\varepsilon>0$, and let $L_b(k)$ be the loss of the training fit. Then
+$$(1-\varepsilon)\,\mathbb E L_b(\hat k)\le(1+\varepsilon)\,\mathbb E\min_kL_b(k)+\frac{16\log(1/w)}v\Bigl(\frac F\varepsilon+6F+\frac{3(\log(1/w+1)+1)}{bw}\Bigr).$$
+Here is the proof. The validation loss at $k$ minus that at $j$ is $L_b(k)-L_b(j)$ minus twice the error of the mean of $\hat g_k-\hat g_j$ over the validation part. Given the training part this error has an exponential moment. The variance of $\hat g_k-\hat g_j$ is at most $2F(L_b(k)+L_b(j))$, and its size is at most $2H$, where $H$ is the largest height of a histogram with bins of width at least $w$. Sum the exponentials over all pairs $k,j\le1/w$, with a rate that depends on $H$. The mean of $H$ is at most $6F+3(\log(1/w+1)+1)/(bw)$ ([`heights`](../lean/HoldOut/Tall.lean)).
+
+**Hindsight is stable.** At sizes $b$ and $n$ with the same $w$, the means of the least loss have a ratio that tends to one (Lean, [`same_hindsight`](../lean/HoldOut/Main.lean), [`short_sizes`](../lean/HoldOut/Short.lean)). Pass to a subsequence along which all the sizes $b$ and $n$ differ. Then one width sequence covers both ([`merge`](../lean/HoldOut/Merge.lean)), and limits proved for one sequence hold at both sizes. The cases are:
+
+* $n^{1/3}w\to0$ and $nw/\log n\to\infty$ ([`narrow_sizes`](../lean/HoldOut/Narrow.lean)). In units of $1/d^2$ the mean loss at $k$ is read off the price curve at a price that is nearly the best for $k/d$. As $d_b/d_n\to1$, one price serves both sizes. Hindsight is nearly reached at one $k$ that does not depend on the sample.
+* $n^{1/3}w\to a>0$ ([`middle_sizes`](../lean/HoldOut/Middle.lean)). The loss times $nw$ settles at a function of $kw$, the same function at both sizes. Hindsight settles at its least value over $k$.
+* $n^{1/3}w\to\infty$ ([`wide_sizes`](../lean/HoldOut/Wide.lean)). Hindsight is the least squared bias at width $w$ to first order, and that does not depend on $n$. No merged sequence is needed here.
+* $n^\kappa\le n^2w\le n^{3/5-\kappa}$ ([`short_sizes`](../lean/HoldOut/Short.lean)). Here $(n^2w)^{2/3}$ times hindsight has a positive limit, so the ratio is asymptotic to $(n/b)^{4/3}$.
+
+The selection error is $O(\log n/v)$ if $nw/\log n\to\infty$, and $O(\log^2n/(nwv))$ if $1\le n^2w\le n$. Hindsight is at least of order $n^{-2/3}$ in the first case and of order $(n^2w)^{-2/3}$ in the last. This gives the conditions on $v$.
+
+**Example.** For $f=1/2+x$ the theorem applies with $v=\lfloor n^{9/10}\rfloor$, at $w=(n+1)^{-1/2}$ and at $w=(n+1)^{-3/2}$
+(Lean, [`linear_hold_out`](../lean/HoldOut/Example.lean), [`linear_hold_out_short`](../lean/HoldOut/Example.lean)).
+
+### Check of this section
+
+An AI agent, not the author, checked the section line by line and found no error. It recomputed (19) and (20), the change of the scales from $n$ to $b$,
+the three facts in every regime, and the exponents at the cutoff $n^{1/8}$. It took the count curves and the bounds (8), (11), (14) and (15)
+from the linked sections as given. One simplification came out: for $n^2w\le n^{1/8}$
+the term from the validation set is not needed. The charge $2A_k$ alone matches hindsight there
+(Lean, [`charge_matches`](../lean/ShortBins/ChargeMain.lean)). For $n^2w>n^{1/8}$ the rule of this section is on paper only.
+[Plain hold-out](#a-simpler-rule-plain-hold-out) is in Lean on most of that range.
 
 ### Very small widths
 
@@ -3394,271 +3538,8 @@ minimax claim over all of $\ell^2$.
   (**Lean**, [<code>Mean.cic_consistency</code>](../lean/HistogramAIC/LikelihoodCICConsistency.lean)).
   The [referee report](../reviews/growing-count-cic-referee.md#random-correction-at-2a894876)
   covers the paper argument. No human has read the Lean proof.
-  The [training comparison](likelihood-count.md#training-comparison-in-lean)
-  removes the separate loss scan. The conditional results below
-  describe intermediate steps in the proof. The [finite price argument](likelihood-count.md#pricing-finite-block-paths-in-lean)
-  and [conditional concentration bound](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
-  are in **Lean**, as are the [histogram menus and boundary edits](likelihood-count.md#histogram-block-paths-in-lean).
-  The [spacing bound and price endpoint tests](likelihood-count.md#bracketing-histogram-prices-in-lean)
-  reduce the bracket to pair scans and a low-price trial (**Lean, conditional**).
-  The [fixed sample scan](likelihood-count.md#fixed-sample-spacings-in-lean)
-  is **Lean** for disjoint large-deviance pairs, uniformly over blocks.
-  Its application to centred gain is **Lean, conditional**. The
-  [residual bound](likelihood-count.md#residual-bounds-in-lean) is **Lean**
-  with a grid conversion from observed counts. The [two scans and
-  simultaneous one-bin bounds](likelihood-count.md#explicit-pair-budgets-in-lean)
-  are **Lean** with total failure probability of order $(\log n)^{-4}$.
-  The [common grid and prices](likelihood-count.md#a-common-grid-across-counts-in-lean)
-  reduce the bracket to one low-price trial (**Lean, conditional**).
-  The split and scan costs are negligible (**Lean**). An empty cdf
-  interval gives a legal short bin with a gain bound (**Lean**,
-  [<code>Rate.empty_trial</code>](../lean/HistogramAIC/LikelihoodGapTrial.lean)).
-  Every rank window of length at least $\alpha n/D_n$ contains
-  such a gap with high probability (**Lean**,
-  [<code>Pair.windows_event</code>](../lean/HistogramAIC/LikelihoodGapWindows.lean)).
-  The intervening long bins and the alternating path are proved
-  (**Lean**, [<code>Control.gap_path</code>](../lean/HistogramAIC/LikelihoodGapPath.lean)).
-  Tuning the rank window and threshold proves the simultaneous bracket
-  (**Lean**, [<code>Pair.bracket_event</code>](../lean/HistogramAIC/LikelihoodGapBudget.lean)).
-  The [independent block records](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
-  give concentration for bounded measurable local scores (**Lean**).
-  The clipped baseline has this representation (**Lean**,
-  [<code>PoissonGrid.clipped_sum</code>](../lean/HistogramAIC/LikelihoodLocalScore.lean)).
-  The [two moved scores and fixed-path test](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
-  are **Lean, conditional** on the local maps and their path estimates.
-  [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
-  controls the expected second difference (**Lean, conditional** on
-  inverse, increment, law-change and budget bounds).
-  [<code>Moves.increment</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
-  controls both signed increments (**Lean, conditional** on local pair
-  and trial bounds, speed, price margin and width preservation). The short-bin
-  derivative estimate holds throughout the motion (**Lean, conditional**
-  on active dilation and caps,
-  [<code>Variation.active_error</code>](../lean/HistogramAIC/LikelihoodDilation.lean)).
-  The [width criteria](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
-  cover the broad spacing weights and the short cell switches
-  (**Lean, conditional** on increasing trajectories following these rules).
-  [<code>Width.cells_speed</code>](../lean/HistogramAIC/LikelihoodCellSpeed.lean)
-  gives the short speed bound (**Lean, conditional** on the cell
-  trajectories, candidate caps and count scan), with its price margin
-  **Lean** for fixed log powers. The [short candidate](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
-  is measurable and supplies those caps (**Lean**).
-  [<code>Rule.Initial.error</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
-  gives persistence of activation (**Lean, conditional** on initial margins
-  and trajectories, with the numerical budget **Lean**).
-  [<code>Transport.shift_inverse</code>](../lean/HistogramAIC/LikelihoodFlow.lean)
-  gives inverse shifts on arbitrary batches (**Lean** for bounded locally
-  Lipschitz velocities fixing the ends and padding). For fixed initial ranks,
-  [<code>Rule.motion_stable</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
-  preserves width feasibility (**Lean** for ordered cells in the block).
-  [<code>Rule.path_deriv</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
-  identifies this flow with the short selector (**Lean** on blocks
-  in $[0,1]$).
-  [<code>Rule.move_inverse</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
-  inverts the sample-dependent short shift (**Lean** on grid blocks).
-  [<code>Rule.move_meas</code>](../lean/HistogramAIC/LikelihoodCellMeasurable.lean)
-  gives measurability (**Lean**), and
-  [<code>Rule.comparison</code>](../lean/HistogramAIC/LikelihoodCellMeasurable.lean)
-  gives the short comparison (**Lean, conditional** on the block tests,
-  count scan, price and cost bounds and change of law).
-  [<code>Broad.motion_stable</code>](../lean/HistogramAIC/LikelihoodBroadFlow.lean)
-  preserves widths (**Lean** for fixed groups of consecutive spacings).
-  [<code>Broad.selected_stable</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
-  gives this for the actual rank groups (**Lean** on decoded grid blocks).
-  [<code>Broad.active</code>](../lean/HistogramAIC/LikelihoodBroadSpeed.lean)
-  keeps the weights active (**Lean, conditional** on large initial
-  spacings, a bound on moving bridge increments and the time budget).
-  [<code>Broad.Initial.controlled</code>](../lean/HistogramAIC/LikelihoodBroadPersist.lean)
-  bounds moving increments (**Lean, conditional** on initial bridge
-  bounds and the time budget).
-  [<code>Broad.initial_event</code>](../lean/HistogramAIC/LikelihoodBroadScan.lean)
-  gives those initial bridge bounds (**Lean** on the fixed-sample
-  scan event under explicit size inequalities).
-  [<code>Broad.activation_event</code>](../lean/HistogramAIC/LikelihoodBroadWindows.lean)
-  supplies the large spacings and full activation (**Lean** for fixed
-  group size under the stated budgets).
-  [<code>Broad.scheduled_event</code>](../lean/HistogramAIC/LikelihoodBroadSchedule.lean)
-  checks the budgets (**Lean** for all sufficiently large sample sizes).
-  [<code>Broad.approximation_event</code>](../lean/HistogramAIC/LikelihoodBroadApprox.lean)
-  controls the broad velocity along the motion uniformly by the initial
-  bridge with error $D+18B\tau$ (**Lean** on the same event).
-  [<code>Broad.Ready.freeze</code>](../lean/HistogramAIC/LikelihoodBroadDerivative.lean)
-  bounds the cost of evaluating widths and densities at the initial
-  coordinates in the broad reward derivative (**Lean** on that event).
-  [<code>Broad.Window.linear_gap</code>](../lean/HistogramAIC/LikelihoodBroadMoment.lean)
-  reduces the centered bin gap to a discrete sum of discrepancies and
-  an endpoint term (**Lean** under the displayed height condition).
-  [<code>Broad.long_event</code>](../lean/HistogramAIC/LikelihoodBroadComparison.lean)
-  checks the height condition and compares the moving derivative with
-  the centered gap (**Lean** with explicit error for all long bins).
-  [<code>Broad.long_uniform</code>](../lean/HistogramAIC/LikelihoodBroadLimit.lean)
-  gives vanishing error (**Lean** with rate $O((\log n)^{-40})$).
-  [<code>Broad.tiny_uniform</code>](../lean/HistogramAIC/LikelihoodBroadTiny.lean)
-  gives a vanishing broad derivative for $y\le n^p$ (**Lean** for
-  fixed $0<p<1/3$).
-  [<code>Broad.speed_event</code>](../lean/HistogramAIC/LikelihoodBroadBound.lean)
-  supplies the logarithmic bound and <code>Speed</code> on every block
-  (**Lean** under the path count cap).
-  [<code>Short.scheduled</code>](../lean/HistogramAIC/LikelihoodCellSchedule.lean)
-  checks the short motion's cell counts, speed and price margin
-  (**Lean** on the decoded iid blocks).
-  [<code>Rate.Insert.pairs_bound</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
-  bounds the expected number of high pairs starting in any fixed
-  measurable region (**Lean**).
-  [<code>Short.Scale.tail</code>](../lean/HistogramAIC/LikelihoodCollar.lean)
-  bounds the boundary exceptions for the witness endpoints (**Lean**).
-  [<code>Short.Scale.edge_tail</code>](../lean/HistogramAIC/LikelihoodEdgeTest.lean)
-  covers the edge test for all cell points (**Lean**).
-  [<code>Short.Scale.width_tail</code>](../lean/HistogramAIC/LikelihoodWidthTest.lean)
-  covers widths near $1/n$ for every pair in the cell (**Lean**).
-  [<code>Short.Scale.tie_tail</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
-  controls near ties with the witness (**Lean**).
-  [<code>Short.Scale.activate</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
-  gives the signed gap and <code>Rule.Initial</code> (**Lean, conditional**
-  on local optimality, scan and exception tests, legal flanks, cap
-  and neighbour error bounds).
-  [<code>Short.Flanks.fitted</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
-  verifies the flank and error bounds for long neighbours (**Lean,
-  conditional** on the scan and regularity).
-  [<code>Short.Flanks.winner</code>](../lean/HistogramAIC/LikelihoodBisection.lean)
-  discharges the three-bin cap for priced winners (**Lean, conditional**
-  on $W\ge600$ and $8\cdot10^6p\le W^3x$ under the schedule).
-  [<code>Short.MergePrice.bracket_event</code>](../lean/HistogramAIC/LikelihoodMergePrice.lean)
-  gives a common bracket within the bisection range (**Lean**).
-  [<code>Short.Retain.priced_damage</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
-  bounds disrupted triples by twelve per join in total and
-  [<code>Short.Flanks.retained</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
-  transfers activation to retained triples (**Lean, conditional** on
-  the pricing, scan and isolated high tiny bin hypotheses).
-  [<code>Short.Bisect.window_cap</code>](../lean/HistogramAIC/LikelihoodFitWidth.lean)
-  bounds the original fitted bin counts by the splitting cap
-  (**Lean, conditional** on validity, the scan and geometry with
-  $Vc\ge4$ and $W\ge20000V$).
-  [<code>Short.Blocks.event</code>](../lean/HistogramAIC/LikelihoodGoodBlocks.lean)
-  verifies validity and all the splitting and joining hypotheses on
-  the common bracket event throughout the count window (**Lean**).
-  [<code>Short.Slack.count</code>](../lean/HistogramAIC/LikelihoodLocalSlack.lean)
-  bounds the number of overlapping triples admitting priced gains
-  of $\delta$ by $3\varepsilon/\delta$ for paths within $\varepsilon$
-  of optimality (**Lean**).
-  [<code>Short.Strip.Small.move</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
-  and [<code>Short.Strip.Small.absorb</code>](../lean/HistogramAIC/LikelihoodStripCost.lean)
-  certify gains from moving cuts and absorbing a short pair
-  (**Lean, conditional** on the scan, triple cap, strip width and
-  deviance tests).
-  [<code>Short.Witness.event</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
-  supplies simultaneous high spacings (**Lean**).
-  [<code>Short.Witness.total</code>](../lean/HistogramAIC/LikelihoodSpacingWitness.lean)
-  bounds the summed deviance deficit on capped triples (**Lean,
-  conditional** on the scan, spacing, size and near-optimality tests).
-  [<code>Short.LongGrid.event</code>](../lean/HistogramAIC/LikelihoodLongGrid.lean)
-  bounds the number of large grid deviances (**Lean**).
-  [<code>Short.LongGrid.uniform</code>](../lean/HistogramAIC/LikelihoodLongTransfer.lean)
-  transfers the bound to long bins on all capped paths under
-  the global scan (**Lean**).
-  [<code>Short.Isolated.Control.fitted</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
-  and [<code>Short.Isolated.Control.priced</code>](../lean/HistogramAIC/LikelihoodIsolated.lean)
-  bound isolated low-reward shorts (**Lean, conditional** on the
-  common event and retention or priced optimality).
-  [<code>Short.Sharp.uniform</code>](../lean/HistogramAIC/LikelihoodSharpGrid.lean)
-  bounds high-reward bins above the tiny cutoff uniformly over
-  paths under the global scan (**Lean**).
-  [<code>Short.Adjacent.uniform</code>](../lean/HistogramAIC/LikelihoodAdjacent.lean)
-  charges overlapping exceptional pairs (**Lean**).
-  [<code>Short.Adjacent.starts</code>](../lean/HistogramAIC/LikelihoodAdjacent.lean)
-  controls long–short–short triples (**Lean, conditional** on scans,
-  strip and price bounds and a local replacement loss).
-  [<code>Short.Run.schedule</code>](../lean/HistogramAIC/LikelihoodRunMerge.lean)
-  chooses one even stretch length for the price mesh (**Lean**).
-  [<code>Short.Run.pay</code>](../lean/HistogramAIC/LikelihoodRunMerge.lean)
-  charges a stretch of that many shorts to pair fees or suffix
-  gaps (**Lean, conditional** on scans, scheduled bounds and suffix
-  feasibility).
-  [<code>Short.Run.uniform</code>](../lean/HistogramAIC/LikelihoodRunCount.lean)
-  bounds adjacent short pairs uniformly across near-optimal paths
-  on the trimmed mesh under <code>Pair.Ready</code> (**Lean**).
-  [<code>Short.Run.reduce</code>](../lean/HistogramAIC/LikelihoodRunCount.lean)
-  handles individual bin charges and block ends (**Lean**).
-  [<code>Short.Activation.uniform</code>](../lean/HistogramAIC/LikelihoodActivation.lean)
-  and [<code>Short.Activation.rate</code>](../lean/HistogramAIC/LikelihoodActivation.lean)
-  bound uncertified short bins by $O(d/L)$ for price winners and
-  retained paths under the stated scan, damage and score bounds
-  (**Lean**).
-  [<code>Short.Pulse.leading</code>](../lean/HistogramAIC/LikelihoodTaperBound.lean)
-  controls the discrepancy times the short velocity difference
-  quotient on every legal bin (**Lean, conditional** on the interval
-  scan, layout and displacement budget).
-  [<code>Short.Pulse.uniform</code>](../lean/HistogramAIC/LikelihoodPulseSlope.lean)
-  gives the full short-motion derivative bound under the block scan,
-  including a vanishing bound on long bins (**Lean**).
-  [<code>Short.LocalData.fitted</code>](../lean/HistogramAIC/LikelihoodDecodedMotion.lean)
-  combines the two derivatives on decoded blocks within
-  $o(n^{1/3})$ of the unsplit gap (**Lean, conditional** on
-  <code>Pair.Ready</code>, validity and the split path, gap, damage
-  and score assumptions).
-  [<code>Short.ScorePair.test</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
-  tests the measurable paired scores (**Lean, conditional** on the chains,
-  upper clipping and combined derivative comparison).
-  [<code>Short.ScorePair.local_event</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
-  supplies clipping and the fitted local comparison (**Lean, conditional**
-  on two deterministic overhead inequalities). [<code>Short.ScorePair.fitted</code>](../lean/HistogramAIC/LikelihoodScoreRates.lean)
-  discharges both inequalities (**Lean**).
-  [<code>Short.ScorePair.joint</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
-  adds simultaneous concentration on the price mesh (**Lean**). The
-  [exceptional sample bounds](../lean/HistogramAIC/LikelihoodScoreExceptions.lean)
-  now give <code>Short.ScorePair.Tuning.consistency</code> (**Lean, conditional**
-  on <code>Tuning.Population</code>).
-  [<code>Short.ScorePair.Tuning.population</code>](../lean/HistogramAIC/LikelihoodScoreSecants.lean)
-  supplies it (**Lean, conditional** on <code>Tuning.Rare</code> and
-  <code>Tuning.Changes</code>).
-  [<code>Short.ScorePair.iid_jumps</code>](../lean/HistogramAIC/LikelihoodScoreTests.lean)
-  bounds the signed increments simultaneously on the iid sample (**Lean**).
-  [<code>Short.ScorePair.record_transfer</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
-  transfers the bound to a single Poisson block (**Lean**).
-  [<code>Choices.identity</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
-  gives the first integration by parts for both scheduled motions
-  (**Lean**, with fixed-count integrability proved in
-  [<code>Choices.integrable</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)).
-  [<code>Tuning.of_moment</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
-  gives consistency in mean (**Lean, conditional** on
-  <code>Tuning.MomentBudget</code>).
-  [<code>Choices.Trace.moment_le</code>](../lean/HistogramAIC/LikelihoodTrace.lean)
-  bounds that moment by the Jacobian and density terms in (34)
-  (**Lean**).
-  [<code>Choices.Sparse.support</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
-  charges moving short coordinates to observed high-score pairs
-  when the block fits in the decoder (**Lean**).
-  [<code>Choices.Sparse.weighted_energy</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
-  sums the pair and overflow bounds (**Lean, conditional** on a common
-  derivative bound and block probability at most $1/8$).
-  [<code>Choices.Sparse.eventual</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
-  closes the probability and rate estimates (**Lean**). The last two estimates enter through
-  [<code>Tuning.of_split</code>](../lean/HistogramAIC/LikelihoodSparseRate.lean)
-  (**Lean, conditional** on <code>Tuning.ShortDerivative</code> and
-  <code>Tuning.BroadTrace</code>).
-  [<code>Rule.Change.Close.gated</code>](../lean/HistogramAIC/LikelihoodTentBound.lean)
-  controls one short pulse given a bound on the gate change
-  (**Lean**).
-  [<code>Rule.Change.Close.velocity</code>](../lean/HistogramAIC/LikelihoodGateBound.lean)
-  controls the entire clipped short motion with fixed labels (**Lean**).
-  [<code>Tuning.short_derivative</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
-  proves the scheduled derivative bound (**Lean**).
-  [<code>Tuning.of_broad_trace</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
-  gives consistency in mean (**Lean, conditional** on
-  <code>Tuning.BroadTrace</code>).
-  [<code>Choices.Spacing.energy_bound</code>](../lean/HistogramAIC/LikelihoodSpacingTrace.lean)
-  gives a deterministic trace bound in spacing coordinates (**Lean**).
-  [<code>Choices.Spacing.Moves.ordinary</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
-  and [<code>Moves.rough</code>](../lean/HistogramAIC/LikelihoodSpacingShift.lean)
-  control broad velocity differences under one spacing shift (**Lean**).
-  [<code>Choices.Spacing.scheduled_energy</code>](../lean/HistogramAIC/LikelihoodSpacingLabels.lean)
-  bounds the actual broad energy on ordinary and exceptional draws
-  (**Lean**).
-  [<code>Choices.Spacing.poisson_energy</code>](../lean/HistogramAIC/LikelihoodSpacingTail.lean)
-  averages the estimates with an exceptional probability of order
-  $n^{-5/2}$ (**Lean**). [<code>Mean.broad_trace</code>](../lean/HistogramAIC/LikelihoodCICConsistency.lean)
-  puts the resulting sum below $n^{9/100}/4$ eventually (**Lean**).
-  This discharges the last hypothesis of the one-sample theorem.
+  The [steps of the Lean proof](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  are listed there.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

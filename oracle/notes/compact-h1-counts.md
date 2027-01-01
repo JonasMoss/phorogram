@@ -150,3 +150,49 @@ Thus within compact BV the condition for expected order $n^{2/3}$ is exactly tha
 **Whole line.** The lower proof localizes on arbitrary finite collections of compact classes for $H^1(\mathbb R)$ densities. The regular comparator is still consistent on a whole-line grid, and all the bins used in the lower bound are forced inside the selected neighborhoods. Thus if $I=\infty$, take classes capturing any fixed amount first. This gives $m^-/n^{2/3}\to\infty$ in probability. If $I$ is finite and positive the same proof gives the stated lower bound. No compact upper conclusion follows on the line without tail control. See [the tail examples](heavy-tail-counts.md) and [the plateau counterexample](general-densities.md). A sufficient condition is a countable partition into bounded intervals with $\sum (|S|\max(\sup_S f,V_S))^{2/3}<\infty$, as in the latter note. Indeed putting $X=n|S|\max(\sup_S f,V_S)$, (1) gives $C X^{2/3}$ when $X\ge1$, and the expected observation count suffices when $X<1$.
 
 The sharp universal mean constant, fixed numerical tolerances and KDE pilots are separate questions.
+
+## 5. Almost sure order, and moments of the envelopes
+
+*This section was part A of an older note. An AI agent refereed it ([report](../reviews/almost-sure-referee.md)). For $f\in H^1[0,1]$ the almost sure limit itself is **Lean** ([almost-sure-lean.md](almost-sure-lean.md)). The moments of the envelopes are still used in [limit-theorem.md](limit-theorem.md), [tail-criterion.md](tail-criterion.md) and [tail-order-criterion.md](tail-order-criterion.md).*
+
+On a single iid sequence $cI\le\liminf_nn^{-2/3}m_n^-\le\limsup_nn^{-2/3}m_n^+\le CI$ almost surely, with absolute $c,C>0$. The failures of fixed bounds with a little slack have summable probabilities, so independence across $n$ is not needed.
+
+### 5.1 The upper bound (A1)
+
+Do the deterministic subdivision of §1 on a fixed interval $S$. Before conditioning on total count $n$, the upper bounds on terminal intervals $J$ are functions of the separate Poisson increments there. In particular they are independent, **even though the selected histogram is global**. The local functions bound all choices of the end knots, using the oscillation and tube variables in deterministic windows. The only property of an actual fit needed to apply them is the local one-chord comparison. It holds for all fits of excess loss at most $n^{-3}$ eventually, since in a terminal interval of mass parameter $\lambda_J=nP(J)>4$ the permitted tolerance $a_J/n=\lambda_J/(n^2|J|)$ exceeds $n^{-3}$.
+
+For $\lambda_J>4$ call the envelope $Y_J$. The argument of §1 gives
+$$
+ \|Y_J\|_{12}\le C\sqrt{\lambda_J}.
+$$
+Indeed, in the window estimate replace the fourth moments by sixteenth moments, bounding the sum over selected cells by $(1+2B_U)^{15/16}(\sum K_J^{16})^{1/16}$. Hölder uses the 45th moment of the energy budget, which is available. The depth sum has factors $2^{-i/2+i/16}$ and the window maximum at span scale $j$ costs $2^{j/12}$ against $2^{-j/2}$. For $\lambda_J\le4$ just sum all observation counts in such cells, a single Poisson variable of mean at most $n$. Those small cells have total mean at most $2\sum\sqrt{\lambda_J}$.
+
+Let $Y$ be the sum of all the envelopes. Its unconditioned expectation obeys the right side of (1) in §1. Also
+$$
+ \|Y-\mathbb E_{\rm Pois}Y\|_{12}\le C\sqrt n.
+$$
+For the large cells, expand the centered twelfth power. Independence deletes singleton indices and each multiplicity $k\ge2$ costs at most $C\lambda_J^{k/2}$. Summing gives at most $C(\sum\lambda_J)^6$. The small-cell Poisson sum has centered twelfth moment at most $C(n+n^6)$. Thus for fixed $\eta>0$, after conditioning,
+$$
+ \Pr\{Y>\mathbb E_{\rm Pois}Y+\eta n^{2/3}\}
+ \le C_\eta\sqrt n\,n^{6}/n^8=C_\eta n^{-3/2}.
+$$
+Here the threshold uses the original Poisson expectation. No comparison between two centerings is needed. Higher fixed even powers make the polynomial decay arbitrarily fast.
+
+Borel–Cantelli, followed by a countable sequence of $\eta\downarrow0$, gives the almost sure version of (1) after division by $n^{2/3}$ and passage to the limsup. Refine each fixed finite partition as in §1. For every fixed finite union $D$ of intervals we obtain on a probability-one event
+$$
+ \limsup_n n^{-2/3}\sup_H m_D(H)\le C\int_D(f|f'|)^{1/3}, \tag{A}
+$$
+where $m_D$ counts first observations in $D$ and the supremum uses excess loss at most $n^{-3}$. For countably many prescribed unions intersect the events. The supremum for limiting counts follows by stabilization.
+
+### 5.2 The lower bound (A2)
+
+In §3 only the following estimates need upgrading.
+
+1. A regular comparator has $L=O(n^{-2/3})$ almost surely. Use $\lceil T\rceil$ equal bins for $T=n^{1/3}$. The bias bound is deterministic by Poincaré. In the Poisson model each centered noise contribution to $nL$ is $(N_J-nP(J))^2/(n|J|)$ with uniformly bounded moments of every fixed order since $f$ is bounded and $n|J|\asymp T^2$. The independent centered twelfth moment of their sum is $O(T^6)$, its mean before centering is $O(T)$, and failure above a sufficiently large multiple of $T$ costs $O(\sqrt n\,T^{-6})=O(n^{-3/2})$ after conditioning. This excludes large bins near the chosen differentiability classes eventually.
+2. Each crossing block needs just a fixed success probability. No summable rate in the exceptional-set lemma is needed. With guards truncated at $A\log n$, the probability of too few good blocks after conditioning is bounded by
+$$
+ C_f\sqrt n\left[(1+\log n)e^{-c_fT/(1+\log n)}+Tn^{-cA}\right].
+$$
+Take $A$ large enough to make this summable. The good-block fraction and hence the count lower bound hold eventually a.s. for all the finitely many classes. The constants in the local tests were fixed before taking $n$ large.
+
+These two steps prove the claim, including the lower bound for all fits within $c_f n^{-3}$. For the uniform density the lower bound is zero and (A) still implies $m_n^+/n^{2/3}\to0$ a.s.

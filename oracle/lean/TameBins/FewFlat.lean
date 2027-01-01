@@ -1,6 +1,6 @@
 module
 
-public import TameBins.FewModulus
+public import LineCount.Modulus
 public import SharpCount.SharpCountMain
 import Mathlib.Tactic
 
@@ -38,7 +38,7 @@ theorem rate_flat (h1 : ∀ x ∈ Icc (0:ℝ) 1, ψ x = 1) :
 theorem flat_errors (h : H1Density ψ) (h1 : ∀ x ∈ Icc (0:ℝ) 1, ψ x = 1) {s : ℝ} (hs : 0 < s)
     (hδ : 0 < δ) : ∃ A : ℝ, 1 ≤ A ∧ Mostly ψ δ fun k Y => ∀ l r, 0 ≤ l → r ≤ 1 →
       A^2/cube k^2 ≤ r-l → k*massErr (ext ψ) Y l r^2 ≤ s*cube k*(r-l) := by
-  obtain ⟨C, hC, hmod⟩ := modulus_long
+  obtain ⟨C, hC, hmod⟩ := OracleCount.LineCount.modulus_long
   let A := max 1 (C/(s*δ))
   have hA1 : 1 ≤ A := le_max_left _ _
   have hA0 : 0 < A := by linarith

@@ -19,7 +19,7 @@ noncomputable section
 namespace OracleCount.TautString
 open GeneralPilot SharpRisk
 
-variable {f F : ℝ → ℝ} {n : ℕ} {X : Fin n → ℝ} {x d h δ κ θ p q η : ℝ} {ε : ℕ → ℝ}
+variable {f F : ℝ → ℝ} {n : ℕ} {X : Fin n → ℝ} {x d h δ κ θ p q η : ℝ} {ε lo hi : ℕ → ℝ}
 
 /-! ### Curvature -/
 
@@ -153,55 +153,75 @@ theorem prim_diff (hf : H1Density f) {y z : ℝ} (h1 : 0 ≤ y) (h2 : y ≤ z) (
 theorem h1_contOn (hf : H1Density f) : ContinuousOn f (Icc 0 1) :=
   hf.ac.continuousOn.mono (by rw [uIcc_of_le zero_le_one])
 
+/-- Radii of the order n^{-1/2} tend to zero. -/
+theorem Radius.eventually_le (hε : Radius ε) {c : ℝ} (hc : 0 < c) : ∀ᶠ n in atTop, ε n ≤ c := by
+  obtain ⟨a, ha⟩ := hε.small
+  have h : Tendsto (fun n : ℕ => a*(n:ℝ)^(-(1/2):ℝ)) atTop (𝓝 0) := by
+    simpa using ((tendsto_rpow_neg_atTop (show (0:ℝ) < 1/2 by norm_num)).comp
+      tendsto_natCast_atTop_atTop).const_mul a
+  filter_upwards [ha, h.eventually_le_const hc] with n h1 h2 using h1.trans h2
+
+/-- A sample that is quiet for a radius is quiet for every larger one. -/
+theorem Quiet.mono {E : ℝ → ℝ → ℝ} {r r' : ℝ} (Q : Quiet E r x h δ κ) (hr : r ≤ r') :
+    Quiet E r' x h δ κ :=
+  ⟨fun y z β a1 a2 a3 a4 a5 a6 => (Q.scale y z β a1 a2 a3 a4 a5 a6).trans_le (by linarith), Q.far,
+    fun y hy z hz => (Q.mid y hy z hz).trans_le hr⟩
+
 /-- **Steps 1 to 4, f nonincreasing near x.** Outside a measurable event of probability at most η,
-near x every string of the sample is concave and above the lower wall, and it touches this wall at
+near x every string of the sample with a radius between lo and hi is concave and above the lower wall, and it touches this wall at
 both ends of its piece around x. -/
-theorem string_above (hf : H1Density f) (hε : Radius ε) (hp : 0 ≤ p) (hq : q ≤ 1)
+theorem string_above (hf : H1Density f) (hl : Radius lo) (hr : Radius hi) (hp : 0 ≤ p) (hq : q ≤ 1)
     (hx : x ∈ Ioo p q) (hJ : AntitoneOn f (Icc p q)) (hθ : 0 < θ) (hd : HasDerivAt f (-θ) x)
     (hη : 0 < η) : ∃ K₀ : ℝ, 0 < K₀ ∧ ∀ K ≥ K₀, ∀ᶠ n : ℕ in atTop, ∃ A : Set (Fin n → ℝ),
-      MeasurableSet A ∧ (sampleLaw f n).real A ≤ η ∧ ∀ X ∉ A, ∀ B v, IsString X (ε n) B v →
-        Above (upCdf X) (ε n) x (K*(n:ℝ)^(-(1/3):ℝ)) (stepFn B v x) (path B v) := by
+      MeasurableSet A ∧ (sampleLaw f n).real A ≤ η ∧ ∀ X ∉ A,
+        ∀ r ∈ Icc (lo n) (hi n), ∀ B v, IsString X r B v → Above (upCdf X) r x (K*(n:ℝ)^(-(1/3):ℝ)) (stepFn B v x) (path B v) := by
   obtain ⟨δ, hδ, h0, h1, hsub, hlin⟩ := exists_window_near hp hq hx hθ hd
   have hB : Bend (prim f) x δ (θ/4) := bend_of hθ
     ((h1_contOn hf).mono (Icc_subset_Icc h0.le h1.le))
     (fun y z a1 a2 a3 => prim_diff hf (by linarith) a2 (by linarith)) (hJ.mono hsub) hlin
-  obtain ⟨K₀, hK₀, h⟩ := quiet_event hf hε hδ h0 h1 (show 0 < θ/4 by positivity) hη
-  refine ⟨K₀, hK₀, fun K hK => (h K hK).mono fun n ⟨hn, hε0, hh, hhδ, hεδ, A, hA, hAη, hq⟩ =>
-    ⟨A, hA, hAη, fun X hX B v hs => ?_⟩⟩
+  obtain ⟨K₀, hK₀, h⟩ := quiet_event hf hl hδ h0 h1 (show 0 < θ/4 by positivity) hη
+  refine ⟨K₀, hK₀, fun K hK => ((h K hK).and (hr.eventually_le
+    (show 0 < θ/4*δ^2/20 by positivity))).mono fun n ⟨⟨hn, hε0, hh, hhδ, _, A, hA, hAη, hq⟩, hsm⟩ =>
+    ⟨A, hA, hAη, fun X hX r hr' B v hs => ?_⟩⟩
+  have hr0 : 0 < r := hε0.trans_le hr'.1
+  have hεδ : 20*r ≤ θ/4*δ^2 := by linarith [hr'.2]
   obtain ⟨Q, hX1, hne⟩ := hq X hX
-  obtain ⟨m, t, w, i, T, hi, hxi, hw⟩ := hs.inside hX1 (by omega) hε0.le
+  obtain ⟨m, t, w, i, T, hi, hxi, hw⟩ := hs.inside hX1 (by omega) hr0.le
     ⟨by linarith, by linarith⟩ hne
   rw [hw]
-  exact above_of_quiet T (errors_sample f X) hB Q hε0 (by positivity) hh hhδ hεδ h0 h1 hi hxi
+  exact above_of_quiet T (errors_sample f X) hB (Q.mono hr'.1) hr0 (by positivity) hh hhδ hεδ h0 h1 hi hxi
 
 /-- **Steps 1 to 4, f nondecreasing near x.** The same with convex strings and the upper wall. -/
-theorem string_below (hf : H1Density f) (hε : Radius ε) (hp : 0 ≤ p) (hq : q ≤ 1)
+theorem string_below (hf : H1Density f) (hl : Radius lo) (hr : Radius hi) (hp : 0 ≤ p) (hq : q ≤ 1)
     (hx : x ∈ Ioo p q) (hJ : MonotoneOn f (Icc p q)) (hθ : 0 < θ) (hd : HasDerivAt f θ x)
     (hη : 0 < η) : ∃ K₀ : ℝ, 0 < K₀ ∧ ∀ K ≥ K₀, ∀ᶠ n : ℕ in atTop, ∃ A : Set (Fin n → ℝ),
-      MeasurableSet A ∧ (sampleLaw f n).real A ≤ η ∧ ∀ X ∉ A, ∀ B v, IsString X (ε n) B v →
-        Below (loCdf X) (ε n) x (K*(n:ℝ)^(-(1/3):ℝ)) (stepFn B v x) (path B v) := by
+      MeasurableSet A ∧ (sampleLaw f n).real A ≤ η ∧ ∀ X ∉ A,
+        ∀ r ∈ Icc (lo n) (hi n), ∀ B v, IsString X r B v → Below (loCdf X) r x (K*(n:ℝ)^(-(1/3):ℝ)) (stepFn B v x) (path B v) := by
   obtain ⟨δ, hδ, h0, h1, hsub, hlin⟩ := exists_window_near (f := fun s => -f s) hp hq hx hθ hd.neg
   have hB : Bend (fun z => -prim f z) x δ (θ/4) := bend_of (f := fun s => -f s) hθ
     ((h1_contOn hf).mono (Icc_subset_Icc h0.le h1.le)).neg
     (fun y z a1 a2 a3 => by
       rw [intervalIntegral.integral_neg, ← prim_diff hf (by linarith) a2 (by linarith)]; ring)
     (hJ.mono hsub).neg hlin
-  obtain ⟨K₀, hK₀, h⟩ := quiet_event hf hε hδ h0 h1 (show 0 < θ/4 by positivity) hη
-  refine ⟨K₀, hK₀, fun K hK => (h K hK).mono fun n ⟨hn, hε0, hh, hhδ, hεδ, A, hA, hAη, hq⟩ =>
-    ⟨A, hA, hAη, fun X hX B v hs => ?_⟩⟩
+  obtain ⟨K₀, hK₀, h⟩ := quiet_event hf hl hδ h0 h1 (show 0 < θ/4 by positivity) hη
+  refine ⟨K₀, hK₀, fun K hK => ((h K hK).and (hr.eventually_le
+    (show 0 < θ/4*δ^2/20 by positivity))).mono fun n ⟨⟨hn, hε0, hh, hhδ, _, A, hA, hAη, hq⟩, hsm⟩ =>
+    ⟨A, hA, hAη, fun X hX r hr' B v hs => ?_⟩⟩
+  have hr0 : 0 < r := hε0.trans_le hr'.1
+  have hεδ : 20*r ≤ θ/4*δ^2 := by linarith [hr'.2]
   obtain ⟨Q, hX1, hne⟩ := hq X hX
-  obtain ⟨m, t, w, i, T, hi, hxi, hw⟩ := hs.inside hX1 (by omega) hε0.le
+  obtain ⟨m, t, w, i, T, hi, hxi, hw⟩ := hs.inside hX1 (by omega) hr0.le
     ⟨by linarith, by linarith⟩ hne
   rw [hw]
-  exact below_of_neg (above_of_quiet T.neg (errors_sample f X).neg hB Q hε0 (by positivity) hh hhδ
+  exact below_of_neg (above_of_quiet T.neg (errors_sample f X).neg hB (Q.mono hr'.1) hr0 (by positivity) hh hhδ
     hεδ h0 h1 hi hxi)
 
 /-- **The hypothesis of `slope_tendsto`**, for all strings of the sample at once. -/
-theorem string_fits (hf : H1Density f) (hε : Radius ε) (hp : 0 ≤ p) (hq : q ≤ 1)
+theorem string_fits (hf : H1Density f) (hl : Radius lo) (hr : Radius hi) (hp : 0 ≤ p) (hq : q ≤ 1)
     (hx : x ∈ Ioo p q) (hJ : MonotoneOn f (Icc p q) ∨ AntitoneOn f (Icc p q))
     (hd : HasDerivAt f d x) (hd0 : d ≠ 0) (hη : 0 < η) : ∃ K₀ : ℝ, ∀ K ≥ K₀, ∀ᶠ n : ℕ in atTop,
-      (sampleLaw f n).real {X | ¬ ∀ B v, IsString X (ε n) B v →
-        Fits X (ε n) x (K/cube n) d (stepFn B v x)} ≤ η := by
+      (sampleLaw f n).real {X | ¬ ∀ r ∈ Icc (lo n) (hi n), ∀ B v, IsString X r B v →
+        Fits X r x (K/cube n) d (stepFn B v x)} ≤ η := by
   have := hf.prob
   have hc (K : ℝ) (n : ℕ) : K/cube n = K*(n:ℝ)^(-(1/3):ℝ) := by
     rw [cube, Real.rpow_neg n.cast_nonneg, div_eq_mul_inv]
@@ -213,18 +233,18 @@ theorem string_fits (hf : H1Density f) (hε : Radius ε) (hp : 0 ≤ p) (hq : q 
   · have hJ' : AntitoneOn f (Icc p q) := hJ.resolve_left fun h2 => by
       have := hd.hasDerivWithinAt.nonneg_of_monotoneOn hac h2
       linarith
-    obtain ⟨K₀, -, h⟩ := string_above hf hε hp hq hx hJ' (neg_pos.2 h1) (by rwa [neg_neg]) hη
+    obtain ⟨K₀, -, h⟩ := string_above hf hl hr hp hq hx hJ' (neg_pos.2 h1) (by rwa [neg_neg]) hη
     refine ⟨K₀, fun K hK => (h K hK).mono fun n ⟨A, hA, hAη, h2⟩ =>
       (measureReal_mono fun X hX => ?_).trans hAη⟩
     by_contra h3
-    exact hX fun B v hs => ⟨_, .inl ⟨h1, h2 X h3 B v hs⟩⟩
+    exact hX fun r hr' B v hs => ⟨_, .inl ⟨h1, h2 X h3 r hr' B v hs⟩⟩
   · have hJ' : MonotoneOn f (Icc p q) := hJ.resolve_right fun h2 => by
       have := hd.hasDerivWithinAt.nonpos_of_antitoneOn hac h2
       linarith
-    obtain ⟨K₀, -, h⟩ := string_below hf hε hp hq hx hJ' h1 hd hη
+    obtain ⟨K₀, -, h⟩ := string_below hf hl hr hp hq hx hJ' h1 hd hη
     refine ⟨K₀, fun K hK => (h K hK).mono fun n ⟨A, hA, hAη, h2⟩ =>
       (measureReal_mono fun X hX => ?_).trans hAη⟩
     by_contra h3
-    exact hX fun B v hs => ⟨_, .inr ⟨h1, h2 X h3 B v hs⟩⟩
+    exact hX fun r hr' B v hs => ⟨_, .inr ⟨h1, h2 X h3 r hr' B v hs⟩⟩
 
 end OracleCount.TautString

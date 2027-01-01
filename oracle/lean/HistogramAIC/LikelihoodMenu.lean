@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodSegment
 import Mathlib.Tactic
 
 /-! Finite menus of capped histogram paths.
-See oracle/notes/likelihood-count.md, "Histogram block paths in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open MeasureTheory Set
 noncomputable section
 @[expose] public section

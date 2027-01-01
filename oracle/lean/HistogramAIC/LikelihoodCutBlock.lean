@@ -3,7 +3,7 @@ public import HistogramAIC.LikelihoodSegment
 import Mathlib.Tactic
 
 /-! Splitting a histogram at fixed block boundaries.
-See oracle/notes/likelihood-count.md, "Histogram block paths in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set
 noncomputable section
 @[expose] public section

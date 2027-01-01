@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogSamplePeak
 
 /-! # Quantitative control of the KL cell expansion
-See oracle/notes/regular-ranking.md sections 14.1 and 15.11. -/
+See oracle/notes/regular-ranking.md sections 14.1 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

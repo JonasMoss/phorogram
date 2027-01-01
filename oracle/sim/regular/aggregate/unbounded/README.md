@@ -26,10 +26,10 @@ half-line and the line with `shifts=False` in exact real arithmetic.
 The [proof guide](../../../../lean/RegularSecond/Aggregate/README.md)
 also covers continuous hindsight for that same anchored rule under
 an additional quarter-log moment. For `shifts=True` on the line,
-[Phases.eight_phase](../../../../lean/RegularSecond/Aggregate/PhaseGain.lean)
+[Phases.eight_phase](../../../../lean/RegularSecond/Aggregate/Phases.lean)
 proves the full leading expected gain and negligible normalized regret
 against all positive widths and origins under the same three assumptions.
-[Phases.eight_phase_discrete](../../../../lean/RegularSecond/Aggregate/PhaseNoMoment.lean)
+[Phases.eight_phase_discrete](../../../../lean/RegularSecond/Aggregate/Phases.lean)
 drops the tail assumption for hindsight over all positive integer counts
 and eight phases. The [paired study](../validation/README.md) compares
 both selectors with the same eight-phase oracle on the search window.

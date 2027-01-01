@@ -7,7 +7,7 @@ import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.Tactic
 
 /-! Fixed-sample comparison by a triangular change of variables.
-See oracle/notes/likelihood-count.md, "Fixed sample spacings in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory ProbabilityTheory Real
 noncomputable section
 @[expose] public section

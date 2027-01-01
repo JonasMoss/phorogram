@@ -2,7 +2,7 @@
 
 This solver minimizes
 $\frac12\|(I-P_k)H\|_2^2+\gamma\sum_j|h_{j+1}-h_j|$
-over the [dyadic menu](../../notes/intrinsic-budget.md), including empty bins.
+over the [dyadic menu](../../INTRINSIC-LEAN.md#pilot-free-budget-theorem), including empty bins.
 The heights are empirical. It covers direct TV and the unpenalized rule.
 The auxiliary taut-string energy in [the penalty note](../../notes/penalized-intrinsic.md)
 is a separate objective.

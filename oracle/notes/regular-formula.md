@@ -180,7 +180,7 @@ So it is enough to find one density for which $\Phi_n$ comes close to $0$ infini
 - *Low: one sine wave.* $\rho=b\sin(\pi Nx)$ with $N=M^5$, $M$ even, $b=M^{-6}$. At $m=N$ the bin averages of $\rho$ have mean square $4b^2/\pi^2$, and at every other $m$ near $N$ at most $\frac{121}{50}b^2/\pi^2$. So $N$ beats all others by far more than $2\gamma_n$, and $\Phi_n\le0$.
 - *High: one lens at a bin edge.* $\rho=\varphi'$ with $\varphi(y)=\kappa\,\theta(jNy-j^2)$, $N=j^s$, $\kappa^2=A/(24N^3j^4)$, $\theta$ compactly supported and $\theta(w)^2=3w^2+1+(w^3+w)/j^2$ on $[-1,1]$. A grid with $m$ near $N$ has at most one edge $i/m$ in the support, so $\|\rho\|^2-\|\rho-P_m\rho\|^2=2m\varphi(i/m)^2$. With $v=N/m$ and $w=j^2(v-1)$ the leading risk without the lens exceeds its minimum by a multiple of $(v-1)^2(v+2)/v$, and $\theta^2=j^4(v-1)^2(v+2)+v$, so the lens lowers the risk to exactly the same level for all $N\le m\le N+N/j^2$, and to no lower level elsewhere. That is about $N^{1-2/s}$ equally good grids, and $\Phi_n\to2/\sqrt3$ as $s\to\infty$. The energy $\int\rho'^2$ is of order $A/j$, so the stages can be summed. $\square$
 
-The rest of section 6 is the first proof, with Fourier waves and a fixed point iteration. It is not in Lean and no longer needed.
+**An older proof** ([text](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/regular-formula.md#62-construction)) gives $\sqrt{4a/3}$ for each rational $a\in(0,1)$ directly. Frequencies $N+\kappa$, $|\kappa|\lesssim N^a$, are added to a peak at $x=0$ of width about $N^{-a}$, where all of them are in phase. A fixed point iteration for their amplitudes makes the risk flat for $|m-N|\le N^a$. The simulations in section 9 use this construction. They need this exact formula.
 
 ### 6.1 An exact formula
 
@@ -189,66 +189,6 @@ $$f=1+p,\qquad p(x)=2\sum_{a\ge1}a\,q(a)\sin(2\pi ax),\qquad A=\int p'^2=4\pi^2\
 Then $\hat p(a)=-ia\,q(a)$, $\int p=0$, and $\|p\|_\infty\le\int|p'|\le\sqrt A$. The average of $e^{2\pi iax}$ over bin $i$ of the grid $m$ is $\frac{\sin(\pi a/m)}{\pi a/m}e^{2\pi ia(i+1/2)/m}$. For $a=r+lm$ the two signs $(-1)^l$ from the sine and from the exponential cancel. So the average of $p$ over bin $i$ is $-i\sum_re^{2\pi ir(i+1/2)/m}\frac{m\sin(\pi r/m)}\pi\sum_lq(r+lm)$, $r$ over residues mod $m$, and by Parseval
 $$E(m)=\sum_{a}a^2q(a)^2-\sum_{r\bmod m}w_m(r)\Big(\sum_{l\in\mathbb Z}q(r+lm)\Big)^2,\qquad w_m(r)=\frac{m^2\sin^2(\pi r/m)}{\pi^2}\le r^2.\tag{11}$$
 By (1), $M(m)=\text{const}+\frac mn+(1+\frac1n)E(m)$.
-
-### 6.2 Construction
-
-Let $a_1,a_2,\dots$ be a sequence in $(0,1)$ that contains each rational of $(0,1)$ infinitely often. Let $q_0(\pm1)=\frac1{40}$ and $q_0=0$ elsewhere, with energy $A_0=8\pi^2/40^2<0.05$. Fix $c_j>0$ with $4\pi^2\sum c_j^2\le0.05$. Then $q=q_0+\sum_{j\ge1}(q_j^L+q_j^H)$, where stage $j$ is chosen after the stages before it. For stage $j$ write $a=a_j$, $c=c_j$, $N=N_j$ and
-$$K=\lfloor N^a\rfloor,\quad\zeta=\min(\tfrac14,2(1-a)),\quad\Lambda=N^{-2-\zeta},\quad\eta=\tfrac12\min(\zeta,a),\quad Q=2\lfloor KN^{-\eta}/2\rfloor .$$
-- *Low part (the peak):* $q_j^L(r)=cQ^{-1/2}r^{-2}$ for $Q/2<|r|\le Q$. Its energy is $4\pi^2c^2$.
-- *High part (the waves):* $q_j^H(\pm(N+\kappa))=N^{-2}\theta\,V(\kappa/K)$, $\kappa\in\mathbb Z$, with $\theta=\dfrac{\Lambda N^2}{4cQ^{1/2}}$ and $V=V_j\in C_c^\infty(-\frac32,\frac32)$ chosen in 6.4.
-
-Let $q^{\rm low}=q_0+\sum_{i<j}(q_i^L+q_i^H)+q_j^L$ and $A_{\rm low}$ its energy, $n=n_j=\lceil6N^3/A_{\rm low}\rceil$. Let $D$ be the largest frequency of the earlier stages. $N_j$ is taken as large as needed, given $a_j,c_j$ and the earlier stages. In particular $Q>2D$ and $Q_j\ge N_{j-1}^4$. Below, "large $N$" is meant in this sense, and constants $C$, $C_p$ may depend on $a_j,c_j$ and the earlier stages, but not on $N$.
-
-6.4 gives $|V|\le C$. So the energy of $q_j^H$ is at most
-$$CK\theta^2\le CKN^4\Lambda^2/Q\le CN^{\eta-2\zeta}\to0,\tag{12}$$
-and we may ask that it is at most $0.05\cdot2^{-j}$. Then $A\le0.15$, so $f\in H^1$ and $|p|\le\sqrt{0.15}<\frac12$, thus $f\ge\frac12$. Moreover $A_{{\rm low},j}\to A$, so $m_0(n_j)/N_j\to1$.
-
-### 6.3 The risk near $N$
-
-*Later stages* have frequencies above $Q_{j+1}/2$, so their sum has $L^2$ norm at most $\sqrt A/(\pi Q_{j+1})\le N^{-4}$. As $|\sqrt{E_{p+\rho}}-\sqrt{E_p}|\le\|\rho\|$, they change $E(m)$ by $O(N^{-4})$. We drop them.
-
-Let $m=N+k$ with $|k|\le\frac N{10}$. For a residue $|r|\le m/2$ the only nonzero terms of $\sum_lq(r+lm)$ are $q^{\rm low}(r)$, $q_j^H(m+r)$ and $q_j^H(m-r)$. So (11) gives
-$$E(m)=E_{\rm low}(m)+\text{const}-X(m)-H(m),$$
-$$E_{\rm low}(m)=\sum_a\big(a^2-w_m(a)\big)q^{\rm low}(a)^2,\quad X(m)=4\sum_rw_m(r)q^{\rm low}(r)q_j^H(m+r),\quad H(m)=\sum_rw_m(r)\big(q_j^H(m+r)+q_j^H(m-r)\big)^2 .$$
-These formulas make sense for real $m$, reading $q_j^H(m\pm r)=N^{-2}\theta V((m-N\pm r)/K)$. Let $R(\mu)=\frac\mu n+(1+\frac1n)E_{\rm low}(\mu)$ for real $\mu\in I=[\frac N2,2N]$.
-
-*The convex part.* $a^2-w_\mu(a)=a^2\varphi(a/\mu)$ with $\varphi(z)=1-(\frac{\sin\pi z}{\pi z})^2$ entire and even, $\varphi(z)=\frac{\pi^2z^2}3+O(z^4)$. As $q^{\rm low}$ lives on $|a|\le Q$, $E_{\rm low}(\mu)=\frac{A_{\rm low}}{12\mu^2}(1+O(Q^2/N^2))$, and this may be differentiated in $\mu$, each derivative costing $N^{-1}$. So on $I$, for large $N$, $R''\ge cN^{-4}$, $|R^{(i)}|\le C_iN^{-2-i}$ for $i\ge2$, and the minimum of $R$ on $I$ is at $\mu^*=N(1+O(Q^2/N^2+N^{-3}))$, so $|\mu^*-N|=o(K)$. Define
-$$\bar\tau(y)=1+\frac{R(N+Ky)-\min_IR}\Lambda .$$
-Since $\Lambda\ge K^2N^{-4}$ (this is $\zeta\le2(1-a)$), $\bar\tau$ and each of its derivatives are bounded on $[-3,3]$ uniformly in $N$. For derivatives of order $i\ge2$ use $K^iN^{-2-i}\le K^2N^{-4}$. Also $\bar\tau\ge1$.
-
-*The waves.* Put $F[V](y)=(1+\frac1n)(X+H)(N+Ky)/\Lambda$ and $\mathcal E[V]=F[V]-V$. Then for $m=N+Ky$
-$$M(m)=\lambda+\Lambda\big(\bar\tau(y)-F[V](y)\big)+O(N^{-4}),\qquad\lambda=\text{const}+\min_IR-\Lambda.\tag{13}$$
-
-**Lemma 4.** There is $\delta=\delta(a)>0$ such that for each $p\ge0$ and large $N$, for $V,V'\in C_c^\infty(-\frac32,\frac32)$, with norms on $[-3,3]$,
-$$\|\mathcal E[V]-\mathcal E[V']\|_{C^p}\le N^{-\delta}\big(1+\|V\|_{C^p}+\|V'\|_{C^p}\big)\|V-V'\|_{C^{p+1}},\qquad\mathcal E[0]=0.$$
-
-*Proof.* As a function of $y$, $w_{N+Ky}(r)=r^2(\frac{\sin(\pi r/m)}{\pi r/m})^2$ with $|r|\le m/2$ is $O(r^2)$ with all its derivatives. As $4\theta N^{-2}/\Lambda=1/(cQ^{1/2})$, $X/\Lambda$ is the sum of two terms.
-- The new peak gives $\frac1Q\sum_{Q/2<|r|\le Q}\big(\frac{\sin(\pi r/m)}{\pi r/m}\big)^2V(y+\frac rK)$. There are exactly $Q$ values of $r$. So this is $V(y)$ up to $C_p(\frac QK+\frac{Q^2}{N^2})\|V\|_{C^{p+1}}$ in $C^p$, and $Q/K\le N^{-\eta}$.
-- The earlier stages and $q_0$ give $\frac1{cQ^{1/2}}\sum_{|r|\le D}w_m(r)q^{\rm low}(r)V(y+\frac rK)$, which is $O(Q^{-1/2}\|V\|_{C^p})$.
-
-Both are linear in $V$. In $H/\Lambda$ only $|r|\le5K$ occurs, and
-$$\frac H\Lambda=\frac{\theta^2}{N^4\Lambda}\sum_{|r|\le5K}w_m(r)\Big(V(y+\tfrac rK)+V(y-\tfrac rK)\Big)^2,\qquad\frac{\theta^2K^3}{N^4\Lambda}=\frac{\Lambda K^3}{16c^2Q}\le CN^{-2-\zeta+2a+\eta}\le CN^{-\zeta/2},$$
-since $\zeta\le2(1-a)$ and $\eta\le\zeta/2$ give $-2-\zeta+2a+\eta\le-\frac32\zeta$. This is a bounded quadratic map from $C^p$ to $C^p$ times $CN^{-\zeta/2}$. The factor $1+\frac1n$ is harmless. $\square$
-
-### 6.4 Choice of $V$
-
-Fix $\chi\in C_c^\infty(-\frac32,\frac32)$, $0\le\chi\le1$, $\chi=1$ on $[-1,1]$, and an integer $J\ge1/\delta$. Let
-$$V_0=\chi\bar\tau,\qquad V_{i+1}=\chi\big(\bar\tau-\mathcal E[V_i]\big),\qquad V=V_J .$$
-By Lemma 4 and induction on $i$, for each $p$ and $0\le i\le J$, $\|V_i\|_{C^p}\le C_{p}$ and $\|V_{i+1}-V_i\|_{C^p}\le C_{p}N^{-(i+1)\delta}$. (One derivative is lost per step. This is harmless, since there are finitely many steps and $\bar\tau$ is bounded in every $C^p$.) So $\|\mathcal E[V_J]-\mathcal E[V_{J-1}]\|_{C^0}\le CN^{-(J+1)\delta}\le CN^{-1}$. On $[-3,3]$
-$$\bar\tau-F[V]=(1-\chi)\big(\bar\tau-\mathcal E[V_{J-1}]\big)-\big(\mathcal E[V_J]-\mathcal E[V_{J-1}]\big).\tag{14}$$
-As $\bar\tau\ge1$ and $\mathcal E[V_{J-1}]\to0$ uniformly, the first term is $\ge0$ everywhere, $0$ on $[-1,1]$, and at least $\frac12$ for $\frac32\le|y|\le3$.
-
-### 6.5 The level sets
-
-$\gamma_n\asymp N^{-5/2}\sqrt{\log N}$. As $\zeta\le\frac14$, $\Lambda/\gamma_n\to\infty$, while $\Lambda N^{-1}$ and $N^{-4}$ are $o(\gamma_n)$. So (13), (14) give:
-- $M(N+k)=\lambda+o(\gamma_n)$ for $|k|\le K$, uniformly.
-- $M(N+k)\ge\lambda-o(\gamma_n)$ for $K\le|k|\le3K$, and $M(N+k)\ge\lambda+\frac13\Lambda$ for $\frac32K\le|k|\le3K$.
-- For $3K\le|k|\le\frac N{10}$: $X=0$, because $V$ is supported in $(-\frac32,\frac32)$ and $q^{\rm low}$ in $|r|\le Q\le K$. In $H$ only $|r|\le|k|+\frac32K\le2|k|$ occurs, and there are at most $4(3K+1)$ such $r$. So $H\le CKk^2N^{-4}\theta^2\le Ck^2N^{\eta}\Lambda^2$, which is $o(k^2N^{-4})$ because $N^4\Lambda^2N^{\eta}=N^{\eta-2\zeta}\to0$. On the other hand $R(N+k)-\min_IR\ge ck^2N^{-4}$, by $R''\ge cN^{-4}$ and $|\mu^*-N|=o(K)$. So $M(N+k)\ge\lambda+\Lambda-O(N^{-4})$.
-- The remaining $m$ are not in $\{M\le\inf M+3\gamma_n\}$ for large $j$, by (4) for the fixed density $f$ and $m_0(n_j)/N_j\to1$.
-
-So $\inf M=\lambda+o(\gamma_n)$, and there is $s_j\to0$ with $2K+1\le N_{n_j}(t)\le3K+1$ for $s_j\le t\le3$. As $K=\lfloor N_j^{a_j}\rfloor$ and $\log N_j\sim\log m_0$, along each subsequence with $a_j=a$ fixed
-$$\Phi_{n_j}\to\sqrt{\tfrac43a}.$$
-By Theorem 1 every $\sqrt{4a/3}$ with $a\in(0,1)$ rational is a limit point of $\Gamma_n/\gamma_n$. The set of limit points is closed and lies in $[0,2/\sqrt3]$ by Corollary (a). So it is $[0,2/\sqrt3]$. $\square$
 
 **Not settled.** Whether the bound $\sqrt{\frac23(3-s)}$ in $H^s$, $1<s<\frac32$, is attained. The construction above does not give it.
 
@@ -264,12 +204,7 @@ By Theorem 1 every $\sqrt{4a/3}$ with $a\in(0,1)$ rational is a limit point of $
 
 ## 8. The line and the half-line
 
-Done in [regular-formula-line.md](regular-formula-line.md), and in Lean. This was the plan. Q1 to Q6 refer to [regular-second-order-line.md](regular-second-order-line.md).
-- *Definition.* The width $h$ is continuous, so $N_n(t)$ must be replaced by a covering number: the least number of unit intervals that cover $\{1/h:M(G)\le\inf M+t\gamma_n\text{ for some origin}\}$. By Q5 the noise has correlation length of order one in $1/h$ and in the origin, and the origin lives on a circle. So this is the right count up to constant factors, which vanish in the logarithm.
-- *Lower bound.* Section 3 applies to the noise in a fixed $[-R,R]$, and the part outside is at most $\epsilon_R\gamma_n$ by Q2. One takes one grid in every $T_n$-th covering interval. No tail condition is needed in probability.
-- *Upper bound.* One needs the passage from a cover of each level set to all its grids (Q6, cover points chosen inside the level set) and the uniform bound for the far bins (Q3). The latter needs $\int(\log^+|x|)^{1/4}f<\infty$. Localization and expectations are Q4.
-- *On the menu* of integers $1/h$ with fixed origin, with $\inf M$ and $N_n$ taken over the menu, the count is as here and Q3 is not needed.
-- *Theorem 2* was not adapted. Between integers the phases at $x=0$ stay aligned if the origin is an edge, but a free origin and non-integer $1/h$ need a new check.
+See [regular-formula-line.md](regular-formula-line.md).
 
 ## 9. Checks
 
@@ -283,5 +218,5 @@ Done in [regular-formula-line.md](regular-formula-line.md), and in Lean. This wa
 | with waves, $K=300$ | 0.667 | 0.504 | 0.510 (0.006) |
 
 The simulation agrees with the independent model to about $0.01$. $\Phi_n$ is above both, as usual for maxima at this size. These waves are not yet in the asymptotic regime: their energy is comparable to $A_{\rm low}$, so $m_0$ exceeds $N$ by 20 to 30 percent.
-- [flat.py](../sim/regular/formula/flat.py): the risk from the formulas in 6.3 for $N=10^{12}$, $K=1000$, $Q=20$, $\Lambda=2677\gamma_n$, energy of the waves $0.12A_{\rm low}$. After $0,1,\dots,5$ steps of 6.4 the largest $|M-\lambda|/\gamma_n$ on $|k|\le K$ is $240,\ 21,\ 1.9,\ 0.17,\ 0.015,\ 0.001$. On $K\le|k|\le3K$ the risk is never below $\lambda-0.02\gamma_n$, and $2215$ grids are within $3\gamma_n$ of the least risk ($2K=2000$). With $Q=50$ the gain stops near $2\gamma_n$, because the constants $C_p$ grow fast with $p$.
+- [flat.py](../sim/regular/formula/flat.py): the risk of the older construction for $N=10^{12}$, $K=1000$, $Q=20$, $\Lambda=2677\gamma_n$, energy of the waves $0.12A_{\rm low}$. After $0,1,\dots,5$ steps of the iteration the largest $|M-\lambda|/\gamma_n$ on $|k|\le K$ is $240,\ 21,\ 1.9,\ 0.17,\ 0.015,\ 0.001$. On $K\le|k|\le3K$ the risk is never below $\lambda-0.02\gamma_n$, and $2215$ grids are within $3\gamma_n$ of the least risk ($2K=2000$). With $Q=50$ the gain stops near $2\gamma_n$, because the constants $C_p$ grow fast with $p$.
 

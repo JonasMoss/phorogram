@@ -2,7 +2,7 @@
 
 See [the information threshold theorem](information-theorem.md) for the main statement, proof dependencies and open questions.
 
-See [Lean verification and remaining steps](haar-risk-lean.md) for the geometry lower bound and the adaptive Gaussian comparison. See [fixed Haar](wavelet-oracle.md), [translated trees](translated-haar.md) and [issue 8](https://github.com/JonasMoss/phorogram/issues/8). All results are pointwise for iid data X from a fixed density $f\in H^1[0,1]$. Put $m=n^{1/3}$, $A=f'^2$, $J=\int (Af^2)^{1/3}$, $K=3/(2\sqrt[3]6)$, $Z\sim N(0,1)$. Information is measured in nats. Multiply bits by $\log 2$. All selections are measurable.
+See [Lean verification and remaining steps](haar-risk-lean.md) for the geometry lower bound and the adaptive Gaussian comparison. See [fixed and translated Haar trees](translated-haar.md) and [issue 8](https://github.com/JonasMoss/phorogram/issues/8). All results are pointwise for iid data X from a fixed density $f\in H^1[0,1]$. Put $m=n^{1/3}$, $A=f'^2$, $J=\int (Af^2)^{1/3}$, $K=3/(2\sqrt[3]6)$, $Z\sim N(0,1)$. Information is measured in nats. Multiply bits by $\log 2$. All selections are measurable.
 
 ## Three results
 

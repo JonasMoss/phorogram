@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogLinear
 
 /-! # Centering the linear log term
-See oracle/notes/regular-ranking.md sections 13.1 and 15.7. -/
+See oracle/notes/regular-ranking.md sections 13.1 and 15.4. -/
 open MeasureTheory Real Filter Set
 open OracleCount.RegularSecond.Noise
 open scoped Topology

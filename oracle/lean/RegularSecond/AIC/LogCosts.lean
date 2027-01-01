@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogFlat
 
 /-! # Expected loss of classical AIC and of the perfect likelihood corrections
-See oracle/notes/regular-ranking.md sections 15 and 15.15. -/
+See oracle/notes/regular-ranking.md sections 15 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology

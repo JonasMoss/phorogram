@@ -3,9 +3,9 @@ import Greedy.GrownFloor
 /-!
 # A finite menu of fractions, least width of order n^(-1/3)
 
-Theorem 4, first case, of oracle/entries/fitted-trees.md. The place of a cut, as a share of the
-width of its bin, comes from a finite set S. The tree is grown by CART and pruned, or it is the best
-tree of all by score minus price.
+Theorem 4, first case, of oracle/entries/fitted-trees.md, as a case of Theorem 1. The
+place of a cut, as a share of the width of its bin, comes from a finite set S. The tree is grown by
+CART and pruned, or it is the best tree of all by score minus price.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter

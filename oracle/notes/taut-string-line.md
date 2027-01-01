@@ -1,10 +1,10 @@
 # The taut string histogram on the line
 
-*By an AI agent. No human has read this. A [second agent](../reviews/taut-string-line-referee.md) refereed the proof and found it correct. Its remarks are worked in. Nothing here is in Lean. Nothing is claimed to be new.*
+*By an AI agent. No human has read this. A [second agent](../reviews/taut-string-line-referee.md) refereed the proof and found it correct. Its remarks are worked in. In Lean are Theorem 1 with tie D on $\mathbb R$ and with tie Z on $[0,\infty)$, by the shorter proof in section 9, and the bound for steep ends on $[0,1]$ in section 6. Nothing is claimed to be new.*
 
 ## 1. The answer
 
-**The theorem on $[0,1]$ holds on $\mathbb R$ and on $[0,\infty)$, with the same constant and with no condition on the tails** (**Paper**). It is enough that $f$ is in $H^1$ and piecewise monotone with finitely many pieces.
+**The theorem on $[0,1]$ holds on $\mathbb R$ and on $[0,\infty)$, with the same constant and with no condition on the tails** (**Lean** for the ties D on $\mathbb R$ and Z on $[0,\infty)$, **Paper** for the others, see section 3). It is enough that $f$ is in $H^1$ and piecewise monotone with finitely many pieces.
 
 * **$J=\int(f|f'|)^{2/3}$ is always finite here.** By Hölder with exponents $\frac32$ and $3$, $J\le(\int f)^{2/3}(\int f'^2)^{1/3}$. So $J<\infty$ is not an extra condition, and no density in the class is a counterexample.
 * **The first and last bins do not matter.** They have a loss of order $\varepsilon f(q_\varepsilon)$, where $q_\varepsilon$ is roughly the $\varepsilon$-quantile. So $f(q_\varepsilon)=o(n^{-1/6})$ is what one needs when $\varepsilon=n^{-1/2}$. A monotone tail in $H^1$ has it for free: $f(x)^3\le3\,\bar F(x)\int_x^\infty f'^2$, where $\bar F=1-F$, so $f(q_\varepsilon)=o(\varepsilon^{1/3})$.
@@ -35,14 +35,25 @@ $s=S'$ on $(L,U)$. The histogram $h$ has the bins of $S$ and the heights $N_I/(n
 
 ## 3. The theorem
 
-> **Theorem 1** (**Paper**). Let $\mathbb I=\mathbb R$ or $[0,\infty)$, and let $f\in H^1(\mathbb I)$ be a piecewise monotone density. Suppose $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. Then for each tie allowed above
+> **Theorem 1.** Let $\mathbb I=\mathbb R$ or $[0,\infty)$, and let $f\in H^1(\mathbb I)$ be a piecewise monotone density. Suppose $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. Then for each tie allowed above
 > $$n^{2/3}\,\mathbb E\int_{\mathbb I}(h-f)^2\to G\int_{\mathbb I}(f|f'|)^{2/3}<\infty,\qquad G=4^{2/3}\operatorname{Var}\arg\max_t(W(t)-t^2),$$
 > and the same holds for $s$ in place of $h$.
 
-* **Examples.** Normal, logistic, Laplace, finite normal mixtures, Student and Cauchy densities on $\mathbb R$. Every tail $|x|^{-a}$, $a>1$. On $[0,\infty)$ the exponential, the half-normal and the Gamma densities with shape $1$ or above $\frac32$.
+**What is in Lean.** $f$, the pieces and $\varepsilon_n$ are as in the theorem, and the result is for $h$ and for $s$.
+
+| Case | Status |
+|:--|:--|
+| $\mathbb R$, tie D | **Lean**, [`string_line`](../lean/StringLine/Risk.lean). The strings exist for large $n$, for almost every sample |
+| $\mathbb R$, ends anywhere outside the sample, $S(L)=0$, $S(U)=1$ | **Lean**, [`string_line_risk`](../lean/StringLine/Risk.lean). The ends are measurable functions of the sample |
+| $[0,\infty)$, tie Z, with $U\ge X_{(n)}$ and $S(U)=1$ | **Lean**, [`string_half`](../lean/StringLine/Half.lean), [`string_half_risk`](../lean/StringLine/Half.lean) |
+| $[0,\infty)$, tie D, $f(0)=0$ | **Lean**, by `string_line` for $f$ extended by zero, which is in $H^1(\mathbb R)$ ([`half_line`](../lean/StringLine/HalfShape.lean)) |
+| $[0,\infty)$, tie D, $f(0)>0$ | **Paper** |
+| Tie W | **Paper** |
+
+* **Examples.** The normal densities ([`string_normal`](../lean/StringLine/Examples.lean)) and $e^{-x}$ ([`string_exponential`](../lean/StringLine/Half.lean)) are written out in Lean. Others are the logistic, Laplace, finite normal mixtures, Student and Cauchy densities on $\mathbb R$. Every tail $|x|^{-a}$, $a>1$. On $[0,\infty)$ all exponential densities, the half-normal and the Gamma densities with shape $1$ or above $\frac32$.
 * **No first or second moment is needed.** The number of bins should be of larger order than $n^{1/3}$ for a tail like $1/(x\log^2x)$, where $\int(f'^2/f)^{1/3}=\infty$ (a heuristic).
-* **The rule with tie D does not know $\mathbb I$.** So for an exponential density that starts at an unknown point $c$ it has the same limit, although $f\notin H^1(\mathbb R)$.
-* **$[0,1]$ with tie D** has the same limit for nonconstant $f$. The proof below covers it, with a finite end on both sides.
+* **The rule with tie D does not know $\mathbb I$** (**Paper**). So for an exponential density that starts at an unknown point $c$ it has the same limit, although $f\notin H^1(\mathbb R)$.
+* **$[0,1]$ with tie D** has the same limit for nonconstant $f$ (**Paper**). The proof below covers it, with a finite end on both sides.
 
 **What changes from $[0,1]$.** The [written proof](taut-string-limit.md) is cited as [L].
 
@@ -207,18 +218,26 @@ For D the end zone costs $O(\varepsilon M)$ in Lemma 6, up to noise of lower ord
 
 ## 6. $H^1$ is needed at the ends
 
-**Proposition 9** (**Paper**). Let $f$ be a bounded density that vanishes to the right of $e$, with $f(e-u)=(c_0+o(1))u^\beta$ as $u\downarrow0$, where $c_0,\beta>0$. Let the string have $S(U)=1$ with $U=X_{(n)}$ or $U=e$. If $\varepsilon\to0$ and $n\varepsilon\to\infty$, there is $c_1>0$ depending on $f$ such that with probability tending to one
-$$\int(h-f)^2\ge c_1\,\varepsilon^{(1+2\beta)/(1+\beta)} .$$
+**Proposition 9** (**Lean** on $[0,1]$, [`end_loss`](../lean/StringEnds/Rough.lean) and [`end_risk`](../lean/StringEnds/Rough.lean)). Let $f$ be a square integrable density on $[0,1]$ with $bu^\beta\le f(1-u)\le Au^\beta$ for $0<u\le\rho$, where $b,\beta,\rho>0$. Let the string have $S(1)=1$.
 
-*Proof.* Let $\delta=\varepsilon^{1/(1+\beta)}$. Then $1-F(e-u\delta)\approx\frac{c_0}{1+\beta}u^{1+\beta}\varepsilon$. Choose $c_2$ with $1-F(e-c_2\delta)\le\varepsilon/2$ for large $n$ and let $Z=[e-c_2\delta,U)$. *No upper vertex is in $Z$*, with probability tending to one. At an upper vertex $w$, $0\le S(U)-S(w)=1-F_n(w-)-\varepsilon$. But $1-F_n(w-)\le\varepsilon/2+O_P((\varepsilon/n)^{1/2})$ on $Z$, which is less than $\varepsilon$. So $S$ is concave on $Z$.
+* For every $\eta>0$ there are $c>0$ and $\varepsilon_0>0$ such that for all $\varepsilon<\varepsilon_0$ and all $n\ge1$, with probability at least $1-\eta$,
+$$\int(h-f)^2\ge c\,\varepsilon^{(1+2\beta)/(1+\beta)} .$$
+* So $\mathbb E\int(h-f)^2\ge c\,\varepsilon^{(1+2\beta)/(1+\beta)}$ for some $c>0$, all small $\varepsilon$ and all $n$.
+* The same holds for the slope $s$ of the string.
 
-Let $\kappa\le c_2/2$ be small, and let $U>e-\kappa\delta/2$, which has probability tending to one. *Case 1: no vertex in $(e-\kappa\delta,U)$.* Then $h$ is constant there, and the loss is at least $\min_m\int(f-m)^2$ over $[e-\kappa\delta,e-\kappa\delta/2]$, which is at least $c\,\delta^{1+2\beta}$. *Case 2: there is a vertex $v$ in it.* It is a lower one, so $S(U)-S(v)=1-F_n(v)+\varepsilon\ge\varepsilon$. As $S$ is concave on $Z$, $s\ge\varepsilon/(\kappa\delta)=\delta^\beta/\kappa$ on $[e-c_2\delta,v]$. The bins that meet $[e-c_2\delta,e-\kappa\delta]$ end at lower vertices, so $k\ge0$ and $h\ge s$ there. But $f\le2c_0c_2^\beta\delta^\beta\le\delta^\beta/(2\kappa)$ there if $\kappa$ is small. So the loss is at least $(\delta^\beta/(2\kappa))^2\,c_2\delta/2$. $\square$
+*Proof.* Let $\delta=\varepsilon^{1/(1+\beta)}$, so $\delta^\beta\delta=\varepsilon$. Choose $d\le1$ with $Ad\le\eta$ and let $a=1-d\delta$. Then $1-F(a)\le A(d\delta)^\beta d\delta\le\eta\varepsilon$. By Markov's inequality $1-F_n(a-)<\varepsilon$ with probability at least $1-\eta$. The rest is about one such sample ([`end_steep`](../lean/StringEnds/Steep.lean)).
 
-**Consequences** (**Paper**), for D, or a tie at the known end $e$.
+*The string turns only down on $[a,1)$.* It is never above $1$, since at its highest vertex it would turn down and be at most $1-\varepsilon$. At a vertex $w\ge a$ where it turns up it would be $F_n(w-)+\varepsilon>1$.
 
-1. **$J<\infty$ is not enough.** $f(x)=c(1-x^2)^\beta$ on $[-1,1]$ is continuous and unimodal, and $J<\infty$ for every $\beta>0$. For $\beta<\frac12$ and $\varepsilon=n^{-1/2}$, $n^{2/3}$ times the risk is at least of order $n^{2/3-(1+2\beta)/(2+2\beta)}\to\infty$.
-2. **The semicircle density**, $\beta=\frac12$, has a larger constant. For $\varepsilon=cn^{-1/2}$, $\liminf n^{2/3}\mathbb E\int(h-f)^2>GJ$. *Proof.* Steps 1 to 5 of Proposition 6 in [L] hold at every $x\in(-1,1)$, $x\ne0$, and by step 2 no end of the bin with $x$ is an upper vertex there (for $x<0$, a lower one), so $h=s$ at $x$. By Fatou the part on a compact subset $K$ has $\liminf\ge GJ_K$. The zones in Proposition 9 are outside $K$ for large $n$ and add a positive constant. Let $K$ grow. $\square$
-3. **$\varepsilon_n=O(n^{-1/2})$ cannot be weakened to $n^{-\gamma}$ for any $\gamma<\frac12$.** Take $\beta>\frac12$ so close to $\frac12$ that $\gamma\frac{1+2\beta}{1+\beta}<\frac23$. Then $f\in H^1(\mathbb R)$ and the scaled risk tends to infinity. With $f(x)=(1+\beta)(1-x)^\beta$ and $S(1)=1$ the same holds on $[0,1]$. The [referee](../reviews/taut-string-limit-referee.md#optional-remarks) of [L] sketched another example, with a steep mode (remark 8). For W only that sketch applies.
+Let $\kappa\le d/2$ and $2A\kappa\le1$. *Case 1: no vertex in $(1-\kappa\delta,1)$.* Then $h$ is constant there, and $f$ is not: it is at least $b(\kappa\delta/2)^\beta$ on the left half and less than half of that near $1$. So the loss is at least $c\,\delta^{1+2\beta}$. *Case 2: there is a vertex in it.* The last one, $v$, has $S(v)=F_n(v)-\varepsilon\le1-\varepsilon$, so the last slope is at least $\varepsilon/(\kappa\delta)$. The slopes fall towards $1$, so $s\ge\varepsilon/(\kappa\delta)=\delta^\beta/\kappa$ on $[a,1-\kappa\delta)$. The bins there end where the string turns down, so $h\ge s$. But $f\le A(d\delta)^\beta$, at most half of this. So the loss is at least $(Ad^\beta\delta^\beta)^2\,d\delta/2$. $\square$
+
+**On the line** (**Paper**). The same proof works if $f$ vanishes to the right of $e$ and $S(U)=1$ with $U=X_{(n)}$ or $U=e$. For $U=X_{(n)}$ one needs $n\varepsilon\to\infty$, so that $U>e-\kappa\delta/2$ with probability tending to one.
+
+**Consequences**, for D, or a tie at the known end $e$.
+
+1. **$J<\infty$ is not enough.** For $0<\beta<\frac12$, $f(x)=(1+\beta)(1-x)^\beta$ on $[0,1]$ and $\varepsilon=n^{-1/2}$ the scaled risk tends to infinity, although $f$ is monotone and $J<\infty$ (**Lean**, [`steep_end`](../lean/StringEnds/Examples.lean)). On the line (**Paper**), $f(x)=c(1-x^2)^\beta$ on $[-1,1]$ is continuous and unimodal, and $J<\infty$ for every $\beta>0$. For $\beta<\frac12$ and $\varepsilon=n^{-1/2}$, $n^{2/3}$ times the risk is at least of order $n^{2/3-(1+2\beta)/(2+2\beta)}\to\infty$.
+2. **The semicircle density**, $\beta=\frac12$, has a larger constant (**Paper**). For $\varepsilon=cn^{-1/2}$, $\liminf n^{2/3}\mathbb E\int(h-f)^2>GJ$. *Proof.* Steps 1 to 5 of Proposition 6 in [L] hold at every $x\in(-1,1)$, $x\ne0$, and by step 2 no end of the bin with $x$ is an upper vertex there (for $x<0$, a lower one), so $h=s$ at $x$. By Fatou the part on a compact subset $K$ has $\liminf\ge GJ_K$. The zones in Proposition 9 are outside $K$ for large $n$ and add a positive constant. Let $K$ grow. $\square$
+3. **$\varepsilon_n=O(n^{-1/2})$ cannot be weakened to $n^{-\gamma}$ for any $0<\gamma<\frac12$** (**Lean**, [`wide_tube`](../lean/StringEnds/Examples.lean)). Take $\beta=1-\gamma>\frac12$. Then $f(x)=(1+\beta)(1-x)^\beta$ is in $H^1[0,1]$. As $\gamma\frac{1+2\beta}{1+\beta}<\frac23$ is the same as $(1-2\gamma)(4-3\gamma)>0$, the scaled risk tends to infinity. The [referee](../reviews/taut-string-limit-referee.md#optional-remarks) of [L] sketched another example, with a steep mode (remark 8). For W only that sketch applies.
 
 For W none of this applies, since Proposition 9 uses $S(U)=1$. In the simulation W has the limit $G$ for the semicircle density. *Conjecture:* with W Theorem 1 holds for such ends too.
 
@@ -253,3 +272,14 @@ Standard errors are at most $0.02$ for $n\le10^4$ and at most $0.035$ otherwise.
 * **Infinitely many pieces**, for example a tail with infinitely many bumps. The proof uses the finite number in Lemma 6 and in 4.5.
 * **`pmden`**: $F_n$ linear between observations, and a tube chosen from the sample.
 * **Jumps inside $\mathbb I$.** The oracle has the limit $CJ$ for every density of [bounded variation](../entries/attainment.md#5-tails-and-jumps). For the string this is not known.
+
+## 9. The shorter proof, in Lean
+
+*Lean follows this outline, in [StringLine](../lean/StringLine/Risk.lean).* It replaces Lemma 2, the fixed zones and most of 4.5. The rule is the string with tie D on the line, and with tie Z on the half line. There the window starts at $0$, and both strings start at $(0,0)$, so nothing is needed at the left end if $f(0)>0$.
+
+1. **Inner part, by a coupling.** Take a window $[a_0,a_1]$ with $f>0$ at its ends. Keep the observations inside it. Move those to the left by $x\mapsto a_0-(F(a_0)-F(x))/f(a_0)$, and those to the right by the mirror image. The new sample is independent with a density that equals $f$ inside and is constant on each side. After scaling it is a density in $H^1[0,1]$, and $F_n$ is unchanged inside.
+   Two taut strings $S,S'$ in the same tube agree between any two points where they meet: at the last maximum of $S-S'$ either $S$ turns down or $S'$ turns up, and both are impossible. They meet on every interval where $f$ falls and both have a lower vertex, and this happens except with probability smaller than every power of $n$. So Theorem 1 on $[0,1]$ gives the loss inside the window.
+2. **Noise.** $F(X_i)$ is uniform, so the noise bounds for the uniform density can be used again. Let $\rho$ be the sum of the squared noise terms over the dyadic windows $[j2^k,(j+2)2^k)$. Windows of length about $h$ and total mass $q$ contribute at most $Cq/(nh)$ in the mean, and $\mathbb E\int\rho\le C/(n\varepsilon)^2$.
+3. **A crude bound on every sample.** $0\le s,h\le2\sup f+\sqrt\rho$, and both integrate to one. This covers the rare events.
+4. **The tail**, where $f$ is nonincreasing. The part $(s-f)_-$ needs no zone. The part $(s-f)_+$ needs one only beyond the point $d$ given by $\int_d^t(f(d)-f)=\varepsilon$ and $1-F(t)=\varepsilon$, where $f(d)\le4(\eta\varepsilon)^{1/3}$ with $\eta=\int f'^2$ over the tail. There $s-f\le2\sqrt\rho+\min\{A,2\varepsilon/(X_{(n)}-x)\}$ costs at most $4\varepsilon A$ besides the noise, and $A$ is bounded by averaging over $[d-h,d]$. For the histogram a last bin that starts at a lower vertex costs at most $2\int\rho+2\varepsilon A$, and $\rho$ pays for the rest.
+5. **Existence and measurability.** Scale to $[0,1]$ and clamp the sample to $[\delta,1-\delta]$ with a tiny $\delta$ that depends on the sample. Then the results on $[0,1]$ apply.

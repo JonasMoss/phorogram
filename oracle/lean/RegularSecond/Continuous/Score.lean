@@ -1,7 +1,7 @@
 module
 public import RegularSecond.Continuous.Drift
 public import RegularSecond.Continuous.Orders
-public import RegularSecond.Aggregate.PhaseCompare
+public import RegularSecond.Aggregate.PhaseKernel
 public import RegularSecond.LineSpline.Main
 
 /-! # The two spline scores on the actual width and phase mesh -/

@@ -2,7 +2,7 @@
 
 $X_1,\dots,X_n$ iid with density $f\in H^1[0,1]$. $H$ runs over histograms with empirical bin masses and knots in $\{i/G\}$. $L=\int(H-f)^2$. $m_G^-\le m_G^+$ are the extreme numbers of occupied bins among exact minimizers. $T=n^{1/3}$. $g=f'$. A *cell* is a grid cell, a *site* is a grid point.
 
-**Status.** New. Sections 2 and 3 (Theorems A and B, Corollary A'') are verified in Lean, `oracle/lean/GridGeneral`: `grid_critical_risk`, `grid_pilot_risk`, `grid_critical_count`. Theorems D1 and D3 in section 5 were read by a referee, who repaired details in both. The repaired steps 1 to 4 of 5.3 and the quotation of the blocks at the start of 5.1 had one further partial reading. The rest of section 5 is open or heuristic, as marked. No human has read any of it. The Lean blocks in section 6 elaborate, with `sorry`. Marks: **[P]** proved here, **[Q]** quoted, **[H]** heuristic.
+**Status.** New. Sections 2 and 3 (Theorems A and B, Corollary A'') are verified in Lean, `oracle/lean/GridGeneral`: `grid_critical_risk`, `grid_pilot_risk`, `grid_critical_count`. Theorems D1 and D3 in section 5 were read by a referee, who repaired details in both. The repaired steps 1 to 4 of 5.3 and the quotation of the blocks at the start of 5.1 had one further partial reading. The rest of section 5 is open or heuristic, as marked. **Update:** For the least count the order is now proved in Lean on every grid, for every positive nonuniform density in $H^1[0,1]$ ([`grid_count_full`](../lean/GridH1/FullCount.lean), by another route: [count-upper-gap.md](count-upper-gap.md)). No human has read any of it. Marks: **[P]** proved here, **[Q]** quoted, **[H]** heuristic.
 Quoted notes: [sharp-risk-lean.md](sharp-risk-lean.md) (all of it is now verified in Lean, `SharpRisk`), [grid-law.md](grid-law.md) and [tolerance.md](tolerance.md) (refereed).
 
 ## 1. Results
@@ -33,13 +33,11 @@ In general $\Psi(\lambda)\le\liminf\mathbb Em_G^-/T\le\limsup\mathbb Em_G^+/T\le
 The upper bound $m_G^-\le Cn^{4/15}G^{1/5}$ is known up to $n^2$ [Q, tolerance.md, see the start of 5.1 for general linear $f$]. **So the order of $m_G^-$ is now known up to $n^{8/9}$, and again at $G\asymp n^2$ (where it is $n^{2/3}$).** In between the bounds differ by at most $n^{1/30}$ and a logarithm (at $G=n^{4/3}$). The old lower bound was $n^{5/12}/\log$ throughout.
 
 **Theorem D3 (zeros) [P, by the proof of Proposition 4 of grid-law.md].** *Checked by a second reader, no human has read it. The upper bound for $\alpha<2$ is verified in Lean, in mean (`grid_upper_zero`, `grid_upper_power` in `GridH1/ZeroOrder.lean`). The lower bound is verified for every nonuniform $f\in H^1[0,1]$, with no condition on the zeros (`grid_lower_mean` in `GridH1/SpotOrder.lean`). The upper bound for $\alpha\ge2$ is not in Lean.* Let $f\in H^1$ be positive except at finitely many points $z$, and near each let $c|x-z|^\alpha\le f\le C|x-z|^\alpha$, $|f'|\le C|x-z|^{\alpha-1}$ with $\frac12<\alpha<2$. Then $m_G^\pm\asymp n^{4/15}G^{1/5}$ with probability tending to one, uniformly for $T\le G\le C_0n^{3/4}$ (for $G/T$ bounded the order is $T$).
-For $\alpha\ge2$ the same holds for $T\le G\le n^{\gamma_\alpha-\epsilon}$, for every $\epsilon>0$, where
+For $\alpha\ge2$ the same holds for $T\le G\le n^{\gamma_\alpha-\epsilon}$, for every $\epsilon>0$ (the case $\alpha<2$ is in Lean for $T\le G\le n^{3/4}$, [`grid_count_order_zero`](../lean/GridH1/SpotOrder.lean); a hand calculation, not written out, suggests that $\gamma_\alpha$ can be raised to $\frac{4\alpha+10}{7\alpha+10}$), where
 $$\gamma_\alpha=\frac{49+16\alpha}{42+33\alpha}\in\bigl(\tfrac{16}{33},\tfrac34\bigr],\qquad\gamma_2=\tfrac34,\qquad\text{is the solution of }\ 1-\bigl(\tfrac43-\gamma\bigr)\frac{3(1+\alpha)}{1+4\alpha}=\frac4{15}+\frac\gamma5 .$$
 The power may differ from zero to zero. Then $G$ has to satisfy the condition for each of them.
 
-**What is still open** is in sections 5.2, 5.4 and 5.5: the order for $n^{8/9}\ll G\ll n^2$, reduced to one lemma; the constant for $T\ll G\ll n^{3/4}$, reduced to two; a sharp condition on the zeros.
-
-**Lean advice in one paragraph.** Theorem A costs little: the only real work is to restate `block_limit` and `average_limit` for a general cell width. Theorem B is a medium project and needs no chaining. The order $n^{4/15}G^{1/5}$ for *Lipschitz* $f$ is mostly a change of constants in `GridCounts`. **For $f\in H^1$ only, one new hard lemma is needed** (section 4.4).
+**What is still open** is in sections 5.2, 5.4 and 5.5: the constant for $T\ll G\ll n^{3/4}$, reduced to two; a sharp condition on the zeros.
 
 ## 2. Goal A: the risk on critical grids
 
@@ -169,83 +167,12 @@ The number of bins is $1$ plus the number of interior knots, and the number of s
 
 **Almost surely, later [Q].** Section 4 of grid-law.md. The events in Proposition B4 are local. One needs an exponential bound for sums over many blocks, that is a transfer from the Poisson model (factor $C\sqrt n$) or total variation on a block, and the pathwise bound (3) there in place of $\mathcal F$. I would not do this first.
 
-### 3.5 Work packages for A and B
+## 4. Goal C: the order for general densities
 
-| | content | needs | size |
-|---|---|---|---|
-| **AB1** | Lemma A2(a): `cell_limit`, for `cellCost f X z D`. Also the joint CLT for any finite family of distinct cells of width $1/G$ (one or two windows) | `charFun_row`, `cellLin_*`, `bias_near`, `mean_tendsto`. `bias_limit`, `cellLin_var_tendsto`, `cellVec_tendsto`, `block_limit_at` are stated for `node (blocks T n) (T*k)`: restate with `pt z D` | medium |
-| **A2** | Lemma A2(b), as `average_limit` | AB1, `pratt`, `integral_blockOpt_le` | small |
-| **A3** | Lemma A1 | `Subadditive.tendsto_lim`, `modelRisk` scaling in `Constant` | small |
-| **A4** | Lemmas A3, A4 | `sqErr`, `bias_le_sqErr`, `opt`, `window_pairs` (its $K$ is a fourth moment bound, one use for each $j$) | small to medium |
-| **A5** | Theorem A, Corollary A'' | A2 to A4, `gridLoss`, `PilotNear.attain` | small |
-| **B1** | Model: Lemmas B1, B2, (2) | `opt`, `gaussLaw`. Index the window by $0,\dots,2(R+M)$ with centre $R+M$ | medium |
-| **B2** | (S), (J) and definitions for density $f$: `gridMinOf`, `gridMaxOf` | `NearFit.join_gain` | small |
-| **B3** | Step 2 of Proposition B4 | `Dens.mass_var`, B2 | medium |
-| **B4** | Steps 1 and 3, Lemmas B5, B6 | AB1, B1 to B3, `le_liminf_measure_open_of_tendsto`, `prodMk_of_tendstoInMeasure_const` | medium to large |
-| **B5** | Theorem B | B4, dominated convergence | small |
+**Lean.** For nonuniform $f\in H^1[0,1]$, whose zeros, if any, have exponents $\alpha<2$ (`PowerZero`), $cn^{4/15}G^{1/5}\le\mathbb Em_G^-\le\mathbb Em_G^+\le Cn^{4/15}G^{1/5}$ for large $n$ and $T\le G\le n^{3/4}$: `grid_lower_mean` and `grid_count_order_zero` in [SpotOrder](../lean/GridH1/SpotOrder.lean), `grid_upper_zero` in [ZeroOrder](../lean/GridH1/ZeroOrder.lean). For finer grids see [count-upper-gap.md](count-upper-gap.md). Two points of the proof:
 
-A and B are independent apart from AB1. **I recommend AB1 with two windows from the start.**
-
-## 4. Goal C: the order for general densities, in Lean
-
-Target: $\inf f>0$, $f$ not constant, $T\le G\le C_0n^{3/4}$, then $cn^{4/15}G^{1/5}\le\mathbb Em_G^-\le\mathbb Em_G^+\le Cn^{4/15}G^{1/5}$.
-
-### 4.1 Which upper bound generalizes
-
-There are three written arguments.
-1. *tolerance.md*: chains weighted by the number of solutions of $0<k'q-kq'\le\dots$. This uses that $\bar f$ is exactly linear and gives integers. It treats $m_G^-$ only, and needs an extra term for ties. **It does not generalize.**
-2. *grid-law.md, (8)*: a union bound over level sequences, with $K_U\le K_0$ in probability. It generalizes, but needs concentration of $K_U$ and a separate argument for the mean.
-3. *Lean*: put weight $16^{-{\rm lvl}}$ on each transition, show that the expected total weight of all chains is polynomial, and conclude $m\le Z+3\sum{\rm lvl}$ with $\mathbb EZ=O(\log n)$ (`level_bound`). Then sum the levels in mean (`level_sum`, `visited_cells`).
-
-**The Lean proof is the best one to generalize.** It works in mean, needs no concentration, and uses the density only through one number: the bound for the total weight of one transition (`step_sum`). That bound is (7) of grid-law.md, which holds for every $f\in H^1$ with $\inf_U f>0$.
-
-### 4.2 File by file
-
-All probability is written for `linearLaw`, `cdf`, `density`, `uniformTime`. The first step for every file is the same: replace `cdf` by `prim f`, `uniformTime` by `times f`, and use `failure_transfer` from `H1Counts`. In the time variable the sample is uniform, and the grid becomes the points $F(i/G)$, with gaps between $\inf f/G$ and $\sup f/G$. So I list what remains after this step.
-
-| file | Lipschitz $f$ | $f\in H^1$ only |
-|---|---|---|
-| Join, Seq | $\bar f'-\bar f$ in place of half the length. $0\le\pm(H'-H)\le2\lvert\bar f'-\bar f\rvert$ | same |
-| Coarse | use energy instead of $m\le2(nG/4)^{1/3}+1$, which needs a sign of the slope. Only a polynomial bound is used later | same |
-| StepSum | constant: window $\lvert H'-H\rvert\le A\cdot$length. The level as before | **change**: level from cells of variable size, 4.4 |
-| ChainSum, Transfer | no change in structure | same, if the level is a function of the two bins |
-| CellAtom | constant $\inf f$ | same |
-| Levels, Tree, Visited, VisitedGrid | the drift is $u'$ with bounded energy, no slope is used | Tree: thresholds that depend on depth, 4.4 |
-| GoodLeaf, GoodCells | same | **change**: rare sets, 4.4 |
-| Order, UpperBound, UpperMean, WalkScale | constants | the new cell counts |
-| StepCell, Hit, HitProb, Walk, HalfBin | constants. The probability per lattice point is $(nw)^{-1/2}$ as before | same |
-| ChargedBins, ChargedBound, Strip, CellMax | the strip is around a chord with slope near $f'(x)$ at a good point $x$ | same |
-| GridEnergy, ActiveCells, ActiveCharged | replace exact quadratic drift (`gridRate_quadratic`, `stepRate_quadratic`) by `Dens.chord_slope` and `Dens.gain_small`. Work inside one spot from `Dens.exists_good`, and only at points outside the exceptional set of `Dens.exists_calm` | same |
-| LowerProb, LowerCoarse, SmallGrid, GridOrder | constants. The number of knots that is compared is the number inside the spot | the level sum inside the spot needs 4.4 |
-
-### 4.3 The step from linear to Lipschitz
-
-Let $|f'|\le A$ and $\inf f=c>0$. Uniform cells of length $w_k=2^k\kappa(G^2n)^{-1/5}$, $\kappa$ small depending on $A,c$, do the job. *Upper bound [P given the Lean lemmas].* By (J) and $|\bar f-\bar f'|\le A|Q|$ for two bins in a cell $Q$, the new count lies in a set of at most $1+CAn|Q||I'|$ integers. Each has probability at most $C(cn|I'|)^{-1/2}$. Summed over the at most $G|Q|$ ends in $Q$ this is
-$$CG|Q|\bigl(A(n/c)^{1/2}|Q|^{3/2}+(cn|Q|)^{-1/2}\bigr)\le C_{A,c}\bigl(\kappa^{5/2}2^{5k/2}+(\kappa2^k)^{1/2}G^{4/5}n^{-3/5}\bigr),$$
-which is at most $\frac18\cdot16^k$ for $\kappa=\kappa(A,c,C_0)$, as in `step_sum`. The energy bound and the visited cells do not use the slope.
-*Lower bound.* **This does need one thing that $\frac12+x$ hides:** the tube around the fit must spend a positive share of its time at good points. The good set has a complement of small relative measure $\varpi$ in the spot, and one needs that the tube time there is at most a small multiple of $T\sqrt w$. A bound that tends to $0$ with $\varpi$, without rate, is enough. `few_crossings` in `H1Counts` is of this kind, at the finest scale. It has to be restated for a tube of width $a\ge\varepsilon$. By the convolution trick of Lemma 1 in grid-law.md this is a corollary of the version at width $\varepsilon$ with $u$ shifted by constants.
-
-### 4.4 The step from Lipschitz to H^1
-
-For $f'\in L^2$ uniform cells fail: near a point with large $|f'|$ the transition sum on a cell of length $w_0$ is not small. The cells must be adapted: $|Q|^4\int_Qf'^2\le\kappa Y^5f$. A cell of length $w\ll w_0$ needs $|f'|\gtrsim(w_0/w)^{5/2}$ on average, so such cells cover a share at most $(w/w_0)^{5}$. If a tube of width $\sqrt w$ spends at most a share $\mu^{\beta}$ of its time in a set of measure $\mu$, the number of visited cells of length $w$ is at most $(T/\sqrt{w})(w/w_0)^{5\beta}$. This sums iff $5\beta>\frac12$.
-
-**Missing Lean lemma (rare sets with a rate).** For Borel $S$, $|S|\le\mu$, $\varepsilon\le a\le1$: $\sup_{e(u)\le1}\int_S\mathbf 1_{|X|\le a}\le R\,a\,\mu^\beta$ **with $\beta>\frac1{10}$**. On paper this is Lemma 1 of grid-law.md with $\beta=\frac17$ [Q]. In Lean there is only the version without rate.
-* If $f'\in L^p$, $p\ge2$, the share of cells of length $w$ is at most $(w/w_0)^{5p/2}$, so $\beta>\frac1{5p}$ suffices. With the easier exponent $\frac1{13}$ of limit-theorem.md, Proposition 9, this covers $p>\frac{13}5$. For $p=\infty$ no rate is needed.
-* Without any rate, counting small cells by their number only loses a factor $(G/T)^{1/45}$.
-
-*How to prove it in Lean.* The chain in `H1Counts` (`Weighted`) has the weight in the integrand but bounds the squared integral by the tube, not by $\min(\mu,\text{tube})$. The variance gain is the new part. Two further changes follow. (i) `rare_leaves` bounds the leaves that are not quiet by $Z$ plus a tenth of the nodes. With cells of variable size the loss is a factor $(6/5)^j$ at depth $j$. Take the threshold for "quiet" at depth $j$ to be $2^{\delta j}$ with small $\delta$. Then the shares that are not quiet are summable, and the loss is bounded. (ii) The level in `step_sum` becomes the least $k$ such that three consecutive knots satisfy $l^4\int f'^2\le\kappa2^{5k}\inf f$ and $l\le c_12^knf/G^2$, $l$ the distance of the outer two. **This is a function of the interval and is monotone, so dyadic cells enter only in the count of visited cells.**
-
-### 4.5 Work packages for C
-
-| | content | size |
-|---|---|---|
-| **C0** | `gridCell`, `gridCum`, `chainSum_mean`, `level_bound` for `prim f`, $\inf f>0$ | medium, mechanical |
-| **C1** | upper bound for Lipschitz $f$ | medium, after C0 |
-| **C2** | tube time in a small set at width $a$, without rate. Lower bound for Lipschitz $f$ | large |
-| **C3** | rare sets with rate $\beta>\frac1{10}$ | **large and hard** |
-| **C4** | upper and lower bound for $f\in H^1$, $\inf f>0$ | large, after C1 to C3 |
-
-I recommend C0 and C1, then C2. C3 is worth doing only if $H^1$ is wanted for this theorem. $C^1$ densities are covered by C1 and C2.
+* *Which upper bound generalizes.* The count of chains in tolerance.md uses that the mean height is exactly linear, and does not generalize. Put the weight $16^{-{\rm level}}$ on each transition, show that the expected total weight of all chains is polynomial, and sum the levels in mean. This uses the density only through the total weight of one transition.
+* *From bounded slope to $f\in H^1$.* Uniform cells fail near points with large $|f'|$. The cells must be adapted: $|Q|^4\int_Qf'^2\le\kappa Y^5f$. A cell of length $w\ll w_0$ needs $|f'|\gtrsim(w_0/w)^{5/2}$ on average, so such cells cover a share of at most $(w/w_0)^5$. If the tube around the fit spends at most a share $\mu^\beta$ of its time in any set of measure $\mu$, the number of visited cells of length $w$ is at most $(T/\sqrt w)(w/w_0)^{5\beta}$, and this sums for $\beta>\frac1{10}$. Without a rate $\beta$ one loses a factor $(G/T)^{1/45}$.
 
 ## 5. Goal D
 
@@ -324,7 +251,9 @@ So the expected number of surviving chains tends to $0$ for $N\le\eta'J_w/\log(2
 
 **What to referee first.** Lemma D4(1), the union over fractions and the use of Lemma 1 at a set of small intervals. Then Lemma D2(b), the runs.
 
-### 5.2 What is missing between $n^{8/9}$ and $n^2$
+### 5.2 What is missing in this proof between $n^{8/9}$ and $n^2$
+
+*The order itself is proved now, see the status at the top. The missing lemma below is no longer needed for it.*
 
 *Update.* [fine-grid-counts.md](fine-grid-counts.md) removes the logarithms of Theorem D1 (Theorem F there, refereed). The gap is now a factor of at most $n^{1/30}$. It also localizes the missing lemma to windows close to the ends of bins that are not long (Lemma M there).
 
@@ -392,201 +321,15 @@ In the local time variable $\ell$ this is stationary: $(\ell_i,z_i)$ is a Poisso
 
 Item 1 is about minimal costs only. These are stable, and upper and lower bounds can be glued, as in Theorem A. Item 2 replaces coalescence of optimal chains. Concavity gives it for all but countably many $\beta$, but scaling does not move $\beta=0$, so this does not help at $0$. A proof by regeneration must deal with the coordinate $z$: chains at very different $z$ use different points. After a long jump of $\tau$ of size $\Delta$ the chain may change $z$ by $\sqrt\Delta$ at cost $O(1)$, so I expect that long jumps decouple the two sides. I have no proof.
 
-## 6. Lean statements
-
-Elaborated with `sorry` against the current library. `gridLoss` is the definition of `SharpRisk/GridStep.lean`.
-
-```lean
-import SharpRisk.GridRisk
-import Mathlib.Analysis.Subadditive
-
-open MeasureTheory ProbabilityTheory Set Filter
-open scoped Topology
-noncomputable section
-namespace OracleCount.GridGeneral
-open GeneralPilot SharpRisk
-variable {f g : ℝ → ℝ} {n m : ℕ}
-
-/-! ### A. Risk on critical grids -/
-
-/-- c(a,b,δ), the mean cost per unit length on a lattice of mesh δ. -/
-def gridC (a b δ : ℝ) : ℝ := ⨅ m : {m : ℕ // 0 < m}, modelRisk a b δ m.1 / (m.1 * δ)
-
-theorem modelRisk_subadd (a : ℝ) {b δ : ℝ} (hb : 0 ≤ b) (hδ : 0 ≤ δ) :
-    Subadditive (modelRisk a b δ) := sorry
-
-theorem gridC_tendsto (a : ℝ) {b δ : ℝ} (hb : 0 ≤ b) (hδ : 0 < δ) :
-    Tendsto (fun m : ℕ => modelRisk a b δ m / (m * δ)) atTop (𝓝 (gridC a b δ)) := sorry
-
-theorem gridC_scale {a b δ : ℝ} (ha : 0 < a) (hb : 0 < b) (hδ : 0 < δ) :
-    gridC a b δ = (a * b)^(2/3:ℝ) * gridC 1 1 (δ * (a^2 / b)^(1/3:ℝ)) := sorry
-
-/-- Lemma A2(a): the block at x, for a general cell width D. -/
-theorem cell_limit (hD : Dens f g) (hm : 0 < m) {δ : ℝ} (hδ : 0 < δ) {x a : ℝ}
-    (hx : x ∈ Ico (0:ℝ) 1) (hd : HasDerivAt f a x) {D : ℕ → ℝ} (hD0 : ∀ᶠ n in atTop, 0 < D n)
-    (h : Tendsto (fun n : ℕ => (n:ℝ) * D n ^ 3) atTop (𝓝 (δ^3))) :
-    Tendsto (fun n : ℕ => ∫ X, opt (cellCost f X (⌊x / (m * D n)⌋₊ * (m * D n)) (D n)) m
-      ∂iidLaw (densLaw f) n) atTop (𝓝 (modelRisk |a| (f x) δ m)) := sorry
-
-/-- Lemma A2(b). -/
-theorem cell_average (hD : Dens f g) (hm : 0 < m) {δ : ℝ} (hδ : 0 < δ) {D : ℕ → ℝ}
-    (hD0 : ∀ᶠ n in atTop, 0 < D n) (h : Tendsto (fun n : ℕ => (n:ℝ) * D n ^ 3) atTop (𝓝 (δ^3))) :
-    Tendsto (fun n : ℕ => (n:ℝ)^(-(1/3):ℝ) * ∑ J ∈ Finset.range ⌊1 / (m * D n)⌋₊,
-      ∫ X, opt (cellCost f X (J * (m * D n)) (D n)) m ∂iidLaw (densLaw f) n) atTop
-      (𝓝 (∫ x in (0:ℝ)..1, modelRisk |g x| (f x) δ m / (m * δ))) := sorry
-
-/-- The end errors of a block: R_J in Lemma A3. -/
-def endErr (f : ℝ → ℝ) (X : Fin n → ℝ) (z D : ℝ) (m : ℕ) : ℝ :=
-  (⨆ j : Fin m, n * massErr f X z (pt z D (j+1)) ^ 2 / ((j+1) * D)) +
-    ⨆ i : Fin m, n * massErr f X (pt z D i) (pt z D m) ^ 2 / ((m - i) * D)
-
-/-- Lemma A3: no rounding is needed on the grid itself. -/
-theorem grid_block_lower (hD : Dens f g) (hn : 0 < n) (X : Fin n → ℝ) {G J : ℕ} (hG : 0 < G)
-    (hm : 0 < m) {B : Bins} (hB : PartitionOn (OnGrid G) B) (hJ : (J+1) * m ≤ G) :
-    opt (cellCost f X (J * (m / G)) (1 / G)) m ≤
-      n * sqErr f X B (J * (m / G)) ((J+1) * (m / G)) + endErr f X (J * (m / G)) (1 / G) m := sorry
-
-/-- Lemma A4. -/
-theorem endErr_mean (hD : Dens f g) : ∃ K : ℝ, ∀ (n m G J : ℕ), 0 < m → 0 < G → G ≤ n →
-    (J+1) * m ≤ G → Integrable (fun X : Fin n → ℝ => endErr f X (J * (m / G)) (1 / G) m)
-      (iidLaw (densLaw f) n) ∧
-    ∫ X, endErr f X (J * (m / G)) (1 / G) m ∂iidLaw (densLaw f) n ≤ K * √m := sorry
-
-/-- **Theorem A.** -/
-theorem grid_critical_risk (h : H1Density f) {G : ℕ → ℕ} {l : ℝ} (hl : 0 < l)
-    (hG : Tendsto (fun n : ℕ => (G n:ℝ) / (n:ℝ)^(1/3:ℝ)) atTop (𝓝 l)) :
-    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, gridLoss f X (G n) ∂sampleLaw f n) atTop
-      (𝓝 (∫ x in (0:ℝ)..1, gridC |deriv f x| (f x) (1/l))) := sorry
-
-/-- Corollary A'': fits to a pilot on the grid. -/
-theorem grid_pilot_risk (h : H1Density f) {q : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ} (hq : PilotRisk f q)
-    {G : ℕ → ℕ} (hG0 : ∀ n, 0 < G n) {τ : ℕ → ℝ} (h0 : ∀ n, 0 ≤ τ n)
-    (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0)) {B : ∀ n : ℕ, (Fin n → ℝ) → Bins}
-    (hB : ∀ n X, PartitionOn (OnGrid (G n)) (B n X) ∧
-      histLoss (q n X) X (B n X) ≤ gridLoss (q n X) X (G n) + τ n)
-    (hm : ∀ n, AEStronglyMeasurable (fun X => histLoss f X (B n X)) (sampleLaw f n)) {R : ℝ}
-    (hR : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, gridLoss f X (G n) ∂sampleLaw f n)
-      atTop (𝓝 R)) :
-    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B n X) ∂sampleLaw f n)
-      atTop (𝓝 R) := sorry
-
-/-! ### B. Count on critical grids -/
-
-/-- B is a best grid partition for f. -/
-def GridFit (f : ℝ → ℝ) (X : Fin n → ℝ) (G : ℕ) (B : Bins) : Prop :=
-  PartitionOn (OnGrid G) B ∧ histLoss f X B = gridLoss f X G
-
-open scoped Classical in
-def gridMinOf (f : ℝ → ℝ) (G : ℕ) (X : Fin n → ℝ) : ℝ :=
-  ⨅ B : ↥(gridPartitions G), if GridFit f X G B.val then (occupied X B.val : ℝ) else n
-
-open scoped Classical in
-def gridMaxOf (f : ℝ → ℝ) (G : ℕ) (X : Fin n → ℝ) : ℝ :=
-  ⨆ B : ↥(gridPartitions G), if GridFit f X G B.val then (occupied X B.val : ℝ) else 0
-
-/-- Cost of the cells i, …, j-1 in the lattice model. -/
-def latCost (θ : ℝ) (ξ : ℕ → ℝ) (i j : ℕ) : ℝ := modelCost (√θ) 1 1 ξ i j
-
-/-- Every split at e with at most M cells on each side is a strict gain. -/
-def Forced (c : ℕ → ℕ → ℝ) (M e : ℕ) : Prop :=
-  ∀ i j, i < e → e < j → e ≤ i + M → j ≤ e + M → c i e + c e j < c i j
-
-/-- Least cost from i to j. -/
-def optBetween (c : ℕ → ℕ → ℝ) (i j : ℕ) : ℝ := opt (fun a b => c (i+a) (i+b)) (j - i)
-
-/-- The event B_R^+ with centre o: forced sites within R on both sides, and avoiding o is worse.
-Avoiding o means that some step (i,j) jumps over it. -/
-def Through (c : ℕ → ℕ → ℝ) (o R : ℕ) : Prop :=
-  ∃ d₁ d₂, d₁ < o ∧ o < d₂ ∧ o ≤ d₁ + R ∧ d₂ ≤ o + R ∧ Forced c (R^2) d₁ ∧ Forced c (R^2) d₂ ∧
-    ∀ i j, d₁ ≤ i → i < o → o < j → j ≤ d₂ →
-      optBetween c d₁ d₂ < optBetween c d₁ i + c i j + optBetween c j d₂
-
-/-- The event B_R^-. -/
-def Around (c : ℕ → ℕ → ℝ) (o R : ℕ) : Prop :=
-  ∃ d₁ d₂, d₁ < o ∧ o < d₂ ∧ o ≤ d₁ + R ∧ d₂ ≤ o + R ∧ Forced c (R^2) d₁ ∧ Forced c (R^2) d₂ ∧
-    optBetween c d₁ d₂ < optBetween c d₁ o + optBetween c o d₂
-
-/-- The function of Theorem B, defined before f. -/
-def psi (θ : ℝ) : ℝ := limsup (fun R : ℕ =>
-  gaussLaw.real {ξ | Through (latCost θ ξ) (R + R^2) R}) atTop
-
-/-- (2) in section 3.1. -/
-theorem through_add_around {θ : ℝ} (hθ : 0 < θ) : Tendsto (fun R : ℕ =>
-    gaussLaw.real {ξ | Through (latCost θ ξ) (R + R^2) R} +
-      gaussLaw.real {ξ | Around (latCost θ ξ) (R + R^2) R}) atTop (𝓝 1) := sorry
-
-theorem psi_mem {θ : ℝ} (hθ : 0 < θ) : psi θ ∈ Ioc (0:ℝ) 1 := sorry
-
-/-- Proposition B4. -/
-theorem site_limit (hD : Dens f g) {G : ℕ → ℕ} {l x a : ℝ} (hl : 0 < l)
-    (hG : Tendsto (fun n : ℕ => (G n:ℝ) / (n:ℝ)^(1/3:ℝ)) atTop (𝓝 l)) (hx : x ∈ Ioo (0:ℝ) 1)
-    (hd : HasDerivAt f a x) (ha : a ≠ 0) (hf : 0 < f x) :
-    Tendsto (fun n : ℕ => (iidLaw (densLaw f) n).real
-      {X | ∀ B, GridFit f X (G n) B → IsKnot B (down (G n) x)}) atTop (𝓝 (psi (a^2/(l^3 * f x)))) ∧
-    Tendsto (fun n : ℕ => (iidLaw (densLaw f) n).real
-      {X | ∃ B, GridFit f X (G n) B ∧ IsKnot B (down (G n) x)}) atTop
-        (𝓝 (psi (a^2/(l^3 * f x)))) := sorry
-
-/-- **Theorem B.** Flat points have to be excluded by the indicator, since psi is not defined at 0. -/
-theorem grid_critical_count (h : H1Density f) (hz : volume {x ∈ Icc (0:ℝ) 1 | f x = 0} = 0)
-    {G : ℕ → ℕ} {l : ℝ} (hl : 0 < l)
-    (hG : Tendsto (fun n : ℕ => (G n:ℝ) / (n:ℝ)^(1/3:ℝ)) atTop (𝓝 l)) :
-    let Ψ := l * ∫ x in (0:ℝ)..1, {x | deriv f x ≠ 0}.indicator
-      (fun x => psi (deriv f x ^ 2 / (l^3 * f x))) x
-    Tendsto (fun n : ℕ => ∫ X, |gridMinOf f (G n) X / (n:ℝ)^(1/3:ℝ) - Ψ| ∂sampleLaw f n)
-      atTop (𝓝 0) ∧
-    Tendsto (fun n : ℕ => ∫ X, |gridMaxOf f (G n) X / (n:ℝ)^(1/3:ℝ) - Ψ| ∂sampleLaw f n)
-      atTop (𝓝 0) := sorry
-
-/-! ### C. Order of the mean counts -/
-
-/-- Lipschitz densities (C1 and C2). -/
-theorem grid_order_lipschitz (h : H1Density f) {A c C₀ : ℝ} (hc : 0 < c)
-    (hf : ∀ x ∈ Icc (0:ℝ) 1, c ≤ f x) (hA : ∀ᵐ x ∂unitVol, |deriv f x| ≤ A)
-    (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
-    ∃ c' C' : ℝ, 0 < c' ∧ ∀ᶠ n : ℕ in atTop, ∀ G : ℕ, (n:ℝ)^(1/3:ℝ) ≤ G →
-      (G:ℝ) ≤ C₀ * (n:ℝ)^(3/4:ℝ) →
-      c' * ((n:ℝ)^(4/15:ℝ) * (G:ℝ)^(1/5:ℝ)) ≤ ∫ X, gridMinOf f G X ∂sampleLaw f n ∧
-      ∫ X, gridMaxOf f G X ∂sampleLaw f n ≤ C' * ((n:ℝ)^(4/15:ℝ) * (G:ℝ)^(1/5:ℝ)) := sorry
-
-/-! ### D. The arithmetic lemma for finer grids -/
-
-/-- Distance to the nearest integer. -/
-def nint (y : ℝ) : ℝ := |y - round y|
-
-def BadHeight (h W v : ℝ) : Prop :=
-  ∃ (r : ℕ) (p : ℤ), 1 ≤ r ∧ (r:ℝ) ≤ 4/h ∧ 1 ≤ p ∧ |v * r - p| < 32 / (r * h * W)
-
-/-- Lemma D2(a). -/
-theorem good_height_hits : ∃ c C : ℝ, 0 < c ∧ ∀ (h v : ℝ) (W : ℕ), 0 < h → h ≤ 1/4 → 0 < v →
-    C ≤ v * W → C ≤ h * W → ¬ BadHeight h W v → ∀ i₀ : ℕ,
-    c * (h * W) ≤ (((Finset.Ico i₀ (i₀ + W/2)).filter
-      fun i : ℕ => 0 < Int.fract (v * i) ∧ Int.fract (v * i) < h).card : ℝ) := sorry
-
-/-- Lemma D2(b), with v in place of ν. -/
-theorem good_height_pairs : ∃ C : ℝ, ∀ (h v : ℝ) (W : ℕ), 0 < h → h ≤ 1/4 → 0 < v →
-    C ≤ v * W → C ≤ h * W → 1 ≤ h * √(W/v) → (v ≤ h/4 → h/v ≤ h * √(W/v)) →
-    ¬ BadHeight h W v →
-    (∑ r ∈ (Finset.Icc 1 W).filter fun r : ℕ => nint (v * r) < h, min 1 (1/√(v * r))) ≤
-      C * (h * √(W/v)) := sorry
-
-end OracleCount.GridGeneral
-```
-
-**Notes on the statements.** `psi` is a limit superior over windows with centre $R+R^2$, as in 3.1. `Through` and `Around` say "avoids the centre" as "some step jumps over it". `endErr_mean` assumes $G\le n$, so that a cell has mean count of order at least one. `good_height_pairs` uses $v$ for $\nu$. For part C, `grid_order_lipschitz` is stated for large $n$ and lets the constants depend on $f$, as the lower bound needs a place where $f'\ne0$.
-
-## 7. Dependencies, quoted facts, and what to check
+## 6. What is used, and what is not proved
 
 | result | uses |
 |---|---|
 | Theorem A | sharp-risk-lean.md: `opt`, scaling, `charFun_row`, `weak_dominated`, `pratt`, `bias_le_sqErr` (Lean). Nothing about tubes or chaining |
 | Theorem B | the split identity and the central limit theorem only |
-| 4.3 | the Lean lemmas of `GridCounts`, for `prim f` |
 | Theorem D1 | general-densities.md section 3 (blocks), tolerance.md section 5 (transition weights, cell count), Lemma 1 of grid-law.md, its Hölder sums |
 | Theorem D3 | grid-law.md section 6 and the proof of Proposition 4 |
 
-**Not proved here:** 4.3 lower bound (a plan), 4.4 (a plan), 5.2 (the missing lemma), 5.4, 5.5.
-
-**A referee should start with** Lemma D4, Lemma D2(b), the consequence before (2) in 3.1, step 2 of Proposition B4, and step 1 of 5.3.
+**Not proved here:** 5.2 (the missing lemma), 5.4, 5.5.
 
 **Remarks on other notes.** I found no error. (i) grid-law.md, section 9, expects the order for finitely many zeros with $|xf'|\asymp f$. The proof here covers powers $\alpha<2$ on the full range, and $\alpha\ge2$ for $G\le n^{\gamma_\alpha-\epsilon}$. For $\alpha>2$ the tie term $G_Un_U^{-1/3}$ grows towards the zero, so the expectation is not proved near $G\asymp n^{3/4}$. (ii) tolerance.md calls the failure above $n^{3/4}$ a matter of small denominators. By Lemma D4 this is a real obstacle only from $n^{8/9}$ on, and by case (iii) of 5.1 it is absent for windows of $G^{1/2}$ cells.

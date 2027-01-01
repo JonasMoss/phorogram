@@ -1,6 +1,6 @@
 # Why CART fails and greedy splitting works
 
-*By AI agents. The two theorems have proofs on paper that another AI agent refereed. Neither theorem is in Lean. A separate [matched block comparison](cart-blocks.md) has a Lean proof in bridge coordinates. No human has checked this note. This note can be read alone. The proofs are in the notes listed at the end.*
+*By AI agents. The two theorems have proofs on paper that another AI agent refereed. Neither theorem is in Lean. A separate [matched block comparison](cart-blocks.md) has a Lean proof, also for samples. No human has checked this note. This note can be read alone. The proofs are in the notes listed at the end.*
 
 **The question.** Build a histogram by splitting: start with one bin, cut it where it helps most, go on in the parts. If the density $f$ is known, this is nearly as good as the best histogram that one can draw. When CART chooses cuts by empirical gain, it often does worse than equal bins in simulations. Why?
 
@@ -96,13 +96,13 @@ So for small $\varepsilon$ CART is worse than a tree that never looks at the dat
 | Statement | Rests on |
 |:--|:--|
 | Theorem 1 ([proof](why-cart-fails.md)) | refereed |
-| Theorem 2 ([proof](window-cuts.md)) | refereed |
+| Theorem 2 ([proof](window-cuts.md)) | refereed; the orders are in Lean, [`window_cuts`](../lean/WindowCuts/Main.lean) |
 | With $M$ random cuts, CART with perfect pruning has one constant, and it is strictly above that of the best partition (0.22 in simulations) for every $M$ ([proof](grow-and-prune.md)) | refereed |
 | With one random cut, no pruning that sees only the gains and the lengths comes near the perfect one, since a gain does not show the direction of the noise ([proof](grow-and-prune.md)) | refereed |
 | With one random cut, the usual penalty $\lambda=2$ gives infinite mean cost if the tree is grown without limit. Stopping early with $\lambda=2$ does not ([proof](grow-and-prune.md), [proof](raw-trees.md)) | refereed |
 | CART costs more than greedy splitting for all $\varepsilon$ from 0.005 to 1/24, from bins of length 2.4 to 3.5 ([proof](window-fixed.md)) | draft, computer-assisted |
-| A middle-half CART split in each block of twice the optimal width loses to two equal bins, even if an oracle can undo splits and merge blocks ([proof](cart-blocks.md)) | Lean in bridge coordinates, sample argument in draft |
-| Middle-half CART to arbitrary depth in each block of twice the optimal width, even with perfect pruning ([two generations suffice](cart-two.md)) | computer-assisted draft, reductions in Lean |
+| A middle-half CART split in each block of twice the optimal width loses to two equal bins, even if an oracle can undo splits and merge blocks ([proof](cart-blocks.md)) | Lean, also for samples |
+| Middle-half CART to arbitrary depth in each block of twice the optimal width, even with perfect pruning ([two generations suffice](cart-two.md)) | Lean, conditional on three numerical bounds that are Computer-assisted ([`any_depth`](../lean/DeepCut/Local.lean)) |
 | CART grown from one long root is worse than equal bins for ordinary $M$, or with cuts in the middle half ([code and numbers](../sim/cart/README.md)) | simulation only |
 
 **Limits.**

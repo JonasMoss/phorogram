@@ -3,10 +3,11 @@
 **Working proof, awaiting review.** The question here is joint attainment
 on a known compact interval. The inputs are [attainment, Theorem 1](attainment.md)
 and the [compact oracle risk argument](one-rule.md#2-the-bandwidth).
-The conclusions below are conditional on those inputs. The
-[Lean plan](general-pilots-lean.md) separates the pilot estimates from
-the sharp histogram theorems they use. For linear splines the pilot
-estimates are proved in Lean.
+For the cross-validated linear spline of section 4 the risk, the count and the contents are all
+in Lean for every nonuniform $f\in H^1[0,1]$ (`data_driven_count` in
+[SharpCount](../lean/SharpCount.lean), almost surely `data_driven_ae` in
+[SplineSure](../lean/SplineSure.lean)). For the other pilots the conclusions below are
+conditional on the two inputs.
 
 The simplest recipe is to estimate the density by any method that beats
 the histogram's squared error rate. Project that estimate once onto
@@ -61,6 +62,18 @@ deterministic part can absorb roughness of $f'$. The random part controls slope 
 candidate splits. Without (D) the cited theorem still gives the upper
 count bound and the correct maximal limiting count. It leaves open the
 smallest count. This distinction matters on the same sample.
+
+### An example with ten observations
+
+Take ten observations with counts $2,3,5$ in the three thirds. Allow just one cut, at $1/3$ or $2/3$. A pilot $g(x)=c+sx$ chooses between two histograms.
+
+| Cut | Heights | $\int H^2$ | $\int xH$ |
+|---|---|---:|---:|
+| $1/3$ | $0.6,1.2$ | $1.080$ | $17/30$ |
+| $2/3$ | $0.75,1.5$ | $1.125$ | $7/12$ |
+
+The second squared distance minus the first is $0.045-s/30$. Every slope above $1.35$ gives the second cut, whatever $c$ is
+(Lean, [`heights`](../lean/AttainmentExample.lean), [`table`](../lean/AttainmentExample.lean), [`distance_difference`](../lean/AttainmentExample.lean), [`second_cut_iff`](../lean/AttainmentExample.lean)).
 
 ## 2. Splines and a way to use any accurate estimator
 

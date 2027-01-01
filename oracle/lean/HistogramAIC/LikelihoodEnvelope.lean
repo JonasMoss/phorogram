@@ -6,7 +6,7 @@ import Count.WindowKnot
 import Mathlib.Tactic
 
 /-! Uniform log likelihood residuals on a probability window.
-See oracle/notes/likelihood-count.md, "Residual bounds in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory Real
 noncomputable section
 @[expose] public section

@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogWinner
 
 /-! # Both tails of the Pearson statistic at every count through n^4
-See oracle/notes/regular-ranking.md sections 13.1 and 15.15. -/
+See oracle/notes/regular-ranking.md sections 13.1 and 15.4. -/
 open MeasureTheory ProbabilityTheory Real Finset Filter
 open OracleCount.RegularSecond.Upper
 open scoped NNReal

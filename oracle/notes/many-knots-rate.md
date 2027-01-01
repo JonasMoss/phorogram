@@ -1,6 +1,6 @@
 # The rate for many knots
 
-**Status.** Complete proofs on paper, written by an AI agent. Two other agents refereed them, one the [upper bound](../reviews/many-knots-upper-referee.md) (Theorems 1 and 3) and one the [lower bound](../reviews/many-knots-lower-referee.md) (Theorem 2). Neither found an error in a proof. Their small repairs are made here. No human has read the proofs, and nothing here is in Lean. This is M10 of [menu-plan.md](menu-plan.md). The simulation in section 6 (two linear densities, equal grids) agrees with both halves. For $n=10^3$ it also shows the break at $G\approx n$.
+**Status.** Complete proofs on paper, written by an AI agent. Two other agents refereed them, one the [upper bound](../reviews/many-knots-upper-referee.md) (Theorems 1 and 3) and one the [lower bound](../reviews/many-knots-lower-referee.md) (Theorem 2). Neither found an error in a proof. Their small repairs are made here. No human has read the proofs. Theorem 2 is also proved in Lean, by [another argument](#55-the-proof-in-lean) that covers every $G\ge T$. The upper bound for equal grids is proved in Lean too, for all $n\ge1$ and $G\ge T$, again by [another argument](#45-the-proof-in-lean). Lean also has the bound of Theorem 1 for every $d$-fine set that is fixed before the sample is seen. That the constant depends only on $Q$, and that one variable $R$ serves all $d$-fine sets at once, is **Paper**, and the proof of this is in sections 2 to 4. The simulation in section 6 (two linear densities, equal grids) agrees with both halves. For $n=10^3$ it also shows the break at $G\approx n$.
 
 Notation: $T=n^{1/3}$. $f$ is a density in $H^1[0,1]$, $Q=\int f'^2$, $V=\int|f'|\le\sqrt Q$, $M=\sup f$, so $1\le M\le1+\sqrt Q$. $X_1,\dots,X_n$ is the sample, $F_n$ and $F$ are the distribution functions and $E=F_n-F$. The loss of a partition $\pi$ is $L(\pi)=\int(H_\pi-f)^2$. $L_*$ is the infimum over all finite partitions, $L_S$ the infimum over those with knots in $S$, and $L_G=L_S$ for $S=\{0,\frac1G,\dots,1\}$. We always assume $0,1\in S$. Call $S$ **$d$-fine** if it meets every closed interval of length $d$ in $[0,1]$.
 
@@ -9,8 +9,8 @@ Everything is easier to read without scaling: $n^{-2/3}(G/T)^{-1/2}=(nG)^{-1/2}$
 ## 1. Results
 
 **Subsequent result.** For $G\ge n$ see the
-[upper](grid-excess-upper.md) and [lower](grid-excess-lower.md) proofs
-and their [AI review](../reviews/grid-excess-ref.md). For a fixed
+[upper bound](grid-excess-upper.md) with a constant that depends only on $Q$, and
+section 5.5 for the lower bound. For a fixed
 nonuniform $H^1$ density and $n$ sufficiently large, the optimal
 expected excess over deterministic menus of at most $G+1$ points
 and that of the equal grid both have order
@@ -32,6 +32,14 @@ $$\mathbb E(L_S-L_*)\ge c\,(nG)^{-1/2}.$$
 **Corollary.** For every $f\in H^1[0,1]$ that is not uniform there are $0<c_f\le C_f$ and $n_f$ with
 $$c_f(G/T)^{-1/2}\le n^{2/3}\,\mathbb E(L_G-L_*)\le C_f(G/T)^{-1/2}\qquad(n\ge n_f,\ T\le G\le n).$$
 
+<a id="in-lean"></a>**Lean** for the lower half ([`menu_excess`](../lean/MenuOrder/Main.lean)): *let $f\in H^1[0,1]$ be a density that is not uniform. There are $c>0$ and $n_0$ such that for all $n\ge n_0$, all integers $G\ge T$ and every set $M\subset[0,1]$ of at most $G$ points that is fixed before the sample is seen, $\mathbb E(L_{M\cup\{0,1\}}-L_*)\ge c\min\{(nG)^{-1/2},G^{-1}\}$.* This contains Theorem 2 for every $C_0$, and gives $c/G$ for $G\ge n$. [`menu_excess_ranges`](../lean/MenuOrder/Main.lean) states the two ranges apart. The hypotheses are checked for $f=\frac12+x$.
+
+**Lean** for the upper half ([`grid_upper`](../lean/MenuOrder/Upper.lean)): *let $f\in H^1[0,1]$ be a density. There is $C>0$ such that for all $n\ge1$ and all integers $G\ge T$, $\mathbb E(L_G-L_*)\le C\min\{(nG)^{-1/2},G^{-1}\}$.* [`grid_order`](../lean/MenuOrder/Upper.lean) states both halves together, for $f$ not uniform. This contains the corollary, and Theorem 3 with the exact order in place of its bounds in the mean.
+
+**Lean** for uneven menus ([`menu_upper`](../lean/MenuOrder/Menus.lean)): *let $f\in H^1[0,1]$ be a density. There is $C>0$ such that for all $n\ge1$, all $0<d\le n^{-1/3}$ and every $d$-fine set $S$ that is fixed before the sample is seen, $\mathbb E(L_S-L_*)\le C\min\{(d/n)^{1/2},d\}$.* Equal grids are the case $d=\frac1G$. [`menu_order`](../lean/MenuOrder/Menus.lean) adds the lower bound for finite $S$. Not in Lean: that $C$ depends only on $Q$, the variable $R$ of Theorem 1 that serves all $d$-fine sets at once, and the statement in probability in Theorem 3(b).
+
+**Lean** for the case of fixed $\lambda$ ([`excess_order`](../lean/MenuLower/Order.lean)): *for $f\in H^1[0,1]$ not uniform there are $c,K>0$ such that for all large $\lambda$ and then all $n\ge n_0(\lambda)$, with $G=\lfloor\lambda T\rfloor$, $\mathbb EL_G-\mathbb EL_*\le K(nG)^{-1/2}$, and $\mathbb EL_S-\mathbb EL_*\ge c(nG)^{-1/2}$ for every menu $S$ of $G$ points besides $0,1$.* This follows from the limits for fixed $\lambda$, not from the proofs below.
+
 **Theorem 3 (beyond $n$).** (a) $\mathbb E(L_G-L_*)\le\frac Kn\bigl(\frac nG\bigr)^{1/100}$ for $G\ge n$. (b) With probability at least $1-Mn^2/G$, $L_G-L_*\le K/G$. Also $\mathbb E(L_G-L_*)\le Kn^2/G$. $K$ depends only on $Q$.
 
 *What happens near $G=n$.* The range in the corollary may be extended to $G\le C_0n$ for any fixed $C_0$, by Theorem 1 with $d=\frac1n$ for the upper half. It cannot be extended to all $G$: by Theorem 3(b) $L_G-L_*=O_P(1/G)$ for $G\gg n^2$, which is far below $(nG)^{-1/2}$, and the means are of smaller order for $G\gg n^5$. *Original heuristic:* the true order for $G\ge n$ is $\frac1G$. A knot of the free optimum is at an observation or between two of them. (Both occur. For $n=1$, $f=2x$, $X_1=0.6$ the only optimal knot is $1-\frac1{\sqrt2}$.) If one of the two cells next to it contains no other observation, rounding it to that side changes $E$ by $O(\frac1G)$ only. A second observation in the cell has probability of order $\frac nG$ and costs $\frac1n$. The simulation shows this order from $G\approx2n$ on. The later proofs above establish the order.
@@ -44,12 +52,8 @@ $$c_f(G/T)^{-1/2}\le n^{2/3}\,\mathbb E(L_G-L_*)\le C_f(G/T)^{-1/2}\qquad(n\ge n
 | Lemmas 1 to 5, algebra and rounding | proved. Lemmas 2, 3 and 8 also checked numerically |
 | Lemmas 6 to 8 and Proposition 9 (flagged knots are rare) | proved |
 | Section 4, Theorems 1 and 3 | proved |
-| Lemma 10, choice of the centres | proved from the maximal inequality of Hardy and Littlewood (quoted) |
-| Lemma 11, geometry | proved. The numbers are recomputed in `margins.py` |
-| Lemma 12, probability | proved from the functional central limit theorem for martingales and the support of the Brownian law (quoted) |
-| Order $\frac1G$ for $G\ge n$ | proved in the linked follow-up notes |
 
-**What is used from the older notes.** The tax on wild knots and the exchange with a fresh path are from [mesh-upper.md](wip/mesh-upper.md). The geometry of section 5 is that of [mesh-lower.md](wip/mesh-lower.md). Three things are new.
+**What is used from the older notes.** The tax on wild knots and the exchange with a fresh path are from [mesh-upper.md](wip/mesh-upper.md). Three things are new.
 
 * No normal approximation is needed. Given the number of observations in a block, their places are independent with density proportional to $f$. So they may be drawn again.
 * The tax is proportional to the jump $|\bar f_J-\bar f_I|$ of the best step function, not to the lengths. This removes every assumption on $f'$.
@@ -266,119 +270,33 @@ The first bounds add up to $K(d/n)^{1/2}$ and the second to $\frac Kn\le K(d/n)^
 
 **Theorem 3(b).** With probability at least $1-Mn^2/G$ no two observations are closer than $\frac1G$. Then no $\mathrm{dbl}_k$ holds on any mesh of width $\delta=\frac{2^{-j}}G$, $j\ge1$. Use Lemmas 3 and 5 with $p=\delta$ and no flags: $L_{2\delta\mathbb Z\cap[0,1]}\le L_{\mathcal K}+K\delta$ for this sample. Sum over $j$. On the exceptional event the loss of one bin is at most $M$. $\square$
 
+### 4.5 The proof in Lean
+
+The proof in Lean compares grids with $N$ and $\frac N2$ cells and adds up the differences. There are two ranges. The last two points treat menus that are not equal grids.
+
+* *Up to a multiple of $n$ cells.* Charge a small price for every bin and a larger price for every *flagged* knot, one with much noise close to it. All unflagged odd knots move one step to the left, or all one step to the right. In the mean of the two the first order terms cancel, and the loss grows by at most $C(nN)^{-1/2}$ ([`round_mean`](../lean/MenuOrder/Round.lean)). That flagged knots are rare is shown as in section 3: the points on both sides of a knot are drawn again, and the new sample seldom has a flag there ([`rare_knot`](../lean/MenuOrder/Rare.lean)). The sum over doubled grids is [`few_cells`](../lean/MenuOrder/Few.lean).
+* *More cells.* A knot is flagged if both cells next to it hold observations. An unflagged knot moves to an allowed place in its empty cell, for instance to an even grid point. This costs $C/N$ in total ([`shove`](../lean/MenuOrder/Shove.lean)), for every menu that meets each closed cell ([`many_step`](../lean/MenuOrder/Many.lean)). A flagged knot has to pay a high price unless it is in a set $S$ of exempted places. The points of $S$ are taken away in random order ([`gap_all`](../lean/MenuOrder/Sum.lean)). The change for one point $k$ is bounded by drawing the observations on both sides of $k$ again, in the first blocks on either side whose mean height is not large. The two blocks may have different lengths. The probability that both cells next to $k$ hold observations is of order $(n/N)^2$ ([`pair_prob`](../lean/MenuOrder/Pair.lean)). For two samples with the same counts outside the blocks, the best histogram for one is changed into one for the other that has no knot in the blocks ([`no_knots`](../lean/MenuOrder/Clear.lean)).
+* *Free knots.* For fixed data $L_G\to L_*$ along doubled grids ([`grid_to_free`](../lean/MenuOrder/Limit.lean)). So the sum of the differences bounds the excess, by $C/G$ ([`many_cells`](../lean/MenuOrder/Many.lean)).
+* *Uneven menus, up to a multiple of $n$ cells.* Take the grid with $N=\lfloor\frac1{2d}\rfloor$ cells. Every grid point has an allowed place within a quarter of a cell. All knots of the priced partition move there at once ([`near_sum`](../lean/MenuOrder/NearSum.lean)). No averaging is needed. If a knot moves over the short stretch $D$ and $a$ is the mean height of a bin next to it, the terms with $f$ add up to $\int_D(f-a)^2$, which is of second order. The noise $x$ of the stretch enters through $x^2$ times the range of $f$ on the two bins. Given the number of observations in each cell, their places are independent. So the mean of $x^2$ is at most a multiple of the squared noise of the cell and its count ([`part_mean`](../lean/MenuOrder/Part.lean), [`move_mean`](../lean/MenuOrder/MoveMean.lean)). The loss grows by at most $C(nN)^{-1/2}$ against the grid ([`near_step`](../lean/MenuOrder/NearStep.lean)).
+* *Uneven menus, the ends of the range.* For $N\ge Cn$ take $N=\lfloor\frac1d\rfloor$ and use `many_step`. If $N$ is at most a multiple of $T$, one fixed partition with allowed knots near all grid points is good enough ([`coarse_menu`](../lean/MenuOrder/Coarse.lean)).
+
 ## 5. The lower bound
 
-In this section $K$ is an absolute constant, and constants that depend on $f$ and $C_0$ are named.
+The first written proof took centres in the gaps of $S$ and bounded the probability that adding a centre helps. It is in the [old version](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/many-knots-rate.md#5-the-lower-bound), with Lemmas 10 to 12. For $G\ge n$ it needed a second note. The proof below covers all $G\ge T$ at once and is shorter.
 
-### 5.1 The centres
+*Where "fixed in advance" is used.* For a set $S$ chosen from the sample the theorem is false: $S$ may contain the knots of an optimal partition.
 
-Since $f$ is not constant, $f'\ne0$ on a set of positive measure, and $f'=0$ almost everywhere on $\{f=0\}$. So there is a Lebesgue point $x_0\in(0,1)$ of $f'$ in $L^2$ with $\varphi=f(x_0)>0$ and $\beta=f'(x_0)\ne0$. Let $\epsilon>0$ be a small absolute constant, chosen in Lemma 11. *Natural units* are
-$$\rho=\Bigl(\frac\varphi{n\beta^2}\Bigr)^{1/3}\text{ for lengths},\qquad\Bigl(\frac{\varphi\rho}n\Bigr)^{1/2}\text{ for }E,\qquad\frac\varphi n\text{ for the loss.}$$
+### 5.5 The proof in Lean
 
-**Lemma 10.** Let $\mu\in(0,1)$. There are $h>0$, depending on $f$ and $\epsilon$, and $\varkappa>0$, depending on $f$, $\epsilon$ and $C_0$ but not on $\mu$, such that the following holds for $n\ge n_0(\mu)$, $T\le G\le C_0n$ and every $S$ with at most $G+1$ points. Put $J=[x_0-h,x_0+h]$. There are $S\subset\tilde S$ and points $e_1,\dots,e_N\in[x_0-\frac h2,x_0+\frac h2]$ with
+It uses no centres chosen in the gaps of $S$ and no lower bound for the probability of staying positive near a centre. Measure places by $TF(x)$, the *time*. One unit of time holds $T^2$ observations on average.
 
-* (i) the gaps of $\tilde S$ in $J$ are at most $\mu\rho$, and $e_i\in J\setminus\tilde S$ are in different gaps;
-* (ii) if $r_i\rho$ is the distance from $e_i$ to the nearer end of its gap, the distance to the other end is at most $3r_i\rho$, and $n\varphi\rho r_i\ge\varkappa$;
-* (iii) $\sum_ir_i^{3/2}\ge c\,(n/G)^{1/2}$ with $c=c(f,\epsilon,\mu)>0$;
-* (iv) for each $e=e_i$ and $H=\frac h{2\rho}$ the function $\tilde f(y)=\frac{f(e+\rho y)-f(e)}{\beta\rho}$ satisfies $\int_{-t}^t(\tilde f'-1)^2\le2\epsilon^2t$ for $0<t\le H$. So $|\tilde f(y)-y|\le2\epsilon|y|$ for $|y|\le H$. Also $|\frac f\varphi-1|\le\epsilon$ on $J$.
+* *Blocks.* Near a Lebesgue point of $f'$ with $f'\ne0$ and $f>0$, take disjoint blocks of a fixed length in time. Call a block good if the empirical process has a bump there. On the two outer parts of the block it stays near a line. In between it is higher, except close to one place, where it comes back to the line. The process also has to grow at most linearly outside the block. With probability near one, at least $c_1T$ blocks are good ([`many_good`](../lean/MenuOrder/Supply.lean)). This does not involve $S$.
+* *Forced knots.* On a good block the best histogram with knots in $S$ has knots in both outer parts, and it has a knot between them, close to the place where the process comes back ([`Good.outcome`](../lean/MenuOrder/Choice.lean)).
+* *Gain or a low point of $S$.* Let $h>0$. Move the middle knots to the lowest place of the block. Either this lowers the loss by $c\,h/n$, or some $y\in S$ in the block is *nearly lowest*: the process stays above its value at $y$ up to $O(h)$ on the right and $O(h+\frac1T)$ on the left, for a fixed time.
+* *Nearly lowest points are rare.* For a fixed $y$ this has probability at most $C\,h\,(h+\frac1T)$ ([`near_sample`](../lean/MenuOrder/Near.lean)). Each side contributes one factor, and one jump has size $\frac1T$.
+* *Sum.* Add a grid of $K T$ points to $S$. This only lowers the loss, and $S$ still has at most $K'G$ points. The mean number of nearly lowest points is at most $K''Gh(h+\frac1T)$. For $h=\delta\min\{(T/G)^{1/2},T^2/G\}$ with $\delta$ small this is at most $\frac{c_1T}4$. So on average at least $\frac{c_1T}4$ blocks give a gain, and the excess is at least $\frac{c\,hT}n=c\,\delta\min\{(nG)^{-1/2},G^{-1}\}$ ([`dens_lower`](../lean/MenuOrder/Lower.lean)).
 
-*Proof.* The set of $e\in[x_0-\frac h2,x_0+\frac h2]$ with $\sup_{t\le h/2}\frac1{2t}\int_{e-t}^{e+t}|f'-\beta|^2>\epsilon^2\beta^2$ has measure at most $\frac K{\epsilon^2\beta^2}\int_J|f'-\beta|^2$, by the maximal inequality. Since $x_0$ is a Lebesgue point, this is at most $\frac h4$ if $h$ is small. Let $\mathcal G$ be the rest. Points of $\mathcal G$ satisfy (iv).
-
-Add points to $S$ until (i) holds. This takes at most $\frac{K_f}\mu T$ points. The gaps of $\tilde S$ inside $[x_0-\frac h2,x_0+\frac h2]$ have total length at least $h-2\mu\rho$. Drop the gaps whose middle half misses $\mathcal G$. Their middle halves have total length at most $\frac h4$, so they have total length at most $\frac h2$. Let $N_0$ be the number of gaps, and drop those shorter than $\frac h{8N_0}$. The remaining ones have total length at least $\frac h4$ for large $n$. In each choose $e_i\in\mathcal G$ in the middle half. A gap of length $g$ has $r_i\rho\ge\frac g4$, and the other distance is at most $\frac{3g}4$.
-
-For $\varkappa$: $N_0\le G+2+\frac{K_f}\mu T$. If this is at most $3G$, then $n\varphi\rho r_i\ge\frac{n\varphi h}{96\,G}\ge\frac{\varphi h}{96\,C_0}=:\varkappa$. Otherwise $G\le\frac{K_f'}\mu T$, and $n\varphi\rho r_i$ is of order $n^{2/3}$ at least, so more than $\varkappa$ for $n\ge n_0(\mu)$.
-
-For (iii): $N_0\le K_{f,\mu}G$. By Hölder's inequality $\sum g_i^{3/2}\ge(\frac h4)^{3/2}N_0^{-1/2}$, and $\rho^{-3/2}=|\beta|(n/\varphi)^{1/2}$. $\square$
-
-### 5.2 The event
-
-Fix a centre $e$ and use natural units with $e$ as the origin. Write $w(t)$ for the height of $E$ above $E(e)$. The cost of a bin $I$ is $\tilde b(I)+\frac{w(I)^2}{|I|}$ with $\tilde b(I)=\int_I(\tilde f-\text{mean})^2$. *Mesh points* are the points of $\tilde S$. The centres are not mesh points. Let $t_-<0<t_+$ be the mesh points next to $e$, and $r=\min(|t_-|,t_+)$. So $|t_\pm|\le\min(3r,\mu)$. Constants:
-$$\theta=\tfrac15,\qquad B=100,\qquad\varsigma=10^{-3},\qquad\zeta=10^{-6}.$$
-The numbers $c_3\in(0,1)$, $K_3$ and $\Lambda\ge100$ depend on $\varkappa$, $M$ and $\varphi$, not on $\mu$ or $n$. They are chosen in Lemma 12. The event $A_e$ says for all real $t\notin(t_-,t_+)$ in $[0,1]$ (in natural units):
-
-1. $w(t)\ge c_3\sqrt r+B|t|$ for $|t|\le\varsigma$, and $w(t_+)\le K_3\sqrt r$;
-2. $5\le w(t)$ for $\varsigma<|t|<1-\varsigma$, $w(t)\ge-\theta-\zeta$ for $1-\varsigma\le|t|\le1$, and $w(t)\le7$ for $|t|\le1$;
-3. $|w(t)+\theta|\le\zeta$ for $1\le|t|\le\Lambda$, and $|w(t)|\le\frac{|t|}{10}$ for $|t|\ge\Lambda$.
-
-**Lemma 11.** Let $\epsilon$ be small, then $\mu$ small, depending on $c_3$ and $K_3$, then $n\ge n_0$. Let $\mathcal A$ be the set of centres for which $A_e$ holds. Then
-$$L_{\tilde S}\ge L_{\tilde S\cup\mathcal A}+\frac{c_3}{10}\cdot\frac\varphi n\sum_{e_i\in\mathcal A}\sqrt{r_i} .$$
-
-*Proof.* *The points of $\mathcal A$ are more than $\Lambda-1$ apart.* Let $e<e'$ be in $\mathcal A$ at distance $s\le\Lambda-1$. They are in different gaps. If $s<1-\varsigma$, then $E(e')>E(e)$ by $A_e$ and $E(e)>E(e')$ by $A_{e'}$. If $s\ge1-\varsigma$, let $z=e'+\frac12$. Then $E(z)\ge E(e')+5$, $E(e')\ge E(e)-\theta-\zeta$ and $E(z)\le E(e)-\theta+\zeta$. This is a contradiction.
-
-*The claim for one centre.* Let $\pi$ be a best partition with knots in $\tilde S$. It exists, since $\tilde S$ is finite. We show: for $e\in\mathcal A$ there are knots $u<e<v$ of $\pi$ within $2$ of $e$, with at least one knot between them, such that the bins $[u,e]$, $[e,v]$ cost less than $\pi$ between $u$ and $v$ by at least $\frac{c_3}{10}\sqrt r$. The intervals $[u,v]$ are disjoint for different $e$, so all replacements can be made together. This is the lemma.
-
-Put $e=0$. If two partitions with knots in $\tilde S$ agree outside $[A,A']$, then $\pi$ is not worse than the other one. Let $a_-$ be the last mesh point $\le-1$ and $a_+$ the first one $\ge1$. Let $A=-1-x$ be the last knot $\le a_-$ and $A'=1+x'$ the first knot $\ge a_+$. "Small" means: as small as we like if $\epsilon$, then $\mu$, are small.
-
-*Bias of bins near $0$.* For $I\subset[-45,45]$ (iv) gives $|\tilde b(I)-\frac{|I|^3}{12}|\le K\epsilon$, and $\tilde b(I)\le\frac{|I|^3}6+K\epsilon^2|I|$.
-
-**(a) $x,x'\le40$.** Let $x>40$ and let $I=[A,z]$ be the bin that starts at $A$. So $z>a_-\ge-1-\mu$.
-
-* Let $I\subset[-H,H]$. Cut $I$ at a mesh point $g$ within $\mu$ of $-20$. Then $A<-41$ and $\lambda=|I|\ge39$. The jump of the means of $\tilde f$ is at least $\frac\lambda2-K\epsilon\lambda\ge\frac\lambda3\ge13$: write it as an integral of $\tilde f'$ against a hat function on $I\subset[-2\lambda,2\lambda]$ and use (iv). The slopes of $w$ on the two pieces are at most $\frac{0.3+\max(0.3,|A|/10)}{|A|-20-\mu}\le0.3$ and $\frac{0.3+\max(7,|z|/10)}{z+20-\mu}\le0.5$ in absolute value. By (2.1) the cut lowers the cost. A contradiction.
-* Let $I\not\subset[-H,H]$. Then $I$ contains $[-H,-1]$ or $[1,H]$, up to $\mu$. Take the first case. Cut $I$ at mesh points within $\mu$ of $-\frac H2,-\frac{3H}8,-\frac H4$. The means of $\tilde f$ on the two middle pieces differ by at least $\frac H{16}$. So the cuts lower the bias by at least $2\cdot\frac H9\cdot\frac{H^2}{32^2}$, whatever $\tilde f$ is elsewhere. All four pieces have slopes at most $K$, by condition 3. So the squares grow by at most $K|I|\le\frac K\rho=\frac{2KH}h$. For $n\ge n_0$ the number $H$ is large, and this is a contradiction.
-
-The other side is the same. From now on everything happens in $[-41,41]\subset[-\Lambda,\Lambda]$. Let $\Gamma$ be the cost of $\pi$ from $A$ to $A'$.
-
-*An upper bound for $\Gamma$.* Let $\lambda_0=10^{-3}$. Use this partition. It has the knot $t_+$. On the left, if $x<\lambda_0+\mu$, it has the bin $[A,t_+]$. Otherwise it has the bin $[a_-,t_+]$ and bins with lengths in $[\lambda_0,3\lambda_0]$ between $A$ and $a_-$. The same on the right. The two bins at $t_+$ cost at most $2\bigl(\frac{(1+\lambda_0)^3}{12}+(\theta+\zeta)^2\bigr)$ plus something small. The short bins are flat by condition 3. They cost at most $80\bigl(\frac{9\lambda_0^2}6+\frac{4\zeta^2}{\lambda_0^2}\bigr)$ plus something small. In total
-$$\Gamma\le0.2490 .\tag{5.1}$$
-
-**(b) No knot of $\pi$ has $\varsigma<|t|<1-\varsigma$.** Its height is at least $5$. The distance from $A$ is at most $2+x\le42$, including for positive $t$, and $w(A)<0$. Cauchy–Schwarz gives squared increment cost at least $25/(2+x)\ge25/42>0.2490$, contradicting (5.1).
-
-**(c) $\pi$ has a knot with $|t|\le\varsigma$.** If not, a bin covers $[-1+\varsigma,1-\varsigma]$ and costs at least $\frac{8(1-\varsigma)^3}{12}-K\epsilon>0.66$.
-
-Let $g\le g'$ be the first and the last of these knots. They are mesh points, so they are not in $(t_-,t_+)$. Let $u$ be the knot before $g$ and $v$ the one after $g'$. By (b) $u=A$ or $u\in(-1-\mu,-1+\varsigma]$, and similarly for $v$.
-
-**(d) The neighbours are low.** Let $\Gamma_-$ be the cost from $A$ to $g$. If $u\ne A$, the first bin is at least $x-\mu$ long and $[u,g]$ is at least $1-2\varsigma$ long. If $u=A$, the bin $[A,g]$ is at least $1+x-\varsigma$ long. Since $w(g)>0$, the squares are at least $\frac{(\theta-\zeta)^2}{1+x+\varsigma}$. Hence
-$$\Gamma_-\ge\frac{x^3}{12}+\frac1{12}+\frac{\theta^2}{1+x}-0.0007\ge0.1155 .\tag{5.2}$$
-The part from $g'$ to $A'$ has the same bound. By (5.1) $\Gamma_-\le0.1335$. With (5.2) this gives $x\le0.8$. Suppose $w(u)>-0.05$. Then $u\ne A$, and the squares from $A$ to $u$ are at least $\frac{(0.15-\zeta)^2}{x+\varsigma}$. So
-$$\Gamma_-\ge\frac{x^3}{12}+\frac1{12}+\frac{0.0224}{x+\varsigma}-0.0007\ge0.1370,$$
-a contradiction. So $-\theta-\zeta\le w(u)\le-0.05$ and $1-\varsigma\le|u|\le1.8+\mu$. The same holds for $v$.
-
-**(e) Replacement.** Replace the knots from $g$ to $g'$ by $0$. The bins between $g$ and $g'$ disappear. On the left the bin $[u,g]$ of length $\alpha\in[1-2\varsigma,1.9]$ becomes $[u,0]$ of length $\alpha-g$.
-
-* *Bias.* If $g\ge0$, it does not grow. If $g<0$, it grows by at most $\int_g^0(\tilde f-\text{mean over }[u,g])^2\le4|g|$.
-* *Squares.* With $y=w(g)\ge c_3\sqrt r+B|g|$ and $w(0)=0$,
-$$\frac{w(u)^2}{\alpha-g}-\frac{(y-w(u))^2}\alpha\le w(u)^2\Bigl|\frac1{\alpha-g}-\frac1\alpha\Bigr|-\frac{2y|w(u)|}\alpha\le0.05|g|-0.052\,y .$$
-
-Together at most $4.05|g|-0.052(c_3\sqrt r+100|g|)\le-\frac{c_3}{20}\sqrt r$. The right side is the same, with $g'$ and $v$. $\square$
-
-*The error terms.* In (e) all errors are multiples of $|g|$, and none is a small constant. This matters, since the gain $\sqrt r$ is itself small. In (a) to (d) small constants are allowed, because the margins are fixed: $0.1335$ against $0.1370$ is the narrowest.
-
-### 5.3 The probability
-
-**Lemma 12.** The constants $c_3,K_3,\Lambda$ can be chosen, depending on $\varkappa,M,\varphi$ only, such that for all $\mu\le\mu_0$ and $n\ge n_0$ there is $c_4>0$, not depending on $n$, $G$ or $i$, with $\mathbb P(A_{e_i})\ge c_4r_i$.
-
-*Proof.* Let $e=e_i$, $r=r_i$ and let $\mathbb B=[e-\Lambda\rho,e+\Lambda\rho]$. Let $A'_e$ be the part of $A_e$ that concerns $|t|\le\Lambda$.
-
-**Step 1: Poisson.** Compare the observations in $\mathbb B$ with a Poisson process on $\mathbb B$ with intensity $nf$. Let $P=P(\mathbb B)$, which is of order $n^{-1/3}$. For a configuration with $N$ points the density of the first law with respect to the second is
-$$\frac{n!}{(n-N)!\,n^N}(1-P)^{n-N}e^{nP}=\exp\Bigl(-\frac{(N-nP)^2}{2n}+O(1)\Bigr)\qquad\text{if }|N-nP|\le\sqrt{nP}.$$
-The error is $O(nP^3+NP^2+N^3n^{-2}+Nn^{-1})$. On $A_e'$ the increment of $E$ over $\mathbb B$ is at most $2\zeta$ in natural units, so $|N-nP|\le\sqrt{nP}$. So the probability of $A_e'$ is at least $c$ times its probability for the Poisson process.
-
-For the Poisson process the two sides of $e$ are independent. In natural units the jumps have the size $j=(n\varphi\rho)^{-1/2}$, which tends to $0$. On the right, $w$ is a compensated Poisson process with jumps $+j$ and rate $gj^{-2}$. On the left, as a function of $|t|$, it has jumps $-j$ and the drift $+\frac gj$. Here $g=\frac f\varphi\in[1-\epsilon,1+\epsilon]$. By Lemma 10(ii) $rj^{-2}\ge\varkappa$, so $j\le\sqrt{r/\varkappa}$. We show that each side has probability at least $c\sqrt r$.
-
-**Step 2: the first gap.** There are $c_3,K_3,c>0$ depending on $\varkappa$ with $\mathbb P(3c_3\sqrt r\le w(t_\pm)\le K_3\sqrt r)\ge c$. Let $\mathfrak m$ be the mean number of observations in the gap on this side. It is at least $(1-\epsilon)\varkappa$, and $j\sqrt{\mathfrak m}$ lies between $\frac12\sqrt r$ and $2\sqrt r$. On the right take $N-\mathfrak m\in[\sqrt{\mathfrak m},2\sqrt{\mathfrak m}+1]$. This interval contains an integer. On the left take $\mathfrak m-N\in[\sqrt{\mathfrak m},2\sqrt{\mathfrak m}]$ if $\mathfrak m\ge4$, which also contains an integer, and $N=0$ if $\mathfrak m<4$. Then $w=j\mathfrak m\ge j\sqrt{\mathfrak m}\cdot\sqrt{(1-\epsilon)\varkappa}$. These probabilities are positive, and bounded below for large $\mathfrak m$ by the central limit theorem.
-
-Put $Y(t)=w(t)-c_3\sqrt r-B|t|$. If $\mu$ is small, $B|t_\pm|\le3Br\le c_3\sqrt r$. So $c_3\sqrt r\le y_0:=Y(t_\pm)\le K_3\sqrt r$.
-
-**Step 3: staying above the line.** Let $h_0,\tau\in(0,\frac\varsigma8]$ and let $T_*$ be the first time after $t_\pm$, counted from $t_\pm$, with $Y\notin(0,h_0)$. *Claim: for suitable $h_0,\tau$, $\mathbb P(T_*\le\tau,\ Y(T_*)\ge h_0)\ge\frac{y_0}{4h_1}$ with $h_1=h_0+j$.*
-
-* Let $\lambda=5B$. The generator of $Y$, applied to $e^{\lambda y}$, gives $e^{\lambda y}\bigl(gj^{-2}(e^{\pm\lambda j}-1\mp\lambda j)-B\lambda\bigr)\ge0$ for small $j$, since the first term is at least $0.4\,\lambda^2$. So $\mathbb Ee^{\lambda Y(T_*\wedge\tau)}\ge e^{\lambda y_0}\ge1+\lambda y_0$. Where $Y(T_*\wedge\tau)\le0$, the exponential is at most $1$. Elsewhere $Y\le h_1$. If $\lambda h_1\le1$, then
-$$\mathbb P(Y(T_*\wedge\tau)>0)\ge\frac{\lambda y_0}{e^{\lambda h_1}-1}\ge\frac{y_0}{2h_1}.$$
-* Let $\psi(y)=y(h_1-y)$. Its generator is $-g-B(h_1-2y)\le-g+Bh_1\le-\frac12$ on $(0,h_1)$ if $Bh_1\le\frac14$. At time $T_*\wedge\tau$ we have $-j\le Y\le h_1$, so $\psi\ge-2jh_1$. Hence $\frac12\mathbb E(T_*\wedge\tau)\le h_1y_0+2jh_1\le K_\varkappa h_1y_0$, since $j\le\frac{y_0}{c_3\sqrt\varkappa}$. So $\mathbb P(T_*>\tau)\le\frac{2K_\varkappa h_1y_0}\tau\le\frac{y_0}{4h_1}$ if $h_1^2\le\frac\tau{8K_\varkappa}$.
-
-Fix $\tau$, then $h_0$, then $\mu_0$ so small that $y_0\le K_3\sqrt r<h_0$. The conditions on $h_1=h_0+j$ hold for $n\ge n_0$, since $j\to0$. The claim follows. Up to the time $T_*$ condition 1 holds. At this time $|t|\le\frac\varsigma4$, and $h_0\le w-c_3\sqrt r-B|t|\le h_1$, so $w\le1$. The probability is at least $c\,y_0\ge c\sqrt r$. No estimate of an overshoot below zero is needed: it only helps.
-
-**Step 4: the rest of the block.** Let $t^*$ and $w^*$ be the time and height at the end of step 3. Let $\mathfrak f$ be the curve that is linear from $(t^*,w^*)$ to $(\varsigma,6)$, constant up to $1-\varsigma$, linear to $-\theta$ at $1$, and constant up to $\Lambda$. If $|w-\mathfrak f|\le\min(\frac{h_0}2,\zeta)$ on $[t^*,\Lambda]$, all conditions of $A'_e$ hold on this side. On $[t^*,\varsigma]$ the slope of $\mathfrak f$ is at least $\frac5\varsigma\ge B$, so $w\ge c_3\sqrt r+Bt+h_0-\frac{h_0}2$. By the strong Markov property the path after $t^*$ is a new compensated Poisson process. As $n\to\infty$ it converges in law, by the functional central limit theorem for martingales, to a Brownian motion with a variance in $[1-\epsilon,1+\epsilon]$, uniformly in $t^*$ and in the centre, since $f(e+\rho t)-f(e)\to0$ uniformly. The curves form a compact set in the space of continuous functions, and the Brownian law gives positive mass to every tube around a curve that starts at the starting point. So the probability is bounded below for $n\ge n_0$.
-
-**Step 5: far away.** Given the configuration in $\mathbb B$, the other $n-N$ observations are independent with the law $P$ conditioned on the complement of $\mathbb B$. Let $t>\Lambda$. The conditional mean of $w(t)-w(\Lambda)$ is $\frac{nP-N}{n(1-P)}$ times the mass of the interval, in natural units. This is at most $KM\rho\,t$, so negligible. By the bound of Lemma 0 with $r=1$ the rest has a supremum over $[\Lambda,2^{i+1}\Lambda]$ with second moment at most $K\frac M\varphi2^i\Lambda$. So $|w(t)-w(\Lambda)|>\frac\Lambda{20}+\frac{t-\Lambda}{20}$ for some $t$ in $[2^i\Lambda,2^{i+1}\Lambda]$ has probability at most $\frac{KM}{\varphi2^i\Lambda}$. The sum over $i\ge0$ and both sides is at most $\frac12$ if $\Lambda\ge K\frac M\varphi$. Otherwise $|w(t)|\le\theta+\zeta+\frac t{20}\le\frac t{10}$ for all $t\ge\Lambda$.
-
-Multiply the bounds: $c\cdot(c\sqrt r)^2\cdot\frac12$. $\square$
-
-### 5.4 Proof of Theorem 2
-
-First choose $\epsilon$. This gives $h$ and $\varkappa$ in Lemma 10, then $c_3,K_3,\Lambda$, then $\mu$, then $n_0$. The set $S$ is fixed, so $\tilde S$ and the centres are fixed. More allowed knots lower the loss. So Lemmas 11, 12 and 10(iii) give
-$$\mathbb E(L_S-L_*)\ge\mathbb E(L_{\tilde S}-L_{\tilde S\cup\mathcal A})\ge\frac{c_3\varphi}{10n}\sum_i\sqrt{r_i}\,\mathbb P(A_{e_i})\ge\frac{c}n\sum_ir_i^{3/2}\ge\frac cn\Bigl(\frac nG\Bigr)^{1/2}=c\,(nG)^{-1/2}.\qquad\square$$
-
-*Where $G\le C_0n$ is used.* Only through $\varkappa$: a gap must contain a number of observations whose mean is bounded below. *Where "fixed in advance" is used.* The centres must be fixed before the sample is seen. For a set $S$ chosen from the sample the theorem is false: $S$ may contain the knots of an optimal partition.
+The set must be fixed before the sample is seen only for the bound on the mean number of nearly lowest points.
 
 ## 6. Simulation
 
@@ -398,7 +316,7 @@ $$\mathbb E(L_S-L_*)\ge\mathbb E(L_{\tilde S}-L_{\tilde S\cup\mathcal A})\ge\fra
 * If the Brownian excess $\varphi(r)-C\approx c_\varphi r^{-1/2}$ is put into the limit for critical grids, the numbers for the two densities should be close to the ratio of $\int\theta^{1/2}(f|f'|)^{2/3}$ with $\theta=(f'^2/f)^{1/3}$, which is $0.99$ to $1.89$. For $n=10^6$ and $G/T=128$ this gives $.060/.99=.061$ and $.120/1.89=.064$.
 * $f=2x$ has a zero at the end point. It makes no difference for the order, in agreement with Theorem 1.
 
-`algebra.py` checks Lemmas 2, 3 and 8 on 240 random examples with three densities, by an exact dynamic program over pairs of knots. No violation. This tests the algebra, not the probability bounds. `margins.py` recomputes the numbers in section 5.2.
+`algebra.py` checks Lemmas 2, 3 and 8 on 240 random examples with three densities, by an exact dynamic program over pairs of knots. No violation. This tests the algebra, not the probability bounds. `margins.py` recomputes the numbers in the old section 5.2.
 
 ## 7. What a referee should check first
 
@@ -406,12 +324,10 @@ $$\mathbb E(L_S-L_*)\ge\mathbb E(L_{\tilde S}-L_{\tilde S\cup\mathcal A})\ge\fra
 2. *Lemma 2.* The tax depends on three knots, not on one bin. The claim is that removing a knot raises the taxes of its neighbours by at most $p\phi_k$ in total.
 3. *Points that are not regular.* (3.1) and Lemma 6. This is where zeros of $f$ and small values of $f$ are treated.
 4. *Lemma 4.* The random rounding, and the term $\delta^2s_I^2/w$ for short bins.
-5. *Section 5.2 (a).* Long bins that leave the interval where $f$ is nearly linear.
-6. *Lemma 12, step 3.*
 
 ## 8. Open
 
 * Convergence of $n^{2/3}(G/T)^{1/2}\,\mathbb E(L_G-L_*)$ for $G/T\to\infty$. For the Brownian model the limit exists ([phi-law-finite.md](phi-law-finite.md)). The candidate here is $c_\varphi\int\theta^{1/2}(f|f'|)^{2/3}$ with $\theta=(f'^2/f)^{1/3}$ and $c_\varphi=\lim\sqrt r(\varphi(r)-C)$.
-* The line. Theorem 2 should carry over, since only one interval is used, but this is not proved. Step (a) of section 5.2 uses that the total length is $1$. Theorem 1 uses $\int|f'|<\infty$ and a compact interval.
+* The line. Theorem 2 should carry over, since only one interval is used, but this is not proved. Theorem 1 uses $\int|f'|<\infty$ and a compact interval.
 * A rate for $n^{2/3}\,\mathbb EL_*\to C\int(f|f'|)^{2/3}$. The theorems compare $L_G$ with $L_*$ only.
-* Lean.
+* A Lean proof of Theorem 1 with one variable $R$ for all $d$-fine sets at once. For sets fixed before the sample, with uneven gaps, the bound in mean is [in Lean](#in-lean).

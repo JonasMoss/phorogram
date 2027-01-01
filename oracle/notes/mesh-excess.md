@@ -79,7 +79,7 @@ $$\varphi(2r)\le\varphi(r)-\frac{3\kappa}{8A}<\varphi(r).\qquad\square$$
 
 **What it gives.** $\varphi$ is continuous, so $\varphi-C$ is bounded below by a positive number on each compact subset of $(0,\infty)$. This is what the existence of the best placement needs ([placement.md](placement.md), section 1): the minimizer $R(t)$ tends to infinity with $t$.
 
-This agrees with the plan in [wip/best-placement.md](wip/best-placement.md), which has the same cut. The difference is the explicit linear bound in step 2.
+The Lean proof (`phi_double`) uses the same cut, without the explicit linear bound in step 2.
 
 ## 3. Deterministic lemmas
 

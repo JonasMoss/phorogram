@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogSaw
 
 /-! # Comparing the linear covariance with a weighted phase integral
-See oracle/notes/regular-ranking.md sections 13.3 and 15.7. -/
+See oracle/notes/regular-ranking.md sections 13.3 and 15.4. -/
 open MeasureTheory Real Filter Set
 open OracleCount.RegularSecond.Noise
 open scoped Topology

@@ -1,6 +1,6 @@
 # Theorems on the oracle bin count, in detail
 
-The inventory of statements with their conditions and status. Proofs are in the linked notes. The main results on one page are in [main-theorems.md](main-theorems.md).
+The inventory of statements with their conditions and status. For a readable account see the entry [What the best partition looks like](../entries/best-partition.md). Proofs are in the linked notes. The results on the loss and on rules are in the [survey](../survey.md).
 
 **Status words.** *Lean*: checked by Lean. *Refereed*: written proof, checked by a separate agent.
 *Written*: a proof exists, nobody else has checked it. *Target*: not yet proved in this form.
@@ -105,7 +105,6 @@ So (T) is needed only for the upper bound and the limit. In particular $I(f)=\in
 | Lower bound $c_*I(f)$ | **none, every density on $\mathbb R$** | Refereed | [lower-bound-referee.md](../reviews/lower-bound-referee.md) |
 | Limit in $L^1$ | bounded interval, piecewise $C^1$, $\inf f>0$ | Refereed, repairs reread | [mean-constant.md](mean-constant.md) |
 | Limit in $L^1$ | $C^1$ near almost every point with $f\lvert f'\rvert>0$ | Refereed, given the line above | general-densities.md, section 9 |
-| Limit almost surely and in $L^1$ | $H^1$ on a bounded interval | [Refereed](../reviews/almost-sure-referee.md) | [count-almost-sure.md](count-almost-sure.md) |
 | Limit almost surely | $H^1[0,1]$ | Lean | [AlmostSure](../lean/AlmostSure/FinalMain.lean) |
 | Limit in probability | $H^1(\mathbb R)$ or $H^1[0,\infty)$, monotone far out, $\mathbb E\lvert X\rvert^\delta<\infty$ | Lean | [LineCount](../lean/LineCount.lean) |
 | **Theorem A as stated**, in every $L^p$ | none | [**Refereed**](../reviews/limit-referee-a.md), repairs reread | [limit-theorem.md](limit-theorem.md) |
@@ -123,7 +122,7 @@ $e^{-k}k^{k-1}/k!$, in total variation and almost surely, uniformly over the min
 | General | strict monotonicity as above | Refereed | general-densities.md, section 8 |
 | Every tame density with $I(f)<\infty$ that is not a step density, in probability, with the count $m\sim\kappa I(f)n^{2/3}$ | none | **Lean** | [CountMain](../lean/TameBins/CountMain.lean) |
 | Tame in a structure with $\exp$, $\mathbb E\,\ell(X)^q=\infty$ for every $q>0$, in probability: the law $q_k$ of the greedy rule, with the count | none | **Lean** | [SparseMain](../lean/TameBins/SparseMain.lean), [proof](sparse-lean.md) |
-| Every tame density that is not a step density, almost surely. Borel(1) if $\mathbb E\log^q(1+\lvert X\rvert)<\infty$ for some $q>\frac12$ and the same at poles, other laws for heavier tails | none | [Refereed](../reviews/contents-tame-referee.md), repairs not reread | [contents-tame.md](contents-tame.md) |
+| Every tame density that is not a step density, almost surely (**Lean**, [`tame_contents_ae`](../lean/TameBins/SureAll.lean)). Borel(1) if $\mathbb E\log^q(1+\lvert X\rvert)<\infty$ for some $q>\frac12$ and the same at poles, other laws for heavier tails | none | [Refereed](../reviews/contents-tame-referee.md), repairs not reread | [contents-tame.md](contents-tame.md) |
 | **Theorem B as stated**, and almost surely | none | [**Refereed**](../reviews/limit-referee-b.md), repairs reread | [limit-theorem.md](limit-theorem.md) |
 
 ## Attainment: rules that use only the data
@@ -182,13 +181,13 @@ The density does not enter. The centering is $\mathbb Em$, not $\kappa I(f)n^{2/
 | The limit $v$ | linear, uses mean-constant.md | Refereed, repairs reread | same |
 | $v$, CLT and variance for general $f$, also with flat pieces | (C) of [variance-general.md](variance-general.md), covers all named densities above | Refereed ([A](../reviews/variance-general-referee-a.md), [B](../reviews/variance-general-referee-b.md)), repairs reread | same |
 | The same, with regular heavy tails | (C) except in tails or one-sided poles with $a\le\lvert xf'\rvert/f\le b$, where no summability is needed | Refereed ([A](../reviews/variance-tails-referee-a.md), [B](../reviews/variance-tails-referee-b.md)), repairs reread | [variance-tails.md](variance-tails.md) |
-| Lower half: $\liminf\operatorname{Var}m^\pm/n\ge v\,P\{f'\ne0\}$ | $f$ differentiable almost everywhere on $\{f>0\}$, for example every $f\in H^1(\mathbb R)$ or $H^1[0,1]$. No tail condition | [Refereed](../reviews/variance-h1-referee.md), repairs reread | [variance-h1.md](variance-h1.md), Theorem 1 |
+| Lower half: $\liminf\operatorname{Var}m^\pm/n\ge v\,P\{f'\ne0\}$ | $f$ differentiable almost everywhere on $\{f>0\}$, for example every $f\in H^1(\mathbb R)$ or $H^1[0,1]$. No tail condition | Lean if $f$ is $C^1$ near almost every point with $f'\ne0$, [`variance_lower`](../lean/VarLower/Final.lean). Otherwise paper, [refereed](../reviews/variance-h1-referee.md), repairs reread | [variance-h1.md](variance-h1.md), Theorem 1 |
 | Theorem C in $H^1[0,1]$ | $f'\ne0$ a.e. and condition (R) there, for example $f'$ Lipschitz with $\lvert\{\lvert f'\rvert\le s\}\rvert=O(s^a)$, $a>\frac12$ | [Refereed](../reviews/variance-h1-referee.md), repairs reread | [variance-h1.md](variance-h1.md) |
 | Theorem C on $[0,1]$ | $f>0$ analytic and not uniform, or $f>0$ twice differentiable with $f''\ne0$ where $f'=0$ | Lean, `count_clt_analytic`, `count_clt_smooth` | [clt-lean.md](clt-lean.md) |
 | Theorem C on $[0,1]$ | bounded, finitely many convex or concave pieces, constant on no interval | [Refereed](../reviews/variance-all-referee.md) | [variance-all.md](variance-all.md) |
-| Every tame density on an interval, a half-line or the line. Poles and flat pieces allowed | definable in an o-minimal expansion of the real field. $P\{f'(X)\ne0\}$ scales $v$, and each flat piece adds a Rayleigh term to $m^+$ | Refereed: [bounded $f$](../reviews/normal-limit-referee.md), repairs reread, [unbounded $f$](../reviews/unbounded-densities-referee.md) | [normal-limit.md](normal-limit.md), [unbounded-densities.md](unbounded-densities.md) |
+| Every tame density on an interval, a half-line or the line. Poles and flat pieces allowed | definable in an o-minimal expansion of the real field. $P\{f'(X)\ne0\}$ scales $v$, and each flat piece adds a Rayleigh term to $m^+$ | **Lean**, [`normalLimit_tame`](../lean/TameBins/NormalAudit.lean). Written proofs refereed: [bounded $f$](../reviews/normal-limit-referee.md), repairs reread, [unbounded $f$](../reviews/unbounded-densities-referee.md) | [normal-limit.md](normal-limit.md), [unbounded-densities.md](unbounded-densities.md) |
 | Theorem C in $H^1[0,1]$ | $f'\ne0$ almost everywhere, nothing else | **Open**, expected true | obstacle in section 9 there |
-| Theorem C for every density under (T) | | **Target**. Open already for smooth staircases | |
+| Theorem C for every density under (T) | | **Open**, already for smooth staircases | |
 
 ## D. Remark: step densities
 
@@ -201,13 +200,13 @@ Status: the bound, the law and both asymptotic formulas are in Lean, the moments
 
 | Density | Result | Status | Source |
 |---|---|---|---|
-| Tame in the standard sense | $(m^+-m^-)/\sqrt n\Rightarrow\sum_k\sqrt{p_k}R_k$, one Rayleigh term for each flat piece of probability $p_k$ | Refereed: [light tails](../reviews/count-gap-referee.md), repairs not reread, [very heavy tails](../reviews/count-gap-tame-referee.md), [poles](../reviews/unbounded-gap-referee.md) | [count-gap.md](count-gap.md) |
+| Tame, in a structure where definable functions of one variable are analytic off finitely many points | $(m^+-m^-)/\sqrt n\Rightarrow\sum_k\sqrt{p_k}R_k$, one Rayleigh term for each flat piece of probability $p_k$. Tails and poles allowed | **Lean**, [`gapLaw_tame`](../lean/TameBins/GapAll.lean) | [gap-lean.md](gap-lean.md). First written proof: [count-gap.md](count-gap.md) |
 | Positive, $C^2$ and strictly monotone on $[0,1]$ | the best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$ | Lean | [gap-smooth.md](gap-smooth.md) |
 | Positive and $C^2$ on $[0,1]$, finitely many local extrema of finite order, strictly monotone between them | $\mathbb E(m^+-m^-)\le n^{1/2-\varepsilon}$ for some $\varepsilon>0$ and all large $n$ | Lean | same |
 | Continuous on $(0,1)$ with $r$ turning points | at most $r$ free cuts, almost surely for every $n$ | Lean | [free-cuts.md](free-cuts.md) |
 | $1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$ | $(m^-,m^+)$ has the law of the uniform density | Lean | same |
 | One $f\le3$ that equals a positive constant on no interval | $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$ | Lean | [notched-density.md](notched-density.md) |
-| One $f\in C^\infty[0,1]$, close to $1$, constant on no interval | $(m^+-m^-)/\sqrt n\to\infty$ in probability along a sequence of $n$ | [Written](../reviews/free-cuts-theorem8.md), read once more | [free-cuts.md](free-cuts.md), Theorem 8 |
+| One $f\in C^\infty[0,1]$, close to $1$, constant on no interval | $(m^+-m^-)/\sqrt n\to\infty$ in probability along a sequence of $n$ | Lean, `smoothLargeGap` | [smooth-gap-lean.md](smooth-gap-lean.md), also [free-cuts.md](free-cuts.md), Theorem 8 |
 
 ## E. Why a tail condition is needed
 
@@ -242,7 +241,7 @@ For $f=1/2+x$ let $m^\pm(\tau)$ be the extreme counts over fits with loss at mos
   So $o(n^{-7/3})$ suffices on bounded support and for the normal and the Cauchy. For tails $\asymp|x|^{-1-\alpha}$ the exponent is $\max\{\frac73,\frac13(2+\frac1\alpha)\}$, and for $\alpha<\frac15$ the second term is needed.
   [*Refereed*](../reviews/tolerance-extension-referee.md): correct, with minor wording repairs not yet made ([tolerance-extension.md](tolerance-extension.md)).
 * **Contents follow from the count.** On bounded support, fits with excess loss $o(n^{-2/3})$ and $m/n^{2/3}\to\kappa I(f)>0$ have Borel contents. On the line this fails under (T) alone, for example for the Cauchy, because bins can move into the tails. The proof is in the referee's report (issues 1 and 2) and has not been read by a second person.
-* On a uniform grid of $G$ cells the count has order $n^{4/15}G^{1/5}$ for $n^{1/3}\le G\le Cn^{3/4}$. If $G=o(n^2)$ the smallest count is $o(n^{2/3})$. The upper bound $Cn^{4/15}G^{1/5}$ holds for the smallest count up to $G=n^2$. *Open*: a matching lower bound for $n^{3/4}\ll G\ll n^2$, where exact computations follow the same formula. In [Lean](../lean/GridCounts/GridOrder.lean): $c\,n^{4/15}G^{1/5}\le\mathbb Em_G^-\le\mathbb Em_G^+\le C\,n^{4/15}G^{1/5}$ for large $n$, uniformly over $n^{1/3}\le G\le n^{3/4}$, and order $n^{7/20}$ for $G$ of order $n^{5/12}$. Also in Lean: for each $\delta>0$ some $c_\delta>0$ gives $\Pr\{m_G^-\ge c_\delta n^{4/15}G^{1/5}\}\ge1-\delta$ for large $n$. One $c$ with probability tending to one is refereed, not in Lean.
+* On a uniform grid of $G$ cells the count has order $n^{4/15}G^{1/5}$ for $n^{1/3}\le G\le Cn^{3/4}$. If $G=o(n^2)$ the smallest count is $o(n^{2/3})$. The upper bound $Cn^{4/15}G^{1/5}$ holds for the smallest count up to $G=n^2$. The matching lower bound is in Lean on every grid, for every positive nonuniform $f\in H^1[0,1]$ ([`grid_count_full`](../lean/GridH1/FullCount.lean)). Also in [Lean](../lean/GridCounts/GridOrder.lean): $c\,n^{4/15}G^{1/5}\le\mathbb Em_G^-\le\mathbb Em_G^+\le C\,n^{4/15}G^{1/5}$ for large $n$, uniformly over $n^{1/3}\le G\le n^{3/4}$, and order $n^{7/20}$ for $G$ of order $n^{5/12}$. Also in Lean: for each $\delta>0$ some $c_\delta>0$ gives $\Pr\{m_G^-\ge c_\delta n^{4/15}G^{1/5}\}\ge1-\delta$ for large $n$. One $c$ with probability tending to one is refereed, not in Lean.
 * **Grids, general densities.** Let $f\in H^1[0,1]$, not uniform, and a uniform grid with $G$ cells. [*Refereed*](../reviews/grid-law-referee.md): correct, repairs reread ([grid-law.md](grid-law.md)). For the normal density this includes the exact grid of the [paper draft](../note/histograms.tex), for the oracle and not for a pilot.
   * *Limit.* If $G/n^{1/3}\to\lambda\in(0,\infty)$ and $f>0$ almost everywhere, then almost surely $m_G^\pm/n^{1/3}\to\lambda\int\psi\bigl(\frac{f'^2}{\lambda^3f}\bigr)dx$, with one universal function $\psi$.
   * *Order.* If $\inf f>0$, then $m_G^\pm\asymp n^{4/15}G^{1/5}$ for $n^{1/3}\le G\le Cn^{3/4}$. The constant is of order $\int(f'^2/f)^{4/15}dx$ for $n^{1/3}\ll G\ll n^{3/4}$. With $G$ of order $n^{5/12}$ this is $n^{7/20}$, also for the normal density on a slowly growing interval.
@@ -252,3 +251,50 @@ For $f=1/2+x$ let $m^\pm(\tau)$ be the extreme counts over fits with loss at mos
   * $g$ absolutely continuous with $\operatorname{ess\,sup}|g'-f'|\to0$ in probability gives the same limit for $m^\pm$. A jump of fixed size in $g$, however small, lowers the constant.
   * If only $\|g-f\|_2\to0$ is known, the **smallest** count can be $o(n^{2/3})$ for any rate slower than $1/n$. The **largest** count keeps the limit $\kappa I(f)$ as soon as $\|g-f\|_2=o_P(n^{-1/3})$.
   * $\|g-f\|_2=o_P(n^{-7/6})$ is enough for both. Between $n^{-7/6}$ and $1/n$ the smallest count is open.
+
+## What tame means, and what Lean assumes
+
+A family of subsets of $\mathbb R,\mathbb R^2,\dots$ that contains the graphs of $+$, $\times$ and the order, and is closed under "and", "or", "not" and "there is", is *o-minimal* if each of its sets in $\mathbb R$ is a finite union of points and intervals. $f$ is *definable* if its graph is in the family.
+
+| Statement for tame $f$ | Asked of the o-minimal structure |
+|---|---|
+| Count and Borel law if $I(f)<\infty$, normal limit | nothing more |
+| Law $\pi^{(p)}$ of the contents, one formula for the count | $\exp$ is definable |
+| The gap $m^+-m^-$ | definable functions of one variable are analytic off finitely many points |
+
+**Three layers in Lean.**
+
+1. *The limit theorems* are about explicit classes: finitely many pieces on which $f$ is zero, constant, or positive, strictly monotone and convex or concave, and a few limits at the ends and poles (`Shape`, `LogShape`, `GapEnds`). No logic occurs in them.
+2. *Definable densities are in these classes* (`tame_shape`, `tame_logShape`, `tame_gapEnds`). This is proved for every first-order structure on $\mathbb R$ in the sense of Mathlib that satisfies the definition `OMinimal`.
+3. *That a given structure is o-minimal* is **not** proved in Lean. It is a hypothesis of every `tame_` theorem, and so are the extra conditions in the table.
+
+So Lean alone does not show that layer 2 is about anything. That is classical, and here it is only cited: the real field (Tarski), with $\exp$ (Wilkie), with $\exp$ and restricted analytic functions (van den Dries and Miller), and its Pfaffian closure, which contains antiderivatives ([Speissegger](https://arxiv.org/abs/math/9710220)). For the last two the condition on analytic functions is analytic cell decomposition (van den Dries and Miller, Lion and Speissegger). Not all of these papers were opened, see [this report](../reviews/count-gap-tame-referee.md), section 4.6 and its sources.
+
+**The named densities do not need any of this.** The normal, Cauchy, exponential, Gamma, Beta, uniform and two-step densities and the ones with tails or poles like $1/(x\log^sx)$ are shown to be in the classes directly (`normal_inClass`, `cauchy_inClass`, `gamma_inClass`, `beta_inClass` and others).
+
+*One structure at a time.* Two densities can be tame in different structures while no structure contains both. The constants are the same for all structures, but the theorems do not cover a mixture of two such densities. *Not all o-minimal structures have analytic functions* in the sense of the last row (Rolin, Speissegger and Wilkie). There the gap theorem still holds if $\sqrt{|f'|}$ is integrable at each end and pole.
+
+## Where the theorems stop
+
+What goes wrong if $f$ is not tame. Each density here is constant on no interval, except where $f=0$ in the third row.
+
+| Theorem | Density | What happens | Status |
+|---|---|---|---|
+| Normal limit, with variance $v\,P\{f'(X)\ne0\}$ | strictly increasing, $C^1$ on $[0,1]$, close to $1$, with $f'=0$ on a **fat Cantor set** of probability $p$ as close to $1$ as we like | $\operatorname{Var}m/n$ tends to $v$ along one sequence of $n$, and to $(1-p)v+p(2-\frac\pi2)$ along another. The theorem would say $(1-p)v$, and neither is | Lean, `slow_slope` and `two_limits`: [cantor-lean.md](cantor-lean.md) |
+| Gap $o(\sqrt n)$ without flat parts | $C^\infty$ on $[0,1]$, close to $1$, and $f=1$ on a **fat Cantor set** | $m^+-m^-\ge k\sqrt{n_k}$ with probability tending to one along some $n_k$ | Lean, `smoothLargeGap`: [smooth-gap-lean.md](smooth-gap-lean.md) |
+| the same | $f\le3$ on $[0,1]$, $f=1$ outside countably many small notches | $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$ | Lean, `exists_density_large_gap` |
+| Some rate for the count | smooth, symmetric and decreasing on $\mathbb R$, chosen after a given sequence $r_n=o(n)$ | $m^-/r_n\to\infty$ in probability | Lean, `no_sublinear_rate` |
+
+* **In the first row the limit is still normal.** Only the constant is wrong. If $v\ne2-\frac\pi2\approx0.429$, the variance has no limit at all. This is likely, since simulations give $v\approx0.38$, but not proved. There is a $C^\infty$ density, not monotone, with two normal limits whose variances differ, whatever $v$ is (`twoVariances`, proved in Lean: [variance-constant.md](variance-constant.md)). Whether some $f\in H^1[0,1]$ that is constant on no interval has a limit that is not normal, is open.
+* **The loss, the count, the contents and the threshold $n^{1/3}$ on $[0,1]$ have no such counterexample.** They hold for every density in $H^1[0,1]$, Cantor sets or not. The mean is of order $n^{2/3}$, and what a Cantor set does to the count is of smaller order.
+
+## Where the written proofs are
+
+| Topic | Notes |
+|:--|:--|
+| Count and contents, one condition for all tails | [limit theorem](limit-theorem.md), [mean](mean-constant.md), [Borel law](borel-law.md), [in the form used by Lean](sharp-count-lean.md), [almost surely](almost-sure-lean.md) |
+| Orders under tails | [general densities](general-densities.md), [heavy tails](heavy-tail-counts.md), [when the order is $n^{2/3}$](tail-criterion.md) |
+| Tame densities | [one formula](one-formula.md), [contents](contents-tame.md), [almost surely](tame-almost-sure.md) |
+| Normal limit | [linear densities](variance-clt.md), [smooth](clt-lean.md), [tame](normal-limit.md), [poles](unbounded-densities.md), [no limit](variance-constant.md) |
+| Ties | [gap](count-gap.md), [free cuts](free-cuts.md), [uniqueness](unique.md), [ties](ties.md), [poles](unique-poles.md) |
+| Grids | [grid law](grid-law.md), [all grids](count-upper-gap.md), [ratio one](ratio-one-general.md), [index of the rest](grid-count-conjecture.md) |

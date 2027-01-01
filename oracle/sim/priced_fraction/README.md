@@ -1,6 +1,6 @@
 # Constant for likelihood pruning at one prescribed fraction
 
-See the [proof draft](../../notes/priced-fraction.md). Run in this directory with a C++17 compiler. The text files record runs with g++ and libstdc++. All prices are on the twice-log-likelihood scale.
+The proof is in [priced-trees.tex](../../note/priced-trees.tex). Run in this directory with a C++17 compiler. The text files record runs with g++ and libstdc++. All prices are on the twice-log-likelihood scale.
 
 ## Gaussian model
 
@@ -37,4 +37,4 @@ python3 critical.py > critical.txt
 
 The first sweeps the minimum **child** width in local units. The argument to the simulator is the parent cutoff, so the script divides by 0.4. Equality has probability zero in the continuous root draw. Columns after the width are costs at prices 0, 2, 4 and 6. With zero price the exact mean is $0.4/(\mu\delta)+0.72\delta^2/(24\mu\,0.4^2)$, where $\mu=-0.4\log0.4-0.6\log0.6$.
 
-The second calculation bounds the Gaussian transition price by iterating discrete distributions. It uses integer and rational arithmetic in standard Python 3.9 or later. Run with assertions enabled. The inequalities and the rounding directions are in the paper. To build the PDF after regenerating the data, run `latexmk -pdf priced-trees.tex` in `oracle/note`.
+The second calculation is no longer needed for the proof, since [Lean proves the same bounds](../../lean/PricedTree/Numbers.lean) by a smaller calculation. It bounds the Gaussian transition price by iterating discrete distributions. It uses integer and rational arithmetic in standard Python 3.9 or later. Run with assertions enabled. The inequalities and the rounding directions are in the paper. To build the PDF after regenerating the data, run `latexmk -pdf priced-trees.tex` in `oracle/note`.

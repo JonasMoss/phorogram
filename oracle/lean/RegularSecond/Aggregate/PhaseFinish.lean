@@ -35,7 +35,7 @@ theorem exact_of_sharp (hf : LineH1 univ f f') (hs : HalfSmooth univ f')
     calc _ ≤ T * (e / (2 * T)) := by gcongr; exact min_le_right _ _
       _ = _ := by field_simp
   have hG := ((competitive_likely hf hs D hv).and (near_eight hf)).and (sharp η hη)
-  filter_upwards [hT η ⟨hη, min_le_left _ _⟩, pick_spec, Noise.menu_facts,
+  filter_upwards [hT η ⟨hη, min_le_left _ _⟩, Origins.pick_spec edge, Noise.menu_facts,
     eventually_gt_atTop 0, ENNReal.tendsto_nhds_zero.1 hG (ENNReal.ofReal (e / 2))
       (ENNReal.ofReal_pos.mpr (by positivity))] with n h1 hp hn hn0 h3
   refine le_trans ?_ heε
@@ -50,7 +50,7 @@ theorem exact_of_sharp (hf : LineH1 univ f f') (hs : HalfSmooth univ f')
   have hj0 := (hn.2 _ hj).1
   have hjm : loss f (1/j) (edge j q) X ≤ selected f X :=
     heq.le.trans (bestLoss_eight_le X hm0 (phase (pick X) X))
-  obtain ⟨a,ha,hcmp⟩ := compare_grids hf.sq hn0 X hm0 hj0 (phase (pick X) X) q (hw _ hj q).1
+  obtain ⟨a,ha,hcmp⟩ := Origins.compare_grids edge hf.sq hn0 X hm0 hj0 (phase (pick X) X) q (hw _ hj q).1
   obtain ⟨t,ht⟩ := hsh a ha
   have hmerr := ht (pick X) hm (phase (pick X) X) hsel
   have hjerr := ht j hj q (hjm.trans (show selected f X ≤ _ from hsel))
@@ -58,7 +58,7 @@ theorem exact_of_sharp (hf : LineH1 univ f f') (hs : HalfSmooth univ f')
     rw [Gap.gapScale,LineGap.gapScale,pr_count,LineSpline.count_congr hv]
   have hupper : selected f X ≤ bestLoss eightGrids f X + η * LineGap.gapScale f' n := by
     rw [← heq, ← hg]
-    unfold selected
+    unfold selected Origins.selected
     linarith only [hcmp, hmerr, hjerr, le_abs_self (errorAt f a X j q - t),
       neg_le_abs (errorAt f a X (pick X) (phase (pick X) X) - t)]
   by_contra hno

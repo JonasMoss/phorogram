@@ -132,7 +132,7 @@ theorem block_inner (h : IsPreBrownianReal X P) {s t : ℕ} (hst : s < t) (hQ : 
 theorem block_shift (h : IsPreBrownianReal X P) {N : ℕ} (hN : 0 < N) (hQ : MeasurableSet Q)
     {σ a : ℝ} (hσ : 0 ≤ σ) (hσ1 : σ * √N ≤ 1) (ha : 1 ≤ a) :
     P.real {ω | (fun j => walk X ω j - σ * (min j N : ℕ)) ∈ Q} ≤
-      Real.exp a * P.real {ω | walk X ω ∈ Q} + Real.exp (-(a-1)^2/2) := by
+      Real.exp (σ*√N*a) * P.real {ω | walk X ω ∈ Q} + Real.exp (-(a-1)^2/2) := by
   have hprob := h.isGaussianProcess.isProbabilityMeasure
   obtain ⟨Z, R, hZ, hR, hl, hi, hD, hX⟩ := block h hN
   have hN' : (0:ℝ) < N := by exact_mod_cast hN
@@ -186,7 +186,9 @@ theorem below_drift (h : IsPreBrownianReal X P) {N : ℕ} (hN : 0 < N) {a θ b :
     (hθ1 : θ * √N ≤ 1) (hb : 1 ≤ b) :
     P.real {ω | walk X ω ∈ Below N a θ} ≤
       Real.exp b * P.real {ω | walk X ω ∈ Below N a 0} + Real.exp (-(b-1)^2/2) := by
-  refine le_trans (le_of_eq ?_) (block_shift h hN (below_measurable N a 0) hθ hθ1 hb)
+  refine le_trans (le_of_eq ?_) ((block_shift h hN (below_measurable N a 0) hθ hθ1 hb).trans
+    (add_le_add_left (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr
+      (mul_le_of_le_one_left (by linarith) hθ1)) measureReal_nonneg) _))
   congr 1; ext ω
   simp only [mem_ofPred_eq, Below]
   refine forall_congr' fun j => forall_congr' fun _ => forall_congr' fun hj => ?_

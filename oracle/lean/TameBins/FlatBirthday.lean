@@ -1,7 +1,8 @@
 module
 
 public import TameBins.FlatRayleigh
-public import TameBins.FlatUniform
+public import TameBins.NormalInterface
+public import StepCounts.Asymptotics
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Tactic
@@ -9,7 +10,7 @@ import Mathlib.Tactic
 /-!
 # The greatest count for a uniform sample is a Rayleigh variable in the limit
 
-The first lemmas are those of `StepCounts.Moments` and `StepCounts.Asymptotics` on the birthday law.
+The birthday law and its bounds are in `StepCounts.Moments` and `StepCounts.Asymptotics`.
 `meet_tendsto`: if `k/n → p`, then the mean of `g (m/√n)` for a uniform sample of size `k` converges
 to the mean of `g (√p R)`, for all `g` with `|g' x| ≤ C (1 + x)`. This contains the characteristic
 function and the first two moments.
@@ -23,82 +24,13 @@ namespace TameBins.FlatPiece
 open OracleCount
 variable {n k : ℕ}
 
-/-- The probability that r birthdays among n days are distinct. -/
-def birthdayTail (n r : ℕ) : ℝ := ∏ i ∈ Finset.range r, (1 - (i : ℝ) / n)
-
-theorem birthdayTail_succ (n r : ℕ) :
-    birthdayTail n (r + 1) = birthdayTail n r * (1 - (r : ℝ) / n) := Finset.prod_range_succ _ _
-
-theorem birthdayTail_eq (hn : 0 < n) {r : ℕ} (hr : r ≤ n) :
-    birthdayTail n r = n.descFactorial r / (n : ℝ) ^ r := by
-  have hn' : (n : ℝ) ≠ 0 := by positivity
-  induction r with
-  | zero => simp [birthdayTail]
-  | succ r ih =>
-    rw [birthdayTail_succ, ih (by omega), Nat.descFactorial_succ, Nat.cast_mul,
-      Nat.cast_sub (by omega), pow_succ]
-    field_simp
-
-theorem birthdayTail_eq_zero (hn : 0 < n) {r : ℕ} (hr : n < r) : birthdayTail n r = 0 := by
-  refine Finset.prod_eq_zero (Finset.mem_range.mpr hr) ?_
-  rw [div_self (by positivity), sub_self]
-
-theorem sum_div_range (n r : ℕ) :
-    ∑ i ∈ Finset.range (r + 1), (i : ℝ) / n = ((r : ℝ) + 1) * r / (2 * n) := by
-  rw [← Finset.sum_div]
-  have h : ∑ i ∈ Finset.range (r + 1), (i : ℝ) = ((r : ℝ) + 1) * r / 2 := by
-    induction r with
-    | zero => simp
-    | succ r ih => rw [Finset.sum_range_succ, ih]; push_cast; ring
-  rw [h, div_div]
-
-theorem birthdayTail_nonneg (hn : 0 < n) (r : ℕ) : 0 ≤ birthdayTail n r := by
-  rcases le_or_gt r n with h | h
-  · refine Finset.prod_nonneg fun i hi => sub_nonneg.mpr ?_
-    refine (div_le_one (by positivity)).mpr ?_
-    exact_mod_cast ((Finset.mem_range.mp hi).trans_le h).le
-  · rw [birthdayTail_eq_zero hn h]
-
-theorem birthdayTail_le (hn : 0 < n) (r : ℕ) :
-    birthdayTail n (r + 1) ≤ Real.exp (-(((r : ℝ) + 1) * r / (2 * n))) := by
-  rcases le_or_gt (r + 1) n with h | h
-  · rw [← sum_div_range, ← Finset.sum_neg_distrib, Real.exp_sum]
-    refine Finset.prod_le_prod₀ (fun i hi => sub_nonneg.mpr ?_) fun i _ => ?_
-    · refine (div_le_one (by positivity)).mpr ?_
-      exact_mod_cast ((Finset.mem_range.mp hi).trans_le h).le
-    · linarith [Real.add_one_le_exp (-((i : ℝ) / n))]
-  · rw [birthdayTail_eq_zero hn h]; exact (Real.exp_pos _).le
-
-theorem le_birthdayTail {r : ℕ} (hr : r < n) :
-    Real.exp (-(((r : ℝ) + 1) * r / (2 * n) / (1 - (r : ℝ) / n))) ≤ birthdayTail n (r + 1) := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast (Nat.zero_le r).trans_lt hr
-  have hq : 0 < 1 - (r : ℝ) / n := sub_pos.mpr ((div_lt_one hn').mpr (by exact_mod_cast hr))
-  rw [← sum_div_range, Finset.sum_div, ← Finset.sum_neg_distrib, Real.exp_sum]
-  refine Finset.prod_le_prod₀ (fun _ _ => (Real.exp_pos _).le) fun i hi => ?_
-  have hir : (i : ℝ) / n ≤ (r : ℝ) / n := by
-    gcongr; exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hi0 : 0 ≤ (i : ℝ) / n := by positivity
-  have hp : 0 < 1 - (i : ℝ) / n := by linarith
-  rw [← Real.le_log_iff_exp_le hp]
-  refine le_trans ?_ (Real.one_sub_inv_le_log_of_pos hp)
-  have h₁ : 1 - (1 - (i : ℝ) / n)⁻¹ = -((i : ℝ) / n / (1 - (i : ℝ) / n)) := by
-    have hp' := hp.ne'
-    generalize (i : ℝ) / n = u at hp'
-    field_simp; ring
-  rw [h₁, neg_le_neg_iff]
-  exact div_le_div_of_nonneg_left hi0 hq (by linarith)
-
 /-! ### The number of meetings -/
 
 /-- The number of meetings of the empirical distribution function with the diagonal. -/
-def meetNo (Y : Fin k → ℝ) : ℕ := (meetTimes (slot Y) k).card
-
-theorem measurable_slot : Measurable (slot : (Fin n → ℝ) → Fin n → ℕ) :=
-  Measurable.of_eval fun i =>
-    Nat.measurable_floor.comp (by fun_prop : Measurable fun X : Fin n → ℝ => (n : ℝ) * X i)
+def meetNo (Y : Fin k → ℝ) : ℕ := (meetTimes (unitCell Y) k).card
 
 theorem measurable_meetNo : Measurable (meetNo : (Fin k → ℝ) → ℕ) :=
-  (measurable_of_countable fun c : Fin k → ℕ => (meetTimes c k).card).comp measurable_slot
+  measurable_meetings
 
 theorem meetNo_le (Y : Fin k → ℝ) : meetNo Y ≤ k := meetTimes_card_le k
 
@@ -107,10 +39,10 @@ theorem meetNo_tail (hk : 0 < k) (r : ℕ) :
   classical
   rcases le_or_gt (r+1) k with hr | hr
   · rw [birthdayTail_eq hk hr]
-    have h1 := slot_law hk fun c => r + 1 ≤ (meetTimes c k).card
+    have h1 := cell_law hk fun c => r + 1 ≤ (meetTimes c k).card
     have h2 := (meet_counts (by omega : 1 ≤ r + 1) k hk).1
     unfold atLeast at h2
-    rw [show {Y : Fin k → ℝ | r < meetNo Y} = {Y | r + 1 ≤ (meetTimes (slot Y) k).card} from rfl,
+    rw [show {Y : Fin k → ℝ | r < meetNo Y} = {Y | r + 1 ≤ (meetTimes (unitCell Y) k).card} from rfl,
       h1, h2, div_eq_div_iff (by positivity) (by positivity), mul_assoc, ← pow_add,
       Nat.sub_add_cancel hr]
   · rw [birthdayTail_eq_zero hk hr]

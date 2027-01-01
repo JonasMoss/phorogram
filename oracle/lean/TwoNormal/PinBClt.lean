@@ -21,8 +21,7 @@ open scoped Topology ENNReal NNReal
 noncomputable section
 @[expose] public section
 namespace TwoNormal
-open OracleCount (iidLaw inside)
-open TameBins.FlatPiece (uniformLaw)
+open OracleCount (iidLaw inside uniformLaw)
 
 /-! ### The normal distribution function -/
 

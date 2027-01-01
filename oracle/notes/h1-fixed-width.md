@@ -3,6 +3,13 @@
 See [Universal heterogeneity](universal-heterogeneity.md) for the exact
 reduction, matching logarithmic bounds and improved exterior ranges.
 
+**Status.** The limit of the mean in (2) under (1) is proved (**Lean**, [`power_mise_limit`](../lean/WidthPower/Mean.lean)),
+and so is convergence in probability, for all near-maximisers at once (**Lean**,
+[`whp_total`](../lean/WidthPower/Total.lean)). The Lean proof differs from §§3–4 below: it compares
+a fit with power $\alpha$ to a least squares fit, and uses the Brownian limit only for least squares.
+The failure of tolerance one for $\alpha>2$ in §6 is proved too (**Lean**, [`one_unit_fails`](../lean/NearZero/HighPower.lean)).
+Convergence in $L^p$ and the sharpness of (1) in §6 are not in Lean (**Paper**). No human has read this note.
+
 Research proof draft. The sample argument below uses the Brownian
 subadditive limit and differentiability argument in
 [Fixed relative width, §2](fixed-relative-width.md) and
@@ -459,6 +466,11 @@ This completes the reduction to the two local Brownian results.
 
 ## 6. Why optimisation accuracy enters for high powers
 
+**Lean:** [`one_unit_fails`](../lean/NearZero/HighPower.lean) for the first construction below, with an integer
+$p=m\ge1/(\alpha-2)$. The Lean proof is simpler in three places. It merges all bins that end before the bin containing $r$,
+so that one bin covers half of $[0,r)$. It takes $r=n^{-4/(12m+7)}$. It bounds the counts in cells of width $w$ by Chebyshev's
+inequality, which is enough here, because a chance of one half for the merge already sends the mean to infinity.
+
 For every $\alpha>2$ even a deterministic total score tolerance of
 one can fail. Fix $p>\max\{1/2,1/[2(\alpha-2)]\}$ and set
 $$
@@ -583,3 +595,28 @@ These are checks of the zero-set mechanism. The grids have spacing
 $w/8$ and $w/16$, fixed in local units, so these runs cannot verify
 the continuous-cut constant. Finite-sample differences across powers
 are visible in the paired results.
+
+## 8. The proof in Lean
+
+**Lean**, [`power_mise_limit`](../lean/WidthPower/Mean.lean), stated as [Theorem 1 of the entry](../entries/width-and-price.md#1-width-of-order-n-13). The score is
+tilted by a small multiple of the loss, whose mean is the derivative of the optimal score. Long blocks share cuts with high
+probability, so the score is a sum of nearly independent terms, and a coupling replaces the sample by Brownian motion.
+Crude interval bounds handle the edges and zeros of $f$. Other fitting powers are compared with least squares.
+Where $f$ is nearly constant, the score with power $\alpha$ is nearly $f^{\alpha-1}$ times the least squares score, price included.
+So on a fine mesh the bins of a fit with power $\alpha$ can replace those of a least squares fit at a small cost in score,
+and the limit for least squares applies to them.
+
+* **Rules that see only the sample.** [`powerEstimator_mise_limit`](../lean/WidthPower/Mean.lean) allows a tolerance of one unit, and
+  [`estimator_mise_limit`](../lean/Penalised/EdgeLimit.lean) any fixed tolerance for $\alpha=1$.
+* **The constant as one curve.** [`width_constant`](../lean/OneFormula/Main.lean) rewrites it with $R(\delta,\lambda)$, and [`least_width`](../lean/OneFormula/Main.lean) is the limit in that form.
+  [`width_loss`](../lean/SmallClaims/WidthLoss.lean) says that $R$ is the loss per unit of length at slope one, in the mean over long intervals and for all near best fits.
+
+| Step | Files |
+|:--|:--|
+| Theorem 1: finite-sample bound, and a rate from both sides | [Rate](../lean/Penalised/Rate.lean), [Order](../lean/Penalised/Order.lean) |
+| Theorem 1: the limit for Brownian motion exists and has a derivative at tilt 0 | [Tilt](../lean/Penalised/Tilt.lean), [BrownianPeak](../lean/Penalised/BrownianPeak.lean) |
+| Theorem 1: blocks can share cuts at a small cost | [BoundaryInsert](../lean/Penalised/BoundaryInsert.lean), [BoundaryBlocks](../lean/Penalised/BoundaryBlocks.lean) |
+| Theorem 1: from the sample to Brownian motion | [ClockLimit](../lean/Penalised/ClockLimit.lean), [SumCoupled](../lean/Penalised/SumCoupled.lean), [ErrorGrid](../lean/Penalised/ErrorGrid.lean) |
+| Theorem 1: any interval where $f>0$, then all of $[0,1]$ | [GlueExpected](../lean/Penalised/GlueExpected.lean), [EdgeLimit](../lean/Penalised/EdgeLimit.lean) |
+| Theorem 1: other fitting powers, by exchange with least squares, zeros of $f$, and the mean | [Splice](../lean/WidthPower/Splice.lean), [Good](../lean/WidthPower/Good.lean), [LowZone](../lean/WidthPower/LowZone.lean), [Mean](../lean/WidthPower/Mean.lean) |
+| Section 1, order of the best constant | [bounds for all tilings](../lean/WidthLog/Bounds.lean), [score, price and loss](../lean/WidthLog/Key.lean), [cost of price and noise](../lean/WidthLog/Profile.lean), [theorem](../lean/WidthLog/Order.lean) |

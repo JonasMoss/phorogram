@@ -1,6 +1,6 @@
 # One local model for the oracle bin count
 
-Track E of the [count plan](count-plan.md). Notation as in [count-law.md](count-law.md). Code and data: [sim/localmodel](../sim/localmodel/README.txt).
+Notation as in [count-law.md](count-law.md). Code and data: [sim/localmodel](../sim/localmodel/README.txt).
 
 ## 1. Results
 

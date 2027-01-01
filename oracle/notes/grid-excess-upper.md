@@ -9,9 +9,19 @@ $$
 with $C$ depending only on an upper bound for $Q=\int |f'|^2$.
 In particular no positive lower bound on $f$ is required.
 Section 6 extends this to deterministic menus with maximum gap $d\le1/n$.
-Together with the [lower bound](grid-excess-lower.md) this proves the
+Together with the [lower bound](many-knots-rate.md#55-the-proof-in-lean) this proves the
 optimal order $1/G$ for nonuniform densities. An [independent AI
 review](../reviews/grid-excess-ref.md) checked both proofs.
+
+For equal grids the bound is also proved in **Lean**
+([`grid_upper`](../lean/MenuOrder/Upper.lean)), for each density
+with a constant that may depend on it. The [proof
+there](many-knots-rate.md#45-the-proof-in-lean) has the same main steps
+as sections 1 to 5. The bound of section 6 is in Lean too, for every
+set fixed before the data
+([`menu_upper`](../lean/MenuOrder/Menus.lean)). The proof there
+compares the menu with an equal grid in one step, so no grid with
+uneven cells is needed.
 
 ## 1. A local change of menu
 

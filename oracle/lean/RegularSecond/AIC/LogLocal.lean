@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogMenu
 
 /-! # The simultaneous local expansion of the two log scores
-See oracle/notes/regular-ranking.md sections 13.2 and 15.5. -/
+See oracle/notes/regular-ranking.md sections 13.2 and 15.4. -/
 open MeasureTheory Real Finset Filter
 noncomputable section
 @[expose] public section

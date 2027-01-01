@@ -2,7 +2,7 @@
 
 *By an AI agent. [Refereed](../reviews/ties-referee.md) by a second agent: correct after one small repair, in Theorem 4. That repair and the minor ones are made here, and the referee has not reread them. Proposition 6 was added after the report, so it is not refereed. **Theorem 1 with $j=n-1$ is proved in Lean** (`ties_exist` in [TieMain.lean](../lean/TieBins/TieMain.lean)), by a shorter proof, see the end of section 3. The rest is not in Lean. Theorem 1 was also checked by computer (section 6). What is open is listed in section 7.*
 
-Continues [free-cuts.md](free-cuts.md) = [FC] and Lemma 2 of [cantor-densities.md](cantor-densities.md). By the corollary of Proposition 1 in [FC], a strictly monotone density has no free cuts. So $m^-\ne m^+$ needs two different best histograms. The question was: if $f$ is also analytic, is the best histogram almost surely unique?
+Continues [free-cuts.md](free-cuts.md) = [FC] and Lemma 2 of [cantor-lean.md](cantor-lean.md#5-generic-uniqueness). By the corollary of Proposition 1 in [FC], a strictly monotone density has no free cuts. So $m^-\ne m^+$ needs two different best histograms. The question was: if $f$ is also analytic, is the best histogram almost surely unique?
 
 **The answer is no, for every $n\ge2$.** It is yes for $n=1$, and for generic $f$.
 

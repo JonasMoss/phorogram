@@ -1,7 +1,7 @@
 # Referee report on the main theorems and on the risk side of attainment
 
 Scope: [theorems.md](../notes/theorems.md), section "Main theorems: $H^1$", and the first bullet of "Attainment".
-[note/histograms.tex](../note/histograms.tex), Theorems "oracles" and "feasible", with [sharp-honest-oracle.md](../notes/sharp-honest-oracle.md), [honest-oracle.md](../notes/honest-oracle.md), [note-pilot.md](../notes/note-pilot.md) and [whole-line-pilot.md](../notes/whole-line-pilot.md).
+[note/histograms.tex](../note/histograms.tex), Theorems "oracles" and "feasible", with [sharp-honest-oracle.md](../notes/sharp-honest-oracle.md), [honest-oracle.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/honest-oracle.md), [note-pilot.md](../notes/note-pilot.md) and [whole-line-pilot.md](../notes/whole-line-pilot.md).
 
 ## 1. Verdicts
 

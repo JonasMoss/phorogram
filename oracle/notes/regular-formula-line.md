@@ -214,9 +214,7 @@ Here $\gamma_n/\gamma_{n+1}=1+O(1/n)$. So $N_n(t)\le N_{n+1}(t+s_n)$, and $\Phi_
 
 By Corollary (a), (d) and Theorem 1 (the support is compact, so (T) holds) it is enough that, for each of the families in question, $\Phi_n$ has the limit points $0$ and $2/\sqrt3$.
 
-### 8.0 A simpler proof, the one in Lean
-
-The [Lean proof](../lean/RegularSecond/LineValues/Main.lean) uses one density for all three families and only two types of stage. It replaces 8.1 to 8.3.
+The [Lean proof](../lean/RegularSecond/LineValues/Main.lean) uses one density for all three families and two types of stage. An [older proof](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/regular-formula-line.md#81-stages) has three types and a separate lens for each kind of origin.
 
 - *Perturb where the density is constant.* Let $f_0$ be constant near $0$, and let every stage be $r=\varphi'$ with $\varphi\in C_c^\infty$, on disjoint supports that move towards $0$. For small $h$ each bin meets at most one non-constant part. So all cross terms vanish, and $E$ is the sum of the $E$ of the parts, with $\int r^2-\frac1h\sum_k(\varphi(e_{k+1})-\varphi(e_k))^2$ for a stage, $e_k$ the edges.
 - *High.* Lenses at $\frac jN$ and $\frac{2j}N$, with $\epsilon=j^{-2}$, $w=j^2(\frac N\mu-1)$ and $T(w)=3w^2+\epsilon w^3+16(1+\epsilon w)$. The squared heights are $8-(T(u)-T(0))$ and $8+2(T(\frac v2)-T(0))$ near the centers. If the edges at $u$ and $v$ are $j$ apart, then $v-u=w$, and by convexity
@@ -224,66 +222,6 @@ $$8-T(u)+T(0)+8+2T(\tfrac v2)-2T(0)=2T(\tfrac v2)-T(u)\le T(v-u)=T(w),$$
 with equality at $u=w$, $v=2w$. That is a grid with origin $0$. So fixed origin, free origin and the integer menu all attain the same flat level.
 - *Low.* $\varphi=b\,\psi(x)\cos(\pi Nx)$ with a fixed bump $\psi$, $N=M^5$, $b=M^{-11}$. Summation by parts shows that all grids with $|\mu-N|\ge T_0$ are worse by at least $\frac12b^2N^2\int\psi^2$, with $T_0$ free of $N$. So the level sets meet at most $2T_0+2$ cells.
 - *Half-line.* Take $f_0$ constant to the left of $1$ and cut the density at $0$. For origin $0$ nothing changes in $E$.
-
-### 8.1 Stages
-
-*Start.* On $\mathbb R$ let $f_0$ be the piecewise linear density with values $0,\frac23,0$ at $-1,1,2$. On $[0,\infty)$ let $f_0$ have values $\frac25,\frac45,0$ at $0,1,2$. So $f_0$ has slope $a>0$ on $[\frac12,1]$ and is bounded below on $\Omega\cap[-\frac14,1]$.
-
-*Stages.* $f=f_0+\sum_{i\ge1}r_i$, $g_i=f_0+\sum_{l<i}r_l$, $B_i=\int g_i'^2$. Stage $i$ has an even integer $N=N_i$, chosen after the earlier stages and as large as needed, and $n_i=\lceil6N^3/B_i\rceil$. The stages run through the three types below, each infinitely often. Every $r_i$ is supported in $\Omega\cap[-\frac14,1]$, has $\int r_i=0$ and bounded support, and
-$$\|r_i\|_2\le2^{-i}N_{i-1}^{-2},\qquad\|r_i'\|_2\le2^{-i},\qquad\|r_i\|_\infty\le2^{-i-1}\min_{\Omega\cap[-1/4,1]}f_0.\tag{9}$$
-So $f\in H^1(\Omega)$ is a density with compact support. $g_i$ is Lipschitz and $g_i'$ has bounded variation, so $g_i$ satisfies (S), with constants $C_i$ that depend on the earlier stages only. "$N$ large" may depend on $C_i$, and we take $C_i\le(\log N_i)^{1/4}$.
-
-*The risk at stage $i$.* As $B_i\to A$, $m_0(n_i)/N_i\to1$, and $\gamma_{n_i}\asymp N^{-5/2}\sqrt{\log N}$. By (2) for the fixed $f$, for large $i$ the level sets $\mathcal L_3$ lie in $|\mu/N-1|\le\frac1{100}$. Only such grids are considered. The later stages have norm at most $2N^{-2}$ in total and change $E(G)$ by at most $CN^{-1}N^{-2}$. As $\|g+r-(g+r)_G\|^2=\|g-g_G\|^2+2\langle g-g_G,r\rangle+\|r\|^2-\|r_G\|^2$, (1) and (1a) give, with $\mathcal R(\mu)=\frac\mu n+\frac{B_i}{12\mu^2}$ and $\kappa_i$ free of $G$,
-$$M(G)=\kappa_i+\mathcal R(\mu)+2\langle g_i-(g_i)_G,r_i\rangle-\|(r_i)_G\|^2+O(C_iN^{-5/2}),\qquad C_iN^{-5/2}=o(\gamma_{n_i}).\tag{10}$$
-
-### 8.2 Type L: one wave, value near $0$, for all kinds of origin
-
-$$r_i=\frac b{2\pi N}\sin(2\pi Nx)1_{[1/2,1]}(x),\qquad b=N^{-1/4}\le2^{-i-1}a .$$
-It vanishes at $\frac12$ and $1$ since $N$ is even, and has whole periods. $u=g_i'$ on $[\frac12,1]$ is $a$ plus the earlier waves, so $\frac a2\le u\le\frac{3a}2$.
-
-**Lemma 6.** Let $g$ be Lipschitz on $\Omega$, with $u=g'$ of bounded variation on an interval $I\subset\Omega$, $w=\frac b{2\pi\nu}\sin(2\pi\nu x)1_I$ with $w=0$ at the ends of $I$. For all allowed grids with $|\mu/\nu-1|\le\frac1{10}$, with $t=\mu-\nu$,
-$$2\langle g-g_G,w\rangle=-\frac b{2\pi^2\nu\mu}\int_Iu(x)\cos(2\pi(tx-\beta))\,dx+O(C_gb\nu^{-3}).$$
-
-*Proof.* On a bin in $I$ with center $c$, $g-g_G=u(x)(x-c)+O(h\,\mathrm{var}_{\rm bin}u)$. Summed against $|w|\le b/\nu$ the error is $O(h^2b\nu^{-1}\mathrm{var}_Iu)$. The at most two bins that contain an end of $I$ contribute $O(h\cdot h\cdot b/\nu)$. And $x-c=h\,\mathrm{saw}(\mu x-\beta)$ with $\mathrm{saw}(y)=\{y\}-\frac12=-\sum_{k\ge1}\frac{\sin2\pi ky}{\pi k}$. The product of the $k$th term with $\sin(2\pi\nu x)$ is half the difference of cosines of frequencies $k\mu-\nu$ and $k\mu+\nu$. For all of them except $k=1$, $k\mu-\nu=t$, the frequency is at least $ck\nu$, and the integral against $u1_I$ is $O(C_g/(k\nu))$. With the factor $\frac1k$ these sum to $O(C_g/\nu)$. What remains is $2h\frac b{2\pi\nu}\cdot(-\frac1\pi)\cdot\frac12\int_Iu\cos(2\pi(tx-\beta))$. $\square$
-
-Let $U=\int_{1/2}^1u\le\frac34a$. In (10) $\|(r_i)_G\|^2\le\|r_i\|^2\le b^2N^{-2}=o(bN^{-2})$. The grid $(N,0)$, which is in every family, has
-$$M(N,0)\le\kappa_i+\min\mathcal R-\frac{bU}{2\pi^2N^2}+o(bN^{-2}).$$
-Let $|t|\ge\frac12$, any $\beta$. As $\int_{1/2}^1(1-\cos(2\pi(tx-\beta)))dx\ge\frac12-\frac{|\sin(\pi t/2)|}{\pi|t|}\ge\frac12-\frac{\sqrt2}\pi>0.049$, the integral in Lemma 6 is at most $U-0.024a$. With $\frac N\mu\le\frac{100}{99}$, $\frac N\mu(U-0.024a)\le U-0.016a$. So
-$$M(G)\ge M(N,0)+c\,a\,bN^{-2}\quad\text{for all allowed }G\text{ with }|\mu-N|\ge\tfrac12,\qquad bN^{-2}=N^{-9/4}\gg\gamma_{n_i}.$$
-So the level sets $\mathcal L_t$, $t\le3$, meet at most two cells, and $0\le\Phi_{n_i}\le\sqrt{\frac43\log2/\log m_0}\to0$, for origin $0$ and for free origin. The level sets do contain intervals of $\mu$, which does not matter for the count. (9) holds for large $N$.
-
-### 8.3 Types H$_0$ and H$_1$: lenses, value near $2/\sqrt3$
-
-Let $j=\lceil N^{1/(i+8)}\rceil\ge5$ and $\kappa^2=\frac{B_i}{24N^3j^4}$, so $\kappa^2=\frac{1+O(N^{-3})}{4nj^4}$. Put $w=j^2(\frac N\mu-1)$ and
-$$\mathcal T(w)=3w^2+\frac{w^3}{j^2}+2\Big(1+\frac w{j^2}\Big).$$
-With $\sigma=\frac N\mu-1$, direct computation gives for $n=6N^3/B_i$
-$$\mathcal R(\mu)-\min\mathcal R=\frac\mu{2n}(3\sigma^2+\sigma^3)=\frac\mu{2nj^4}\Big(\mathcal T(w)-\frac{2N}\mu\Big).\tag{11}$$
-Rounding $n$ changes $\mathcal R$ by $O(N^{-5})$.
-
-*Lenses.* $r_i=\phi'$ with $\phi\in C_c^\infty$ a sum of one or two *lenses* $\kappa\theta(jN(x-x_*))$, $\theta\in C_c^\infty(-1,1)$. A lens has width $2/(jN)<h$, so at most one edge $e$ of a grid lies in it. The bins to the left and right of $e$ have $\int r_i=\pm\phi(e)$. So $\|(r_i)_G\|^2=2\mu\sum_e\phi(e)^2$, provided no bin touches two lenses. The cross term in (10) is a constant minus $2\sum_e\phi(e)(g_{i,\rm left}-g_{i,\rm right})=O(\kappa C_iN^{-1})=O(C_iN^{-5/2})$. So if the edges are at $v$ in the coordinate $jN(x-x_*)$ of their lens,
-$$M(G)=\kappa_i'+\mathcal R(\mu)-\frac\mu{2nj^4}\sum_{\rm lenses}\theta(v)^2+o(\gamma_{n_i})=\lambda+\frac\mu{2nj^4}\Big(\mathcal T(w)-\sum_{\rm lenses}\theta(v)^2\Big)+o(\gamma_{n_i}),\tag{12}$$
-$\lambda=\kappa_i'+\min\mathcal R-\frac N{nj^4}$. Also $\|r_i'\|_2^2=\kappa^2(jN)^3\sum\|\theta''\|^2\le CB_i/j$, $\|r_i\|_2^2\le C\kappa^2jN\le CN^{-2}$ and $\|r_i\|_\infty\le C\kappa jN\le CN^{-1/2}$, if $\theta$ and its first two derivatives are bounded uniformly in $j$. So (9) holds for large $N$.
-
-**Claim.** The lenses can be chosen so that for every grid of the family $\sum\theta(v)^2\le\mathcal T(w)$, and for each $w$ with $|w|\le\frac18$ some grid of the family with this $\mu$ has equality.
-
-Given the claim, $\inf M=\lambda+o(\gamma_{n_i})$, and each cell with $|\mu-N|\le\frac N{9j^2}$ meets $\mathcal L_t$ for every $t\ge s_i$, some $s_i\to0$. So $N_{n_i}(s_i)\ge\frac N{9j^2}-2=m_0^{1-\frac2{i+8}-o(1)}$ and $\Phi_{n_i}\ge\sqrt{\frac43(1-\frac2{i+8})}-o(1)\to\frac2{\sqrt3}$.
-
-**Type H$_0$, origin $0$.** One lens at $x_*=\frac jN$, $\theta=\chi\sqrt{\mathcal T}$, with $\chi$ smooth, $0\le\chi\le1$, $\chi=1$ on $[-\frac58,\frac58]$ and $0$ near and outside $\pm1$. The edge $\frac j\mu$ is at $v=jN(\frac j\mu-\frac jN)=w$. So for $|w|\le\frac18$ there is equality, and $\theta(v)^2\le\mathcal T(w)$ whenever the edge in the lens has index $j$. Let its index be $k\ne j$. Then $\frac N\mu=\frac{j+v/j}k$ with $|v|\le1$, which gives $|\frac N\mu-1|\ge\frac1{2j}$, so $|w|\ge\frac j2$. As $|\sigma|\le\frac1{99}$, $\mathcal T(w)\ge2.9w^2+1.9\ge20$, while $\theta^2\le\max_{[-1,1]}\mathcal T\le5.2$. $\square$
-
-**Type H$_1$, free origin on $\mathbb R$.** One lens would not do: every grid could put an edge at its highest point. We use a second lens that holds the origin in place, and shape the two together. Lens $1$ is at $x_1=0$, lens $2$ at $x_2=\frac jN$, with
-$$\theta_1(u)^2=\eta(u)^2(1-u^2),\qquad\theta_2(v)^2=\chi(v)^2S(v),\qquad S(v)=\min_{|y|\le1}\big[\mathcal T(y)-1+(v-y)^2\big].$$
-$\eta$ is smooth, $1$ on $[-\frac12,\frac12]$ and $0$ outside $(-\frac34,\frac34)$, $0\le\eta\le1$, and $\chi$ is as before.
-
-*$S$ is smooth.* $y\mapsto\mathcal T(y)-1+(v-y)^2$ has second derivative $8+\frac{6y}{j^2}>7$, and derivative zero where $v=y+\frac12\mathcal T'(y)=4y+\frac{3y^2}{2j^2}+\frac1{j^2}$. For $|v|\le1$ the solution $y(v)$ is in $(-1,1)$, and is smooth with derivatives bounded uniformly in $j\ge5$. $S\ge\min\mathcal T-1\ge\frac12$, so $\theta_2$ is as required. Taking $y=\frac v4$, $S(v)\le\frac34v^2+1+\frac{0.52}{j^2}\le1.8$ for $|v|\le1$.
-
-*Upper bound.* Let $\mathcal T=\mathcal T(w)$ for the given grid, $|\sigma|\le\frac1{99}$. If edges of index difference $k$ are at $u$ in lens $1$ and $v$ in lens $2$, then $\frac N\mu=\frac{j+(v-u)/j}k$ with $|v-u|\le2$. If $k\ne j$ this gives $|\frac N\mu-1|\ge\frac1{2j}$ for $j\ge5$, so $|w|\ge\frac j2>1$. If $k=j$, then $v-u=w$.
-- $|w|\ge1$: $\mathcal T\ge2.9+1.9>1+1.8\ge\theta_1^2+\theta_2^2$.
-- $|w|\le1$ and no edge in lens $1$: $\mathcal T\ge2(1-\frac1{25})>1.8\ge\theta_2^2$. The same if there is none in lens $2$.
-- $|w|\le1$, edges in both. Then $v=u+w$, and taking $y=w$ in $S$, $\theta_1(u)^2+\theta_2(v)^2\le1-u^2+\mathcal T(w)-1+u^2=\mathcal T(w)$.
-
-*Equality.* Let $|w|\le\frac18$, $v=w+\frac12\mathcal T'(w)$ and $u=\frac12\mathcal T'(w)=3w+\frac{3w^2}{2j^2}+\frac1{j^2}$. Then $|u|\le\frac12$ and $|v|\le\frac58$, so $\eta=\chi=1$, the minimum in $S(v)$ is at $y=w$, and $\theta_1^2+\theta_2^2=\mathcal T(w)$. The grid with this $\mu$ and an edge at $\frac u{jN}$ has its $j$th next edge at $v$ in lens $2$. $\square$
-
-The supports are in $[-\frac14,\frac14]$, and no bin touches both lenses, since $\frac jN-\frac2{jN}>2h$. On $\mathbb R$ use the types L, H$_0$, H$_1$, on $[0,\infty)$ the types L, H$_0$. At a stage of type H$_0$ nothing is claimed for free origin, and conversely. This proves Theorem 3. (On $[0,1]$, L and H$_0$ with $f_0=\frac23(1+x)$ give Theorem 2 of [regular-formula.md](regular-formula.md) again.) $\square$
 
 ## 9. Proof of Theorem 4
 
@@ -293,23 +231,11 @@ The supports are in $[-\frac14,\frac14]$, and no bin touches both lenses, since 
 $$E(G')\le E(G)+C\eta hA .\tag{13}$$
 Indeed $E(G')\le\|f-s\|^2$ for the step function $s$ on $G'$ that has on the $k$th bin the value of $f_G$ on the $k$th bin of $G$. It differs from $f_G$ only on intervals of length $\le\eta$ at the edges, where $(f-s)^2\le2h\int f'^2$ over the two neighbouring bins. So $E(G')-E(G)=O(n^{-1/6}h^2)=O(n^{-5/6})$ and $M(G')\le M(G)+O(n^{-5/6})$, that is $s_n\gamma_n$ with $s_n=O((\log n)^{-1/2})$. So $d_n\le s_n$, and as $|\mu-\mu'|\le1$, $N'_n(t)\le3N_n(t+s_n)$. Hence $\Phi'_n\le\Phi_n+o(1)$. The converse is (a). $\square$
 
-**(c) The Lean construction.** [Split.separation](../lean/RegularSecond/Split/Main.lean) strengthens the two examples below. One density supported in $[0,4]$ works on both domains. Along one sequence of sample sizes the integer value tends to $1$ and both continuous values tend to $0$. Along another, the integer value tends to $0$ and the fixed-origin continuous value tends to $1$. In each comparison both $d_n$ and the expected hindsight loss difference divided by $\gamma_n$ tend to $+\infty$.
+**(c)** [Split.separation](../lean/RegularSecond/Split/Main.lean) proves more than (c). One density supported in $[0,4]$ works on both domains. Along one sequence of sample sizes the integer value tends to $1$ and both continuous values tend to $0$. Along another, the integer value tends to $0$ and the fixed-origin continuous value tends to $1$. In each comparison both $d_n$ and the expected hindsight loss difference divided by $\gamma_n$ tend to $+\infty$.
 
 Start with a smooth density constant near $1,2,3$. A stage places [two tapered waves](../lean/RegularSecond/Split/Wave.lean) near $2$ and $3+z/N$ with $z=1/2$ or $0$. Their projections reinforce each other at $\mu=N+z$. At the opposite fractional part, the two squared cosines add to one up to a small error. For $z=1/2$ this leaves many competitive integer widths. For $z=0$ a [localized perturbation](../lean/RegularSecond/Split/Lens.lean) near $1+1/(2N)$ favors half-integers while remaining invisible to the anchored integers. The [cell bounds](../lean/RegularSecond/Split/Profiles.lean) give $N^{3/4+o(1)}$ competitive cells on one search and at most $N^{o(1)}$ on the other. The stages alternate. Each leaves smaller flat neighborhoods for later stages and a [bias tolerance](../lean/RegularSecond/Split/Step.lean) that preserves its comparison in the limit.
 
-**(c) Separate paper constructions.** *Base.* Let $\Omega=\mathbb R$ or $[0,\infty)$, $a_i=2^{-i-3}$, and let $\Lambda_i$, $i\ge0$, be the tent on $[4i,4i+4]$ with slopes $\pm a_i$. $f_0=\sum_{i\ge0}\Lambda_i$ is a density since $\sum4a_i=1$. Its tails are exponential in $|x|$. Jumps of $f_0'$ are at most $2a_i$ at $4i,4i+2,4i+4$, so $\omega(\delta)^2\le C\delta\sum a_i^2$ and (S) holds. Stages $i\ge1$, $N_i$, $n_i$, $g_i$, $B_i$ and (10) are as in 8.1, with (9) read as: $\|r_i\|_2\le2^{-i}N_{i-1}^{-2}$, $\|r_i'\|_2\le2^{-i}$, and $|r_i|\le\frac12f_0$ on disjoint supports. As $a_i$ is fixed before $N_i$, constants $C_i$ may contain $1/a_i$. Below $I_i$ is an interval that starts at $4i$, inside the rising half of $\Lambda_i$, so $g_i'=a_i$ is constant on it. A wave with slope amplitude $b\le\frac12a_i$ that vanishes at $4i$ has $|r_i|\le b(x-4i)\le\frac12f_0$.
-
-*Example A: value $1$ on the menu, $0$ over all grids.* $r_i=\frac b{2\pi\nu}\sin(2\pi\nu x)1_{I_i}$, $\nu=N+\frac12$, $I_i=[4i,4i+2]$, $b=N^{-1/4}$. It vanishes at the ends of $I_i$, has $2N+1$ periods, and $\|r_i'\|^2=b^2$.
-- *All grids, any origin.* By Lemma 6 the term $-\frac{ba_i}{2\pi^2\nu\mu}\int_{I_i}\cos(2\pi(tx-\beta))dx$, $t=\mu-\nu$, is $-\frac{ba_i}{\pi^2\nu^2}$ at $(\nu,0)$. For $|t|\ge\frac12$ the integral is at most $\frac1{\pi|t|}\le\frac2\pi$ in place of $2$. So as in 8.2 $(\nu,0)$ beats all grids with $|\mu-\nu|\ge\frac12$ by at least $c\,a_ibN^{-2}\gg\gamma_{n_i}$, and $\Phi^{\rm all}_{n_i}\to0$.
-- *Menu.* Let $\mu\in\mathbb N$, $\beta=0$. The ends of $I_i$ are edges, $g_i-(g_i)_G=a_ih\,\mathrm{saw}(\mu x)$ on $I_i$, and $\int_{I_i}\sin(2\pi k\mu x)\sin(2\pi\nu x)dx=0$ for all $k$, because $k\mu\pm\nu$ are half-odd integers and $I_i$ has length $2$. So $\langle g_i-(g_i)_G,r_i\rangle=0$ exactly. The bin averages of $r_i$ are at most $\frac b{2\pi\nu}\big|\frac{\sin(\pi\nu/\mu)}{\pi\nu/\mu}\big|\le\frac{Cb|\mu-\nu|}{N^2}$, so $\|(r_i)_G\|^2\le Cb^2(\mu-\nu)^2N^{-4}$. By (10) and (8), as $b\to0$, $M=\kappa_i+\min\mathcal R+(1+o(1))(\mathcal R(\mu)-\min\mathcal R)+O(b^2N^{-4})+O(C_iN^{-5/2})$. So, as in Corollary (c), $N^{\rm menu}_{n_i}(t)=m_0^{3/4+o(1)}$ for each fixed $t\in(0,3]$, and $\Phi^{\rm menu}_{n_i}\to1$. Also $d_{n_i}\ge c\,a_ibN^{-2}/\gamma_{n_i}\to\infty$.
-
-*Example B: value $0$ on the menu, $1$ over all widths, origin $0$.* $r_i=w_i+\phi_i'$ with $w_i=\frac b{2\pi N}\sin(2\pi Nx)1_{I_i}$, $I_i=[4i,4i+1]$, $b=N^{-2/5}$, and one flat lens near $1$,
-$$\phi_i(x)=\sqrt{\varepsilon/n_i}\;\theta\big(N(x-1)-\tfrac12\big),\quad\varepsilon=N^{-1/10},\quad\theta\in C_c^\infty(-\tfrac14,\tfrac14),\ 0\le\theta\le1,\ \theta=1\text{ on }[-\tfrac18,\tfrac18].$$
-The lenses of different stages have disjoint supports if $N_i$ grows fast, and near $1$ $f_0\ge\frac18$. $\|\phi_i''\|^2=C\varepsilon N^3/n_i\le C\varepsilon B_i\to0$. As in 8.3 the lens adds $-\frac{2\mu\varepsilon}n\theta(\tau)^2+O(C_iN^{-5/2})$ to $M$, $\tau=N(e-1)-\frac12$ for the edge $e$ in its support, if any.
-- *Menu.* For $\mu\in\mathbb N$ the edges next to $1$ are $1$ and $1\pm\frac1\mu$, so $\tau=-\frac12$, or $|\tau|>\frac14$, and the lens is not seen. By Lemma 6 with $u=a_i$ the wave adds $-\frac{ba_i}{2\pi^2N^2}$ at $\mu=N$ and $O(C_ibN^{-3})$ at all other integers, since $\int_{I_i}\cos(2\pi tx)dx=0$ for integers $t\ne0$. As $\|(w_i)_G\|^2\le Cb^2((\mu-N)^2+N)N^{-4}$, whose first part is $o(\mathcal R(\mu)-\min\mathcal R)$ and whose second is $o(\gamma_{n_i})$, $N$ beats all other integers by $c\,a_ibN^{-2}\gg\gamma_{n_i}$. So $\Phi^{\rm menu}_{n_i}\to0$.
-- *All widths, origin $0$.* Put $\mathcal R_\varepsilon(\mu)=\frac{(1-2\varepsilon)\mu}n+\frac{B_i}{12\mu^2}$, with minimum at $\mu_1=N(1-2\varepsilon)^{-1/3}(1+O(N^{-3}))$, so $\mu_1-N\ge\frac23\varepsilon N$. For every grid
-$$M(G)\ge\kappa_i+\mathcal R_\varepsilon(\mu)-\frac{Cb}{N^2(1+|\mu-N|)}-\frac{Cb^2((\mu-N)^2+N)}{N^4}-o(\gamma_{n_i}),$$
-with equality up to the wave terms and $o(\gamma_{n_i})$ when $|\tau|\le\frac18$. For $|\mu-\mu_1|\ge\frac13\varepsilon N$ the excess $\mathcal R_\varepsilon(\mu)-\min\mathcal R_\varepsilon\ge c(\mu-\mu_1)^2N^{-4}$ is at least $c\varepsilon^2N^{-2}=cN^{-11/5}$. It dominates $bN^{-2}=N^{-12/5}$, and also the second wave term, since $(\mu-N)^2\le C(\mu-\mu_1)^2$ there and $b\to0$. For $|\mu-\mu_1|<\frac13\varepsilon N$, $|\mu-N|\ge\frac13\varepsilon N$ and the wave terms are at most $CbN^{-3}\varepsilon^{-1}+Cb^2\varepsilon^2N^{-2}=O(N^{-33/10}+N^{-3})=o(\gamma_{n_i})$. The edge $\frac k\mu$ has $\tau=0$ at $\mu=k/(1+\frac1{2N})$, with gaps less than $1$, so every cell near $N$ contains a $\mu$ with $\tau=0$. So $\inf M=\kappa_i+\min\mathcal R_\varepsilon+o(\gamma_{n_i})$, and by (8) for $\mathcal R_\varepsilon$ the level sets $\mathcal L_t$ have $m_0^{3/4+o(1)}$ cells for each fixed $t\in(0,3]$. So $\Phi^{\rm all}_{n_i}\to1$. And $d_{n_i}\gamma_{n_i}\ge\min\mathcal R-\min\mathcal R_\varepsilon-CbN^{-2}-o(\gamma_{n_i})\ge c\varepsilon N^{-2}\gg\gamma_{n_i}$. $\square$
+$\square$
 
 ## 10. What is cited
 
@@ -333,7 +259,7 @@ Not used: Giné-Latała-Zinn, comparison theorems for Gaussian maxima, Hölder a
 
 Scripts in [formula-line](../sim/regular/formula-line/). Densities are piecewise linear, plus one wave where stated. On $[0,\infty)$ $f(0)=\frac2{13}>0$.
 
-- [lens.py](../sim/regular/formula-line/lens.py), the two lenses in 8.3. Profile: $\sup_u[\theta_1(u)^2+\theta_2(u+w)^2]-\mathcal T(w)$ is $0$ up to $2\cdot10^{-8}$ (mesh error) on $|w|\le\frac18$ and never positive on $-\frac{j^2}2\le w\le j^2$, for $j=3,5,10$. Exact risk on $\mathbb R$, $N=10^4$, $j=3$, least over the origin: it varies by $0.004\gamma_n$ over $N-137\le\mu\le N+141$, and is larger everywhere else (by $0.05$ to $0.09$ at $w=\pm0.4$, by $0.2$ to $0.27$ at $\pm0.6$, by $0.84$ and more from $|w|=1$ on). The best offset $u$ follows $3w+\frac1{j^2}$. The common level is $\lambda+0.11\gamma_n$, the constant part of the error in (12). One lens with origin $0$: varies by $0.003\gamma_n$ on the same range.
+- [lens.py](../sim/regular/formula-line/lens.py), the two lenses for free origin in the [older proof](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/regular-formula-line.md#83-types-h_0-and-h_1-lenses-value-near-2sqrt3). Profile: $\sup_u[\theta_1(u)^2+\theta_2(u+w)^2]-\mathcal T(w)$ is $0$ up to $2\cdot10^{-8}$ (mesh error) on $|w|\le\frac18$ and never positive on $-\frac{j^2}2\le w\le j^2$, for $j=3,5,10$. Exact risk on $\mathbb R$, $N=10^4$, $j=3$, least over the origin: it varies by $0.004\gamma_n$ over $N-137\le\mu\le N+141$, and is larger everywhere else (by $0.05$ to $0.09$ at $w=\pm0.4$, by $0.2$ to $0.27$ at $\pm0.6$, by $0.84$ and more from $|w|=1$ on). The best offset $u$ follows $3w+\frac1{j^2}$. The common level is $\lambda+0.11\gamma_n$, a constant error of the approximation. One lens with origin $0$: varies by $0.003\gamma_n$ on the same range.
 - [far.py](../sim/regular/formula-line/far.py), the far noise beyond $R=1$ in Section 5, exponential and Laplace, $m_0=30,100,300$: its mean is at most $0.02\sqrt V$ and its standard deviation $0.367$ to $0.372$ of $\sqrt V$, against $(\int_{|x|>R}f^2/\int f^2)^{1/2}=0.368$.
 - [gain.py](../sim/regular/formula-line/gain.py) (five minutes), multinomial counts, each family against its own best fixed grid. "Depth" is the depth of the well of the wave in units of $\gamma_n$. "Model" is the mean of the largest of independent $N(0,V/3)$, one per cell, minus the exact excess risk. 200 samples for $m_0=60$, 48 for $m_0=300$.
 
@@ -355,7 +281,7 @@ Scripts in [formula-line](../sim/regular/formula-line/). Densities are piecewise
 | | | | integer menu | 0.425 | 0.363 | 0.372 (0.043) |
 
 The integer menu agrees with the model. Continuous widths and free origin gain more at these sizes, because a cell holds more than one effective choice. That is a constant factor inside the logarithm, worth $O(1/\sqrt{\log m_0})$, so it goes away slowly. $\Phi_n$ is an asymptotic value and not a good approximation at such $m_0$. The table shows that the gain follows $N_n$ in all families. It does not pin down the limit.
-- [menu.py](../sim/regular/formula-line/menu.py), Theorem 4(c), exact risk on $[0,\infty)$ with origin $0$ (A on $[1,3]$; B with the wave on $[2,3]$ and $\varepsilon=0.06$).
+- [menu.py](../sim/regular/formula-line/menu.py), Theorem 4(c), exact risk on $[0,\infty)$ with origin $0$ . A has one wave of frequency $N+\frac12$, on $[1,3]$: the integer menu does not see it. B has one wave of frequency $N$, on $[2,3]$, and a flat lens around $1+\frac1{2N}$, which the integer menu does not see. The lens lowers the variance term by the factor $1-2\varepsilon$, $\varepsilon=0.06$.
 
 | example | $N$ | $\Phi^{\rm all}$ | $\Phi^{\rm menu}$ | $d_n$ |
 |---|---|---|---|---|
@@ -369,7 +295,5 @@ In B the wave is still shallow at these $N$. The limits $0$ and $1$ are proved, 
 
 ## 13. Remarks on the older notes
 
-- Section 6.0 of [regular-formula.md](regular-formula.md) added the stages $\rho_i$ to $f'$ instead of $f$. This is corrected.
-- Section 8 of [regular-formula.md](regular-formula.md) asks for cover points inside the level set. One grid of the level set in each small box does this, and nothing has to be shown about the shape of the level set.
 - Q2 (Giné-Latała-Zinn) is not needed for the lower bound in Q7: the grid is chosen from the points in $[-R,R)$, and the far noise at a grid chosen without looking at the far points is $O_p(\sqrt V)$.
 - Q3 can be replaced by Lemma 4 above.

@@ -10,6 +10,12 @@ all feasible counts. Adding equal grids to the candidates gives the
 For finite samples round the block width so that a whole number of bins
 fits. The limit does not need this, but [the loss does](#rounding-the-block-width).
 
+**Lean.** Both statements are proved for the ratio of mean losses:
+[`halves_match`](../lean/CountCurve/Halves.lean) for the fits and
+[`joint_match`](../lean/CountCurve/Joint.lean) with equal bins added.
+[Below](#what-lean-proves) is what the proof does differently and
+what it leaves out.
+
 An AI agent refereed this note at commit 08538e8f and found no gap
 ([report](../reviews/growing-count-cic-referee.md)). No human has read this. Below the cube-root width
 [short fitted bins](count-optimism.md#a-correction-from-short-fitted-bins)
@@ -205,9 +211,43 @@ to $d(z_*)-s(z_*)$ by count convergence, the training gap limit and
 the same weight bound. Without uniqueness the mean statement alone
 does not imply concentration about $nw O_{\rm sel}$.
 
+## What Lean proves
+
+**Lean.** Take blocks of size $b\to\infty$ with least width $w_b$,
+$n^{1/3}w\to c>0$, $b^{1/3}w_b\to c$, tolerances $o(1/(nw))$ and
+$o(1/(bw_b))$, and counts $j$ with $|jw_b-kw|\le w_b$. Then the mean
+loss of the choice divided by the mean loss of hindsight tends to one,
+for the fits alone and for the list with equal bins. The fits and the
+choice exist and are measurable, and all hypotheses hold for
+$f=\frac12+x$ ([`joint_example`](../lean/CountCurve/HalvesExists.lean)).
+
+The proof differs from the one in this note in three places.
+
+* It compares two counts at a time. The gap of the fit with $k$ bins,
+  times $nw$ and minus a common term, is close to $G(kw)$ with one
+  function $G$ for the full sample and the blocks
+  ([`anchor`](../lean/CountCurve/AnchorLimit.lean)). The function is
+  fixed by the largest count at widths $1/T$, where only equal bins
+  exist. No limit of the scores is needed.
+* The score on the other block needs only that each step function
+  with fixed cuts has a small error there
+  ([`cross_likely`](../lean/CountCurve/HalfNoise.lean)). The two blocks
+  are independent, so an exponential tail and a sum over the counts
+  suffice.
+* For equal bins the fourth moment of the off-diagonal part of the
+  squared count errors replaces the coupling with Gaussian variables
+  ([`even_likely`](../lean/CountCurve/EqualBins.lean)).
+
+The limit $\min(d_*,e_*)$ of the two mean losses is in [`joint_limit`](../lean/NumberPrice/Joint.lean).
+Lean does not cover convergence in $L^1$, (P), averages over several pairs, interpolation, or fits on a grid.
+
 ## Comparing with equal bins
 
-**Paper.** At the maximum count the limiting loss of equal bins is
+**Lean** for the limits of the two mean losses, [`joint_limit`](../lean/NumberPrice/Joint.lean) and
+[`hindsight_price`](../lean/NumberPrice/Main.lean), and for $d_*/e_*\to\infty$ as $c\downarrow0$, for every positive nonconstant $C^1$
+density, [`even_gain`](../lean/NumberPrice/Gain.lean). **Paper** for convergence in $L^1$.
+
+At the maximum count the limiting loss of equal bins is
 $d(1)$. If equal bins may choose their own feasible count, their best
 limiting loss in $nw$ units is
 $$

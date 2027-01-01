@@ -75,7 +75,7 @@ argument can use $L_P$ in place of the continuous best loss. The rounded
 anchored reference grid is still available. This gives the same negligible
 normalized expected regret relative to finite-phase hindsight.
 
-For eight phases, Lean proves this transfer in [eight_phase_discrete](../lean/RegularSecond/Aggregate/PhaseNoMoment.lean). The general finite-family conclusion above is a paper argument.
+For eight phases, Lean proves this transfer in [eight_phase_discrete](../lean/RegularSecond/Aggregate/Phases.lean). For any fixed finite family that contains the origin zero, Lean proves the conclusions above in [`finite_origins`](../lean/RegularSecond/Origins/Main.lean), [`anchor_regret`](../lean/RegularSecond/Origins/Main.lean) and [`family_gain`](../lean/RegularSecond/Origins/Main.lean). Only the variant with hindsight restricted to the experimental count menu is a paper argument.
 
 The continuous **samplewise** benchmark remains separate. To conclude the
 same regret relative to the infimum over all real widths and origins, the

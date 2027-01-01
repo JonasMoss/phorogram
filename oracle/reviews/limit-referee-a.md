@@ -1,7 +1,7 @@
 # Referee report A on `limit-theorem.md`
 
 Scope: sections 0 to 6 of [limit-theorem.md](../notes/limit-theorem.md), that is Theorem A and the tolerance statement. Theorem B, Lemma 4(3) as an input to it, and sections 7 and 8 belong to another referee.
-Notation as in that note. "Mean note" is [mean-constant.md](../notes/mean-constant.md), "compact note" is [compact-h1-counts.md](../notes/compact-h1-counts.md), "A1" is part A1 of [count-almost-sure.md](../notes/count-almost-sure.md).
+Notation as in that note. "Mean note" is [mean-constant.md](../notes/mean-constant.md), "compact note" is [compact-h1-counts.md](../notes/compact-h1-counts.md), "A1" is part A1 of [count-almost-sure.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/count-almost-sure.md).
 
 ## Verdict
 

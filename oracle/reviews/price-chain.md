@@ -98,7 +98,7 @@ lake env lean oracle/lean/PenalisedPriceAudit.lean
 
 The audit file checks the 19 results from this pass and 20 results
 from the subsequent [loss perturbation](../notes/price-loss-tilt.md).
-For the local scan, [the scan audit](../PENALISED-SCAN-LEAN.md)
+For the local scan, [the scan audit](../notes/critical-geometry.md#the-scan)
 now covers the two-sign constant, conditional law at the minimum,
 averaged cell probability and the exterior scan inequalities.
 
@@ -117,9 +117,9 @@ averaged cell probability and the exterior scan inequalities.
 
 An axiom check verifies the dependency list of the stated Lean
 theorems. It does not validate hypotheses supplied as arguments.
-The [selected event bounds](../PENALISED-EVENT-LEAN.md) and
-[expected count comparison](../PENALISED-RAW-LEAN.md) transfer the
-scan to the empirical selector on smooth slopes. The [endpoint limits](../PENALISED-ENDPOINT-LEAN.md)
+The [selected event bounds](../notes/critical-geometry.md#the-exterior-and-the-tile-inequalities) and
+[expected count comparison](../notes/critical-geometry.md#expected-counts-on-a-slope) transfer the
+scan to the empirical selector on smooth slopes. The [endpoint limits](../notes/critical-geometry.md#expected-counts-on-a-slope)
 evaluate both counts on each slope. The [expected short loss and
 localisation results](../notes/critical-geometry.md#expected-short-bin-loss) prove the short formula
 and the strict risk gap at bounded-above offsets near ratio one.

@@ -4,8 +4,8 @@ Research proof draft. See the [self-audit](../reviews/critical-curve-audit.md)
 for the selection checks and the scope of the Lean lemmas.
 Two additional agent reviews cover the [local law](../reviews/curve-local-ref.md)
 and [global selection](../reviews/curve-selection-ref.md). The full limit
-remains a paper argument. See the [proof plan](../PENALISED-CURVE-PLAN.md)
-for the status of the probability inputs. This
+remains a paper argument. What Lean has of the inputs is said in
+[critical-geometry.md](critical-geometry.md) and [critical-optimum.md](critical-optimum.md). This
 continues the [global reduction](critical-global.md) and the
 [order-one bracket](critical-tight.md). The main new argument is in
 Sections 3–5. A small deterministic shift of each candidate Brownian

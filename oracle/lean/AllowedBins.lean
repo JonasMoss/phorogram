@@ -1,5 +1,6 @@
 module
 public import AllowedBins.Example
+public import AllowedBins.SparseMain
 
 /-! # A constant price per bin
 
@@ -10,4 +11,6 @@ public import AllowedBins.Example
 * `balanced_rate`: trees of cuts that leave a fixed share of the width on both sides.
 * `finite_menu_rate`: finitely many fractions. Both the best tree and the best pruning of a fully
   grown tree.
-* `linear_example`: the density 1/2 + x meets all hypotheses, and a measurable best tree exists. -/
+* `linear_example`: the density 1/2 + x meets all hypotheses, and a measurable best tree exists.
+* `sparse_fails` and `sparse_mean`: least squares fails at every fixed price when the least width is
+  far below log n / n. `halving_fails` is the example with the density 1/2 + x. -/

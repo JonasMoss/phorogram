@@ -6,8 +6,8 @@ import Mathlib.Tactic
 /-!
 # `ChainDiffer`
 
-Lists with different contents have different least losses (Lemma 9 and Theorem 10 of
-`oracle/notes/gap-critical-lean.md`). The limit of second order gives the function `ent c`, and this
+Lists with different contents have different least losses (Lemma E9 and Theorem E10 of
+`oracle/notes/gap-lean.md`). The limit of second order gives the function `ent c`, and this
 function gives the contents, one after the other.
 -/
 
@@ -75,7 +75,7 @@ theorem ent_nil : ∀ {c : List ℕ}, (∀ j ∈ c, 0 < j) → (∀ u, 0 < u →
     simp at this
     omega
 
-/-- **Lemma 9.** The function `ent c` gives `c`. -/
+/-- **Lemma E9.** The function `ent c` gives `c`. -/
 theorem ent_inj : ∀ {c c' : List ℕ}, (∀ j ∈ c, 0 < j) → (∀ j ∈ c', 0 < j) →
     (∀ u, 0 < u → ent c u = ent c' u) → c = c'
   | [], [], _, _, _ => rfl

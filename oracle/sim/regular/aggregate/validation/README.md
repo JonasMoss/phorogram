@@ -5,8 +5,8 @@ for both rules. This grid minimizes integrated squared error over the
 finite eight-phase menu in [line.py](../unbounded/line.py). A match requires
 both count and phase to agree. Ties use the first minimum in count-major,
 phase-minor order. The count window restricts the benchmark used in the
-[discrete Lean theorem](../../../../lean/RegularSecond/Aggregate/PhaseNoMoment.lean).
-The [continuous theorem](../../../../lean/RegularSecond/Aggregate/PhaseGain.lean)
+[discrete Lean theorem](../../../../lean/RegularSecond/Aggregate/Phases.lean).
+The [continuous theorem](../../../../lean/RegularSecond/Aggregate/Phases.lean)
 also allows arbitrary widths and origins.
 
 | n | Anchored match | Eight-phase match | Anchored regret | Eight-phase regret | Paired loss change (SE) |

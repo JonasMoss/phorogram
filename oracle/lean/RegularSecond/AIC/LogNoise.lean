@@ -2,7 +2,7 @@ module
 public import RegularSecond.AIC.LogChi
 
 /-! # Simultaneous linear, cell and entropy bounds through n^4
-See oracle/notes/regular-ranking.md sections 13.1 and 15.15. -/
+See oracle/notes/regular-ranking.md sections 13.1 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 noncomputable section

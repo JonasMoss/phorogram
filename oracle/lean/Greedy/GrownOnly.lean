@@ -4,8 +4,8 @@ import Greedy.GrownExample
 /-!
 # The rate n^(-2/3) needs a floor
 
-Theorem 1, part 3 (`no_floor`), its part 1 (`usual_rate_iff`) and the lower bound for cuts at every
-real number in Theorem 2 (`real_no_floor`) of oracle/entries/fitted-trees.md. A proof on paper is in
+Theorem 2, part 3 (`no_floor`), its part 1 (`usual_rate_iff`) and the lower bound for cuts at every
+real number in Theorem 3 (`real_no_floor`) of oracle/entries/fitted-trees.md. A proof on paper is in
 oracle/note/cart-width.tex.
 -/
 
@@ -93,7 +93,7 @@ theorem freedom_mul {n : ℕ} {h : ℝ} (hn : 0 < n) (hh : 0 < h) :
   exact (mul_le_mul_of_nonneg_right (min_le_right _ _) this.le).trans
     (by rw [one_div, inv_mul_cancel₀ this.ne'])
 
-/-- **Theorem 1, part 3.** Let f be a positive, nonconstant C^1 density on [0,1]. Allow cuts at
+/-- **Theorem 2, part 3.** Let f be a positive, nonconstant C^1 density on [0,1]. Allow cuts at
 midpoints of consecutive observations that leave width at least w and at least k ≥ 1 observations on
 both sides, and put h = max(w, k/n). If n^(1/3) h tends to 0 and M = min(n^(1/3), 1/(n^(1/3) h)),
 then with probability tending to one all prunings of the CART trees at once have loss at least
@@ -128,7 +128,7 @@ theorem no_floor (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 
   rw [sub_sub_cancel] at this
   exact this.mono fun X l P r h => ⟨_, .inl ⟨w n, k n, hf', rfl⟩, h⟩
 
-/-- **Lower bound in Theorem 2.** The same for cuts at every real number with least width w > 0. If
+/-- **Lower bound in Theorem 3.** The same for cuts at every real number with least width w > 0. If
 w ≥ n^(-2/3), then M = n^(-1/3)/w. For smaller w it is n^(1/3). -/
 theorem real_no_floor (hf : SmoothDensity f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ f 0) :
     ∃ c : ℝ, 0 < c ∧ ∀ w : ℕ → ℝ, (∀ n, 0 < w n) →
@@ -167,7 +167,7 @@ theorem BestCart.fit {X : List ℝ} {s : Cut X → Cut X → ℝ} {A : Rule X} {
   obtain ⟨T, hT, hP⟩ := h
   exact ⟨s, hs, T, hT, .inr (.inr hP)⟩
 
-/-- **Theorem 1, part 1.** Let f be a positive, nonconstant C^1 density on [0,1]. Allow cuts at
+/-- **Theorem 2, part 1.** Let f be a positive, nonconstant C^1 density on [0,1]. Allow cuts at
 midpoints that leave width at least w and at least k ≥ 1 observations on both sides, where
 h = max(w, k/n) ≤ 1, and grow the tree with either score s. The expected loss of the best pruning is
 O(n^(-2/3)) if and only if h has the order n^(-1/3). -/

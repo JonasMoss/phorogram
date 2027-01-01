@@ -5,7 +5,7 @@ public import Mathlib.Probability.Martingale.OptionalStopping
 import Mathlib.Tactic
 
 /-! Disjoint witnesses in the likelihood pair scan.
-See oracle/notes/likelihood-count.md, "Disjoint pair scans in Lean". -/
+See oracle/notes/likelihood-count.md, "Concentration on the price mesh in Lean". -/
 open Set MeasureTheory ProbabilityTheory
 noncomputable section
 @[expose] public section

@@ -54,22 +54,22 @@ theorem birthdayTail_weighted (hn : 0 < n) :
     birthdayTail_eq_zero hn (Nat.lt_succ_self n)]
   simp [birthdayTail]
 
-theorem measurable_cell : Measurable (cell : (Fin n → ℝ) → Fin n → ℕ) :=
+theorem measurable_cell : Measurable (unitCell : (Fin n → ℝ) → Fin n → ℕ) :=
   Measurable.of_eval fun i =>
     Nat.measurable_floor.comp (by fun_prop : Measurable fun X : Fin n → ℝ => (n : ℝ) * X i)
 
 theorem measurable_meetings :
-    Measurable fun X : Fin n → ℝ => (meetTimes (cell X) n).card :=
+    Measurable fun X : Fin n → ℝ => (meetTimes (unitCell X) n).card :=
   (measurable_of_countable fun c : Fin n → ℕ => (meetTimes c n).card).comp measurable_cell
 
 theorem maxCount_ae (hn : 0 < n) : ∀ᵐ X ∂iidLaw uniformLaw n,
-    maxCount flat X = (meetTimes (cell X) n).card := by
+    maxCount flat X = (meetTimes (unitCell X) n).card := by
   filter_upwards [uniform_ae n] with X hX
   exact (uniform_greatest hn hX.1 hX.2).csSup_eq
 
 /-- P(m⁺ ≥ r) for the actual random variable. -/
 theorem meetings_tail (hn : 0 < n) {r : ℕ} (hrn : r < n) :
-    (iidLaw uniformLaw n).real {X | r < (meetTimes (cell X) n).card} = birthdayTail n (r + 1) := by
+    (iidLaw uniformLaw n).real {X | r < (meetTimes (unitCell X) n).card} = birthdayTail n (r + 1) := by
   rw [birthdayTail_eq hn hrn, ← uniform_oracle_tail (by omega : 1 ≤ r + 1) hrn]
   refine measureReal_congr ?_
   filter_upwards [uniform_ae n] with X hX
@@ -78,13 +78,13 @@ theorem meetings_tail (hn : 0 < n) {r : ℕ} (hrn : r < n) :
 
 /-- Summation by parts for a count bounded by n. -/
 theorem meetings_integral (hn : 0 < n) (w : ℕ → ℝ) :
-    ∫ X, ∑ r ∈ Finset.range (meetTimes (cell X) n).card, w r ∂iidLaw uniformLaw n =
+    ∫ X, ∑ r ∈ Finset.range (meetTimes (unitCell X) n).card, w r ∂iidLaw uniformLaw n =
       ∑ r ∈ Finset.range n, w r * birthdayTail n (r + 1) := by
-  let S : ℕ → Set (Fin n → ℝ) := fun r => {X | r < (meetTimes (cell X) n).card}
+  let S : ℕ → Set (Fin n → ℝ) := fun r => {X | r < (meetTimes (unitCell X) n).card}
   have hS (r : ℕ) : MeasurableSet (S r) := measurableSet_lt measurable_const measurable_meetings
-  have he (X : Fin n → ℝ) : ∑ r ∈ Finset.range (meetTimes (cell X) n).card, w r =
+  have he (X : Fin n → ℝ) : ∑ r ∈ Finset.range (meetTimes (unitCell X) n).card, w r =
       ∑ r ∈ Finset.range n, (S r).indicator (fun _ => w r) X := by
-    have hsub : Finset.range (meetTimes (cell X) n).card ⊆ Finset.range n :=
+    have hsub : Finset.range (meetTimes (unitCell X) n).card ⊆ Finset.range n :=
       Finset.range_subset_range.mpr (meetTimes_card_le n)
     rw [← Finset.sum_subset hsub (f := fun r => (S r).indicator (fun _ => w r) X)]
     · refine Finset.sum_congr rfl fun r hr => ?_
@@ -119,7 +119,7 @@ theorem uniform_oracle_second (hn : 0 < n) :
   refine integral_congr_ae ?_
   filter_upwards [maxCount_ae hn] with X hX
   rw [hX]
-  generalize (meetTimes (cell X) n).card = m
+  generalize (meetTimes (unitCell X) n).card = m
   induction m with
   | zero => simp
   | succ m ih => rw [Finset.sum_range_succ, ← ih]; push_cast; ring
@@ -128,14 +128,14 @@ theorem uniform_oracle_second (hn : 0 < n) :
 theorem uniform_oracle_variance (hn : 0 < n) :
     Var[fun X => (maxCount flat X : ℝ); iidLaw uniformLaw n] =
       2 * n - ramanujanQ n - ramanujanQ n ^ 2 := by
-  let M : (Fin n → ℝ) → ℝ := fun X => ((meetTimes (cell X) n).card : ℝ)
+  let M : (Fin n → ℝ) → ℝ := fun X => ((meetTimes (unitCell X) n).card : ℝ)
   have hM : Measurable M := (measurable_of_countable (fun k : ℕ => (k : ℝ))).comp measurable_meetings
   have hae : (fun X => (maxCount flat X : ℝ)) =ᵐ[iidLaw uniformLaw n] M := by
     filter_upwards [maxCount_ae hn] with X hX
     simp only [M, hX]
   have hb (X : Fin n → ℝ) : ‖M X‖ ≤ n := by
     simp only [M, Real.norm_natCast]
-    exact_mod_cast meetTimes_card_le (c := cell X) n
+    exact_mod_cast meetTimes_card_le (c := unitCell X) n
   have h2 : MemLp M 2 (iidLaw uniformLaw n) :=
     MemLp.of_bound hM.aestronglyMeasurable n (Filter.Eventually.of_forall hb)
   have h1 : Integrable M (iidLaw uniformLaw n) := h2.integrable (by norm_num)

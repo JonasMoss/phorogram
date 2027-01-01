@@ -3,7 +3,7 @@ public import RegularSecond.AIC.LogMatrix
 public import RegularSecond.Formula.Cov
 
 /-! # The two-thirds limit for likelihood quadratics on different grids
-See oracle/notes/regular-ranking.md sections 13.3 and 15.6. -/
+See oracle/notes/regular-ranking.md sections 13.3 and 15.4. -/
 open MeasureTheory Real Finset Filter
 open OracleCount.RegularSecond.Noise
 open scoped Topology
