@@ -1,6 +1,6 @@
 # Unbounded densities: look at the square
 
-*Written by an AI agent. No human has read this. A second AI agent checked sections 1 to 3, replaced the cutting argument in Lemma 2 and added Lemma 3 ([review](../reviews/square.md)). Nobody has checked Lemma 3 after that. All results are **Paper** (written proof) unless marked. We have not searched for earlier work.*
+*Written by an AI agent. No human has read this. A second AI agent checked sections 1 to 3, replaced the cutting argument in Lemma 2 and added Lemma 3 ([review](../reviews/square.md)). The first agent then checked both of these. All results are **Paper** (written proof) unless marked. We have not searched for earlier work.*
 
 **Question.** The [limit $CJ$](rule-for-rough-densities.md#1-results) is proved for densities with $f\le M$ and a condition on the roughness of $f$. Is there one natural condition without $M$?
 
@@ -112,4 +112,4 @@ Also $\limsup\beta_n\le|\{f>0,\ e_T\ge KT\}|+\delta$. Let $n\to\infty$, $\delta\
 ## 4. Open
 
 1. **A rule.** The first estimate of our rule pays the same price $B/m$ for each piece of a unit interval, with $B$ about the largest height. Near a pole this is far too much for the low parts. A price proportional to the local height $\bar f_I$ is the natural repair.
-2. **Is it the largest class?** By Lemma 3 our proof of Theorem 1 cannot give more. Is $V(f^2)<\infty$ also necessary for a loss of order $n^{-2/3}$?
+2. **The largest class.** It is not this one. [A density with $V(f^2)=\infty$](which-densities.md#not-the-largest-class) has a loss of order $o(n^{-2/3})$. By Lemma 3, $\sup\sum(\bar f_Ib_I(f))^{2/3}$ gives the same class as $V(f^2)$. For bounded $f$ a weak version of (A) is enough. What is the weak version without a bound?
