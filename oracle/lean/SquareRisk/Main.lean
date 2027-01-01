@@ -7,7 +7,7 @@ public import SquareRisk.Lower.Main
 `squareBest_of`: the best bins after the data have the limit `roughLimit f` if the roughness of f²
 does not gather. `squareRule_of`: one rule has this limit for all densities with a finite roughness
 of f² of some order p > 2/3. Both take the other parts of the proof as hypotheses.
-`BDens.square`: the class contains the bounded densities of `RoughRisk`. -/
+`bounded_square`: the class contains the bounded densities of `RoughRisk`. -/
 
 open MeasureTheory Set Filter
 open scoped Topology
@@ -17,7 +17,7 @@ namespace OracleCount.SquareRisk
 open GeneralPilot hiding bias
 open SharpRisk FrequencyRule JumpRisk RoughRisk
 
-variable {f : ℝ → ℝ}
+variable {f : ℝ → ℝ} {M l r : ℝ}
 
 /-- **The best bins.** -/
 theorem squareBest_of (hS : SquareSlope) (hB : SquareBlock) (hU : SquareUpper) (h : QDens f)
@@ -80,5 +80,61 @@ theorem squareRule_of (hS : SquareSlope) (hC : SquareCheap) (hP : SquarePilot) (
   refine ⟨B, hR, fun n X => (hN n X).1, fun f p V h hp hV => ?_⟩
   exact near_square h (hr f h (hC f p V h hp hV)) (fun n => by positivity) tol_lim hR hN
     (squareBest_of hS hB hU h (hV.graded hp).noGather)
+
+/-! ### Bounded densities -/
+
+/-- The roughness of f² on one interval, for f ≤ M. -/
+theorem bias_sq_le (h : BDens f M) (hlr : l < r) : bias (sq f) l r ≤ (2*M)^2 * bias f l r := by
+  have hM := h.M_nonneg
+  have hw := sub_pos.mpr hlr
+  have hm : Measurable (sq f) := h.meas.pow_const 2
+  have hb (x : ℝ) : |sq f x| ≤ M^2 := by
+    rw [abs_of_nonneg (sq_nonneg _)]; exact pow_le_pow_left₀ (h.nonneg x) (h.le x) 2
+  have i1 (a b : ℝ) : IntervalIntegrable (sq f) volume a b :=
+    (intervalIntegrable_const (c := M^2)).mono_fun' hm.aestronglyMeasurable (ae_of_all _ hb)
+  have i2 : IntervalIntegrable (fun x => sq f x ^ 2) volume l r :=
+    (intervalIntegrable_const (c := (M^2)^2)).mono_fun' (hm.pow_const 2).aestronglyMeasurable
+      (ae_of_all _ fun x => by
+        change ‖sq f x ^ 2‖ ≤ _
+        rw [norm_pow]; exact pow_le_pow_left₀ (norm_nonneg _) (hb x) 2)
+  set c := (prim f r - prim f l)/(r-l)
+  have hc0 : 0 ≤ c := div_nonneg (sub_nonneg.mpr (h.mono hlr.le)) hw.le
+  have hcM : c ≤ M := (div_le_iff₀ hw).mpr (h.mass_le hlr.le)
+  have h1 : bias (sq f) l r ≤ ∫ x in l..r, (sq f x - c^2)^2 := by
+    have e : prim (sq f) r - prim (sq f) l = ∫ x in l..r, sq f x :=
+      intervalIntegral.integral_interval_sub_left (i1 _ _) (i1 _ _)
+    rw [bias, e, (int_sub_sq (i1 l r) i2 _).2, (int_sub_sq (i1 l r) i2 _).2]
+    set A := ∫ x in l..r, sq f x
+    have h2 : 0 ≤ (r-l)*(A/(r-l) - c^2)^2 := by positivity
+    have h3 : (r-l)*(A/(r-l) - c^2)^2 = A/(r-l)*A - 2*c^2*A + (r-l)*(c^2)^2 := by
+      field_simp; ring
+    have h4 : (r-l)*(A/(r-l))^2 = A/(r-l)*A := by field_simp
+    linarith
+  refine h1.trans ?_
+  rw [bias, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_mono_on hlr.le (int_sub_sq (i1 l r) i2 _).1
+    ((h.sq_int c l r).const_mul _) fun x _ => ?_
+  have h5 : (f x + c)^2 ≤ (2*M)^2 :=
+    pow_le_pow_left₀ (add_nonneg (h.nonneg x) hc0) (by linarith [h.le x]) 2
+  calc (sq f x - c^2)^2 = (f x + c)^2 * (f x - c)^2 := by simp only [sq]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right h5 (sq_nonneg _)
+
+/-- **Bounded densities are in the class.** A finite roughness of f gives one of f². -/
+theorem bounded_square {p V : ℝ} (h : BDens f M) (hp : 0 ≤ p) (hV : RoughLE f p V) :
+    QDens f ∧ ∃ W, RoughLE (sq f) p W := by
+  refine ⟨⟨h.meas, h.nonneg, MemLp.of_bound h.meas.aestronglyMeasurable M (ae_of_all _ fun x => by
+    rw [Real.norm_of_nonneg (h.nonneg x)]; exact h.le x), h.mass⟩,
+    ((2*M)^2)^(p/2) * V, fun S hS => ?_⟩
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (hV S hS) (by positivity))
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun I hI => ?_
+  have hlr := (hS.sub I hI).2.1
+  have hw := sub_pos.mpr hlr
+  have h0 {g : ℝ → ℝ} : 0 ≤ bias g I.1 I.2 :=
+    intervalIntegral.integral_nonneg_of_forall hlr.le fun _ => sq_nonneg _
+  rw [← mul_assoc, ← Real.mul_rpow (by positivity) (div_nonneg h0 hw.le), ← mul_div_assoc]
+  refine mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (div_nonneg h0 hw.le) ?_ (by linarith))
+    (Real.rpow_nonneg hw.le _)
+  exact div_le_div_of_nonneg_right (bias_sq_le h hlr) hw.le
 
 end OracleCount.SquareRisk
