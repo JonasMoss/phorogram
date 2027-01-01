@@ -7,8 +7,8 @@
 Take the histogram that is closest to the density $f$ for the sample at hand. How many bins does it have, what is in them, and how much does this vary from sample to sample?
 
 * **It has very many bins.** For edges placed freely the number is about $\kappa\,n^{2/3}\int(f|f'|)^{1/3}$ with $\kappa\approx0.52$, and not $n^{1/3}$ as for equal bins.
-* **Most bins are tiny.** The share of bins with exactly one observation tends to $e^{-1}$, and with $k$ observations to $e^{-k}k^{k-1}/k!$. The density $f$ does not matter.
-* **The number is close to normal**, with a variance of about $0.375\,n$. Again $f$ does not matter, as long as it has no flat piece.
+* **Most bins are tiny.** The share of bins with exactly one observation tends to $e^{-1}$, and with $k$ observations to $e^{-k}k^{k-1}/k!$. On $[0,1]$ this is the same for every density in $H^1$ that is not uniform. Very heavy tails and steep poles have other shares.
+* **The number is close to normal**, with a variance of about $0.375\,n$. This is the same for all usual densities without a flat piece, but not for every smooth density.
 * **Flat pieces cause ties.** Where $f$ is constant one can cut some bins at no cost. This gives a random number of extra bins, of order $\sqrt n$.
 * **On a grid there are fewer bins.** With $M$ cells the number grows like $M$, then like $n^{4/15}M^{1/5}$, and stops at $n^{2/3}$ when $M$ reaches $n^2$.
 
@@ -25,7 +25,7 @@ Take the histogram that is closest to the density $f$ for the sample at hand. Ho
 
 ## Setting
 
-A sample of size $n$ comes from a density $f$. A histogram $H$ has finitely many bins, and the height of a bin $I$ is $N_I/(n|I|)$, where $N_I$ is its number of observations. Its loss is $\int(H-f)^2$. The partition is chosen after seeing the sample, with $f$ known. It is the *oracle* of [the entry on the loss](oracle-loss.md). The symbols are in the [common table](../README.md#symbols).
+A sample of size $n$ comes from a density $f$. A histogram $H$ has finitely many bins, and the height of a bin $I$ is $N_I/(n|I|)$, where $N_I$ is its number of observations. The bins are bounded, lie in the interval that carries $f$, and cover all observations. Elsewhere $H=0$. Its loss is $\int(H-f)^2$. The partition is chosen after seeing the sample, with $f$ known. It is the *oracle* of [the entry on the loss](oracle-loss.md). The symbols are in the [common table](../README.md#symbols).
 
 A best partition need not exist, since an edge may want to be just before or just after an observation. So we look at partitions whose loss comes arbitrarily close to the infimum. $m^-$ and $m^+$ are the least and the greatest number of **occupied** bins among them. A statement about $m^\pm$ holds for both.
 
@@ -141,7 +141,7 @@ Here $\chi(r^{-3})$ is the share of places that are used in the local model with
 
 **The same number from the sample alone.** A fit to a kernel estimate from the same sample can have as many bins as the oracle. For free edges and coarse grids see [Matching the oracle](attainment.md#4-risk-and-bin-counts-answer-different-questions). In the middle range the loss gives no hold on the number. Let $f$ be positive, not uniform and $C^{1}$ with $f'$ Lipschitz, and take a reflected Gaussian kernel with bandwidth of order $n^{-1/5}$ and $M/n^{1/3}\to\infty$.
 
-| Grid | Ratio of the two counts tends to one, for all best partitions at once |
+| Grid | Ratio of the two counts tends to one in probability, for all best partitions at once |
 |:--|:--|
 | $M\le n^a$, $a<\frac{22}{51}$ | Lean, [`reflected_ratio_one`](../lean/GridCounts/RatioOne.lean) |
 | $M\le n^a$, $a<\frac7{11}$ | Lean, conditional, [`reflected_ratio_two`](../lean/GridCounts/PriceRatio.lean). The hypothesis is [`NoJump`](../lean/GridCounts/PricePsi.lean) |

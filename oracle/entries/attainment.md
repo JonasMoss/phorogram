@@ -70,7 +70,7 @@ $$0\le\sqrt{\mathbb EL(\widehat H)}-\sqrt{\mathbb EL_{\mathcal P_n}}=o(n^{-1/3})
 | Trees with a finite nonempty set of [allowed cuts](freedom.md#3-cuts-at-a-few-fractions) | The best tree (Lean, [`tree_rule`](../lean/ClassRule/Trees.lean)) |
 | Edges on a regular grid | The best grid histogram, in [linear time](#3-a-linear-time-fit) |
 
-The first two classes are not countable. Lean replaces them by countable ones that come as close.
+The classes of all partitions, of few bins and of runs are not countable. There Lean uses countable classes that come as close.
 
 **In samples of moderate size** the rule is worse, the more so for large classes (Simulation, [data](../sim/haar_adaptive/scaling.csv), rows `Truth` and `SplineWide`). The table has the mean loss of the rule divided by that of the oracle of the same class. It is an average over six densities with 1,000 samples each, and cuts are rounded to a grid of $64(n/500)^{1/3}$ cells.
 
