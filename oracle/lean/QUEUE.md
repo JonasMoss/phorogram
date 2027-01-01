@@ -53,6 +53,28 @@ Done so far: V1, R1, R2, B15, N1, P1, P3, one theorem for budgets of bins and ru
 | Renewal for random cuts (**built** for cuts independent of the noise) | G10 | [`random_cuts_constant`](RandomCuts/Main.lean) |
 | Scans at the Poisson scale, with clusters of short bins | B6, B9, B10 | [`exceptional_levels`](HistogramAIC/ClusterScale.lean) |
 
+### Proofs that stand more than once
+
+Cleanup, no new claims. The line counts are of shared lines between the files named, so they are upper bounds for what can be saved. Largest first within each part. The last column says how many modules import the files to be changed, directly or not, and so have to be built again.
+
+| Copies | Shared lines | How to merge | Modules |
+|---|---|---|---|
+| `LineUpper` (Near, NearBlock, NearLower, NearMain) and `H1Counts` (Local, Force, Inject, Block, Lower) | about 600 | Prove the block bounds in `H1Counts` for a density near a line on $[A,B]$ only, and take $[0,1]$ as a case. Keep [`Dens.lower`](H1Counts/Main.lean). | 6000 |
+| `GeneralPilot` (LossExpand, KernelMoment, PairKernels) and `KernelCv` (Expand, Moment, Pairs) | about 300 | The version in `KernelCv` with a σ-finite measure is the general one. | 5000 |
+| [`uniform_majorant`](LineUpper/Uniform.lean) and [`Dens.majorant`](H1Counts/Bound.lean) | 176 | The first implies the second. | 6000 |
+| `BorelCounts` and `SharpCount` | 444 | Start with `SampleCharge` and `BorelCharge`, 142 lines, with few users. | 3000 |
+| `Budget`, `PseudoRegular`, `SharpRisk`, `MenuLower` | 200 to 640 for each pair | Five copies of the comparison of prices on one block. State it for a general price. Compare L29. | 5000 |
+| `JumpRisk` and `SharpRisk` | 228 | The densities with jumps are the general case. | 5400 |
+| `GridH1` and `PilotLower` | 680 | `fit_force` is the case of no error. The constants differ. | not counted |
+| `GridH1` and `PilotFine` | 670 before the merge of the visited cells | `UpperBound` and `Upper`, 142 lines. | not counted |
+| `GridH1` and `Tolerance` | 640 before the same merge | `RareTube` and `RareEvent`, 90 lines; `RareChain` and `RareTwice`, 72. | not counted |
+| `GridCounts` and `GridFine` | 792 | Not inspected. | not counted |
+| `Penalised` and `PriceSides` | 538 | Not inspected. | not counted |
+| `RegularSecond`, within the library | 1650 | Pairs of 75 to 103 lines: `LineFormula/Sample` and `SampleRate`, `FarXi` and `Upper/Main`, `Cheap` and `Upper/Local`, `Far` and `LineGap/Floor`. | not counted |
+| `GridCounts`, `GridH1`, `Penalised`, each within the library | 916, 772, 745 | Not inspected, apart from `FastFree` and `FastCentered`, 85 lines. | not counted |
+| `GridFine` and `GridMiddle`, `HaarRisk` and `Patterns`, `StringLine` and `TautString`, `Greedy` and `SharpRisk` (window moments) | 248, 217, 146, 143 | Not inspected. In the last pair only 42 lines are identical. | not counted |
+| `TameBins` and each of `LineCount`, `TwoNormal`, `CantorBins`, `StepCounts`, `Greedy`, `CountClt` | 885, 486, 237, 223, 192, 155 | Not inspected. | not counted |
+
 ## Group 1: short and useful for the survey
 
 In this order. The last three are of middle size, and L13 needs L12.
