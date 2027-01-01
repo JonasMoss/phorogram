@@ -91,3 +91,7 @@ Nonnegativity transfers the high-probability bound to expectation. Send a down t
 A finite realized tree with m leaves has m-1 orthonormal contrasts plus the constant. They span the leaf step functions by dimension. If nested refinements have vanishing mesh, their union spans a dense subspace of L². Learning the splits from the same observations preserves these geometric statements pathwise while changing the distribution of the empirical coefficients. The union of all possible trees is a redundant dictionary.
 
 A single global phase is inexpensive to search statistically. A local choice in each of order $n^{1/3}$ blocks can instead give exponentially many trees, precisely where the union bound stops proving the same conclusion. Local choice does beat this floor (**Lean**, [`layout_separation` and `adaptive_separation`](../lean/HaarRisk/Aggregate.lean)).
+
+## Earlier work
+
+Coifman and Donoho ([1995](https://doi.org/10.1007/978-1-4612-2544-7_9), pp. 127 and 144–145) choose one best shift from noisy data, and say that they believe it is usually not enough. They have no bound, and their reason is another one ([details](../../literature/trees-and-hindsight.md#coifman-and-donoho-one-best-shift)).

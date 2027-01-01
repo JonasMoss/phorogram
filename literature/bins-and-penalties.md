@@ -24,6 +24,52 @@ Pages of arXiv papers are those of the arXiv file.
 | The usual correction and the perfect one cost the same to second order ([section 15](../oracle/notes/regular-ranking.md#15-the-second-order-cost-of-correcting-expected-optimism)) | Arlot and Lerasle [O], Theorem 6 and pp. 16–17: the variance of differences of the criterion is the same, up to smaller terms, for leave-one-out and for the exact expected penalty. They link variance to loss by a heuristic (p. 13) | Partly known, for least squares. The step to the loss was not found |
 | The shares: AIC $-\frac12$, LSCV $-(1+3r)^{-1/2}$, which is $-\sqrt{13}/7$ for $\frac12+x$ | The question is known for kernels, with other answers. Hall and Marron (1987) [O], [doi](https://doi.org/10.1007/BF00363516), Theorems 2.1 and 2.2, pp. 570–571: limit laws for the loss of cross-validation and of the best fixed bandwidth, each minus the least loss. Both are of order $\frac1n$, and for positive kernels cross-validation has the larger one (p. 573). See [below](#the-same-question-for-kernels). Maillard [O], [arXiv:2106.09962](https://arxiv.org/abs/2106.09962), Theorem 1, p. 13: near the best model, hold-out for trigonometric series is a convex function plus a time-changed Brownian motion | The question is known. The constants for histograms were not found |
 | Some rules gain as much as hindsight, to second order (share 1) | Hall and Johnstone (1992) [O], [doi](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x), pp. 482–486 and 490–493: the same idea for kernels. Smooth the score, and nearly all that hindsight knows can be computed from the sample. What remains costs order $\frac1n$, which is the order of the whole gain for kernels, but less than the gain for histograms | The idea is known for kernels. Share 1 for histograms was not found |
+| Every rule in our table of shares is as good as the best fixed number to first order | **Hall and Hannan (1988)** [O], [doi](https://doi.org/10.1093/biomet/75.4.705), Theorem 2.1, p. 708: the shortest code picks a width that is larger by a factor of order $(\log n)^{1/3}$. Yu and Speed (1992) [O], [doi](https://doi.org/10.1007/bf01194921), Theorem 2.4, p. 201, have the same width | No conflict, code length is not in the table. [See below](#the-shortest-code-picks-too-few-equal-bins) |
+| A rule from the sample against the best number of equal bins, in $L^1$ | Devroye and Lugosi (2004) [O], [doi](https://doi.org/10.1007/bf02603004), Theorem 4.2, p. 138: a hold-out rule has mean $L^1$ error within a factor just above 3 of the best fixed width, for every density on $[-1,1]$ and large $n$. [See below](#devroye-and-lugosi-a-hold-out-rule-in-l1) | Another loss and a constant factor. It changes none of our "not found" |
+
+### The shortest code picks too few equal bins
+
+*Hall and Hannan (1988), read whole, pp. 705–714. The proofs are called an outline there (p. 711).*
+
+Put a uniform prior on the probabilities of $m$ equal bins with counts $N_i$. The code length, or *stochastic complexity*, is $-\log l$ with
+$$
+l=\frac{m^n\,(m-1)!\,\prod_iN_i!}{(m+n-1)!}\qquad\text{((2.3), p. 707).}
+$$
+The rule takes the largest $l$. Two versions of *description length* are $\lambda_1=\sum(N_i-\frac12)\log(N_i-\frac12)-(n-\frac m2)\log(n-\frac m2)+n\log m-\frac m2\log n$ and $\lambda_2=\sum(N_i-\frac12)\log N_i+n\log m$, both to be maximized ((2.5) and (2.7), p. 708).
+
+**Their Theorem 2.1** (p. 708), in one dimension. Let $f$ be bounded away from zero on $(0,1)$, with a bounded and uniformly continuous derivative. Among widths between $n^{-1+\varepsilon}$ and $n^{-\varepsilon}$, all three rules pick
+$$
+\hat h=(1+o_p(1))\Bigl(\frac{4\log n}{n\int f'^2/f}\Bigr)^{1/3}.
+$$
+They allow $\varepsilon<\frac23$. That must be a slip, since for $\varepsilon>\frac13$ the range does not contain $\hat h$. Uniform $f$ has to be left out. In $k$ dimensions the order is $(\log n/n)^{1/(k+2)}$.
+Yu and Speed have the same number of bins, $(3c_fn/\log n)^{1/3}$ with $c_f=\frac1{12}\int f'^2/f$.
+
+* **The price.** The expansion on p. 713 charges $\frac12\log(n/m)$ per bin on the scale of the log likelihood. In our units, twice the log likelihood, that is the logarithm of the mean count, about $\frac23\log n$. AIC charges 2 and BIC $\log n$.
+* **Which norm.** The order of $\hat h$ is right for the sup norm, but not the constant (Remark 2.2, pp. 708–709). It is too wide for every $L^r$ with $r<\infty$ (Remark 2.1, p. 708). They give no loss ratio.
+* **The loss ratio** (**Paper**, our short step, not refereed). Let $f$ be as in the theorem and not uniform. The best width for squared error is $h_0=(6/(n\int f'^2))^{1/3}$, so $\hat h/h_0=c_n(1+o_p(1))$ with
+  $$
+  c_n^3=\tfrac23\log n\cdot\frac{\int f'^2}{\int f'^2/f}.
+  $$
+  The loss at $\hat h$ over the least mean loss is then $\frac{c_n^3+2}{3c_n}(1+o_p(1))$. This is Scott's factor for a wrong width, and it tends to infinity like $\frac13c_n^2$.
+  *Proof.* The mean loss $\frac1{nh}+\frac{h^2}{12}\int f'^2$ holds with relative error $o(1)$, uniformly for $h\to0$ with $nh\to\infty$, since $f'$ is uniformly continuous. By Burman's Lemma 2.1 the loss over its mean tends to one uniformly in $m$, in probability. $\square$
+  For $\frac12+x$ the leading term is $1.43$ at $n=10^4$ and $1.57$ at $n=10^5$.
+* **For our texts.** So this rule has no share in the sense of [equal bins](../oracle/entries/regular.md#one-number-describes-a-rule): it loses at first order. It also says nothing on [free partitions](../oracle/entries/width-and-price.md), where a price that grows is needed. For equal bins such a price does harm, for free ones a fixed price does.
+
+### Devroye and Lugosi: a hold-out rule in L1
+
+*Devroye and Lugosi (2004), read whole, pp. 129–145.*
+
+The last $m$ of $n$ observations are held out. For each pair of histograms from the rest, look at the set where the first is higher. The rule takes a histogram that gives all these sets nearly the same mass as the held-out points do.
+
+* **Any family** (Theorem 2.1, p. 133). For $m\le\frac n2$ and every density $f$, with $f_{n,\theta}$ the histograms of the family and $S$ the number of ways in which the sets can divide the held-out points,
+  $$
+  \mathbb E\int|\psi_n-f|\le3\Bigl(1+\frac{2m}{n-m}+8\sqrt{\tfrac mn}\Bigr)\inf_\theta\mathbb E\int|f_{n,\theta}-f|+8\sqrt{\frac{\mathbb E\log(2S)}m}+\frac3n .
+  $$
+* **Equal bins, all widths** (Theorem 4.2, p. 138). Let $f$ live on $[-1,1]^d$ and $m=\lfloor\varepsilon n\rfloor$ with $\varepsilon\le\frac12$. Offer all widths $h_i\ge n^{-2}$, one for each coordinate. For $n$ large, depending on $f$, the factor is $3+\frac{6\varepsilon}{1-\varepsilon}+24\sqrt\varepsilon+o(1)$ and the additive term $C\sqrt{\log n/(\varepsilon n)}$, against the best of *all* widths.
+  Theorem 4.3, p. 139, needs only a finite moment of some order $p>0$. For heavier tails they leave it open (p. 138). The grid starts at the origin, which is not chosen.
+* **Unequal bins** (section 6, pp. 140–142). On $[0,\infty)$ the bin number $\rho$ has width $\sum_{\ell\le k}a_\ell\phi_\ell(\rho)$, with $k$ fixed functions $\phi_\ell\ge1$ and parameters $a_\ell>a$. The same factor holds, with additive term $8\bigl[\frac1m\bigl(\log(2m+2)+2k\log\frac1{ka}+2k\,\mathbb E\log(\max_iX_i+ka)\bigr)\bigr]^{1/2}+\frac3n$ (p. 142, in one dimension).
+  These are families with a few parameters. Free partitions are not covered.
+* **Against ours.** The yardstick is the best *mean* error, without hindsight. Our [hold-out theorem](../oracle/entries/bin-number.md#without-a-smooth-estimate) is for squared error, fitted cuts and factor one, and is not in the paper.
 
 ### The same question for kernels
 
