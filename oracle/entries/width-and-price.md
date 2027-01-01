@@ -345,41 +345,7 @@ $C_\gamma(s^2+2/s)$ tends to $3C_\gamma$ as $q\uparrow1$.
 places and heights matter. They give $\frac53\log \Lambda$. Above the jump a higher price saves noise bins, in proportion to
 $e^{-x/2}$, but makes the ordinary bins too long, at a rate $1/\Lambda$. Balancing the two adds $2\log \Lambda$, in total $\frac{11}3\log \Lambda$.
 
-**In Lean.** For Theorem 2, a bound for all bins at once shows that $N$ is at most $\Lambda$ for each
-short bin and for each touching pair, up to a small error
-([`Dense.uniform_rate`](../lean/Penalised/FastRate.lean), [`simultaneous_noise`](../lean/Penalised/FastGroup.lean)).
-A convexity inequality bounds the bias from below by the number of long bins, and a deterministic partition attains it,
-with noise bins added next to its cuts when $\lambda<\Lambda$ ([`Model.matching_shorts`](../lean/Penalised/FastMatchingShorts.lean)).
-Comparing scores then forces both the bias and the counts to their limits. Above $\Lambda$, a short bin at price $q\Lambda$ loses at least $(q-1)\Lambda$,
-so the comparison also bounds the noise. The mean needs a bound for the loss that can be integrated. A fit at a higher price is nearly best
-at the price $\Lambda$, up to a multiple of the size of one fixed good partition, so the bound at the price $\Lambda$ is enough. For Theorem 1, the score is
-tilted by a small multiple of the loss, whose mean is the derivative of the optimal score. Long blocks share cuts with high
-probability, so the score is a sum of nearly independent terms, and a coupling replaces the sample by Brownian motion.
-Crude interval bounds handle the edges and zeros of $f$. Other fitting powers are compared with least squares.
-Where $f$ is nearly constant, the score with power $\alpha$ is nearly $f^{\alpha-1}$ times the least squares score, price included.
-So on a fine mesh the bins of a fit with power $\alpha$ can replace those of a least squares fit at a small cost in score,
-and the limit for least squares applies to them.
-
-### Where the steps are in Lean
-
-| Step | Files |
-|:--|:--|
-| Theorem 1: finite-sample bound, and a rate from both sides | [Rate](../lean/Penalised/Rate.lean), [Order](../lean/Penalised/Order.lean) |
-| Theorem 1: the limit for Brownian motion exists and has a derivative at tilt 0 | [Tilt](../lean/Penalised/Tilt.lean), [BrownianPeak](../lean/Penalised/BrownianPeak.lean) |
-| Theorem 1: blocks can share cuts at a small cost | [BoundaryInsert](../lean/Penalised/BoundaryInsert.lean), [BoundaryBlocks](../lean/Penalised/BoundaryBlocks.lean) |
-| Theorem 1: from the sample to Brownian motion | [ClockLimit](../lean/Penalised/ClockLimit.lean), [SumCoupled](../lean/Penalised/SumCoupled.lean), [ErrorGrid](../lean/Penalised/ErrorGrid.lean) |
-| Theorem 1: any interval where $f>0$, then all of $[0,1]$ | [GlueExpected](../lean/Penalised/GlueExpected.lean), [EdgeLimit](../lean/Penalised/EdgeLimit.lean) |
-| Theorem 1: other fitting powers, by exchange with least squares, zeros of $f$, and the mean | [Splice](../lean/WidthPower/Splice.lean), [Good](../lean/WidthPower/Good.lean), [LowZone](../lean/WidthPower/LowZone.lean), [Mean](../lean/WidthPower/Mean.lean) |
-| Theorem 2: noise of single bins, touching pairs and all short bins | [FastShort](../lean/Penalised/FastShort.lean), [FastPair](../lean/Penalised/FastPair.lean), [FastRate](../lean/Penalised/FastRate.lean) |
-| Section 1, order of the best constant | [bounds for all tilings](../lean/WidthLog/Bounds.lean), [score, price and loss](../lean/WidthLog/Key.lean), [cost of price and noise](../lean/WidthLog/Profile.lean), [theorem](../lean/WidthLog/Order.lean) |
-| Theorem 2: long bins, the price term and the expansion of the score | [FastLong](../lean/Penalised/FastLong.lean), [FastPenalty](../lean/Penalised/FastPenalty.lean), [FastExpansion](../lean/Penalised/FastExpansion.lean) |
-| Theorem 2: bias from below, and a partition that attains it | [FastProfile](../lean/Penalised/FastProfile.lean), [FastMatch](../lean/Penalised/FastMatch.lean) |
-| Theorem 2: stability above $\Lambda$, and prices between $\frac12\Lambda$ and $\Lambda$ | [FastPrice](../lean/Penalised/FastPrice.lean), [FastSubMean](../lean/Penalised/FastSubMean.lean), [FastMoving](../lean/Penalised/FastMoving.lean) |
-| Section 3, below the jump | [a short bin is found with probability tending to 1](../lean/PriceSides/BelowScan.lean), [selection](../lean/PriceSides/BelowSelect.lean), [tiles](../lean/PriceSides/BelowTile.lean), [one slope](../lean/PriceSides/BelowLaw.lean), [short bins start at long ones](../lean/PriceSides/BelowOwn.lean), [all pieces](../lean/PriceSides/BelowMass.lean), [theorem](../lean/PriceSides/BelowMain.lean) |
-| Section 2, prices $q\Lambda$ with $q>1$ | [limit in probability](../lean/PriceSides/Above.lean), [mean](../lean/PriceSides/AboveMean.lean), [theorem](../lean/PriceSides/AboveMain.lean), [local model](../lean/PriceSides/AboveLocal.lean) |
-| Theorem 2: other powers $\gamma$, expectations and mixing | [FastTransfer](../lean/Penalised/FastTransfer.lean), [FastPowerMean](../lean/Penalised/FastPowerMean.lean), [FastSmoothKL](../lean/Penalised/FastSmoothKL.lean) |
-| Theorem 2: prices up to $\frac12\Lambda$, and the bound for all prices | [FastEscape](../lean/Penalised/FastEscape.lean), [FastUniversal](../lean/Penalised/FastUniversal.lean), [FastOptimum](../lean/Penalised/FastOptimum.lean) |
-| Section 3, sharp price and supporting estimates | [theorem](../lean/Penalised/FastSlopeSumOptimal.lean), [from single bins to expected counts](../notes/critical-geometry.md#the-estimates-in-lean) |
+The steps of the Lean proofs, with their files, are in the notes: [Theorem 1](../notes/h1-fixed-width.md#8-the-proof-in-lean), [Theorem 2 and section 3](../notes/critical-geometry.md#the-first-order-theorems).
 
 ## Open
 
