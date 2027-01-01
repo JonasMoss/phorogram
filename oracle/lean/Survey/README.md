@@ -26,8 +26,7 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 | [GreedyStarts](GreedyStarts.lean) | `odd_parts`, `sample_rule` | [greedy](../../entries/greedy.md) |
 
 Each topic has a file `...Check.lean` that applies most of the theorems to a concrete density, mostly $\frac12+x$, and
-prints the axioms. They are the three standard ones. The [review](../../reviews/survey-statements.md) says which
-theorems have no full example. To run one:
+prints the axioms. They are the three standard ones. To run one:
 
     lake env lean oracle/lean/Survey/OracleCheck.lean
 
