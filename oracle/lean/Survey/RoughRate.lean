@@ -125,6 +125,31 @@ theorem pole_two_thirds {β : ℝ} (h0 : 0 < β) (h1 : β < 1/4) : RoughOf (2/3)
 
 /-! ### The mean loss -/
 
+/-- The bounds of `Survey.rough_rate` for every rule with the bound of `Survey.pruned_tree`. -/
+theorem TreeBound.rough {lam : ℝ} {B : ∀ n, Sample n → Bins} (hlam : 60000 ≤ lam) (h4 : TreeBound lam B) :
+    (∀ p ≥ 2/3, ∀ f, RoughOf p f → ∀ n ≥ 1, Integrable (fun X => loss f (hist X (B n X))) (samples f n)) ∧
+    (∀ f, RoughOf (2/3) f → ∀ n : ℕ, 2 ≤ n → ∫ X, loss f (hist X (B n X)) ∂samples f n ≤
+      (5600 * lam + 216) * (1 + roughness (2/3) fun x => f x ^ 2)^(3/2:ℝ) * Real.log n *
+        (Real.log n / n)^(2/3:ℝ)) ∧
+    ∀ p > 2/3, ∀ f, RoughOf p f → ∀ n : ℕ, 2 ≤ n → ∫ X, loss f (hist X (B n X)) ∂samples f n ≤
+      (8400 * lam * (3*p/(3*p-2)) + 96) * (1 + (roughness p fun x => f x ^ 2)^(1/p)) * (Real.log n / n)^(2/3:ℝ) := by
+  have hm {p : ℝ} {f : ℝ → ℝ} (hf : RoughOf p f) : MemLp f 2 (volume.restrict (Icc 0 1)) := by
+    rw [unit_eq]; exact hf.qdens.memLp
+  refine ⟨fun p _ f hf n hn => (h4 f (fun x _ => hf.nonneg x) hf.mass (hm hf) n hn).1,
+    fun f hf n hn => ?_, fun p hp f hf n hn => ?_⟩
+  · obtain ⟨T, hT, hc⟩ := Good.rough_tree hf.qdens hf.le_two_thirds hn
+    refine ((h4 f (fun x _ => hf.nonneg x) hf.mass (hm hf) n (by omega)).2 T hT).trans ?_
+    rw [cost_eq hT hf.mass (hm hf)]
+    exact Good.absorb_rest (Good.nonneg_of_rough hf.le_two_thirds) hn (by linarith)
+      (Good.square_bound hf.qdens hf.le_two_thirds) hc
+  · obtain ⟨T, hT, hc⟩ := Good.power_tree hf.qdens hp hf.le hn
+    have hW := Good.order_nonneg hf.le
+    refine ((h4 f (fun x _ => hf.nonneg x) hf.mass (hm hf) n (by omega)).2 T hT).trans ?_
+    rw [cost_eq hT hf.mass (hm hf)]
+    refine Good.absorb_power hn (by linarith) (Real.rpow_nonneg hW _) ?_ hc
+    have h5 := Good.square_bound hf.qdens (Good.rough_power hp hf.le)
+    rwa [← Real.rpow_mul hW, show 2/(3*p)*(3/2) = 1/p by field_simp] at h5
+
 /-- **The pruned tree for rough densities.** Let lam ≥ 60000. There is a pruned tree B, in the sense of
 `Survey.pruned_rate`, with the following mean loss for every n ≥ 2.
 
@@ -140,22 +165,7 @@ theorem rough_rate {lam : ℝ} (hlam : 60000 ≤ lam) : ∃ B : ∀ n, Sample n 
     ∀ p > 2/3, ∀ f, RoughOf p f → ∀ n : ℕ, 2 ≤ n → ∫ X, loss f (hist X (B n X)) ∂samples f n ≤
       (8400 * lam * (3*p/(3*p-2)) + 96) * (1 + (roughness p fun x => f x ^ 2)^(1/p)) * (Real.log n / n)^(2/3:ℝ) := by
   obtain ⟨B, h1, -, h3, h4⟩ := pruned_tree hlam
-  have hm {p : ℝ} {f : ℝ → ℝ} (hf : RoughOf p f) : MemLp f 2 (volume.restrict (Icc 0 1)) := by
-    rw [unit_eq]; exact hf.qdens.memLp
-  refine ⟨B, h1, h3, fun p _ f hf n hn => (h4 f (fun x _ => hf.nonneg x) hf.mass (hm hf) n hn).1,
-    fun f hf n hn => ?_, fun p hp f hf n hn => ?_⟩
-  · obtain ⟨T, hT, hc⟩ := Good.rough_tree hf.qdens hf.le_two_thirds hn
-    refine ((h4 f (fun x _ => hf.nonneg x) hf.mass (hm hf) n (by omega)).2 T hT).trans ?_
-    rw [cost_eq hT hf.mass (hm hf)]
-    exact Good.absorb_rest (Good.nonneg_of_rough hf.le_two_thirds) hn (by linarith)
-      (Good.square_bound hf.qdens hf.le_two_thirds) hc
-  · obtain ⟨T, hT, hc⟩ := Good.power_tree hf.qdens hp hf.le hn
-    have hW := Good.order_nonneg hf.le
-    refine ((h4 f (fun x _ => hf.nonneg x) hf.mass (hm hf) n (by omega)).2 T hT).trans ?_
-    rw [cost_eq hT hf.mass (hm hf)]
-    refine Good.absorb_power hn (by linarith) (Real.rpow_nonneg hW _) ?_ hc
-    have h5 := Good.square_bound hf.qdens (Good.rough_power hp hf.le)
-    rwa [← Real.rpow_mul hW, show 2/(3*p)*(3/2) = 1/p by field_simp] at h5
+  exact ⟨B, h1, h3, TreeBound.rough hlam h4⟩
 
 /-- **One rule for all these densities.** On the class of `Survey.rough` its mean loss is at most C (log n / n)^(2/3). For
 a tame density with J finite it is at most C log n (log n / n)^(2/3). Here C depends on f. -/

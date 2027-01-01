@@ -19,6 +19,15 @@ def PrunedRule (lam : ℝ) (B : ∀ n, Sample n → Bins) : Prop :=
   ∀ n X, ∃ T, CutTree n T ∧ B n X = treeBins T ∧ ∀ S, CutTree n S →
     ∑ i ∈ S, (cutGain X i - lam * cutPrice X i) ≤ ∑ i ∈ T, (cutGain X i - lam * cutPrice X i)
 
+/-- The bound of `Survey.pruned_tree`, for a given rule B: for every density its mean loss is at most a multiple of what
+any tree costs that is chosen with f known. -/
+def TreeBound (lam : ℝ) (B : ∀ n, Sample n → Bins) : Prop :=
+  ∀ f : ℝ → ℝ, (∀ x ∈ Icc (0:ℝ) 1, 0 ≤ f x) → ∫ x in (0:ℝ)..1, f x = 1 → MemLp f 2 (volume.restrict (Icc 0 1)) →
+    ∀ n, 1 ≤ n → Integrable (fun X => loss f (hist X (B n X))) (samples f n) ∧
+      ∀ T, CutTree n T → ∫ X, loss f (hist X (B n X)) ∂samples f n ≤
+        100 * lam * (loss f (binMeans f (treeBins T)) + ∑ i ∈ T, truePrice f n i) +
+          32 / n^4 * (1 + ∫ x in (0:ℝ)..1, f x^2)
+
 /-- From a good tree to the mean loss. -/
 theorem absorb {lam C F l c r : ℝ} {n k : ℕ} (hn : 1 ≤ n) (hlam : 0 ≤ lam) (hF : 0 ≤ F) (hl : 1 ≤ l) (hr : r ≤ 1)
     (h : c ≤ C * l^k * (n:ℝ)^(-r)) :
@@ -36,16 +45,8 @@ theorem one_le_log {n : ℕ} (hn : 3 ≤ n) : 1 ≤ Real.log n := by
   have : (3:ℝ) ≤ n := by exact_mod_cast hn
   rw [Real.le_log_iff_exp_le (by linarith)]; linarith [Real.exp_one_lt_d9]
 
-/-- **One rule for all poles and all classes.** Let lam ≥ 60000. There is a pruned tree B, a histogram from the sample,
-with the following two properties. Its histogram is an estimator as in `Survey.class_bound`.
-
-* At the pole (1-β) x^(-β), 0 < β < 1/2, its mean loss is at most C (log n)^k n^(-min(2/3, (1-2β)/(1-β))).
-* Let 0 < α ≤ 1, 0 < p ≤ 2, L > 0 and 0 < b < 1/2 for b = 1/p - α. For large n its mean loss is at most
-  C (log n)^k n^(-r) for every f in the class, with the exponent r of `Survey.class_bound`.
-
-B does not depend on β, α, p, L or f. The numbers C and k, and how large n must be, do not depend on f. -/
-theorem pruned_rate {lam : ℝ} (hlam : 60000 ≤ lam) : ∃ B : ∀ n, Sample n → Bins, IsRule B ∧ PrunedRule lam B ∧
-    (∀ n, Measurable (Function.uncurry fun (X : Sample n) x => hist X (B n X) x)) ∧
+/-- The rates of `Survey.pruned_rate` for every rule with the bound. -/
+theorem TreeBound.rates {lam : ℝ} {B : ∀ n, Sample n → Bins} (hlam : 60000 ≤ lam) (h4 : TreeBound lam B) :
     (∀ β : ℝ, 0 < β → β < 1/2 → ∃ C : ℝ, 0 < C ∧ ∃ k : ℕ, ∀ᶠ n : ℕ in atTop,
       ∫ X, loss (pole β) (hist X (B n X)) ∂samples (pole β) n ≤
         C * Real.log n ^ k * (n:ℝ)^(-min (2/3) ((1-2*β)/(1-β)))) ∧
@@ -54,8 +55,7 @@ theorem pruned_rate {lam : ℝ} (hlam : 60000 ≤ lam) : ∃ B : ∀ n, Sample n
         ∫⁻ X, (∫⁻ x in Icc (0:ℝ) 1, ENNReal.ofReal ((hist X (B n X) x - f x)^2)) ∂samples f n ≤
           ENNReal.ofReal (C * Real.log n ^ k * (n:ℝ)^(-min (2*α/(2*α+1)) ((1-2*b)/(1-b)))) := by
   have hlam0 : 0 ≤ lam := by linarith
-  obtain ⟨B, h1, h2, h3, h4⟩ := pruned_tree hlam
-  refine ⟨B, h1, h3, h2, fun β h0 hβ => ?_, fun α p L b hα _ hp hp2 hL hb hb0 hb1 => ?_⟩
+  refine ⟨fun β h0 hβ => ?_, fun α p L b hα _ hp hp2 hL hb hb0 hb1 => ?_⟩
   · obtain ⟨C, hC, k, h⟩ := Good.pole_tree h0 hβ
     obtain ⟨L, -, hf⟩ := pole_in_class (α := 1/2) h0 hβ (by norm_num) (by norm_num)
     have hF : 0 ≤ ∫ x in (0:ℝ)..1, pole β x^2 :=
@@ -78,6 +78,26 @@ theorem pruned_rate {lam : ℝ} (hlam : 60000 ≤ lam) : ∃ B : ∀ n, Sample n
     refine le_trans ?_ (absorb (by omega) hlam0 hF.le (one_le_log hn) (Good.rate_le_one (α := α) hb0 hb1) hc)
     gcongr
     exact hF2 f (stepClass_iff.mp hf)
+
+/-- **One rule for all poles and all classes.** Let lam ≥ 60000. There is a pruned tree B, a histogram from the sample,
+with the following two properties. Its histogram is an estimator as in `Survey.class_bound`.
+
+* At the pole (1-β) x^(-β), 0 < β < 1/2, its mean loss is at most C (log n)^k n^(-min(2/3, (1-2β)/(1-β))).
+* Let 0 < α ≤ 1, 0 < p ≤ 2, L > 0 and 0 < b < 1/2 for b = 1/p - α. For large n its mean loss is at most
+  C (log n)^k n^(-r) for every f in the class, with the exponent r of `Survey.class_bound`.
+
+B does not depend on β, α, p, L or f. The numbers C and k, and how large n must be, do not depend on f. -/
+theorem pruned_rate {lam : ℝ} (hlam : 60000 ≤ lam) : ∃ B : ∀ n, Sample n → Bins, IsRule B ∧ PrunedRule lam B ∧
+    (∀ n, Measurable (Function.uncurry fun (X : Sample n) x => hist X (B n X) x)) ∧
+    (∀ β : ℝ, 0 < β → β < 1/2 → ∃ C : ℝ, 0 < C ∧ ∃ k : ℕ, ∀ᶠ n : ℕ in atTop,
+      ∫ X, loss (pole β) (hist X (B n X)) ∂samples (pole β) n ≤
+        C * Real.log n ^ k * (n:ℝ)^(-min (2/3) ((1-2*β)/(1-β)))) ∧
+    ∀ α p L b : ℝ, 0 < α → α ≤ 1 → 0 < p → p ≤ 2 → 0 < L → b = 1/p - α → 0 < b → b < 1/2 →
+      ∃ C : ℝ, 0 < C ∧ ∃ k : ℕ, ∀ᶠ n : ℕ in atTop, ∀ f, StepClass α p L f →
+        ∫⁻ X, (∫⁻ x in Icc (0:ℝ) 1, ENNReal.ofReal ((hist X (B n X) x - f x)^2)) ∂samples f n ≤
+          ENNReal.ofReal (C * Real.log n ^ k * (n:ℝ)^(-min (2*α/(2*α+1)) ((1-2*b)/(1-b)))) := by
+  obtain ⟨B, h1, h2, h3, h4⟩ := pruned_tree hlam
+  exact ⟨B, h1, h3, h2, TreeBound.rates hlam h4⟩
 
 /-- **The worst case over a class is attained**, up to a power of log n. This is the partner of `Survey.class_bound`:
 the same class, loss and exponent, here for 0 < p ≤ 2 and 0 < b. By `Survey.pruned_rate` one rule serves all classes. -/

@@ -97,7 +97,7 @@ E8 is the only one left of this plan. Done:
 * E7, Theorem 5 for every tame density and the three rates at $(1-\beta)x^{-\beta}$: [`best_rate`, `best_poles`](Survey/BestRate.lean). Left out: the order of $M_n$ at a pole $f\sim a|x-p|^{-\beta}$ of another tame density.
 * E9, Theorem 10, and the bound without the factor $\log n$ in front for $p>\frac23$: [`rough_rate`, `rough_classes`](Survey/RoughRate.lean). Left out: the example that compares it with Theorem 8, and that one logarithm is needed for $p=\frac23$.
 
-Both the rates at a pole and the worst case over a class are in [section 8](../survey.md) of the survey, as one point in a list.
+In the survey these are Theorems 8.2 and 8.3, with [`simple_rule`](Survey/SimpleRule.lean) for all upper bounds of the pruned tree.
 
 ## Group 1: short and useful for the survey
 
