@@ -98,7 +98,7 @@ theorem good (hA : 0 ≤ A) (hε : 0 < ε) (hp : 0 < p₀) : ∃ γ : ℝ, 0 < �
     {Y | N ≤ m ∧ ¬ (Nice Y ∧ Firm K (A * √(2 / p₀)) η ε₁ Y)}
   obtain ⟨S, m1, m2, m3⟩ := split_event hR (T := T) (η := ε₁) fun m => by
     by_cases hm : N ≤ m
-    · obtain ⟨F, h1, h2⟩ := hN m hm
+    · obtain ⟨F, -, h1, h2⟩ := hN m hm
       refine le_trans (ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_)) h1
       filter_upwards [h2, ae_nice m] with Y h3 h4 h5
       by_contra h6
