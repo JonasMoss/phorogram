@@ -861,7 +861,7 @@ best-partition	proof	oracle/notes/wip/almost-sure.md	255	2
 best-partition	deleted	oracle/notes/wip/final-assembly.md	458	0
 best-partition	deleted	oracle/notes/wip/local-tail.md	266	0
 best-partition	deleted	oracle/notes/wip/zeros.md	535	0
-attainment	entry	oracle/entries/attainment.md	3841	0
+attainment	entry	oracle/entries/attainment.md	4043	0
 freedom	entry	oracle/entries/freedom.md	3482	0
 regular	entry	oracle/entries/regular.md	2303	0
 attainment	proof	oracle/notes/general-pilots.md	2642	1
@@ -917,7 +917,7 @@ oracle-loss	keep	oracle/simplify/few-theorems.md	5508	0
 oracle-loss	keep	oracle/simplify/map.md	296	0
 oracle-loss	keep	oracle/simplify/natural-length.md	2966	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
-survey	entry	oracle/survey.md	8948	1
+survey	entry	oracle/survey.md	9365	1
 survey	keep	oracle/notes/survey-sources.md	7385	0
 survey	keep	oracle/reviews/survey-text-2.md	1405	0
 regular	proof	oracle/lean/RegularSecond/AIC/Example.lean	483	0
