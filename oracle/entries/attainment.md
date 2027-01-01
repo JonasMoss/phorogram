@@ -184,6 +184,8 @@ On such sets splines approximate uniformly well, and the scaled oracle risk stay
 
 * **More pieces can matter more than more data** (Simulation, [spline benchmark](../notes/linear-time-benchmarks.md), 200 paired samples for each density). For $1+0.7\cos(8\pi x)$ the mean loss at $n=500$ fell from $0.24920$ to $0.05016$ when the finest spline had eight pieces in place of four, on the same grid of 32 cells. Twelve more observations then gave $0.04952$. The wave has one full period on each quarter, so it is orthogonal to all splines with four pieces (Lean, [`waves_blind`](../lean/LinearStudy/Waves.lean)).
 * **Jumps are expensive** (Simulation, [note](../notes/practical-first-estimate.md#4-simulation)). For a line with two jumps the average of trees by likelihood has about 7.9 times the best loss on a fine grid at $n=10^3$, and 4.3 times at $10^6$. The last number is from eight samples. The program integrates numerically and uses a restricted grid.
+* **The comparison of section 1 alone promises little** (**Paper**, simple calculation). Suppose we know that $f=\frac12+x$ is a line, and fit one by least squares. The integral is one, so only the slope is estimated, with variance $\frac{11}n$. This pilot has mean squared error $\frac{11}{12n}$. Take $0.22\,n^{-2/3}J$ for the loss of the oracle (Simulation).
+  Then the mean loss of the rule is at most about $5.3$ times that of the oracle at $n=10^3$, $2.0$ times at $10^6$ and $1.3$ times at $10^9$.
 
 Open:
 

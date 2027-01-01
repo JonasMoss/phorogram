@@ -59,7 +59,7 @@ Bins fixed before the data. Ours: [the least loss](../entries/oracle-loss.md#1-t
 
 *Few bins.* The limit $\frac1{12}I_2^3$ for the loss with few bins is best approximation by step functions. Cite Burchard and Hale, Theorem 1.1, for the value, and Barrow and Smith for the knots (section 1).
 
-## 3. The truth picks
+## 3. The oracle picks
 
 The partition may depend on both $f$ and the sample. Ours: [the least loss](../entries/oracle-loss.md), [freedom](../entries/freedom.md), [greedy cuts](../entries/greedy.md). Earlier checks: [trees and hindsight](../../literature/trees-and-hindsight.md), [trees](split-literature-trees.md), [Kakutani splitting](split-literature-kakutani.md).
 
