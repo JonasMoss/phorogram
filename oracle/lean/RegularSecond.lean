@@ -81,6 +81,7 @@ public import RegularSecond.AIC.LogCosts
 public import RegularSecond.AIC.LogSelector
 public import RegularSecond.AIC.Example
 public import RegularSecond.Noise.Share
+public import RegularSecond.Share.Example
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
 public import RegularSecond.Values.Main

@@ -180,7 +180,7 @@ Own-grid splines with knots every $k$ bins (ownk.py, $[0,1]$ only): $k=3$ or 4 g
 
 | Statement | Lean, on $[0,1]$ | Paper |
 |---|---|---|
-| The claim of section 1 | for the rules below | Theorem 1 |
+| The claim of section 1 | [`share_law`](../lean/RegularSecond/Share/Main.lean), for fixed lag weights | Theorem 1 |
 | The share of each rule with fixed lags and fixed weights, in probability | [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) | Theorem 2 |
 | (1) has the share $3/\sqrt{10}$ | `ranking_unit` with [`bcv_share`](../lean/RegularSecond/GoalsUnit.lean) | Theorem 2 |
 | LSCV has the share $-(1+3r)^{-1/2}$, in expected loss | [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean) | Theorems 2 and 7 |

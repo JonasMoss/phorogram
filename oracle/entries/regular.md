@@ -42,8 +42,34 @@ Two grids with different $m$ soon fall out of step. Apart from a part that all s
 $$
 \text{loss of the rule}\;=\;R^*-\rho\,\Gamma+o(\Gamma).
 $$
-We call $\rho$ the **share** of the rule. For squared error this is a theorem in probability, if (A) and (S) hold and the noise is a linear plus quadratic form in the counts of nearby bins (Paper, AI-refereed, [Theorem 1 of the note](../notes/regular-ranking.md#1-results), with the exact conditions).
-For AIC the same argument gives $\rho=-\frac12$ (Paper, AI-refereed, [section 13.3 there](../notes/regular-ranking.md#133-what-survives-comparison-between-grids)). Lean does not have this general statement, only the rules marked Lean in Theorem 4.
+We call $\rho$ the **share** of the rule. For squared error this is one theorem.
+
+**The noise of a score.** Let $p_j$ be the probability of bin $j$, $\xi_j=N_j-np_j$ the noise of its count, and $f_m$ the mean of $f$ in each bin. Fix weights $a_0,\dots,a_K$ and a number $v$, and put $a_{K+1}=0$ and $s=a_0+2\sum_{l=1}^Ka_l$. A *local form* is
+$$
+Z(m)=\frac m{n^2}\Bigl[s\sum_j\xi_j^2-\sum_{l=1}^Ka_l\sum_j(\xi_{j+l}-\xi_j)^2\Bigr]+\frac vn\sum_i(f_m-f)(X_i),\quad\text{minus its mean}.
+$$
+The noise of the loss itself is the case $K=0$, $a_0=1$, $v=0$. With $u$ as in Theorem 4, put
+$$
+\rho=\frac{a_0-a_1}\sigma,\qquad \sigma^2=\sum_{l=0}^K(a_l-a_{l+1})^2+\tfrac34uv^2 .
+$$
+
+**The general theorem** (Lean, [`share_law`](../lean/RegularSecond/Share/Main.lean)). *Assume (A), (S) and $\sigma>0$. Let $M(m)=\frac mn+\frac1{12m^2}\int f'^2$, the leading part of the mean loss. With probability tending to one, let the score be*
+$$
+c+\alpha_nM(m)+Z(m)+R(m)\qquad\text{for all } n^{1/3}/\log n\le m\le n^{1/3}\log n .
+$$
+*Here $c$ may depend on the sample but not on $m$, and $\alpha_n$ is not random, stays above a positive constant and is $n^{o(1)}$. For every $\theta>0$, with probability tending to one,*
+
+* (R1) *$|R|\le\theta\alpha_nM$ for all these $m$,*
+* (R2) *$|R|\le\theta\,[\alpha_n(M-\min M)+\gamma_n]$ if $|m-m_0|\le\frac12m_0$.*
+
+*Then every $\hat m$ with the least score in this range has $(R^*-L_{\hat m})/\Gamma\to\rho$ in probability.*
+
+Lean divides by $\gamma_n$. The step to $\Gamma$ is [`HasShare.over_gain`](../lean/RegularSecond/Share/Rows.lean). If $\alpha_n$ is bounded, the exact mean loss may replace $M$ (Lean, [`share_law_mean`](../lean/RegularSecond/Share/Rows.lean)).
+In Lean $\rho$ is the formula above. That it is the limit of the correlation of the two noises, after removing their averages over the $m$ near $m_0$, is separate (Paper, AI-refereed, [Theorem 1 of the note](../notes/regular-ranking.md#1-results)). The note also allows weights that depend on the place of the bin.
+
+*Idea.* Among the good grids the least value of $Z$ is about $-\sigma\gamma_n$. For small $t$ the forms $Z\pm tD$, with $D$ the noise of the loss, have their least values near $-(\sigma\pm t\rho)\gamma_n$. So where $Z$ is least, $D$ must be near $-\rho\gamma_n$.
+
+For AIC the same argument gives $\rho=-\frac12$ (Paper, AI-refereed, [section 13.3 there](../notes/regular-ranking.md#133-what-survives-comparison-between-grids)). The general theorem does not cover it, because the loss is another one.
 
 **Why usual scores lean the wrong way.** AIC and cross-validation measure the fit on the same counts that make up the histogram. Noise that lowers the loss of a grid tends to raise its score. A spline does not know the grid. Its errors are nearly the same for all grids, so they do not matter.
 
@@ -77,16 +103,21 @@ Between the two cases, let $0<b\le\frac12$, and let the integral in (S) be at mo
 
 | Rule | Share $\rho$ | Sense | Status |
 |:--|--:|:--|:--|
+| Hindsight itself | $1$ | probability | Lean, [`hindsight_share`](../lean/RegularSecond/Share/Rows.lean) |
+| Spline rule | $1$ | probability | Lean, [`spline_share`](../lean/RegularSecond/Share/Rows.lean) |
 | Spline rule | $1$ | mean | Paper, [stability](../sim/regular/aggregate/stability.md) |
 | The same with a [weighted mean](../sim/regular/aggregate/regular.py) of splines, the uniform density and some bumps as $g$ | $1$ | mean | Lean, [`gain_empirical_unit`](../lean/RegularSecond/Aggregate/Gain.lean) |
-| Differences of counts up to $K\ge1$ bins apart, with the [best weights](../notes/regular-ranking.md#1-results) | $\bigl(1-\frac3{(K+1)(2K+1)(2K+3)}\bigr)^{1/2}$ | probability | Lean, [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) with [`bestWeights_share`](../lean/RegularSecond/Select/Weights.lean) |
-| $K=1$, biased cross-validation: least $\frac m{n^2}\bigl[10n+\sum_j(N_{j+1}-N_j)^2\bigr]$, with counts $N_j$ | $3/\sqrt{10}$ | probability | Lean, [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) with [`bcv_share`](../lean/RegularSecond/GoalsUnit.lean) |
-| $m_0$ with an estimate of $\int f'^2$, if its relative error is $o(n^{-1/12}(\log n)^{1/4})$ in probability, rounded to a [coarse list](../notes/regular-ranking.md#1-results) | $0$ | probability | Paper, AI-refereed |
+| Differences of counts up to $K\ge1$ bins apart, with the [best weights](../notes/regular-ranking.md#1-results) | $\bigl(1-\frac3{(K+1)(2K+1)(2K+3)}\bigr)^{1/2}$ | probability | Lean, [`best_share`](../lean/RegularSecond/Share/Rows.lean) |
+| $K=1$, biased cross-validation: least $\frac m{n^2}\bigl[10n+\sum_j(N_{j+1}-N_j)^2\bigr]$, with counts $N_j$ | $3/\sqrt{10}$ | probability | Lean, [`biased_cv_share`](../lean/RegularSecond/Share/Rows.lean) |
+| $m_0$ with an estimate of $\int f'^2$, if its relative error is $o(n^{-1/12}(\log n)^{1/4})$ in probability, rounded to a coarse list | $0$ | probability | Lean, [`plug_in_share`](../lean/RegularSecond/Share/PlugIn.lean) |
+| Leave-one-out cross-validation | $-(1+3u)^{-1/2}$ | probability | Lean, [`cv_share`](../lean/RegularSecond/Share/Rows.lean) |
 | Leave-one-out cross-validation | $-(1+3u)^{-1/2}$ | mean | Lean, [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean); short: [`cross_cost`](../lean/Survey/EqualBins.lean) |
 | AIC, for likelihood loss and if $f\ge\varepsilon>0$ | $-\frac12$ | mean | Lean, [`classical_cost`](../lean/RegularSecond/AIC/LogCosts.lean); short: [`aic_cost`](../lean/Survey/EqualBins.lean) |
 
-The first four rules choose from the range of $m$ above, the last two from all $m\ge1$. The [table of selectors](../notes/regular-results.md) has more rules, on all domains, and says where the proofs are.
+The last two rows choose from all $m\ge1$, the others from the range of $m$ above. A coarse list has a member within $O(n^{-1/12}m)$ of every $m$ in this range, but only $n^{o(1)}$ members within $n^{-1/12}(\log n)^{1/4}m$. One is $\lceil(1+n^{-1/12})^j\rceil$, $0\le j<n$ (Lean, [`geometric_coarse`](../lean/RegularSecond/Share/List.lean)). The [table of selectors](../notes/regular-results.md) has more rules, on all domains, and says where the proofs are.
 
+* **What follows from the general theorem.** Hindsight, both rules with differences of counts, and cross-validation in probability are cases of it, with a short check each. The spline rule follows from Theorem 3 and the case of hindsight.
+  The estimate of $m_0$ is not a case. It chooses among few grids, and there the loss is close to its mean. The rows in the mean need bounds on rare samples, and for AIC the loss is another one. These have their own proofs.
 * **Share below one.** For squared error, a rule with such a share in probability almost never picks the $m$ of hindsight (Lean, [`exact_failure_of_share_lt_one`](../lean/RegularSecond/Noise/Share.lean)).
 * **The spline rule needs (S) too.** For each $c$ there is an $f\ge\frac12$ just outside (S) for which its loss minus that of hindsight, divided by $\gamma_n$, tends to infinity in probability along a subsequence (Lean, [`spline_sharp`](../lean/RegularSecond/Counter/Failure.lean)).
 
