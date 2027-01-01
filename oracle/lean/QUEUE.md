@@ -86,9 +86,10 @@ The rule is a dyadic tree, pruned with a price that depends on the count. Its de
 
 | ID | Claim | Size | Lean has | To do |
 |---|---|---|---|---|
+| E9 | Theorem 10: the pruned tree has the rate $n^{-2/3}$ up to logarithms if $V_{2/3}(f^2)<\infty$ | M | [`pruned_bound`](PrunedTree/Main.lean), the conditions in [`SquareRisk`](SquareRisk/Main.lean) | One tree, cut from the top while the bias is above the price |
 | E8 | Theorem 6: the constants $\kappa$ | XL | | On hold, as other constants |
 
-E8 is the only one left of this plan. Done:
+Done:
 
 * E1, equal bins at poles: [`tame_equal`](PoleRisk/Tame.lean), [`equal_poles`](Survey/Poles.lean).
 * E2 and E3, the lower bound of Theorem 8 with both exponents, and that poles are in the class: [`class_bound`, `pole_in_class`](Survey/ClassBound.lean).
