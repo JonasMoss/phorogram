@@ -1,6 +1,6 @@
 # What can a histogram gain from its bins?
 
-*A survey in progress, written by an AI agent. No human has read this. The opening and sections 1 to 3 are written, and a part of section 6.
+*A survey in progress, written by an AI agent. No human has read this. The opening and sections 1, 2, 3 and 6 are written, and a part of section 6.
 The plan is in [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
 Draw a histogram of $n$ independent observations from a density $f$ on $[0,1]$. Its heights are fixed by the counts. Only the bins are free.
@@ -19,7 +19,7 @@ The table gives the loss in units of $n^{-2/3}J$, where $J=\int_0^1(f|f'|)^{2/3}
 
 | Who picks | From which list | Loss | Section |
 |:--|:--|--:|:-:|
-| Nobody, the bins are fixed before the data | all partitions | 0.826 | [2](#2-nobody-picks) |
+| Nobody, the bins are fixed before the data | all partitions | 0.825 | [2](#2-nobody-picks) |
 | The truth, which knows $f$ and the sample | the numbers of equal bins | no better than that | [6](#6-picking-among-few) |
 | The truth | edges on a list, one per natural length | 0.56 | [3](#3-the-truth-picks) |
 | The truth | one cut at a time, never taken back | 0.29 | [3](#3-the-truth-picks) |
@@ -108,7 +108,7 @@ For smoother densities this is classical. Scott (1979) and Freedman and Diaconis
 ([sources](../literature/README.md#closest-results)). *Idea.* The bias of a short bin is its length cubed times $f'^2/12$, and its noise is about $f/n$. Hölder's inequality gives the best lengths. The work is to show that nothing is lost where $f'$ is
 rough or $f$ is zero.
 
-**Our example.** For $f=\frac12+x$ one can do better than a limit. With $m$ equal bins the expected loss is exactly (**Paper**, add up the variances of the heights)
+**Our example.** For $f=\frac12+x$ one can do better than a limit. With $m$ equal bins the expected loss is exactly (**Paper**: bias plus the variances of the heights)
 $$
 \frac1{12m^2}+\frac1n\Bigl(m-\frac{13}{12}+\frac1{12m^2}\Bigr).
 $$
@@ -131,7 +131,7 @@ covers many natural lengths and the noise hardly matters. The only question is h
 $$
 K^2\,\mathbb E L\;\to\;\frac1{12}\Bigl(\int_0^1|f'|^{2/3}\Bigr)^3,
 $$
-*both for the best histogram with at most $K$ bins, chosen with $f$ and the sample known, and for the best one with edges on a list of $K$ cells, when the list is the best that can be fixed before the data.*
+*where $L$ is the least loss for the sample, chosen with $f$ known, in either of two cases: among all histograms with at most $K$ bins, or among those whose edges are on a list of $K+1$ allowed edges, $0$ and $1$ included, if that list is the best one fixed before the data.*
 
 For $\frac12+x$ this is $1/(12K^2)$, the bias of $K$ equal bins. The edges should be dense where $|f'|^{2/3}$ is large. The height of $f$ plays no role, because the noise plays none
 ([where the edges go](entries/oracle-loss.md#where-the-edges-go)).
@@ -221,157 +221,77 @@ Not yet written.
 
 ## 6. Picking among few
 
-Not yet written, except for the following subsection.
+In practice one often chooses among few things: how many equal bins, or where to put two or three cuts. Then hindsight has little to offer. But the two cases differ in what the data can do.
+The number of equal bins can be chosen almost perfectly. A few free cuts cannot, and they cost more than the heights.
 
 ### Equal bins, AIC and hindsight
 
-**The question.** Cut $[0,1]$ into $m$ equal bins and draw the histogram. AIC is a common way to choose $m$ from
-the data. How much worse is its choice than the best $m$?
+Cut $[0,1]$ into $m$ equal bins. AIC chooses $m$ from the data. How much worse is that than the best fixed $m$, and than the best $m$ for the sample?
 
-**The answer.** There are two natural meanings of "best".
-
-* The best *fixed* count has the smallest expected loss. It depends on the density $f$, but not on the sample.
-* *Hindsight* picks the count with the smallest loss for the sample at hand. It has to know $f$ and see the sample.
-
-Hindsight beats the best fixed count by some amount $\Gamma$, the **hindsight gain**. AIC loses to the best fixed count, by
-$\frac12\Gamma$ in the limit of large samples. So AIC loses half of what hindsight gains. Against hindsight itself it loses $\frac32\Gamma$.
-All of this is of second order: $\Gamma$ divided by the loss tends to zero. But it does so slowly, and at ordinary sample sizes AIC does worse than
-the limit says ([numbers below](#what-the-numbers-mean-in-practice)).
-
-#### Setting
-
-Let $X_1,\dots,X_n$ be independent with density $f$ on $[0,1]$. For a positive integer $m$ let $N_j$ be the number of observations
-in the $j$th of $m$ equal bins. The histogram $H_m$ has height $mN_j/n$ there. **AIC** picks an $m$ that minimizes
-$$
--\frac1n\sum_{i=1}^n\log H_m(X_i)+\frac{m-1}n .
-$$
-This is the usual AIC divided by $2n$. The search is over **all** positive integers $m$. No upper limit is set.
-
-The loss is the Kullback-Leibler divergence
-$$
-L_m=\int_0^1 f\log\frac f{\tilde H_m},\qquad
-\tilde H_m=\begin{cases}H_m&\text{if no bin is empty,}\\(1-\frac1n)H_m+\frac1n&\text{if some bin is empty.}\end{cases}
-$$
-The second case is needed because the loss of $H_m$ itself is infinite if a bin is empty. The change is made only when the loss is computed. AIC
-sees the raw histogram. Without the change the question has no useful answer in expectation: for every $n\ge2$ the expected
-loss of $H_m$ at the AIC choice is infinite, already if $f$ is only positive on $(0,1]$ and satisfies (A) below (**Lean**, [`aic_kl_top`](lean/SmallClaims/AicEmpty.lean)). For every $n\ge1$
-almost every sample has a minimizer (**Lean**, [`aic_exists`](lean/SmallClaims/AicEmpty.lean)).
-
-Let $\hat m$ be the choice of AIC and put
+Let $H_m$ be the histogram. **AIC** minimizes $-\frac1n\sum_i\log H_m(X_i)+\frac{m-1}n$ over all $m\ge1$. The loss $L_m$ is the Kullback-Leibler divergence from $f$ to $H_m$. If a bin is empty this is infinite, so in that case $H_m$
+is first mixed with a uniform density of weight $\frac1n$. Put
 $$
 R^*=\inf_{m\ge1}\mathbb E L_m,\qquad \Gamma=R^*-\mathbb E\inf_{m\ge1}L_m .
 $$
-So $R^*$ is the expected loss of the best fixed count, and $R^*-\Gamma$ is that of hindsight.
+$R^*$ is the expected loss of the best fixed number, and $\Gamma$ is the **hindsight gain**.
 
-**Conditions on $f$.**
-
-* **(A)** $f$ is not constant on $[0,1]$, and it is the integral of a derivative $f'$ with $\int_0^1 f'^2<\infty$.
-* **(S)** For some $A$ and all $0<t\le1$, $\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le At$. Kinks are allowed. Jumps in $f$ are not.
-* **(P)** $f\ge\varepsilon$ on $[0,1]$ for some $\varepsilon>0$.
-
-A nonconstant density with a bounded second derivative on $[0,1]$ satisfies (A) and (S) (**Lean**, [`unit_of_second`](lean/SmallClaims/TwoDerivs.lean)). The endpoints may have any height. In Lean, (A) and (S) together are
-[`UnitDensity`](lean/RegularSecond/GoalsUnit.lean).
-
-#### Likelihood
-
-**Theorem 1.** *Assume (A), (S) and (P). Let $\hat m$ minimize AIC over all positive integers, with ties broken in any way that makes
-$L_{\hat m}$ measurable. Then, for all large $n$, $L_{\hat m}$ is integrable and $\mathbb E L_{\hat m}>R^*$. As $n\to\infty$,*
+**Theorem 6.1 (AIC loses half of what hindsight gains)** (**Lean**, [`classical_cost`](lean/RegularSecond/AIC/LogCosts.lean)). *Let $f$ be a density in $H^1[0,1]$ that is not constant, with $f\ge\varepsilon>0$ and*
 $$
-\frac{\mathbb E L_{\hat m}-R^*}{\Gamma}\to\frac12,\qquad
-\frac{\mathbb E L_{\hat m}}{\mathbb E\inf_mL_m}\to1 .
+\int_0^{1-t}(f'(x+t)-f'(x))^2dx\le At\quad\text{for some }A\text{ and all }0<t\le1. \qquad\text{(S)}
 $$
-**Lean**: [`classical_cost`](lean/RegularSecond/AIC/LogCosts.lean).
-
-It is enough that $\hat m$ is a minimizer with probability one for all large $n$. Such a measurable rule exists, and it can
-take the smallest minimizer. **Lean**: [`likelihood_winner`](lean/RegularSecond/AIC/LogSelector.lean).
-
-**The sizes.** Put $a=\bigl(\frac n6\int_0^1f'^2/f\bigr)^{1/3}$. Under the same conditions
+*Let $\hat m$ minimize AIC over all $m\ge1$, with ties broken so that $L_{\hat m}$ is measurable. Then for all large $n$ the mean $\mathbb EL_{\hat m}$ is finite and larger than $R^*$, and*
 $$
-\Gamma=(1+o(1))\frac{\sqrt{a\log a}}{2n},\qquad R^*=\frac{3a}{4n}+o(\Gamma).
+\frac{\mathbb E L_{\hat m}-R^*}{\Gamma}\to\frac12,\qquad \frac{\mathbb E L_{\hat m}}{\mathbb E\inf_mL_m}\to1 .
 $$
-**Lean**: [`gain_limit`](lean/RegularSecond/AIC/LogCosts.lean) and [`risk_level`](lean/RegularSecond/AIC/LogCosts.lean).
 
-**A better penalty does not help.** The penalty $(m-1)/n$ is an approximation. Replace it by the exact expected gap between the loss,
-up to a constant that does not depend on $m$, and the training score at that $m$. Only someone who knows $f$ could do this. Theorem 1 still
-holds, with the same $\frac12$. **Lean**: [`perfect_cost`](lean/RegularSecond/AIC/LogCosts.lean).
+Condition (S) allows $f$ to have corners. Two bounded derivatives are enough. So AIC matches the best number of bins to first order, and at second order it does a little *worse* than a number fixed in advance.
+The first-order part was known in close forms ([earlier work](entries/regular.md#earlier-work)).
 
-**Idea of the proof.** The chance fluctuation that makes the true loss of a grid small makes its AIC score large. Once
-the part shared by all grids is removed, the noise in the loss and the noise in the score have correlation $-\frac12$, and a rule that follows the second gets that
-share of what following the first would give. The [note](notes/regular-ranking.md#1515-the-expected-likelihood-cost-over-all-counts-in-lean) has the steps.
+*Idea.* When chance puts a grid close to $f$, it tends to give it a poor training score. After removing what all grids share, the noise in the loss and the noise in AIC have correlation $-\frac12$. So AIC leans away from the grids that hindsight would
+take. The cause is not the penalty: with the exact expected correction in its place the limit is the same $\frac12$ ([details](entries/regular.md#aic-and-cross-validation)).
 
-#### Squared error
-
-For squared error the rule is not AIC. It is **leave-one-out cross-validation**, which minimizes
+**Theorem 6.2 (cross-validation)** (**Lean**, [`squared_costs`](lean/RegularSecond/AIC/Squared.lean)). *Take the loss $\int(H_m-f)^2$ and leave-one-out cross-validation instead. Under the same conditions on $f$, now with zeros allowed, the same holds with $\frac12$ replaced by*
 $$
--\int_0^1H_m^2+\frac2{n-1}\Big(m-\int_0^1H_m^2\Big)
+\frac1{\sqrt{1+3u}},\qquad u=\frac{\int ff'^2}{\int f'^2\int f^2}.
 $$
-over all positive integers. The loss is $\int_0^1(H_m-f)^2$, with the raw histogram, since empty bins do no harm. Define $R^*$ and $\Gamma$ as before, but with this loss.
 
-**Theorem 2.** *Assume (A) and (S). The density may have zeros. Then the conclusions of Theorem 1 hold for this rule and this loss, with $\frac12$ replaced by*
+For $\frac12+x$ this is $0.52$.
+
+**Second order is not small.** The gain $\Gamma$ is a share of order $\sqrt{\log n}\,/\,n^{1/6}$ of the loss, and $n^{1/6}$ is only 10 for a million observations. For $\frac12+x$ and likelihood loss
+(**Simulation**, [table](entries/regular.md#aic-at-real-sample-sizes)):
+
+| $n$ | Best fixed $m$ | Hindsight gains | AIC loses |
+|--:|--:|--:|--:|
+| 1,000 | 6 | 25% | 57% |
+| 10,000 | 12 | 20% | 31% |
+| 100,000 | 26 | 16% | 19% |
+
+Both are in percent of $R^*$. The ratio of the two columns is still far from $\frac12$ at these sizes. And one can do better than AIC. For squared loss, fit a rough linear spline to the data first and take the number of bins whose
+histogram is closest to it. Under the conditions of Theorem 6.2, this is *the same* number that hindsight picks, with probability tending to one ([equal bins](entries/regular.md#rules-computed-from-the-sample)). The spline does not know the noise in the bins, so it does not lean the wrong way.
+
+### A fixed number of fitted bins
+
+Now fix the number of bins and let the data place the cuts, by least squares. Take two bins and $f=\frac12+x$. With endless data the cut is at $\frac12$, the heights are $\frac34$ and $\frac54$, and the loss is $\frac1{48}\approx0.021$.
+
+With $n$ observations the heights have errors of order $n^{-1/2}$ if the cut is known. But the cut has an error of order $n^{-1/3}$, and the heights follow it. Around the best cut the true loss is a parabola, and the noise in the score is a Brownian motion. At distance $u$ they are of
+size $u^2$ and $\sqrt{u/n}$, which balance at $u=n^{-1/3}$. That is of the order of one natural length.
+
+So the fit loses order $n^{-2/3}$ from its cuts, and $\frac1n$ from its heights. It also flatters itself. Let $T_k$ be its training score $\int\hat g^2-\frac2n\sum_i\hat g(X_i)$, and let $\Delta_k=\mathbb E\bigl[L_k-\int f^2-T_k\bigr]$ be the expected gap between the loss and the score.
+
+**Theorem 6.3 (factor four)** (**Lean**, [`gap_four`](lean/Survey/BinNumber.lean)). *Let $f$ be positive with a continuous derivative on $[0,1]$. Fix $k\ge2$ and a least width $w>0$. Suppose that among all histograms of $f$ itself with $k$ bins of width at least $w$ exactly one has the least loss $L_k^*$, that its bins are wider than $w$, and that
+the second derivative of the loss in the cuts is positive definite there. Let $L_k$ be the loss of fits whose score is within $\tau_n$ of the best, $n^{2/3}\tau_n\to0$. Then for some $m>0$*
 $$
-\frac1{\sqrt{1+3u}},\qquad u=\frac{\int f f'^2}{\int f'^2\int f^2}.
+n^{2/3}(\mathbb EL_k-L_k^*)\to m,\qquad n^{2/3}\Delta_k\to4m .
 $$
-**Lean**: [`squared_costs`](lean/RegularSecond/AIC/Squared.lean). It includes the exact expected correction, which again has the same constant. A
-measurable rule that takes the smallest minimizer exists: [`first_winner`](lean/RegularSecond/AIC/Selector.lean). Here
-$\Gamma=(1+o(1))\sqrt{\int f^2}\sqrt{b\log b}/n$ with $b=(\frac n6\int f'^2)^{1/3}$: [`hindsight_unit`](lean/RegularSecond/Noise/Main.lean).
 
-The constant depends on $f$ and is at most one. So here "half" is wrong in general. We have no result on the squared error of the count
-that AIC picks.
+If the cuts are fixed the factor is exactly two, for every $n$ (**Lean**, [`gap_two`](lean/Survey/BinNumber.lean)). That is the two in AIC. *Idea of the four.* The fit gains $M$ in score by moving the cut. Because the noise grows like $\sqrt u$ and the loss like $u^2$, the loss
+goes up by only $\frac13M$. The gap is $\frac43M$, four times as much.
 
-#### An example
+In the example $m\approx0.42$ (**Simulation**). At $n=1000$ the leading terms are $0.0042$ for the extra loss and $0.0167$ for the correction that an honest score needs. AIC's correction is $0.0019$, too small by a factor of nine, and the factor grows like $n^{1/3}$. So a count
+of parameters says little about the price of fitted cuts. What a corrected score can do is in the entry on [the number of bins](entries/bin-number.md).
 
-For $f(x)=\frac12+x$ all conditions hold. AIC loses $\frac12\Gamma$ in likelihood. Cross-validation loses $\frac{\sqrt{13}}7\Gamma\approx0.52\,\Gamma$ in
-squared error. The two $\Gamma$ are different numbers. **Lean**: [`ramp_aic`](lean/RegularSecond/AIC/Example.lean) and [`ramp_lscv`](lean/RegularSecond/AIC/Example.lean) state this in full
-for the rule with the smallest minimizer, and [`ramp_fisher`](lean/RegularSecond/AIC/Example.lean) gives $\int f'^2/f=\log3$.
-
-#### What the numbers mean in practice
-
-Take $f(x)=\frac12+x$ and likelihood loss. The last column uses the leading terms above. The others are a
-**Simulation** ([code](sim/regular/aic/ramp.py), [output](sim/regular/aic/ramp.csv)). Standard errors are at most 0.012 for the gain and 0.03
-for the extra loss, in units of $g=\sqrt{a\log a}/(2n)$, the leading term of $\Gamma$.
-
-| $n$ | Best fixed count | Hindsight gain $/g$ (limit 1) | Extra loss of AIC over the best fixed count $/g$ (limit $\frac12$) | Extra loss / gain (limit $\frac12$) | AIC loss / hindsight loss | The same from the leading terms |
-|--:|--:|--:|--:|--:|--:|--:|
-| 1,000 | 6 | 0.59 | 1.37 | 2.33 | 2.08 | 1.88 |
-| 10,000 | 12 | 0.63 | 0.98 | 1.55 | 1.64 | 1.65 |
-| 100,000 | 26 | 0.67 | 0.80 | 1.19 | 1.43 | 1.46 |
-
-Three things follow for this density.
-
-* **The constant $\frac12$ is a fact about very large samples.** Up to $n=10^5$ AIC lost more than hindsight gained, not half as much.
-* **"First order" is not "small".** The ratio of the AIC loss to the hindsight loss tends to one, but at $n=10^5$ it was still 1.43. The leading
-  terms describe this ratio well, much better than they describe how the difference splits into gain and loss. At $n=10^6$ they give 1.32.
-* **A cleverer penalty of the same kind is not the cure.** The cost comes from noise in the training score. Rules that
-  smooth the score do better: for squared error, some gain as much as hindsight to first order in $\Gamma$ (**Lean** on $[0,1]$, see the
-  [table of selectors](notes/regular-results.md)).
-
-An earlier **Simulation** for cross-validation shows the same pattern: for the density $6x(1-x)$ and squared error the limit is 0.63, but the extra loss divided by the gain was
-about 1.6 at $n=4\cdot10^3$ and 1.2 at $n=1.1\cdot10^5$ ([table](notes/regular-without-pilot.md#6-simulation)).
-
-#### What is not covered
-
-* The limits hold for one fixed $f$ as $n\to\infty$. There is no bound at a given $n$, and no uniformity over $f$.
-* The constant density is excluded. There one bin has no loss at all.
-* The first bin starts at 0 and the interval is known. The origin and the interval are not chosen from the data.
-* If (S) is weakened too much, no single constant holds. For likelihood there are densities bounded away from zero, with (A) but without
-  (S), for which the first ratio in Theorem 1 has more than one limit point (**Paper**, [AI-refereed](notes/regular-ranking.md#14-how-much-smoothness-does-aic-need)).
-
-#### Earlier work
-
-This section rests on a [literature check](../literature/bins-and-penalties.md#equal-bins) by an AI agent.
-
-* **AIC matches hindsight to first order.** This was known in close forms. Hall ([1990](https://doi.org/10.1007/BF01203164)) shows that AIC and the likelihood
-  loss both equal the bias plus $m/(2n)$, up to smaller terms, uniformly for $n^\varepsilon\le m\le n^{1-\varepsilon}$. Saumard and Navarro
-  ([2018](https://arxiv.org/abs/1803.02078)) bound the loss of AIC with a slightly raised penalty by $1+O((\log n)^{-1/2})$ times the least loss, with high probability.
-  Taylor ([1987](https://doi.org/10.1093/biomet/74.3.636)) has the AIC width by a heuristic expansion.
-* **Cross-validation.** Rudemo (1982, Scand. J. Statist. 9, 65–78) has the criterion. First-order results, under various conditions, are due to
-  Stone ([1984](https://digicoll.lib.berkeley.edu/record/85658/files/34.pdf)), Celisse ([2008](https://arxiv.org/abs/0811.0802)), and Arlot and Lerasle ([2012](https://arxiv.org/abs/1210.5830)).
-* **The exact correction does not help.** For least squares, Arlot and Lerasle show that differences of the criterion have the same variance, up to smaller terms, for
-  leave-one-out and for the exact expected penalty. They link this to the loss by a heuristic.
-* **The second-order question.** It is known for kernel estimates, with other answers. Hall and Marron ([1987](https://doi.org/10.1007/BF00363516)) find what cross-validation and the best fixed
-  bandwidth lose against hindsight. Hall and Johnstone ([1992](https://doi.org/10.1111/j.2517-6161.1992.tb01892.x)) find the least that a rule must lose, and rules that attain it by smoothing the score.
-  There hindsight gains only order $\frac1n$, and no rule gets all of it. For equal bins it gains more, and some rules get all of it to first order in $\Gamma$. The check has a [comparison](../literature/bins-and-penalties.md#the-same-question-for-kernels).
-* **The constants.** The check did not find $\frac12$ or $(1+3u)^{-1/2}$ for histograms.
+Hindsight is no help either. With a fixed number of bins it gains at most the sum of the heights divided by $n$ (**Lean**, [`hindsight_cuts`](lean/FixedLink/Hindsight.lean)), here $\frac2n$. So the cuts are worth fixing in advance, if one can. The full limit law of cuts and heights,
+and what happens when the best cut is not unique, are in the entry on [fixed bins](entries/fixed-bins.md).
 
 ## 7. What the best histogram looks like
 

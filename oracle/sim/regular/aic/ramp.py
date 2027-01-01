@@ -3,7 +3,8 @@
 Checks the limits of regular-ranking.md section 15.15 for f(x)=1/2+x on [0,1]. The loss is
 KL(f, G_m), where G_m is the histogram, with uniform mass 1/n mixed in if some bin is empty.
 All counts m=1..M are searched. No AIC choice came near M. The best fixed risk R* is the least
-sample mean over m, from the same samples. Used in oracle/survey.md. Run: python3 ramp.py > ramp.csv
+sample mean over m, from the same samples. Used in oracle/entries/regular.md
+and oracle/survey.md. Run: python3 ramp.py > ramp.csv
 Takes a few minutes on one core.
 """
 from math import log, sqrt
