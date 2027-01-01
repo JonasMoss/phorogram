@@ -11,7 +11,6 @@ The twelve papers that matter most for what we may call new are here and their r
 
 | Paper | Link | Why |
 |:--|:--|:--|
-| Shashiashvili (2020), *Nonasymptotic bounds for the quadratic risk of the Grenander estimator*, Proc. Roy. Soc. Edinburgh A | [doi](https://doi.org/10.1017/prm.2020.27) | The abstract seems to contradict us, see the [check](taut-string.md#a-paper-that-seems-to-contradict-us) |
 | Burman (1985) | [doi](https://doi.org/10.1007/BF00532670) | Cross-validation for histograms, optimality |
 | Daly (1988) | [doi](https://doi.org/10.1080/03610928808829780) | Optimal histograms |
 | Barron, Birgé and Massart (1999) | [doi](https://doi.org/10.1007/s004400050210) | Risk bounds over many partitions |
@@ -23,6 +22,7 @@ The twelve papers that matter most for what we may call new are here and their r
 | Coifman and Donoho (1995) | [doi](https://doi.org/10.1007/978-1-4612-2544-7_9) | Any remark on one best shift |
 | Breiman, Friedman, Olshen and Stone (1984), chapter 11 | none | Theorem 11.1, and section 11.8, p. 313, on end cuts. The library copy has only the front matter and references |
 | Groeneboom (1985), *Estimating a monotone density*, Berkeley conference in honor of Neyman and Kiefer, vol. 2, 539–555 | none | Origin of the constant for monotone densities. No DOI found |
+| Groeneboom and Pyke (1983), *Asymptotic normality of statistics based on the convex minorants of empirical distribution functions* | [doi](https://doi.org/10.1214/aop/1176993599) | The squared error of the Grenander estimator for the uniform density, which should be a limit in law ([why](taut-string.md#the-grenander-estimator-near-zero)) |
 | Groeneboom, Hooghiemstra and Lopuhaä (1999) | [doi](https://doi.org/10.1214/aos/1017938928) | The same for $L^1$ |
 | Groeneboom and Wellner (2001) | [doi](https://doi.org/10.1198/10618600152627997) | Digits of the variance in $G$ |
 | Durot (2002) | [doi](https://doi.org/10.1007/s004400100171) | Sharp constants for isotonic regression |

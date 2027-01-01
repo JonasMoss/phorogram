@@ -1,7 +1,7 @@
 # The taut string and monotone densities: what was known
 
 **Short answer.** The constant $G$ is known for monotone problems, and so is the number of bins, $2G$ per unit. Both are in Meyer and Woodroofe (2000) for regression, and the first is in Durot (2007) for densities.
-For one unknown mode and $L^1$ loss, Birgé (1997) has a close relative of the string with the same constant as for a known mode. No paper here has a risk constant for the string itself, several unknown modes with a sharp constant, or the limit of the mean *squared* error for densities. That does not show that these are new. One [abstract](#a-paper-that-seems-to-contradict-us) seems to contradict a remark of ours, but a sample of one shows that it cannot be right as worded.
+For one unknown mode and $L^1$ loss, Birgé (1997) has a close relative of the string with the same constant as for a known mode. No paper here has a risk constant for the string itself, several unknown modes with a sharp constant, or the limit of the mean *squared* error for densities. That does not show that these are new.
 
 *Literature check of 31 December 2026 by an AI agent, for thread F9. No human has read this.*
 
@@ -92,11 +92,17 @@ $$\mathcal C^2\,\frac{f^2\ell}{(n\varepsilon)^2},\qquad \mathcal C^2\approx0.40$
 (**Paper**, a sketch by scaling, for $1/n\ll\varepsilon\ll n^{-1/2}$). For a uniform sample with $n=3\cdot10^5$ and $\sqrt n\,\varepsilon=0.05$ we get 0.40. With heights from the counts the factor is about 2.3 in place of 0.40 (**Simulation**, same code).
 It explains the lower limit on the tube in our Theorem 1: the flat stretches are negligible against $n^{-2/3}$ exactly if $n^{2/3}\varepsilon\to\infty$.
 
-## A paper that seems to contradict us
+## The Grenander estimator near zero
 
-We say that the Grenander estimator has infinite squared error risk if $f(0)>0$. The abstract of [Shashiashvili (2020)](https://doi.org/10.1017/prm.2020.27) [A] announces the bound $2n^{-1/2}$ for this risk, for nonincreasing densities on $[0,1]$, from an inequality "valid with probability one" with the Kolmogorov–Smirnov statistic.
+We say that the Grenander estimator has infinite squared error risk if $f(0)>0$ (Remark 3 of [the note](../oracle/notes/taut-string-limit.md)). The abstract of [Shashiashvili (2020)](https://doi.org/10.1017/prm.2020.27) [O, read in full] gives the bound $2n^{-1/2}$ for "the quadratic risk", which looks like the opposite. It is not, because the loss in the paper has a **weight $x$**, which the abstract leaves out. Theorem 1.2, p. 4, says that for every nonincreasing density on $[0,1]$
+$$\int_0^1(\hat f-f)^2\,x\,dx\le2\sup|F_n-F|\ \text{ almost surely},\qquad\text{so}\qquad\mathbb E\int_0^1(\hat f-f)^2\,x\,dx\le2n^{-1/2}.$$
 
-Both cannot hold as worded. Take $n=1$ and the uniform density. The estimator is $1/X$ on $[0,X]$, so its squared error is $\frac1X-1$, which has infinite mean and no bound, while the Kolmogorov–Smirnov statistic is at most 1. We have not read the paper. It may have a condition or a definition that the abstract leaves out.
+* **Both are true.** The trouble is a high first bin on $[0,X_{(1)}]$, and the weight is small there. For $n=1$ and the uniform density the weighted error is $1-X$, and the plain one is $\frac1X-1$, with infinite mean.
+* **The weight is chosen for another reason** (p. 2): without it some nonincreasing densities have $\int f^2=\infty$. With it, $\int f^2x\,dx\le\frac12$ for all of them (Lemma 1.1).
+* **The rate is a worst-case one.** For a fixed bounded $f$ the error is of order $n^{-2/3}$, as the paper notes. It leaves open if $cn^{-2/3}$ holds for all nonincreasing densities at once ((1.14), p. 4).
+* **One formula there cannot be right as written.** (1.15), p. 5, has $\mathbb E\int(\hat f-1)^2\approx(\log n)/n$ for the uniform density, citing Groeneboom and Pyke (1983). That mean is infinite by our Remark 3. Their title speaks of asymptotic normality, so a limit in law is probably meant. We have not opened it.
+
+The simulation agrees: for $n=100$ the mean weighted error is 0.023, and the bound is 0.2. The plain error has median 0.05, but one of the 10,000 samples gives 646 (**Simulation**, [grenander-weight.R](../oracle/sim/tautstring/grenander-weight.R)).
 
 ## Later papers that cite these
 
@@ -104,4 +110,4 @@ Both cannot hold as worded. Take $n=1$ and the uniform density. The estimator is
 
 ## Not opened
 
-Shashiashvili (2020), Groeneboom (1985), Groeneboom and Wellner (2001), Groeneboom, Hooghiemstra and Lopuhaä (1999) and Durot (2002), see [Papers to fetch](to-fetch.md). The proofs of Durot and Cator were not read.
+Groeneboom (1985), Groeneboom and Pyke (1983), Groeneboom and Wellner (2001), Groeneboom, Hooghiemstra and Lopuhaä (1999) and Durot (2002), see [Papers to fetch](to-fetch.md). The proofs of Durot and Cator were not read.
