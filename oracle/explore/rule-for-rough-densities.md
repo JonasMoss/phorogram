@@ -187,7 +187,7 @@ since $h_k\log K_k=2^{-k-1}\cdot4^k\log2=2^{k-1}\log2$. $\blacksquare$
 ## 6. Open
 
 1. Conditions between (A) and (D). Is $\alpha(\eta)=o((\log\frac1\eta)^{-2/3})$ enough for some rule, or for ours?
-2. Is (A) necessary for Theorem 1? If $\alpha(\eta)\not\to0$, our upper bound breaks at the bad blocks only.
+2. (A) is not necessary for Theorem 1. [A weaker condition](which-densities.md#not-the-largest-class) is enough. Is it necessary after the data?
 3. The line $\mathbb R$. (For poles on $[0,1]$ see [the note on the square](square.md#4-a-rule).) The sum over the unit intervals needs a bound like $\sum_k\alpha$ with local heights. For bounded variation this is `rate_bound`.
 
 ## 7. What Lean proves

@@ -58,3 +58,33 @@ There are uncountably many $\varepsilon$, so the space is not separable. $\squar
 * The largest sum over all families on a grid of 3840 points, for $p$ from $0.3$ to $1$ and alternating or random pairs: $V_p/a^p$ is between $0.8$ and $2.0$. The bound (1) gives $5$ to $8$.
 * One bump for $p=\frac12$ and $N=8,32,128$: with the old height $V_p=1.8,\ 2.5,\ 3.6$, so it grows. With the new one $1.05,\ 1.07,\ 1.07$, and the average has $1.3,\ 1.8,\ 2.6$.
 * The best bins after the data on a stretch with $p=\frac12$, $a=\frac12$: the loss divided by $S$ is $0.29,\ 0.27,\ 0.26,\ 0.23$ for $n=100,\dots,6400$ (20 samples each). The proof gives only the lower bound $0.0002$. Here $a$ is larger than in the note, which that proof allows.
+
+## The largest class
+
+*Written by another AI agent, which did not write what it checked, except for the one proof named in (4). No human has read this.*
+
+Read: in [the note](../explore/which-densities.md), "Not the largest class", "For rules there is no largest class" and "$N_0$ is smaller", as of commit `31cfb3ed`. All steps were redone by hand. No numbers were computed and no source was opened. So the sentences on what Burchard and Brudnyi say were not checked.
+
+**Verdict.** All claims hold. The repairs are small. The conjecture is now proved for the best bins before the data.
+
+| Claim | Verdict |
+|:--|:--|
+| Spikes at $\frac1i$: $V=\infty$, both limits $0$, $J=0$ | Correct (1) |
+| The weak condition is enough | Correct (2) |
+| Exact class for the rate | Correct, last step added (3) |
+| Conjecture: the weak condition is necessary | **Proved** before the data, open after the data (4) |
+| Every $\mathcal C_B$ can be enlarged | Correct, three details added (5) |
+| A suitable $f$ always exists | Correct (6) |
+| $N_0$ is smaller than $\{V<\infty\}$ | Correct (7) |
+
+1. *Spikes.* A bin of length $2w$ around a spike has $b_I^2=\frac w2$, and $\sum\frac1{i\log i}=\infty$. Since $\sum_{i>k}i^{-3}\le\frac1{2k^2}$, the bias of $[0,\frac1k]$ is as claimed. Times $n^{2/3}$ the two parts are of order $\frac1{\log n}$. The limit after the data is $0$ as well, since $\mathbb EL_*\le\inf_\pi\mathbb EL_\pi$. The place of the spikes is now exact.
+2. *Weak condition.* In the upper bound of Theorem 1, (A) is used only for the number of full bins in the bad blocks. All of them have $b_I^2=\frac Mn$. Their number times $n^{-1/3}$ goes to $0$ with the length of the bad blocks. The slope is assumed, not derived: the covering argument of Lemma 1 there needs the sum of $b_I^{2/3}$, not only the count. We do not know if the slope follows.
+3. *Rate.* The $k-1$ cuts meet at most $k-1$ of the intervals, and a bin that contains several of them has at least the sum of their $b_I^2$. For $k>N$ the noise alone is enough. As $f$ is a density, $m\le1$. The constants: $N(\lambda)\le A\lambda^{-1/3}$ gives the loss $\frac{2M}n(A(\frac nM)^{1/3}+1)$, and a loss $An^{-2/3}$ gives $N(\frac1n)\le(An^{1/3}+M)/m$. The step from $\lambda=\frac1n$ to all $\lambda$ was missing.
+4. *Limit.* The new proof is in the note. It was written by this reviewer, and **nobody else has checked it**. It needs the slope almost everywhere, and $f\ge m>0$ to make bins cost something. After the data a bin can have much less noise than its mean, so the proof does not carry over.
+5. *The rule $B'$.*
+    * *Measurable.* "A histogram within $\frac1n$ of the best" needs a choice. Rational knots and a fixed order give one.
+    * *Integrable.* In the second case the squared norm is at most $n$, as the single bin has height $1$. So the loss is at most $2n+2\int f^2$. Times $2e^{-2(\log n)^2}$ this goes to $0$ faster than any power. This is the inequality of Dvoretzky, Kiefer and Wolfowitz with Massart's constant.
+    * *At $g\ne f$.* If $\|H\|^2>n$, then $\|H-g\|\ge\sqrt n-\|g\|$, which is above $\|1-g\|$ for large $n$. So the single bin never costs more than $B$. In the first case $\|H-f\|^2\le\|1-f\|^2+\frac1n$, so the loss at $g$ is bounded. The note now gives these reasons.
+    * The same argument shows that there is no maximal class either.
+6. *Existence.* A rule is a sequence of measurable estimates in $L^2$. Theorem 3 gives $f$ with (A) and $J=0$ for which its loss times $n^{2/3}$ is unbounded. By Theorem 1 the best bins have the limit $0$ there. So $f\notin\mathcal C_B$.
+7. *$N_0$.* Hölder with exponents $3$ and $\frac32$ gives the bound for $g\in W^{1,1}$, and $b_I$ is a seminorm, so $b_I^{2/3}$ is subadditive. A piece of level $k$ of the zigzag has height $2^{-k}$ and length $16^{-k}$, so $b_I^2=c\,64^{-k}$. There are $4^k$ pieces with total length $4^{-k}$.
