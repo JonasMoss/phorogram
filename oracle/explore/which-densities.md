@@ -91,7 +91,12 @@ The class is Brudnyi's $V^k_{pq}$ with $k=1$, $p=\frac23$, $q=2$, on $[0,1]$. He
 * Condition (A) is what he calls an absolutely continuous variation (p. 4). He notes that the whole space is not separable, and that the closure of the smooth functions is a proper subspace (p. 8).
 * His theorem on approximation by $N$ pieces is for dimension $d\ge2$ and $p\ge1$.
 
-We have not searched for the noise part, for the limit, or for the logarithm at the critical exponent. The last is probably known for Besov spaces (Donoho, Johnstone, Kerkyacharian and Picard).
+**Without noise, the limit is from 1975.** [Burchard and Hale (1975)](https://doi.org/10.1016/0021-9045%2875%2990084-2), read in full in a poor scan, study the same quantity. For piecewise constants and the $L^2$ error their $N_{2,1}(f)$ is our $V$.
+
+* If $V<\infty$, the best error with $k$ bins is at most $V^{3/2}/k$ (Theorem 1.2).
+* On the closure of $W^{1,1}$ in the metric of $V$, $k$ times the best error tends to $\bigl(\int|f'|^{2/3}\bigr)^{3/2}/\sqrt{12}$ (Theorem 1.1). That closure should be our class (A), but we have not proved it.
+
+So the class and the picture are old. What we have not found there is the noise, the bins chosen after the data, and the rules. The closest statistical idea we know of is the *maxiset*, the largest class on which a given rule has a given rate (Cohen, DeVore, Kerkyacharian and Picard [2001](https://doi.org/10.1006/acha.2000.0333); Kerkyacharian and Picard [2000](https://doi.org/10.1007/BF02595738)). We have read neither. The logarithm at the critical exponent is probably known for Besov spaces ([Donoho, Johnstone, Kerkyacharian and Picard 1996](https://doi.org/10.1214/aos/1032894451), not read).
 
 ## Open
 
