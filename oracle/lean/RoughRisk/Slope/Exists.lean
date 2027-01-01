@@ -65,6 +65,29 @@ theorem rate_integrable (h : BDens f M) (hc : 0 ≤ c) (hce : c < e) (he : e ≤
   gcongr
   exact h.le x
 
+/-- **The bound for J.** If the sums of b(I)^(2/3) are at most V, then
+∫ (f |slope|)^(2/3) ≤ 12^(1/3) M^(2/3) V. -/
+theorem rate_le (h : BDens f M) (hV0 : 0 ≤ V) (hV : ∀ S, Family S → rough f S ≤ V) :
+    ∫ x in (0:ℝ)..1, roughRate f x ≤ 12 ^ (1/3:ℝ) * M ^ (2/3:ℝ) * V := by
+  have hM := h.M_nonneg
+  have h1 := slope_bound h le_rfl zero_lt_one le_rfl fun S hS _ => hV S hS
+  rw [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
+  have h2 (x : ℝ) : ENNReal.ofReal ‖roughRate f x‖ ≤ ENNReal.ofReal (12 ^ (1/3:ℝ) * M ^ (2/3:ℝ)) *
+      ENNReal.ofReal ((slope f x ^ 2 / 12) ^ (1/3:ℝ)) := by
+    have h0 := h.nonneg x
+    rw [← ENNReal.ofReal_mul (by positivity), roughRate, Real.norm_of_nonneg (by positivity),
+      Real.mul_rpow h0 (abs_nonneg _), slope_rpow]
+    refine ENNReal.ofReal_le_ofReal ?_
+    calc _ ≤ M ^ (2/3:ℝ) * (12 ^ (1/3:ℝ) * (slope f x ^ 2 / 12) ^ (1/3:ℝ)) := by
+          gcongr
+          exact h.le x
+      _ = _ := by ring
+  refine (Real.le_norm_self _).trans ((norm_integral_le_lintegral_norm _).trans
+    (ENNReal.toReal_le_of_le_ofReal (by positivity) ?_))
+  refine (lintegral_mono h2).trans ?_
+  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ENNReal.ofReal_mul (q := V) (by positivity)]
+  gcongr
+
 /-- **Lemma 1.** A bounded density with condition (A) has a mean square slope almost everywhere,
 and (f |slope|)^(2/3) is integrable. -/
 theorem slopeExists : SlopeExists := by
