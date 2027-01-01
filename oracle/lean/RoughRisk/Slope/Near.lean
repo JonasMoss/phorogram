@@ -54,7 +54,8 @@ theorem ae_leb (h : BDens f M) : ∀ᵐ x, Leb f x := by
     linarith
   rw [Real.closedBall_eq_Icc, e1, e2, setAverage_eq, measureReal_def, Real.volume_Icc,
     ENNReal.toReal_ofReal (by linarith), integral_Icc_eq_integral_Ioc,
-    ← intervalIntegral.integral_of_le h6, ← h.prim_sub, smul_eq_mul, avg, div_eq_inv_mul]
+    ← intervalIntegral.integral_of_le h6, ← h.prim_sub, smul_eq_mul, avg]
+  exact (div_eq_inv_mul _ _).symm
 
 /-- The means on an interval and on a part of it. -/
 theorem avg_sub_sq (h : BDens f M) (h1 : l ≤ a) (h2 : a < b) (h3 : b ≤ r) :
@@ -74,7 +75,7 @@ theorem avg_sub_sq (h : BDens f M) (h1 : l ≤ a) (h2 : a < b) (h3 : b ≤ r) :
 theorem avg_near (h : BDens f M) (hK : 0 ≤ K) (hF : Flat f c e K x) (hL : Leb f x) (hc : c ≤ l)
     (hlr : l < r) (he : r ≤ e) (hl : l ≤ x) (hr : x ≤ r) : |avg f l r - f x| ≤ 4*K*(r-l) := by
   have h0 := sub_pos.mpr hlr
-  have h1 := dist_le_of_le_geometric_two_of_tendsto₀ (4*K*(r-l)) (fun i : ℕ => ?_) (hL l r hlr hl hr)
+  have h1 := dist_le_of_le_geometric_two_of_tendsto₀ (C := 4*K*(r-l)) (fun i : ℕ => ?_) (hL l r hlr hl hr)
   · simpa [Real.dist_eq] using h1
   have hp : (0:ℝ) < 2^i := by positivity
   have e1 : (x-l)/2^(i+1) = (x-l)/2^i/2 := by rw [pow_succ]; field_simp
