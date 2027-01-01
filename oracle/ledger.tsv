@@ -284,7 +284,7 @@ width-and-price	keep	oracle/sim/homogeneous/strip-test.cpp	582	0
 width-and-price	keep	oracle/sim/homogeneous/strip-validation.txt	12288	0
 width-and-price	keep	oracle/verify_gap.py	3470	0
 fixed-bins	entry	oracle/entries/fixed-bins.md	3382	0
-roughness	entry	oracle/entries/roughness.md	5563	0
+roughness	entry	oracle/entries/roughness.md	5830	0
 fixed-bins	keep	oracle/note/fixed-bin/.gitattributes	0	0
 fixed-bins	proof	oracle/note/fixed-bin/README.md	7498	52
 fixed-bins	keep	oracle/note/fixed-bin/check.py	400	0
@@ -920,7 +920,7 @@ oracle-loss	keep	oracle/simplify/map.md	296	0
 oracle-loss	keep	oracle/simplify/natural-length.md	2966	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
 survey	entry	oracle/survey.md	9848	1
-survey	keep	oracle/notes/survey-sources.md	9533	0
+survey	keep	oracle/notes/survey-sources.md	9540	0
 survey	keep	oracle/reviews/survey-text-2.md	1405	0
 survey	keep	oracle/reviews/survey-text-3.md	550	0
 regular	proof	oracle/lean/RegularSecond/AIC/Example.lean	483	0
@@ -938,7 +938,7 @@ oracle-loss	keep	oracle/explore/README.md	224	0
 oracle-loss	keep	oracle/explore/which-densities.md	4731	0	
 oracle-loss	keep	oracle/explore/rule-for-rough-densities.md	3517	0	
 oracle-loss	keep	oracle/explore/square.md	6771	0	
-roughness	keep	oracle/reviews/roughness.md	2336	0	
+roughness	keep	oracle/reviews/roughness.md	2878	0	
 oracle-loss	keep	oracle/reviews/rule-for-rough-densities.md	884	0	
 oracle-loss	keep	oracle/reviews/spaces-and-rates.md	1763	0	
 oracle-loss	keep	oracle/reviews/square.md	1697	0	
