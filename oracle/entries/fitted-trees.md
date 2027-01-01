@@ -291,7 +291,7 @@ A branch that is not merged, `codex/cart-packing`, reports a bound of about $2.1
 
 * The order of the loss for all real cuts when $n^{-1-\varepsilon}<w<(\log n)^3/n$, in particular at $w=\frac1n$.
 * A matching upper bound in part 3 of Theorem 2, for cuts at midpoints.
-* Is CART with the best pruning worse than equal bins for an ordinary number of candidate cuts, or for the middle half from one interval?
+* Is CART with the best pruning worse than equal bins for an ordinary number of candidate cuts, or for the middle half from one interval ([section 5](#5-cuts-in-the-middle-half-against-equal-bins))?
 * The lowest price for a global fit with several fractions, and for likelihood without any floor.
 
 ## Earlier work
