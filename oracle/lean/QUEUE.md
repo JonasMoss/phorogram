@@ -86,7 +86,7 @@ The rule is a dyadic tree, pruned with a price that depends on the count. Its de
 
 | ID | Claim | Size | Lean has | To do |
 |---|---|---|---|---|
-| E11 | Theorem 13: a constant price with a floor, for every $f\in L^2$. Theorem 14: the rates without logarithms | L | [`pruned_bound`](PrunedTree/Main.lean), [`rough_tree`](PrunedTree/RoughMain.lean), [`TameRate`](TameRate/Large.lean) | The joint bound for the counts of the leaves, and the clusters |
+| E11 | Theorem 14, parts 3 and 4: the constant price for tame densities | M | [`flat_bound`](FlatPrice/Main.lean), [`grow_bias`](FlatPrice/Rate.lean), [`light_cell`, `cut_height`](FlatPrice/Grow.lean), the pieces in [`TameRate`](TameRate/Large.lean) | The floor $F_n$ at a pole: light and short leaves, near and far intervals. Then $F_n=O(n^{-2/3})$ if $J<\infty$ |
 | E8 | Theorem 6: the constants $\kappa$ | XL | | On hold, as other constants |
 
 E8 and E11 are left. Done:
@@ -98,6 +98,7 @@ E8 and E11 are left. Done:
 * E7, Theorem 5 for every tame density and the three rates at $(1-\beta)x^{-\beta}$: [`best_rate`, `best_poles`](Survey/BestRate.lean). Left out: the order of $M_n$ at a pole $f\sim a|x-p|^{-\beta}$ of another tame density.
 * E9, Theorem 10, and the bound without the factor $\log n$ in front for $p>\frac23$: [`rough_rate`, `rough_classes`](Survey/RoughRate.lean). Left out: the example that compares it with Theorem 8, and that one logarithm is needed for $p=\frac23$.
 * E10, Theorems 11 and 12: [`every_density`, `tame_tree`](Survey/TameTree.lean). Theorem 12 has the power $\frac23$ in place of $\frac53$. `every_density` also compares the pruned tree with any fixed bins.
+* E11 in part, Theorem 13 and parts 1 and 2 of Theorem 14: [`flat_tree`, `flat_rate`](Survey/FlatPrice.lean).
 
 In the survey these are Theorems 8.2 and 8.3, with [`simple_rule`](Survey/SimpleRule.lean) for all upper bounds of the pruned tree.
 
