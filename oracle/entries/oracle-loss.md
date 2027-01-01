@@ -76,7 +76,7 @@ $$n^{2/3}L\approx\int_0^1\theta f\,\psi(r(x))\,dx.\tag{1}$$
 What may be chosen after seeing the data matters only through the curve $\psi$. To make this exact, let a local problem cost $c(a,b,s)$ per unit of $x$, at slope $a$, density $b$ and with $s$ of some resource per unit of $x$. It *has the curve* $\psi$ if
 $c(a,b,s)=\theta b\,\psi(s/\theta)$ with $\theta=(a^2/b)^{1/3}$, for all $a,b,s>0$.
 
-**Theorem A (one formula)** (Lean, [`one_formula`](../lean/OneFormula/Basic.lean)). *Let $f\in H^1[0,1]$ be a density, let $c$ have the curve $\psi$, let $s(x)>0$ for almost every $x$, and let $c(|f'|,f,s)$ be integrable. Then*
+**Theorem A (one formula)** (Lean, [`one_formula`](../lean/OneFormula/Basic.lean); short: [`one_formula`](../lean/Survey/Formula.lean)). *Let $f\in H^1[0,1]$ be a density, let $c$ have the curve $\psi$, let $s(x)>0$ for almost every $x$, and let $c(|f'|,f,s)$ be integrable. Then*
 $$\int_0^1c(|f'|,f,s)=\int_0^1\theta f\,\psi(s/\theta)+\int_{f'=0}c(0,f,s).$$
 
 The last term is what a rule loses where $f$ is flat and there are no natural lengths. The proof is a change of units. That the loss for a sample tends to such an integral is a separate theorem for each rule. Theorem A gives these limits, of $n^{2/3}$ times the mean loss, one form (Lean):
@@ -169,7 +169,7 @@ The powers of $f$ come from the loss. With $\int(H-f)^2/f$ all natural lengths w
 
 | $H$ | Limit | Limit for $v=1/f$, if $f>0$ on $[0,1]$ |
 |:--|:--|:--|
-| Best for the sample | $C\int_0^1v\,(f\lvert f'\rvert)^{2/3}$ ([`oracle_weighted`](../lean/LossWeight/Main.lean)) | $C\,\Theta$ ([`chi_oracle`](../lean/LossWeight/Main.lean)) |
+| Best for the sample | $C\int_0^1v\,(f\lvert f'\rvert)^{2/3}$ ([`oracle_weighted`](../lean/LossWeight/Main.lean); short: [`weighted_loss`](../lean/Survey/Formula.lean)) | $C\,\Theta$ ([`chi_oracle`](../lean/LossWeight/Main.lean)) |
 | Best with at most $\nu n^{1/3}$ bins | $\sup_{t\ge0}\bigl(\int_0^1v\,(f\lvert f'\rvert)^{2/3}P(\frac t{vf})-\nu t\bigr)$ ([`budget_weighted`](../lean/LossWeight/Main.lean)) | $\Theta\,E(\nu/\Theta)$ if $f$ is not uniform ([`chi_budget`](../lean/LossWeight/Main.lean), [`chi_budget_value`](../lean/LossWeight/Main.lean), [`theta_pos`](../lean/LossWeight/Main.lean)) |
 | $K$ bins fixed before the data with density $\rho$ bounded below, $K/n^{1/3}\to\nu$ | $\int_0^1v\,\bigl(\frac{f'^2}{12\,\nu^2\rho^2}+\nu f\rho\bigr)$ ([`placed_weighted`](../lean/LossWeight/Placed.lean)) | $\frac1{12\nu^2}\int_0^1\theta^3\rho^{-2}+\nu$ ([`chi_placed`](../lean/LossWeight/PlacedBest.lean)) |
 
