@@ -282,6 +282,10 @@ name = "VarLower"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "VarRough"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "RegularSecond"
 srcDir = "oracle/lean"
 
