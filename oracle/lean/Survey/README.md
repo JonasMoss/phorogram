@@ -18,6 +18,7 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 | [Edges](Edges.lean), words in [Curves](Curves.lean) | `menu_curve`, `bin_curve`, `bins_needed`, `bins_limit`, `menu_limit`, `best_menu`, `best_density`, `bins_tail`, `menus_tail`, `curves`, `few_edges`, `menu_order` | [oracle-loss](../../entries/oracle-loss.md) |
 | [Domains](Domains.lean) | `jumps`, `unbounded` | [oracle-loss](../../entries/oracle-loss.md), [attainment](../../entries/attainment.md) |
 | [Rough](Rough.lean) | `rough` | [roughness](../../entries/roughness.md) |
+| [Tame](Tame.lean) | `tame`, `poles` | [roughness](../../entries/roughness.md) |
 | [Lists](Lists.lean) | `list_length` | [freedom](../../entries/freedom.md) |
 | [EqualFractions](EqualFractions.lean) | `equal_cuts` | [freedom](../../entries/freedom.md) |
 | [Attainment](Attainment.lean) | `use_twice`, `attain`, `spline_pilot`, `every_class`, `linear_time` | [attainment](../../entries/attainment.md) |
