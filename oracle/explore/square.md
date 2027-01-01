@@ -269,7 +269,7 @@ Theorem 2 before the data and Lemma 0 are in the library for tame densities, as 
 
 ## 5. Tame densities with $J=\infty$
 
-**Paper.** Written and [checked](../reviews/roughness.md#the-rate-for-every-tame-density) by AI agents. Theorems 5 and 6 are stated in [the entry](../entries/roughness.md#4-the-rate-for-every-tame-density). Here are the proofs. $C$ is the constant after the data and $c_0\approx0.8255$ the one before.
+**Paper.** Written and [checked](../reviews/roughness.md#the-rate-for-every-tame-density) by AI agents. Theorems 5 and 6 are stated in [the entry](../entries/roughness.md#4-the-rate-for-every-tame-density). Theorem 5 is also proved in Lean ([`best_rate`](../lean/Survey/BestRate.lean)), by a bound on each dyadic interval that holds for every $n$, without Lemma 7. Here are the written proofs. $C$ is the constant after the data and $c_0\approx0.8255$ the one before.
 
 ### Poles
 

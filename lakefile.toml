@@ -342,6 +342,10 @@ name = "PoleRisk"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "TameRate"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "GridPilot"
 srcDir = "oracle/lean"
 
