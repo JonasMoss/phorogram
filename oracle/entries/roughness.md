@@ -33,7 +33,7 @@ over all finite families of disjoint intervals in $[0,1]$. The ratio $\omega_I/|
 
 ### 1. The limit on the class
 
-**Theorem 1** (**Lean**, [`square_rule`](../lean/SquareRisk/Final.lean); *short:* [`rough`](../lean/Survey/Rough.lean)). *For every $f\in\mathcal F$, $J<\infty$ and $n^{2/3}\,\mathbb EL_*\to CJ$. One histogram rule $\widehat H$, which does not know $f$ or $p$, has $n^{2/3}\,\mathbb EL(\widehat H)\to CJ$ for all $f\in\mathcal F$.*
+**Theorem 1** (**Lean**, [`square_rule`](../lean/SquareRisk/Final.lean); *short:* [`rough`](../lean/Survey/Rough.lean)). *For every $f\in\mathcal F$, $J<\infty$ and $n^{2/3}\,\mathbb EL_*\to CJ$. One histogram rule $\widehat H$, which does not know $f$ or $p$, has $n^{2/3}\,\mathbb EL(\widehat H)\to CJ$ for all $f\in\mathcal F$.* Also $n^{2/3}\inf_\pi\mathbb EL_\pi\to0.8255\,J$ for the loss $L_\pi$ on a fixed partition (**Lean**, [`squareFixed`](../lean/TameRisk/Fixed/Main.lean)).
 
 Here $f'$ is the slope in the mean-square sense. It exists almost everywhere where $f>0$, and it is the derivative where there is one. In Lean $\int f^4<\infty$ is a separate hypothesis. On paper it follows from $f\in\mathcal F$. Lean has an example with a pole, $\frac45x^{-1/5}$ ([check](../lean/Survey/RoughCheck.lean)). Proof: [Unbounded densities](../explore/square.md).
 
@@ -69,26 +69,29 @@ So $H^1$ is the class of *equal* bins, where the constant depends on $R=\int f'^
 
 ### 3. Densities given by a formula
 
-> **Lemma 3 (finitely many monotone pieces)** (**Paper**, [checked](../reviews/square.md)). If $[0,1]$ can be cut into finitely many intervals on which $f$ is monotone, then $f\in\mathcal F$ if and only if $\int f^{4+\delta}<\infty$ for some $\delta>0$. [Proof](../explore/square.md#the-class-mathcal-f).
+> **Lemma 3 (finitely many monotone pieces)** (**Lean**, [`piecesPower`](../lean/TameRisk/Pieces/Power.lean)). If $[0,1]$ can be cut into finitely many intervals on which $f$ is monotone, then $f\in\mathcal F$ if and only if $\int f^{4+\delta}<\infty$ for some $\delta>0$. [Proof](../explore/square.md#the-class-mathcal-f).
 
 Tame densities have such pieces. This is the monotonicity theorem for o-minimal structures. Their derivatives are tame too, so they are also monotone on finitely many pieces. That gives more.
 
-> **Theorem 4 (tame densities)** (**Paper**, [checked](../reviews/roughness.md) by a second AI agent). Let $f$ be a tame density on $[0,1]$. Then
+> **Theorem 4 (tame densities)** (**Lean**, [`tame_limit`](../lean/TameRisk/Final.lean); *short:* [`tame`](../lean/Survey/Tame.lean); the last sentence **Paper**, [checked](../reviews/roughness.md)). Let $f$ be a tame density on $[0,1]$. Then
 > $$n^{2/3}\,\mathbb EL_*\to CJ\qquad\text{and}\qquad n^{2/3}\inf_\pi\mathbb EL_\pi\to0.8255\,J,$$
 > also if $J=\infty$. Here $L_\pi$ is the loss on a fixed partition $\pi$.
 >
 > If the o-minimal structure is polynomially bounded, then for tame $f$ these are the same: $J<\infty$, $f\in L^4$, and $f\in\mathcal F$.
 
+In Lean $f\in L^2$ is a hypothesis, since otherwise every loss is infinite. That the structure is o-minimal is a hypothesis too. This is known for the real field (Tarski) and with $\exp$ (Wilkie), but it is not proved in Lean. For the poles $(1-\beta)x^{-\beta}$ Lean proves the limits without it ([`poles`](../lean/Survey/Tame.lean)).
+
 *Polynomially bounded* means that no definable function grows faster than every power. This holds if $f$ is built from algebraic operations, roots, powers with real exponents, and analytic functions on bounded closed intervals (Miller, [*Ann. Pure Appl. Logic* 1994](https://doi.org/10.1016/0168-0072%2894%2990048-5), cited from memory). So for the Beta density, $J<\infty$ and $\mathcal F$ both mean $a,b>\frac34$.
 
 *Proof, $J=\infty$.* If $f\notin L^2$, every loss is infinite. Otherwise the lower bounds hold on every set where $f$ and $|f'|$ are bounded, without a condition on $V$ ([section 3 there](../explore/square.md#3-the-limit)). Let these sets grow to $[0,1]$. They reach all but finitely many points.
 
-*Proof, $J<\infty$.* We show condition (A) for $g=f^2$: the sums $\sum_Ib_I(g)^{2/3}$ with $b_I(g)=\omega_I(g)|I|^{1/2}$ are finite, and go to $0$ with the total length of the family. Then [Theorem 2 there](../explore/square.md#1-results) applies. Cut $[0,1]$ so that $g$ and $g'$ are monotone on each piece. Where $g$ is bounded it has bounded variation, which gives (A) by Hölder. So look at a pole, say at $0$, with $g$ falling on $(0,a)$. Then $|g'|$ falls too, since it is monotone on $(0,a)$ and unbounded at $0$. Let $I_j=a(2^{-j-1},2^{-j}]$ and $t_j=TV_j^{2/3}|I_j|^{1/3}$, where $TV_j$ is the variation of $g$ on $I_j$.
+*Proof, $J<\infty$.* Let $g=f^2$, and cut $[0,1]$ so that $g$ and $g'$ are monotone on each piece. The key is that on every interval $I$ inside a piece
+$$b_I(g)^{2/3}\le\int_I|g'|^{2/3},\qquad b_I(g)^2=\int_I(g-\bar g_I)^2 .$$
+Let $I=(l,r)$, let $|g'|$ fall on $I$, and put $\varphi=|g'|^{2/3}$ and $A=\int_I\varphi$. Since $\varphi$ falls, $(t-l)\varphi(t)\le A$. So $|g'|=\varphi\,\varphi^{1/2}\le\varphi\,\bigl(\frac A{t-l}\bigr)^{1/2}$, and by the Cauchy-Schwarz inequality
+$$(g(x)-g(r))^2\le A\Bigl(\int_x^r\varphi(t)(t-l)^{-1/2}dt\Bigr)^2\le A^2\int_x^r\frac{\varphi(t)}{t-l}dt .$$
+Integrate over $x\in I$ and change the order: $b_I(g)^2\le A^2\int_I\varphi=A^3$. This also holds at a pole.
 
-* *Inside one $I_j$* the sum is at most $t_j$, by Hölder. As $TV_j\le|I_j|\,|g'(a2^{-j-1})|$ and $|g'|$ falls, $t_j\le2\int_{I_{j+1}}|g'|^{2/3}$. So $\sum t_j\le2\int|g'|^{2/3}=2^{5/3}J<\infty$.
-* *Across several $I_j$.* Let $a_i=\bigl(\int_{I_i}g^2\bigr)^{1/2}$. We have $g\le g(a)+\sum_{k\le i}TV_k$ on $I_i$, and $TV_k=t_k^{3/2}|I_k|^{-1/2}$. So $a_i\le C2^{-i/2}+\sum_{k\le i}t_k^{3/2}2^{-(i-k)/2}$, and $a_i^{2/3}\le C2^{-i/3}+\sum_{k\le i}t_k2^{-(i-k)/3}$. This is summable, so $g\in L^2$. An interval $I$ that meets $I_j,\dots,I_k$ has $b_I(g)^{2/3}\le\sum_{i=j}^ka_i^{2/3}$. Each $I_i$ meets at most two disjoint intervals that are not inside it. So these intervals add at most $2\sum_ia_i^{2/3}$.
-* *Across a cut or a pole.* At most one interval of the family crosses each cut. It has $b_I(g)^2\le\int_Ig^2$. This is finite, as $g\in L^2$, and goes to $0$ with $|I|$. So poles on both sides of a cut do no harm.
-* *Short families.* Make one more cut at $a2^{-i_0}$. To the left of it the sums are at most $\sum_{i\ge i_0}(t_i+2a_i^{2/3})$, which is small for large $i_0$. To the right $g$ has bounded variation. $\square$
+Since $\int|g'|^{2/3}=2^{2/3}J<\infty$, it follows that $g\in L^2$, and that the sums $\sum_Ib_I(g)^{2/3}$ over disjoint intervals inside the pieces are finite and go to $0$ with the total length. At most one interval of a family crosses each cut, and it has $b_I(g)^2\le\int_Ig^2$, which goes to $0$ with $|I|$. So $g$ has condition (A), and [Theorem 2 there](../explore/square.md#1-results) applies. $\square$
 
 *Proof, polynomially bounded.* Every definable function that is not zero near an end of a piece is asymptotic to $cx^r$ there, with $c\ne0$ and $x$ the distance to the end ([Miller 1994](https://doi.org/10.1090/S0002-9939-1994-1195484-5), stated at $\infty$; only the abstract was read).
 

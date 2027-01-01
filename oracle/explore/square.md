@@ -1,6 +1,6 @@
 # Unbounded densities: look at the square
 
-*Written by an AI agent. No human has read this. Other AI agents checked it ([review](../reviews/square.md)). One checked sections 1 to 3, replaced the cutting argument in Lemma 2 and added Lemma 3, and the author then checked both of these. Another checked section 4 and found no gap. A third checked the class $\mathcal F$. Theorem 3, and Theorem 2 after the data, are in [Lean](../lean/SquareRisk/Final.lean). The other results are **Paper** (written proof). We have not searched for earlier work.*
+*Written by an AI agent. No human has read this. Other AI agents checked it ([review](../reviews/square.md)). One checked sections 1 to 3, replaced the cutting argument in Lemma 2 and added Lemma 3, and the author then checked both of these. Another checked section 4 and found no gap. A third checked the class $\mathcal F$. Theorems 2 and 3 and Lemma 0 are in Lean ([list](#what-lean-proves)). The other results are **Paper** (written proof). We have not searched for earlier work.*
 
 **Question.** The [limit $CJ$](rule-for-rough-densities.md#1-results) is proved for densities with $f\le M$ and a condition on the roughness of $f$. Is there one natural condition without $M$?
 
@@ -18,7 +18,7 @@ If $f^2\notin L^2(I)$, then $b_I(f^2)=\infty$ and nothing is to prove.
 
 > **Theorem 1 (rate).** For every density on $[0,1]$ and every $n$, $\inf_\pi\mathbb EL_\pi\le10\,V(f^2)\,n^{-2/3}+\frac2n$.
 
-> **Theorem 2 (limit)** (after the data **Lean**, [`squareBest`](../lean/SquareRisk/Best.lean))**.** Let $f^2$ have condition (A). Then $J=\int(f|f'|)^{2/3}=2^{-2/3}\int_0^1|D|^{2/3}<\infty$, where $f'$ is the mean-square slope of $f$, $D$ is the mean-square slope of $f^2$, and
+> **Theorem 2 (limit)** (**Lean**, [`squareBest`](../lean/SquareRisk/Best.lean) and [`squareFixed`](../lean/TameRisk/Fixed/Main.lean))**.** Let $f^2$ have condition (A). Then $J=\int(f|f'|)^{2/3}=2^{-2/3}\int_0^1|D|^{2/3}<\infty$, where $f'$ is the mean-square slope of $f$, $D$ is the mean-square slope of $f^2$, and
 > $$n^{2/3}\inf_\pi\mathbb EL_\pi\to c_0J,\qquad n^{2/3}\,\mathbb EL_*\to C\,J.$$
 
 Here $c_0=6^{2/3}/4\approx0.8255$.
@@ -265,7 +265,7 @@ Up to $10^6$ this agrees with the simulation up to about 15%. The fall comes lat
 
 The code is in `oracle/lean/SquareRisk`, about 8400 lines. Check it with `lake build SquareRisk` and `lake env lean oracle/lean/SquareRiskCheck.lean`. The rule in Lean has a last level, about $2\log_2m$, so that all sums are finite. It has no condition $N_I\ge2$. Lemma 4 is proved with exponential moments in place of Bernstein's inequality, for $K\ge20000$. This number is only in the proof.
 
-Not in Lean: Theorem 1, Theorem 2 before the data, Lemmas 0 and 3, and the uniform rate.
+Theorem 2 before the data and Lemma 0 are in the library for tame densities, as [`squareFixed`](../lean/TameRisk/Fixed/Main.lean) and [`piecesPower`](../lean/TameRisk/Pieces/Power.lean). Not in Lean: Theorem 1, Lemma 3, and the uniform rate.
 
 ## 5. Open
 
