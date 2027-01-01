@@ -453,15 +453,17 @@ $$\sum w_I\le\frac{40}K\sum_Qb_Q(f)^2\le\frac{40}K\int_0^1(f-f_T)^2.$$
 $$\mathbb EX1_\Omega\le320\Bigl(\frac1n+\sum_{I\in T}w_I\Bigr)+128\int_0^1(f-f_T)^2.$$
 With (8) the factors are at most $5+128$, $4\lambda+2+320$ and $320$. All are at most $5\lambda$. $\square$
 
-**Theorem 14 (rates)** (**Lean**: parts 1 and 2 are [`flat_rate`](../lean/Survey/FlatPrice.lean), parts 3 and 4 are [`flat_tame`](../lean/Survey/FlatTame.lean)). *Fix $\lambda$ and $K$ as above. The constants $C$ do not depend on $n$.*
+**Theorem 14 (rates)** (**Lean**: parts 1 and 2 are [`flat_rate`](../lean/Survey/FlatPrice.lean), parts 3 and 4 are [`flat_tame`](../lean/Survey/FlatTame.lean), and part 5 is in [`flat_rule`](../lean/Survey/FlatRule.lean), which has all rates for one rule). *Fix $\lambda$ and $K$ as above. The constants $C$ do not depend on $n$.*
 
 1. *Let $V=V_{2/3}(f^2)<\infty$. Then $\mathbb EL\le C(1+V)^{3/2}\bigl(\frac{\log n}n\bigr)^{2/3}$ for $n\ge2$, where $C$ depends only on $\lambda$ and $K$.*
 2. *Let $f\ge m>0$ and $V_p(f^2)\le W$ with $p>\frac23$. Then $\mathbb EL\le Cn^{-2/3}$, where $C$ depends only on $\lambda,K,p,m,W$.*
 3. *Let $f\in L^2$ be tame and not piecewise constant. Let $F_n$ be the supremum of $\int_Af^2$ over the sets $A\subset[0,1]$ with $\int_Af\le\frac{\log n}n$. Then for large $n$*
 $$\mathbb EL\le C(M_n+F_n).$$
 4. *Let $f$ be tame with $J<\infty$. Then $\mathbb EL=O(n^{-2/3})$. If $f$ is piecewise constant, even $\mathbb EL=O(\frac{\log n}n)$.*
+5. *The upper bound of [Theorem 8](#5-the-worst-case-over-a-class) holds for this rule too, perhaps with another power of $\log n$.*
 
 * **Part 1** has one factor $\log n$ less than Theorem 10. For a bound that is uniform in $V$ no estimator has a smaller power of $\log n$, by the [minimax rate](#2-the-usual-classes-are-steps-on-one-scale) at $p=\frac23$ and the remark after Theorem 10.
+* **In part 3** $F_n\le C(\log n)^{2/3}M_n$ always (**Lean**, [`unseen_le_M`](../lean/Survey/FlatRule.lean)). So the rule has at most $C(\log n)^{2/3}$ times the loss of the best bins.
 * **Part 4** covers densities outside $\mathcal F$, such as $x^{-1/4}/\log\frac1x$ up to a factor.
 * **In part 3** $F_n$ is what the floor costs: the rule does not see the part of a pole that holds fewer than about $\log n$ observations. For $x^{-\beta}$ with $0<\beta<\frac12$, up to a factor:
 
