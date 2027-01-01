@@ -8,7 +8,7 @@ A partition chosen after seeing the sample beats every partition fixed before it
 
 **The picture is the same each time: one curve for each resource, and the density only sets the units.** Measure along the axis in [natural lengths](oracle-loss.md#natural-lengths), the distance over which the change in the density stands out from the noise. There are $\Theta n^{1/3}$ of them, where $\Theta$ depends on the density $f$. Per natural length the least loss is
 
-* $C_{\rm fix}\approx0.826$ with no freedom, for the best bins fixed before the data,
+* $C_{\rm fix}\approx0.825$ with no freedom, for the best bins fixed before the data,
 * $C\approx0.220$ with full freedom.
 
 A limit on the freedom gives a loss that falls from one end to the other. What counts is the freedom $r$ per natural length.
@@ -26,7 +26,7 @@ Too few bins or edges do worse than $C_{\rm fix}$, since they cannot even make t
 * **The first nats and runs are worth the most.** Their curves start with infinite slope.
 * **Nats are the common currency.** A run costs about a logarithm of nats, the price of saying where it starts and how wide its bins are. With this [exchange rate](#one-exchange-rate) the first two rows agree at both ends.
 
-**Another kind of limit** is a tree whose [cuts are at $q$ fixed fractions](#3-cuts-at-a-few-fractions). It limits the choice of each edge, not the total. So it misses $C$ for ever: by about $0.5/q$ in the simulated range. If each interval can be cut in one way only, and the oracle just decides where to stop, the loss stays above $0.686$ (Lean). So the gain comes from moving the edges.
+**Another kind of limit** is a tree whose [cuts are at $q$ fixed fractions](#3-cuts-at-a-few-fractions). It limits the choice of each edge, not the total. So it misses $C$ for ever: by about $0.5/q$ in the simulated range. If each interval can be cut in one way only, never too close to an end, and the oracle just decides where to stop, the limit is at least $0.685$ (Lean). So the gain comes from moving the edges.
 
 ## Setting
 
@@ -135,7 +135,7 @@ In that case, as for halving, the loss follows a continuous function that [repea
 * *For any $q\ge1$ fractions, $\;\liminf n^{2/3}\,\mathbb EL\ge(C+aq^{-2})J$.*
 * *For the $q\ge3$ equally spaced fractions $\frac j{q+1}$, $\;C_S\le C+a'(\log q)^5q^{-1/2}$.*
 
-*Idea for the lower bound: there are few trees.* With $N$ cuts there are at most $(4q)^N$ shapes (Lean, [`shape_count`](../lean/CountGap/Split.lean)). So a tree may spend about $s=\log(4q)$ nats *per bin*, on any number of bins. This limits the precision of each edge, and the miss is at least of order $e^{-2s}$. In the Brownian model on a long interval, any family of partitions fixed in advance, with at most $A^N$ members with $N$ cuts and $A\ge1$, misses $C$ by at least $aA^{-2}$ per unit of length, up to a bounded total (Lean, [`counting_bound`](../lean/CountGap/Final.lean)).
+*Idea for the lower bound: there are few trees.* With $N$ cuts there are at most $(4q)^N$ shapes (Lean, [`shape_count`](../lean/CountGap/Split.lean)). So a tree may spend about $s=\log(4q)$ nats *per bin*, on any number of bins. This limits the precision of each edge, and the miss is at least of order $e^{-2s}$. In the [local model](oracle-loss.md#why), a line plus Brownian noise, on a long interval, any family of partitions fixed in advance, with at most $A^N$ members with $N$ cuts and $A\ge1$, misses $C$ by at least $aA^{-2}$ per unit of length, up to a bounded total (Lean, [`counting_bound`](../lean/CountGap/Final.lean)).
 
 **More fractions.**
 
@@ -151,8 +151,8 @@ $$\liminf_{n\to\infty}\,n^{2/3}\,\mathbb EL\ge C_{\rm prune}J,\qquad C_{\rm prun
 *Idea.* In a fixed tree every interval has a definite length and a definite noise. Pruning can only weigh, at each cut, the bias it removes against one squared normal variable. A bound for each cut, with a potential that sums along the tree, gives the constant.
 
 * *The order of the cuts does not matter*, only which intervals exist. Halving is a case, and so is Kakutani's scheme, which always cuts the longest interval at the same fraction (Lean, [`kakutani`](../lean/HaarRisk/Kakutani.lean)).
-* *The tree itself may cost nats.* The floor stays if the tree is chosen after the data, as long as the choice uses $o(n^{1/3})$ nats and pruning is free (Lean, [`geometry`](../lean/HaarRisk.lean), [proof](../notes/geometry-information.md)). Cases are a list of trees whose length has logarithm $o(n^{1/3})$ (Lean, [`menu_floor`](../lean/HaarRisk/MenuFloor.lean)), and halving with the best common shift of the whole grid (Lean, [`translated_haar`](../lean/HaarRisk/TranslatedHaar.lean), [proof](../notes/translated-haar.md)).
-* *Many small local choices do help.* Fix short cells before the data, with a length suited to $f$. If each cell may stay whole, or be cut at 40 or at 60 percent, the loss falls below $C_{\rm prune}J$ (Lean, [`adaptive_separation`](../lean/HaarRisk/Aggregate.lean), for some finite rate of nats, $f$ not uniform).
+* *The tree itself may cost nats.* The floor stays if the tree is chosen after the data, as long as all its cuts keep the least share $\eta$, the choice uses $o(n^{1/3})$ nats and pruning is free (Lean, [`geometry`](../lean/HaarRisk.lean), [proof](../notes/geometry-information.md)). Cases are a list of trees whose length has logarithm $o(n^{1/3})$ (Lean, [`menu_floor`](../lean/HaarRisk/MenuFloor.lean)), and halving with the best common shift of the whole grid (Lean, [`translated_haar`](../lean/HaarRisk/TranslatedHaar.lean), [proof](../notes/translated-haar.md)).
+* *Many small local choices do help.* Fix short cells before the data, with a length suited to $f$. If each cell may stay whole, or be cut at 40 or at 60 percent, the scaled risk tends to a limit below $C_{\rm prune}J$, if $f$ is not uniform (Lean, [`layout_separation`](../lean/HaarRisk/Aggregate.lean)). So lists of partitions get below it with $cn^{1/3}$ nats for some $c$ (Lean, [`adaptive_separation`](../lean/HaarRisk/Aggregate.lean)).
 * *Pruning is easy to compute.* For any tree and sample a recursion from the leaves up finds the pruning with the least loss (Lean, [`best_pruning`](../lean/Patterns/Pruning.lean)).
 
 ### Trees with few nats
