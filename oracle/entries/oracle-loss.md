@@ -259,6 +259,17 @@ $$1.12\,\frac{\bigl((1-q)^2+q^2s^3\bigr)^{1/3}}{(1-q)^{4/3}+q^{4/3}s}.$$
 
 Equal bins then need $(R^{1/3}/J)^{3/2}$ times as many observations for the same loss, to first order. This is $1.2$ for the normal density and $2.3$ for "strongly skewed". The limit can be far off: the "double claw" has peaks with $0.3$ percent of the observations each. No histogram sees them at $n=1000$, and the ratio is $0.99$ there and $2.4$ in the limit.
 
+![Equal bins against bins of free width for Beta densities.](equal-free-beta.svg)
+
+*The top row has the free bins for $n=1000$, with their mean heights, and the limit of the ratio. Panels 1 and 2 have the limit $R^{1/3}/J$ for the density Beta$(a,b)$ (**Paper**, [code](../sim/equal-free/beta.py)).*
+
+**For a Beta density the ends decide.** Near $0$ it starts as $x^{a-1}$.
+
+* If $a$ and $b$ are at least $5$, equal bins cost 12 to 20 percent more. Large $a$ and $b$ give the normal density, with $1.12$.
+* For $a<2$ the slope at $0$ is infinite, and free bins are short there. For fixed $a$ and $b\to\infty$ the ratio tends to that of the Gamma density with shape $a$: $2.4$, $1.55$ and $1.3$ for $a=1.6$, $2$ and $3$.
+* For $1<a\le\frac32$ we have $R=\infty$ and $J<\infty$. Equal bins lose the rate $n^{-2/3}$. For $a<\frac32$ and $b\ge a$ the best ones have order $n^{-(2a-1)/(2a)}$. This is slow to show: for Beta$(1.25,1.25)$ the ratio is $1.8$ at $n=10^3$ and $2.9$ at $n=10^6$.
+* Beta$(3,1)$, the density $3x^2$, has ratio $1$: its natural length is the same everywhere.
+
 ### 2. How many bins are needed
 
 **Theorem 2** (Lean, [`threshold_iff`](../lean/Threshold/Final.lean), [proof](../notes/threshold.md); short: [`bins_needed`](../lean/Survey/Edges.lean)). *Let $f$ not be uniform. Then*
