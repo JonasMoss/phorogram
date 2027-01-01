@@ -18,7 +18,8 @@ open SharpRisk JumpRisk
 
 variable {f : ℝ → ℝ} {M S R θ ω ρ ε η : ℝ} {n N T k J : ℕ} {X : Fin n → ℝ}
 
-/-- **Comparison on a block where f is close to a line in the mean square**, for every partition B. -/
+/-- **Comparison on a block where f is close to a line in the mean square**, for every
+partition B. -/
 theorem sq_compare (h : BDens f M) (hL : NearSq f N J R S θ) (hS : 0 ≤ S) (hn : 0 < n)
     (hX : ∀ i, 0 ≤ X i) {B : Bins} (hB : FreePartition B) (hT : 5 ≤ T) (hk : 0 < k) (hJ : J < N)
     (hN2 : 2 ≤ N) (hN : 3*S < N) (hb : BlockBounds f X N T k J ω ρ)
