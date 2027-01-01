@@ -60,7 +60,7 @@ $$n^{2/3}\,\mathbb E L_{\rm greedy}\le A_f\ \text{ for all }n\ge1,\qquad \liminf
 
 The uniform density is allowed. It has $J=0$, so there the second bound says nothing. Ties between best cuts may be broken in any way, also with the help of the sample, as long as $L_{\rm greedy}$ is measurable. $A_f$ does not
 depend on how. Without measurability, [`greedy_rate`](../lean/Greedy/RateTame.lean) still bounds the losses of all greedy rules at once by one function of the sample with mean at most
-$A_fn^{-2/3}$. Lean does not show that a measurable choice exists. For every sample there is a greedy rule ([`Tame.exists_greedy`](../lean/Greedy/RateTheorem.lean)), and
+$A_fn^{-2/3}$. A choice with a measurable loss exists ([`Tame.exists_selection`](../lean/Greedy/RateChoice.lean)), and
 $f=\frac12+x$ is an example ([`density_rate`](../lean/Greedy/RateTheorem.lean)).
 
 The lower bound is the limit for $L_*$ above. No useful value of $A_f$ is known, so it is not proved that greedy splitting from one bin beats equal bins.

@@ -3,7 +3,8 @@
 This folder restates the main theorems of the [entries](../../entries) in one vocabulary. Read it instead of
 the libraries: each proof here is a few lines that call a library. Lean checks the proofs, but only a reader can
 check that the statements say what we claim. No human has read this. An AI agent has compared the statements with the
-entries, see the [review](../../reviews/survey-statements.md).
+entries, see the [review](../../reviews/survey-statements.md). The statements that were changed or added [after it](../../reviews/survey-statements.md#6-fixed-since) have
+not been compared again.
 
 **Start with the first half of [Basic.lean](Basic.lean).** It defines a density on $[0,1]$, the law of a sample,
 partitions, histograms, the loss $\int(h-f)^2$, the oracle, the constant $C$ and
