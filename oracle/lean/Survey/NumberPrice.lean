@@ -22,7 +22,8 @@ structure NearFits (c : ℝ) (w τ : ℕ → ℝ) (d : ∀ n, Fits (w n) n) : Pr
   fit : ∀ n k, Fit (w n) (τ n) (d n k)
 
 /-- p is a price of z: if k w → z, then the mean loss of the fit with k bins is D(p)/(n w) to first order. The
-numbers k do not depend on the sample. -/
+numbers k do not depend on the sample. If w n > 1 there is no number of bins for this n, and no such k. Only large n
+matter for the limit, so w can be made smaller there. -/
 def IsPrice (f : ℝ → ℝ) (c : ℝ) (D : ℝ → ℝ) (z p : ℝ) : Prop :=
   ∀ w τ d, NearFits c w τ d → ∀ k : ∀ n, Numbers (w n), Tendsto (fun n => k n * w n) atTop (𝓝 z) →
     Tendsto (fun n : ℕ => n * w n * ∫ X, loss f (fitted (d n (k n)) X) ∂samples f n) atTop (𝓝 (D p))
@@ -31,18 +32,19 @@ def IsPrice (f : ℝ → ℝ) (c : ℝ) (D : ℝ → ℝ) (z p : ℝ) : Prop :=
 There is a function D, which depends on f and c only, such that
 
 * every z in (0,1) has a price,
-* if K minimizes the score plus p/n per bin, where p ≠ 0, then K w tends in probability to a z in (0,1] that has the
-  price p, and the mean loss at K is D(p)/(n w) to first order,
+* every real p is the price of some z in (0,1], so the first part says what D(p) is, for p = 0 too. Let p ≠ 0, and let K
+  minimize the score plus p/n per bin. Then K w tends to z in probability, and the mean loss at K is D(p)/(n w) to first
+  order,
 * the mean of the least loss over k is inf D/(n w) to first order. -/
 theorem number_price (hf : Density f) (hc : ContDiffOn ℝ 1 f (Icc 0 1)) (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x)
     (hu : NotUniform f) (h0 : 0 < c) :
     ∃ D : ℝ → ℝ,
       (∀ z, 0 < z → z < 1 → ∃ p, IsPrice f c D z p) ∧
-      (∀ p, p ≠ 0 → ∃ z, 0 < z ∧ z ≤ 1 ∧ IsPrice f c D z p ∧
+      (∀ p, ∃ z, 0 < z ∧ z ≤ 1 ∧ IsPrice f c D z p ∧ (p ≠ 0 →
         ∀ w τ d, NearFits c w τ d → ∀ K : ∀ n, Sample n → Numbers (w n),
           (∀ n, Minimizes (fun k X => score X (fitted (d n k) X) + p / n * k) (K n)) →
           (∀ r > 0, Likely f fun n X => |K n X * w n - z| ≤ r) ∧
-          Tendsto (fun n : ℕ => n * w n * ∫ X, loss f (fitted (d n (K n X)) X) ∂samples f n) atTop (𝓝 (D p))) ∧
+          Tendsto (fun n : ℕ => n * w n * ∫ X, loss f (fitted (d n (K n X)) X) ∂samples f n) atTop (𝓝 (D p)))) ∧
       ∀ w τ d, NearFits c w τ d →
         Tendsto (fun n : ℕ => n * w n * ∫ X, hindsight f (d n) X ∂samples f n) atTop (𝓝 (⨅ p, D p)) := by
   have hF : OracleCount.FactorFour.Density f := ⟨hc, hpos, hf.mass⟩
@@ -52,11 +54,14 @@ theorem number_price (hf : Density f) (hc : ContDiffOn ℝ 1 f (Icc 0 1)) (hpos 
       IsPrice f c (OracleCount.NumberPrice.priceLoss f c) z p := fun w τ d h k hk => by
     simp only [loss_fitted, samples_eq]
     exact (OracleCount.NumberPrice.number_is_price (set h) z0 z1 hp hk).1
-  refine ⟨OracleCount.NumberPrice.priceLoss f c, fun z z0 z1 => ?_, fun p hp => ?_, fun w τ d h => ?_⟩
+  refine ⟨OracleCount.NumberPrice.priceLoss f c, fun z z0 z1 => ?_, fun p => ?_, fun w τ d h => ?_⟩
   · obtain ⟨p, hp⟩ := (OracleCount.NumberPrice.prices hF hu h0).1 z z0 z1
     exact ⟨p, price z0 z1.le hp⟩
-  · obtain ⟨-, h2, h3, h4⟩ := OracleCount.NumberPrice.rate_facts hF hu h0 hp
-    refine ⟨_, h2, h3, price h2 h3 h4, fun w τ d h K hK => ?_⟩
+  · by_cases hp : p = 0
+    · obtain ⟨z, z0, z1, hz⟩ := (OracleCount.NumberPrice.prices hF hu h0).2 p
+      exact ⟨z, z0, z1, price z0 z1 hz, fun h => absurd hp h⟩
+    obtain ⟨-, h2, h3, h4⟩ := OracleCount.NumberPrice.rate_facts hF hu h0 hp
+    refine ⟨_, h2, h3, price h2 h3 h4, fun _ w τ d h K hK => ?_⟩
     have h5 (n) : OracleCount.CountCurve.PricedChoice p (d n) (K n) := ⟨(hK n).meas, fun X k => by
       have := (hK n).best X k
       simp only [fitted, score_hist, div_mul_eq_mul_div] at this

@@ -9,7 +9,7 @@ How much worse is this than the best fixed m, and than the best m for the sample
 `Survey/EqualWords.lean`.
 
 * `aic_cost`: for AIC and the Kullback-Leibler loss, half of what hindsight gains.
-* `cross_cost`: for cross-validation and the squared loss, a share of at least 1/2 that depends on f. -/
+* `cross_cost`: for cross-validation and the squared loss, a share between 0 and 1 that depends on f. -/
 
 open MeasureTheory Set Filter
 open scoped Topology
