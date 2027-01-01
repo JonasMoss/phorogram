@@ -8,6 +8,7 @@ import PhiFinite.LawFinal
 import MenuSharp.Main
 import MenuOrder.Upper
 import Information.Positive
+import BrownianC.Grid
 
 /-! # Curves of loss per natural length
 
@@ -33,14 +34,14 @@ def total (f : ℝ → ℝ) (ψ : ℝ → ℝ≥0∞) (r : ℝ → ℝ) : ℝ≥
   ∫⁻ x in Icc (0:ℝ) 1, ENNReal.ofReal (natural f x * f x) * ψ (r x)
 
 /-- The curve φ of the menus. `phi r` is the least mean cost per unit of length in the model of
-`Survey.constant`, when the edges must lie on a grid with `r` points per unit of length. No statement
-in this folder proves that description. -/
+`Survey.constant`, when the edges must lie on a grid with `r` points per unit of length. This is the
+theorem `menu_curve`. -/
 def menuCurve (r : ℝ) : ℝ≥0∞ :=
   if 0 < r then ENNReal.ofReal (OracleCount.GridGeneral.phi r) else ⊤
 
 /-- The curve E of the oracle with a limited number of bins. `priceP s` is the least mean cost per unit
 of length in the same model when each bin costs `s` more, and E(r) is the largest of
-`priceP s - r s` over s ≥ 0. No statement in this folder proves that description. -/
+`priceP s - r s` over s ≥ 0. This is the theorem `bin_curve`. -/
 def binCurve (r : ℝ) : ℝ≥0∞ := OracleCount.EdgePlaces.freeE r
 
 /-- `ρ` is a density on [0,1], used to place edges. -/

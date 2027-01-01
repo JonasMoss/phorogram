@@ -18,7 +18,7 @@ example : ¬ PoolReaches line fun _ => [1, 2, 4, 8] := by
 
 /-- The rule of `sample_rule` works for ½ + x. -/
 example : ∃ H : ∀ n, Sample n → ℝ → ℝ, HasRisk line (fun n X => loss line (H n X)) (C * J line) :=
-  let ⟨_, _, H, _, _, h⟩ := sample_rule; ⟨H, (h line line_density).1⟩
+  let ⟨_, _, H, _, _, _, _, h⟩ := sample_rule; ⟨H, (h line line_density).1⟩
 
 #print axioms odd_parts
 #print axioms sample_rule

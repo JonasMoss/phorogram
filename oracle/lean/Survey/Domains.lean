@@ -23,11 +23,38 @@ structure DensityOn (D : Set ℝ) (f : ℝ → ℝ) : Prop where
   nonneg : ∀ x ∈ D, 0 ≤ f x
   mass : ∫ x in D, f x = 1
 
+/-- The integral in the limit is finite. -/
+theorem integrable_jumps (h : DensityOn (Icc 0 1) f) (hv : BoundedVariationOn f (Icc 0 1)) :
+    IntegrableOn (fun x => (f x * |deriv f x|)^(2/3:ℝ)) (Icc 0 1) := by
+  have hi : IntegrableOn f (Icc 0 1) := .of_integral_ne_zero (by rw [h.mass]; exact one_ne_zero)
+  have hd : IntegrableOn (deriv f) (Icc 0 1) := by
+    refine (intervalIntegrable_iff_integrableOn_Icc_of_le zero_le_one).mp
+      (BoundedVariationOn.intervalIntegrable_deriv ?_)
+    rwa [uIcc_of_le zero_le_one]
+  have h0 : (0:ℝ) ∈ Icc (0:ℝ) 1 := by simp
+  let M := f 0 + (eVariationOn f (Icc 0 1)).toReal
+  have hM x (hx : x ∈ Icc (0:ℝ) 1) : f x ≤ M := by
+    have := (le_abs_self _).trans (Real.dist_eq _ _ ▸ hv.dist_le hx h0)
+    linarith
+  refine ((integrable_const 1).add (hd.abs.const_mul M)).mono'
+    ((hi.aestronglyMeasurable.mul hd.abs.aestronglyMeasurable).aemeasurable.pow_const _).aestronglyMeasurable ?_
+  filter_upwards [ae_restrict_mem measurableSet_Icc] with x hx
+  have h1 := mul_nonneg (h.nonneg x hx) (abs_nonneg (deriv f x))
+  have h2 := mul_le_mul_of_nonneg_right (hM x hx) (abs_nonneg (deriv f x))
+  rw [Real.norm_of_nonneg (by positivity)]
+  change _ ≤ 1 + M * |deriv f x|
+  rcases le_total (f x * |deriv f x|) 1 with h3 | h3
+  · linarith [Real.rpow_le_one h1 h3 (show (0:ℝ) ≤ 2/3 by norm_num)]
+  · have := Real.rpow_le_rpow_of_exponent_le h3 (show (2/3:ℝ) ≤ 1 by norm_num)
+    rw [Real.rpow_one] at this
+    linarith
+
 /-- **Jumps cost nothing to first order.** For every density of bounded variation on [0,1] the oracle has the risk
 C n^(-2/3) ∫ (f|f'|)^(2/3), where f' is the derivative almost everywhere. One rule, computed from the sample alone,
-has the same risk for all of them. The integral is finite, but the statement does not say so. -/
+has the same risk for all of them. The integral is finite. -/
 theorem jumps : (∀ f, DensityOn (Icc 0 1) f → BoundedVariationOn f (Icc 0 1) →
-      HasRisk f (fun _ => oracle f) (C * J f)) ∧
+      IntegrableOn (fun x => (f x * |deriv f x|)^(2/3:ℝ)) (Icc 0 1) ∧
+        HasRisk f (fun _ => oracle f) (C * J f)) ∧
     ∃ B : ∀ n, Sample n → Bins, IsRule B ∧ ∀ f, DensityOn (Icc 0 1) f → BoundedVariationOn f (Icc 0 1) →
       HasRisk f (fun n X => loss f (hist X (B n X))) (C * J f) := by
   have hb {f} (h : DensityOn (Icc 0 1) f) (hv : BoundedVariationOn f (Icc 0 1)) :
@@ -35,7 +62,7 @@ theorem jumps : (∀ f, DensityOn (Icc 0 1) f → BoundedVariationOn f (Icc 0 1)
     ⟨hv, h.nonneg, by
       rw [intervalIntegral.integral_of_le zero_le_one, ← integral_Icc_eq_integral_Ioc]; exact h.mass⟩
   refine ⟨fun f h hv => ?_, ?_⟩
-  · refine hasRisk_iff.mpr ⟨?_, ?_⟩
+  · refine ⟨integrable_jumps h hv, hasRisk_iff.mpr ⟨?_, ?_⟩⟩
     · rw [← funext (samples_eq f)]
       exact .of_forall fun n => by
         have := (hb h hv).integrable_oracleLoss n

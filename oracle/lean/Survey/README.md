@@ -3,7 +3,8 @@
 This folder restates the main theorems of the [entries](../../entries) in one vocabulary. Read it instead of
 the libraries: each proof here is a few lines that call a library. Lean checks the proofs, but only a reader can
 check that the statements say what we claim. No human has read this. An AI agent has compared the statements with the
-entries, see the [review](../../reviews/survey-statements.md).
+entries, see the [review](../../reviews/survey-statements.md). The statements that were changed or added [after it](../../reviews/survey-statements.md#6-fixed-since) have
+not been compared again.
 
 **Start with the first half of [Basic.lean](Basic.lean).** It defines a density on $[0,1]$, the law of a sample,
 partitions, histograms, the loss $\int(h-f)^2$, the oracle, the constant $C$ and
@@ -11,28 +12,26 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 
 | File | Statements | Entry |
 |---|---|---|
-| [Oracle](Oracle.lean) | `oracle_loss`, `constant`, `fixed_constant`, `fixed_bins`, `hindsight`, `any_fine_edges`, `shares` | [oracle-loss](../../entries/oracle-loss.md) |
-| [Edges](Edges.lean), words in [Curves](Curves.lean) | `bins_needed`, `bins_limit`, `menu_limit`, `best_menu`, `best_density`, `bins_tail`, `menus_tail`, `curves`, `few_edges`, `menu_order` | [oracle-loss](../../entries/oracle-loss.md) |
+| [Oracle](Oracle.lean) | `oracle_loss`, `constant`, `fixed_constant`, `fixed_bins`, `more_observations`, `any_fine_edges`, `shares` | [oracle-loss](../../entries/oracle-loss.md) |
+| [Edges](Edges.lean), words in [Curves](Curves.lean) | `menu_curve`, `bin_curve`, `bins_needed`, `bins_limit`, `menu_limit`, `best_menu`, `best_density`, `bins_tail`, `menus_tail`, `curves`, `few_edges`, `menu_order` | [oracle-loss](../../entries/oracle-loss.md) |
 | [Domains](Domains.lean) | `jumps`, `unbounded` | [oracle-loss](../../entries/oracle-loss.md), [attainment](../../entries/attainment.md) |
 | [Attainment](Attainment.lean) | `use_twice`, `attain`, `spline_pilot`, `every_class`, `linear_time` | [attainment](../../entries/attainment.md) |
 | [OneRule](OneRule.lean) | `one_rule`, `no_uniform`, `bins_rule` | [attainment](../../entries/attainment.md) |
-| [TautString](TautString.lean) | `string_exists`, `string_minimizes`, `string_risk`, `string_constant`, `string_rule`, `string_fails`, `local_bound` | [taut-string](../../entries/taut-string.md) |
+| [TautString](TautString.lean) | `string_exists`, `string_shortest`, `shortest_iff`, `string_convex`, `string_minimizes`, `string_risk`, `string_constant`, `string_rule`, `string_fails`, `local_bound` | [taut-string](../../entries/taut-string.md) |
 | [BinNumber](BinNumber.lean), words in [Counts](Counts.lean) | `gap_four`, `gap_two`, `perfect_matches`, `held_out_matches`, `spline_matches`, `charged_matches`, `perfect_fails`, `hindsight_beaten` | [bin-number](../../entries/bin-number.md) |
-| [WidthPrice](WidthPrice.lean), words in [Prices](Prices.lean) | `wide_fit`, `price_loss`, `price_floor` | [width-and-price](../../entries/width-and-price.md) |
-| [Trees](Trees.lean) | `large_floor`, `small_floor`, `rate_iff`, `real_cuts`, `balanced_counts` | [fitted-trees](../../entries/fitted-trees.md) |
+| [WidthPrice](WidthPrice.lean), words in [Prices](Prices.lean) | `slope_loss`, `wide_fit`, `price_loss`, `price_floor` | [width-and-price](../../entries/width-and-price.md) |
+| [Trees](Trees.lean) | `large_floor`, `small_floor`, `rate_iff`, `real_cuts`, `balanced_exists`, `balanced_counts` | [fitted-trees](../../entries/fitted-trees.md) |
 | [TreePrices](TreePrices.lean) | `similar_neighbours`, `high_price`, `low_width` | [fitted-trees](../../entries/fitted-trees.md), [width-and-price](../../entries/width-and-price.md) |
 | [Greedy](Greedy.lean) | `one_bin`, `safe_start`, `equal_shares`, `stuck` | [greedy](../../entries/greedy.md) |
 | [GreedyStarts](GreedyStarts.lean) | `odd_parts`, `sample_rule` | [greedy](../../entries/greedy.md) |
 
 Each topic has a file `...Check.lean` that applies most of the theorems to a concrete density, mostly $\frac12+x$, and
-prints the axioms. They are the three standard ones. The [review](../../reviews/survey-statements.md) says which
-theorems have no full example. To run one:
+prints the axioms. They are the three standard ones. To run one:
 
     lake env lean oracle/lean/Survey/OracleCheck.lean
 
-The files are separate because importing all libraries at once needs too much memory. Some of them also cannot be
-imported together: `hindsight` is a theorem in `Oracle.lean` and a definition in `Counts.lean`, and `Near` is defined in
-`TautString.lean` and in `TreePrices.lean`.
+The files are separate because importing all libraries at once needs too much memory. No name is used twice in the
+folder, so any two files that fit into memory can be imported together.
 
 ## What holds them together
 
@@ -61,7 +60,7 @@ imported together: `hindsight` is a theorem in `Oracle.lean` and a definition in
 
 ## Not here
 
-* The results of the libraries `StringLine` and `StringSamples` on the taut string, which are still being worked on.
+* The results of the library `StringLine` on the taut string, which are still being worked on.
 * Random candidate cuts, the price at which one split pays, and the results on likelihood for the number of bins.
 * The [statement audit](../StatementAudit.lean) stays where it is. It is the evidence for a
   [review](../../reviews/statement-audit.md) of older library theorems and uses their definitions.

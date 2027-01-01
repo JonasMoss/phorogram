@@ -82,15 +82,16 @@ sample X alone. It takes a linear spline g with 2^(s X) cells, splits greedily a
 blocks, pools the cuts and takes a histogram on the pool that is close to g, with a price 1/n per block. This is
 `IsGreedyFit`. For every density in H¹[0,1] its risk is that of the oracle, to first order.
 
-The statement only says that some choice s works. In the proof s is measurable and minimizes the cross-validation
-score, see `GreedyRule.greedy_rule`. -/
+The number s X minimizes the cross-validation score of the splines with 1, 2, 4, …, 2^k ≤ n^(1/3) cells. This is
+`CrossValidated`. -/
 theorem sample_rule : ∃ (s : ∀ n : ℕ, Sample n → Fin (OracleCount.GeneralPilot.top n + 1))
-    (M : ∀ n : ℕ, Sample n → ℕ) (H : ∀ n : ℕ, Sample n → ℝ → ℝ), (∀ n, Measurable (Function.uncurry (H n))) ∧
+    (M : ∀ n : ℕ, Sample n → ℕ) (H : ∀ n : ℕ, Sample n → ℝ → ℝ), GreedyRule.CrossValidated s ∧ (∀ n, Measurable (M n)) ∧
+      (∀ n, Measurable (Function.uncurry (H n))) ∧
       (∀ n, 0 < n → ∀ X, GreedyRule.IsGreedyFit (OracleCount.GeneralPilot.cvSpline n (s n) X) X (M n X) (H n X)) ∧
       ∀ f : ℝ → ℝ, Density f → HasRisk f (fun n X => loss f (H n X)) (C * J f) ∧
         HasRisk f (fun n X => loss f (H n X) - oracle f X) 0 := by
-  obtain ⟨s, M, H, -, -, h1, h2, h3⟩ := GreedyRule.greedy_rule
-  refine ⟨s, M, H, h1, h2, fun f hf => ?_⟩
+  obtain ⟨s, M, H, h0, h0', h1, h2, h3⟩ := GreedyRule.greedy_rule
+  refine ⟨s, M, H, h0, h0', h1, h2, fun f hf => ?_⟩
   obtain ⟨j1, j2, j3, -, -⟩ := h3 f hf.h1
   have ho := (oracle_loss hf).1.1
   rw [← funext (samples_eq f)] at j1 j2 j3

@@ -29,7 +29,7 @@ Names after *short:* are readable restatements of the theorems in Lean, collecte
 
 $X_1,\dots,X_n$ are independent with density $f\in H^1[0,1]$, that is, $f$ is absolutely continuous and $\int f'^2<\infty$. $F_n$ is their empirical distribution function. The **string** is a path $S$ of straight pieces with
 $$S(0)=0,\quad S(1)=1,\qquad F_n(x)-\varepsilon\le S(x)\le F_n(x-)+\varepsilon\quad(0<x<1)$$
-that turns up only at the upper wall and down only at the lower wall. It is the shortest path in the tube (known, not proved in Lean).
+that turns up only at the upper wall and down only at the lower wall. For the radii and samples below it is the shortest path in the tube: every other path there is longer, and $\int\varphi(S')$ is least for every strictly convex $\varphi$ (Lean, [`IsString.shortest`](../lean/TautString/Shortest.lean), [`IsString.convex`](../lean/TautString/Shortest.lean); short: [`shortest_iff`](../lean/Survey/TautString.lean), [`string_convex`](../lean/Survey/TautString.lean)).
 
 There is exactly one string if $\varepsilon\ge\frac1{2n}$ and the observations are distinct and inside $(0,1)$ (Lean, [`string_exists'`](../lean/TautString/Exists.lean), [`string_unique`](../lean/TautString/Penalty.lean); short: [`string_exists`](../lean/Survey/TautString.lean)). Its slope has the fewest modes that are possible in the tube (known, [Davies and Kovac 2004](https://arxiv.org/abs/math/0410071), not in Lean).
 

@@ -12,7 +12,7 @@ noncomputable def jump (x : ℝ) : ℝ := if x ≤ 1/2 then 3/2 else 1/2
 
 example : HasRisk jump (fun _ => oracle jump) (C * J jump) := by
   have h : OracleCount.JumpRisk.BVDensity jump := OracleCount.JumpRisk.jump_bv
-  refine jumps.1 _ ⟨h.nonneg, ?_⟩ h.bv
+  refine (jumps.1 _ ⟨h.nonneg, ?_⟩ h.bv).2
   rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le zero_le_one]; exact h.mass
 
 /-- The exponential density is in both classes on [0,∞). -/

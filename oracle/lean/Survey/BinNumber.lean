@@ -230,13 +230,21 @@ theorem charged_matches (hf : Density f) (hu : NotUniform f) {w τ : ℕ → ℝ
   simp only [loss_fitted, hindsight_eq]
   exact ShortBins.charge_matches hf.h1 hu hw hτ (fun n => fits_iff.mp (hc n)) fun n => charged_iff.mp (hK n)
 
-/-- **The perfect correction fails at w ≤ 1/(1000 n²).** For the density ½ + x its mean loss is at least
-20 times that of hindsight, for every n ≥ 200. The statement does not say that the two means are finite and
-positive. In the proof they are at least 5/3 and at most 1/12. -/
+/-- The mean of hindsight is finite. -/
+theorem hindsight_integrable (hf : Density f) (hn : 0 < n) {w τ : ℝ} (hw : 0 < w) (hw' : w ≤ 1) {c : Fits w n}
+    (hc : ∀ k, Fit w τ (c k)) : Integrable (hindsight f c) (samples f n) := by
+  rw [samples_eq, funext (hindsight_eq c)]
+  exact BinNumber.hindsight_integrable hf.h1 hn ⟨hw, hw'⟩ (fun k => (hc k).meas)
+    fun k X => wide_iff.mp ((hc k).wide X)
+
+/-- **The perfect correction fails at w ≤ 1/(1000 n²).** For the density ½ + x and every n ≥ 200 its mean loss is
+at least 5/3, and that of hindsight is at most 1/12. So it is at least 20 times as large. Both means are finite. -/
 theorem perfect_fails (hn : 200 ≤ n) {w τ : ℝ} (hw : 0 < w) (hw' : w ≤ 1/(1000*n^2)) (hτ : τ ≤ 1/n)
     {c : Fits w n} (hc : ∀ k, Fit w τ (c k)) {K : Sample n → Numbers w}
     (hK : Minimizes (perfect line c) K) :
-    20 * ∫ X, hindsight line c X ∂samples line n ≤ ∫ X, loss line (fitted (c (K X)) X) ∂samples line n := by
+    (Integrable (hindsight line c) (samples line n) ∧ ∫ X, hindsight line c X ∂samples line n ≤ 1/12) ∧
+    (Integrable (fun X => loss line (fitted (c (K X)) X)) (samples line n) ∧
+      5/3 ≤ ∫ X, loss line (fitted (c (K X)) X) ∂samples line n) := by
   classical
   have e1 : line = ClosePair.line := rfl
   let T (k : ℕ) : Sample n → Fin (k+1) → ℝ :=
@@ -266,22 +274,60 @@ theorem perfect_fails (hn : 200 ≤ n) {w τ : ℝ} (hw : 0 < w) (hw' : w ≤ 1/
   have hh (X : Sample n) : hindsight line c X = ClosePair.hindsight ClosePair.line w T X := by
     refine Equiv.iInf_congr (Equiv.subtypeEquivRight fun k => (ClosePair.mem_counts hw).symm) fun k => ?_
     rw [hs]; rfl
-  have := ClosePair.factor_twenty hn hw hw' hτ hF hK'
-  simp only [hh, hs, samples_eq]
-  exact this
+  have hn' : (200:ℝ) ≤ n := by exact_mod_cast hn
+  have hw1 : w ≤ 1 := hw'.trans ((div_le_one (by positivity)).mpr (by nlinarith))
+  have h1 : 5/3 ≤ ∫ X, loss line (fitted (c (K X)) X) ∂samples line n ∧
+      ∫ X, hindsight line c X ∂samples line n ≤ 1/12 := by
+    simp only [hh, hs, samples_eq]
+    exact ClosePair.perfect_fails hn hw hw' hτ hF hK'
+  exact ⟨⟨hindsight_integrable line_density (by omega) hw hw1 hc, h1.2⟩,
+    .of_integral_ne_zero (by linarith [h1.1]), h1.1⟩
 
 /-! ## The limits of hindsight over k -/
 
 /-- **Hindsight over k loses to equal bins** if n^(1/3) w → 0 (Theorem 6), in the same two ranges. The mean loss
-of ⌊n^(1/3)⌋ equal bins, divided by the mean of the least loss over k, tends to zero. -/
+of ⌊n^(1/3)⌋ equal bins, divided by the mean of the least loss over k, tends to zero. For large n both means are
+finite, and the second is positive. -/
 theorem hindsight_beaten (hf : Density f) (hu : NotUniform f) (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x)
     {w τ : ℕ → ℝ} (hw : ∀ n, 0 < w n) (hτ : ∀ n, 0 ≤ τ n) (hr : Range f w τ)
     (hs : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)*w n) atTop (𝓝 0))
     {c : ∀ n, Fits (w n) n} (hc : ∀ n k, Fit (w n) (τ n) (c n k)) :
-    Tendsto (fun n : ℕ => (∫ X, loss f (hist X
-        (between fun j : Fin (⌊(n:ℝ)^(1/3:ℝ)⌋₊ + 1) => (j:ℝ) / ⌊(n:ℝ)^(1/3:ℝ)⌋₊)) ∂samples f n) /
-      ∫ X, hindsight f (c n) X ∂samples f n) atTop (𝓝 0) := by
-  simp only [loss_hist, hindsight_eq, samples_eq]
+    let equal (n : ℕ) (X : Sample n) :=
+      loss f (hist X (between fun j : Fin (⌊(n:ℝ)^(1/3:ℝ)⌋₊ + 1) => (j:ℝ) / ⌊(n:ℝ)^(1/3:ℝ)⌋₊))
+    (∀ᶠ n in atTop, Integrable (equal n) (samples f n) ∧ Integrable (hindsight f (c n)) (samples f n) ∧
+      0 < ∫ X, hindsight f (c n) X ∂samples f n) ∧
+    Tendsto (fun n => (∫ X, equal n X ∂samples f n) / ∫ X, hindsight f (c n) X ∂samples f n) atTop (𝓝 0) := by
+  intro equal
+  refine ⟨?_, ?_⟩
+  · obtain ⟨_, -, ho⟩ := oracle_risk hf.h1
+    have ho' := oracle_tendsto hf.h1
+    have hpos : 0 < C * J f := mul_pos sharpC_pos (Information.J_pos hf.h1 hu)
+    have hw1 : ∀ᶠ n in atTop, w n ≤ 1 := by
+      filter_upwards [hs.eventually_le_const one_pos, eventually_ge_atTop 1] with n h1 h2
+      have h3 : (1:ℝ) ≤ (n:ℝ)^(1/3:ℝ) := Real.one_le_rpow (by exact_mod_cast h2) (by norm_num)
+      nlinarith [hw n]
+    filter_upwards [hw1, eventually_gt_atTop 0, ho'.eventually_const_lt hpos] with n h1 h2 h4
+    have hi := hindsight_integrable hf h2 (hw n) h1 (hc n)
+    refine ⟨?_, hi, ?_⟩
+    · have hm : 0 < ⌊(n:ℝ)^(1/3:ℝ)⌋₊ :=
+        Nat.floor_pos.mpr (Real.one_le_rpow (by exact_mod_cast h2) (by norm_num))
+      have hB : Wide (1/⌊(n:ℝ)^(1/3:ℝ)⌋₊ : ℝ)
+          fun j : Fin (⌊(n:ℝ)^(1/3:ℝ)⌋₊ + 1) => (j:ℝ) / ⌊(n:ℝ)^(1/3:ℝ)⌋₊ := by
+        have hm' : (0:ℝ) < ⌊(n:ℝ)^(1/3:ℝ)⌋₊ := by exact_mod_cast hm
+        refine ⟨by simp, by rw [Fin.val_last, div_self hm'.ne'], fun j => le_of_eq ?_⟩
+        simp only [Fin.val_succ, Fin.val_castSucc]; push_cast; ring
+      have hm' : (0:ℝ) < 1/⌊(n:ℝ)^(1/3:ℝ)⌋₊ := by positivity
+      simp only [equal, loss_hist, samples_eq]
+      exact ClassRule.histLoss_integrable hf.h1 h2 (isPartition_iff.mp (hB.partition hm'))
+    · have h5 : ∫ X, oracle f X ∂samples f n ≤ ∫ X, hindsight f (c n) X ∂samples f n := by
+        rw [samples_eq] at hi ⊢
+        refine integral_mono ((ho n h2).1.congr (ae_of_all _ fun X => (oracle_eq f X).symm)) hi fun X => ?_
+        have : Nonempty (Numbers (w n)) := ⟨⟨1, le_rfl, by simpa using h1⟩⟩
+        exact le_ciInf fun k => best_le f X (((hc n k).wide X).partition (hw n))
+      refine lt_of_lt_of_le ?_ h5
+      simp only [oracle_eq, samples_eq]
+      exact pos_of_mul_pos_right h4 (by positivity)
+  simp only [equal, loss_hist, hindsight_eq, samples_eq]
   have hc := fun n => fits_iff.mp (hc n)
   cases hr with
   | middle h1 h2 h3 h4 h5 =>
