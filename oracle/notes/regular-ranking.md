@@ -2,7 +2,7 @@
 
 For classical likelihood AIC see [section 13](#13-classical-aic-and-forward-kl). The [joint proposition](#15-the-second-order-cost-of-correcting-expected-optimism) compares classical AIC and least-squares CV with exact expected optimism over all positive integer counts.
 
-Status of sections 0–12: paper proof by an AI. An independent AI referee found no error in the theorems, and its repairs are included. No human has read it. **On $[0,1]$ Lean verifies Theorem 2 with $\hat B=0$, Theorem 3(a), and that hindsight is worth $\gamma_n(1+o(1))$ in expectation** ([details](regular-second-order-lean.md)). P1 to P8 are in [regular-second-order.md](regular-second-order.md), Q1 to Q10 in [regular-second-order-line.md](regular-second-order-line.md). Cited, not proved: KMT (through P2), Giné-Latała-Zinn (through Q2), Bernstein, Gaussian concentration. P5 is not used. Section 3 replaces it.
+Status of sections 0–12: paper proof by an AI. An independent AI referee found no error in the theorems, and its repairs are included. No human has read it. **On $[0,1]$ Lean verifies Theorem 1 for local forms with fixed lag weights, with $\rho$ given by formula (1) and not as a limit of correlations ([`share_law`](../lean/RegularSecond/Share/Main.lean)), Theorem 6 ([`plug_in_share`](../lean/RegularSecond/Share/PlugIn.lean)), Theorem 2 with $\hat B=0$, Theorem 3(a), and that hindsight is worth $\gamma_n(1+o(1))$ in expectation** ([details](regular-second-order-lean.md)). P1 to P8 are in [regular-second-order.md](regular-second-order.md), Q1 to Q10 in [regular-second-order-line.md](regular-second-order-line.md). Cited, not proved: KMT (through P2), Giné-Latała-Zinn (through Q2), Bernstein, Gaussian concentration. P5 is not used. Section 3 replaces it.
 
 ## 0. Setting
 

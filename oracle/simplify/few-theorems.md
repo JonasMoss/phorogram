@@ -155,7 +155,7 @@ $$\frac{m^--\mathbb E m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad\frac{m^+-m^-}{\sqrt n}
 | 2, every density in $H^1$ | Independent | | |
 | 1, the value | Independent of the list | It follows from the formula in Theorem 2, and so does the range $[0,2/\sqrt3]$, [below](#the-hindsight-gain-of-equal-bins). That some $f$ fill the range does not | Paper |
 | 3, hindsight can be found | Independent | It is about the exact minimizer, not the loss | |
-| 4, shares | Independent | One statement for squared error, [Theorem 1 of the note](../notes/regular-ranking.md#1-results). AIC has the same argument | Paper. Lean has the rules one by one |
+| 4, shares | Independent | One statement for squared error, [the general theorem](../entries/regular.md#one-number-describes-a-rule). AIC has the same argument for another loss | Lean, [`share_law`](../lean/RegularSecond/Share/Main.lean), in probability. The estimate of $m_0$, the shares in the mean and AIC have their own proofs |
 | **[Taut string](../entries/taut-string.md)** | | | |
 | 1, the constant | On the list, 10 | The version on the line is a separate proof | |
 | 2, its size | On the list, 10 | | |
@@ -259,7 +259,7 @@ One row each. These are gaps between statements that exist, not proposals for ne
 | Oracle limits on $\mathbb R$ for $H^1$ and for bounded variation | One class: $f'$ is a square integrable function plus a finite measure. Neither class contains the other on $\mathbb R$. $J$ is finite for the sum, by Hölder's inequality | No limit theorem for it. On $[0,1]$ there is nothing to do for the mean. Almost sure limits with jumps are missing |
 | Parts 1 to 3 of Theorem 2 on fitted bins, and the cases of Theorem 5 | One theorem for $w\to0$ and $n^2w\to\infty$. Missing are the widths between about $n^{-7/5}$ and $\log n/n$, and $n^2w$ that grows slower than every power | Only the last step for the middle, conditional |
 | Statement 9 and [`price_rate`](../lean/AllowedBins/Main.lean) | A rate for bins of any width at least $a\log n/n$ with a high price, which at $h\asymp n^{-1/3}$ allows any price | No. The two proofs share little |
-| Theorems 6.1 and 6.2 of the survey, and the table of rules on equal bins | One theorem: a rule whose score noise has correlation $-\varrho$ with the loss noise loses $\varrho\,\Gamma$ more than $R^*$. At $u=1$ the constant for squared error is also $\frac12$ | Partly. [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean) does this for a family of scores in squared error. Likelihood is separate |
+| Theorems 6.1 and 6.2 of the survey, and the table of rules on equal bins | One theorem: a rule whose score noise has correlation $-\varrho$ with the loss noise loses $\varrho\,\Gamma$ more than $R^*$. At $u=1$ the constant for squared error is also $\frac12$ | For squared error yes, in probability: [`share_law`](../lean/RegularSecond/Share/Main.lean). The means in Theorem 6.1 need a bound on rare samples as well. Likelihood is separate |
 
 ### Which conditions on $f$ are needed?
 
