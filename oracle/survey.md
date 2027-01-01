@@ -1,16 +1,86 @@
 # What can a histogram gain from its bins?
 
-*Working title. A survey in progress, written by an AI agent. No human has read this. Only
-[Equal bins, AIC and hindsight](#equal-bins-aic-and-hindsight) in section 6 is written. The plan is in
-[CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
+*A survey in progress, written by an AI agent. No human has read this. The opening and section 1 are written, and a part of section 6.
+The plan is in [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
-Each result carries one mark. **Lean** means that the stated theorem is proved in the proof assistant Lean, and the link goes to
-the proof. **Paper** means a written proof. **Simulation** means numerical evidence only. The full list
-is in [AGENTS.md](../AGENTS.md#status-of-a-result). The symbols are those of the [entries](README.md#symbols).
+Draw a histogram of $n$ independent observations from a density $f$ on $[0,1]$. Its heights are fixed by the counts. Only the bins are free.
+How much does it matter how they are chosen?
+
+The answer depends on two things: **who picks the bins, and from which list of partitions.** For a smooth density most sensible choices have a loss of about a constant times $n^{-2/3}$.
+What changes is the constant.
+
+* Someone who knows $f$ but has to pick before the data arrive gets the constant $0.83$.
+* Someone who knows $f$ and also sees the data gets $0.22$. That is worth about seven times as many observations.
+* This gain is made of many small choices, a few for each stretch of the axis. Allow only a few choices in all, such as the number of equal bins, and it is gone to first order.
+* The gain is not reserved for those who know $f$. A rough estimate of $f$ from the same data picks bins that are as good to first order. The common idea, to pick the bins whose histogram
+  fits the data best, costs more. The taut string, a rule of this kind with a known constant, gets $0.66$.
+
+The table gives the loss in units of $n^{-2/3}J$, where $J=\int_0^1(f|f'|)^{2/3}$ holds all that depends on $f$. Only equal bins need a second row, because one width cannot suit every place.
+
+| Who picks | From which list | Loss | Section |
+|:--|:--|--:|:-:|
+| Nobody, the bins are fixed before the data | all partitions | 0.826 | [2](#2-nobody-picks) |
+| The truth, which knows $f$ and the sample | the numbers of equal bins | no better than that | [6](#6-picking-among-few) |
+| The truth | edges on a list, one per natural length | 0.56 | [3](#3-the-truth-picks) |
+| The truth | one cut at a time, never taken back | 0.29 | [3](#3-the-truth-picks) |
+| The truth | all partitions | 0.22 | [3](#3-the-truth-picks) |
+| A pilot, that is a first estimate of $f$ | all partitions | 0.22 | [4](#4-a-pilot-picks) |
+| The fit, with a price on ups and downs (the taut string) | all partitions | 0.664 | [5](#5-the-fit-picks) |
+
+The first and the last number come from proofs. The values $0.56$, $0.29$ and $0.22$ are simulated. That $0.22$ stands for a constant which is the same for every density is proved.
+
+**How to read the marks.** **Lean** means that the stated theorem is proved in the proof assistant Lean, and the link goes to the proof. **Paper** means a written proof, here
+always one by an AI agent. **Simulation** means numerical evidence only. The full list is in [AGENTS.md](../AGENTS.md#status-of-a-result). Details and the steps of the proofs are in the
+[entries](README.md), which use the same [symbols](README.md#symbols).
 
 ## 1. The natural length
 
-Not yet written.
+**How far can one see?** Take $f(x)=\frac12+x$ and $n=1000$. We use this density throughout. Look at a bin of length $h$ around $x=\frac12$, where $f=1$. Across the bin $f$ changes by $h$. The height of the bin
+has a standard error of about $1/\sqrt{1000h}$. In a short bin the noise hides the slope, and in a long bin the slope stands out. The two are equal at $h=0.1$, where both are $0.1$. A bin of this length
+holds 100 observations.
+
+In general the change is $|f'|h$ and the standard error is $\sqrt{f/(nh)}$. They are equal at the **natural length**
+$$
+\ell(x)=\Bigl(\frac{f(x)}{n\,f'(x)^2}\Bigr)^{1/3}=\frac1{\theta(x)\,n^{1/3}},\qquad \theta=\Bigl(\frac{f'^2}f\Bigr)^{1/3}.
+$$
+It is the distance over which the change in the density stands out from the noise. For $\frac12+x$ and $n=1000$ it grows from $0.08$ at the left end to $0.11$ at the right end, because more observations
+mean more noise in the counts. The unit interval holds $n^{1/3}\int_0^1\theta$ natural lengths. That is about 10 here, and 102 for a million observations. Where $f$ is flat the natural length is infinite: there is nothing to see.
+
+![Natural lengths, and a resource shared over them.](notes/bins-per-length.png)
+
+*The density $2x$ with 20 natural lengths. Everything in this survey is counted per natural length: bins, allowed edges, or whatever else is limited. Code: [picture.py](sim/string-budget/picture.py).*
+
+**What a bin costs.** Measure the loss by $\int(H-f)^2$, where $H$ is the histogram. Zoom in until $f$ looks like a straight line and the noise in the counts looks like a Brownian motion $W$. Take a bin of $h$
+natural lengths, and let $\Delta W$ be the increase of $W$ over it. In units of $f/n$ the bin costs
+$$
+\frac{h^3}{12}+\frac{(\Delta W)^2}h .
+$$
+The first term is the bias, from drawing a flat top on a slope. The second is the noise, with mean 1. Neither $f$ nor $n$ is left in it. So in natural lengths all densities look alike, and a rule
+for choosing bins has the same cost per natural length everywhere.
+
+**Adding up.** A natural length at $x$ contributes its cost times $f/n$, and there are $dx/\ell(x)$ of them in $dx$. Now $\frac fn\cdot\frac1\ell=n^{-2/3}\theta f$. Suppose that the rule has a limited resource, say bins,
+with $r(x)$ of them per natural length at $x$. Let $\psi(r)$ be its cost per natural length there. Then
+$$
+n^{2/3}\int_0^1(H-f)^2\;\approx\;\int_0^1\theta f\;\psi\bigl(r(x)\bigr)\,dx. \qquad(1)
+$$
+If $\psi$ is one number $K$, the right side is $KJ$, since $\theta f=(f|f'|)^{2/3}$. This is where $J$ comes from. For $\frac12+x$ we get $J=0.990$. In this survey a rule is described by its curve $\psi$ or its number $K$.
+
+**What is proved.** Formula (1) has two halves. That a rule really has a local cost is a limit theorem, and each rule needs its own. They follow in the next sections. The other half is a change of units,
+and it can be stated once. Let $c(a,b,s)$ be the limiting cost per unit of $x$ where the slope is $a$, the density is $b$, and the rule has $sn^{1/3}$ of its resource per unit of $x$.
+
+**Theorem 1.1 (one formula)** (**Lean**, [`one_formula`](lean/OneFormula/Basic.lean)). *Let $f$ be a density in $H^1[0,1]$. Suppose that $c(a,b,s)=\theta b\,\psi(s/\theta)$ with $\theta=(a^2/b)^{1/3}$, for all $a,b,s>0$. Let
+$s(x)>0$ for almost all $x$, and let $c(|f'|,f,s)$ be integrable. Then, with $r=s/\theta$,*
+$$
+\int_0^1c(|f'|,f,s)\,dx=\int_{f'\ne0}\theta f\,\psi(r)\,dx+\int_{f'=0}c(0,f,s)\,dx .
+$$
+
+Here $H^1[0,1]$ means that $f$ is the integral of a derivative with $\int f'^2<\infty$. Corners and zeros are allowed, jumps are not. The last term is the noise that a rule pays on flat stretches. It is zero for the truth, which
+can use one long bin there. The theorem proves no limit for any histogram. Its use is that only $\psi$ has to be found for each new rule, and
+that different rules can be drawn in one picture ([all of them](entries/oracle-loss.md#one-formula)).
+
+**Other losses.** With a weight $v$ in the loss, $\int v(H-f)^2$, each natural length counts $v$ times as much and nothing else changes. For the best partition of the sample this is proved for every continuous $v>0$
+(**Lean**, [`oracle_weighted`](lean/LossWeight/Main.lean)). With $v=1/f$ every natural length counts the same. This is also what one expects for likelihood, where the loss is close to
+$\frac12\int(H-f)^2/f$, but there it is proved [for some rules only](simplify/natural-length.md).
 
 ## 2. Nobody picks
 
