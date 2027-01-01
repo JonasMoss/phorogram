@@ -9,3 +9,6 @@ public import VarRough.WindowSmall
 public import VarRough.RoughCount
 public import VarRough.RoughFit
 public import VarRough.RoughNear
+public import VarRough.LawClose
+public import VarRough.RoughZoom
+public import VarRough.RoughLaw
