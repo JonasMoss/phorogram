@@ -57,7 +57,8 @@ theorem flat_zero (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (h : BestPart
 
 /-! ## The theorems -/
 
-/-- **All best histograms are the flat one**, for n ≥ 1 observations in [0,1). And no bin of a best partition is empty. -/
+/-- **All best histograms are the flat one**, for n ≥ 1 observations in [0,1). And no bin of a best
+partition is empty. -/
 theorem flat_best (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (h : BestPartition uniform X B) :
     (∀ x ∈ Ico (0:ℝ) 1, hist X B x = 1) ∧ ∀ e ∈ B, 0 < count X e := by
   have hB := isPartition_iff.mp h.1

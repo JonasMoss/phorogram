@@ -255,7 +255,7 @@ Suppose that five observations happen to lie close together. A narrow bin around
 over hundreds of neighbours, sees nothing special there, and counts the tall bar as an error. So the noise in the heights is judged by something that hardly shares it.
 
 **The pilot need not even be close to $f$.** It only has to rank the partitions. All histograms have the same integral, so adding a constant to it changes no comparison, and the pilot $f+100$ is perfect
-(**Lean**, [`shift_exact`](lean/SmallClaims/Shift.lean)).
+(**Lean**, [`shifted_pilot`](lean/Survey/Shift.lean)).
 
 **How soon is this true?** Theorem 4.1 alone promises little at real sample sizes. For our density, and a pilot that knows that $f$ is a line, it still allows about [twice the loss of the oracle](entries/attainment.md#finite-samples-and-open-questions) at $n=10^6$ (**Paper**).
 Simulations are better. With the spline, the loss divided by that of the oracle, both with edges on the same fine grid and averaged over six densities, was $2.65$, $1.84$ and $1.46$ at $n=125$, $500$ and $2000$
@@ -371,7 +371,7 @@ $$
 
 So $\varepsilon_n=cn^{-1/2}$ will do for any $c>0$. *Idea.* On a rising stretch the string is, up to a shift, the highest convex function below the empirical distribution function. Its slope is the classical (Grenander) estimator of a monotone density. The error of that at $x$ is known: about $(4f|f'|/n)^{1/3}Z$, where the law of $Z$ is the same for all $f$. Its square integrates to $n^{-2/3}J$ times $4^{2/3}\operatorname{Var}Z=G$.
 
-Its loss $G$ is three times $C$. This is not for lack of bins. It has at least $1.32$ per natural length, with probability tending to one (**Lean**, [`string_count`](lean/StringBins/Count.lean)), and with $1.33$ the oracle would lose only $0.23$ (**Simulation**, panel 4 of the [first picture](#1-the-natural-length)). The string cuts at the corners of a hull, and the
+Its loss $G$ is three times $C$. This is not for lack of bins. It has at least $1.32$ per natural length, with probability tending to one (**Lean**, [`string_bins`](lean/Survey/StringCount.lean)), and with $1.33$ the oracle would lose only $0.23$ (**Simulation**, panel 4 of the [first picture](#1-the-natural-length)). The string cuts at the corners of a hull, and the
 best cuts are [elsewhere](#7-what-the-best-histogram-looks-like).
 
 *Earlier work.* Sorba ([2017](https://theses.hal.science/tel-01515957)) has the lower price $\frac12\Lambda$ for regression on a grid. That a price of logarithmic order is enough for all partitions of a grid is known, for example from Barron, Birgé and Massart ([1999](https://doi.org/10.1007/s004400050210), Theorem 2 and (3.17)). They use likelihood and Hellinger distance, and their bound holds for every density and every $n$.
@@ -431,7 +431,7 @@ We add expected values, all $m\ge1$, and the second order. For AIC there are [si
 | 100,000 | 26 | 16% | 19% |
 
 Both are in percent of $R^*$. The ratio of the two columns is still far from $\frac12$ at these sizes. And one can do better than AIC. For squared loss, fit a rough linear spline to the data first and take the number of bins whose
-histogram is closest to it. Under the conditions of Theorem 6.2, this is *the same* number that hindsight picks, with probability tending to one (**Lean**, [`exact_choice_unit_rate`](lean/RegularSecond/Other/Recovery.lean), see [equal bins](entries/regular.md#rules-computed-from-the-sample)). The spline does not know the noise in the bins, so it does not lean the wrong way.
+histogram is closest to it. Under the conditions of Theorem 6.2, this is *the same* number that hindsight picks, with probability tending to one (**Lean**, [`spline_count`](lean/Survey/SplineCount.lean), see [equal bins](entries/regular.md#rules-computed-from-the-sample)). The spline does not know the noise in the bins, so it does not lean the wrong way.
 
 ### A fixed number of fitted bins
 
@@ -454,7 +454,7 @@ goes up by only $\frac13M$. The gap is $\frac43M$, four times as much.
 In the example $m\approx0.42$ (**Simulation**). At $n=1000$ the leading terms are $0.0042$ for the extra loss and $0.0167$ for the correction that an honest score needs. AIC's correction is $0.0019$, too small by a factor of nine, and the factor grows like $n^{1/3}$. So a count
 of parameters says little about what fitted cuts cost. What a corrected score can do is in the entry on [the number of bins](entries/bin-number.md).
 
-Hindsight is no help either. With a fixed number of bins it gains at most the sum of the heights divided by $n$ (**Lean**, [`hindsight_cuts`](lean/FixedLink/Hindsight.lean)), here $\frac2n$. So the cuts are worth fixing in advance, if one can. The full limit law of cuts and heights,
+Hindsight is no help either. With a fixed number of bins it gains at most the sum of the heights divided by $n$ (**Lean**, [`hindsight_gain`](lean/Survey/FixedBins.lean)), here $\frac2n$. So the cuts are worth fixing in advance, if one can. The full limit law of cuts and heights,
 and what happens when the best cut is not unique, are in the entry on [fixed bins](entries/fixed-bins.md).
 
 ## 7. What the best histogram looks like
@@ -503,7 +503,7 @@ smooth densities, constant on no interval, the variance divided by $n$ has two l
 ### Flat pieces
 
 Where $f$ is constant, the natural length is infinite and one bin is enough. But the empirical distribution function still crosses the line. A cut there adds no noise, and there is no bias to save. So there are ties. For the uniform density the least number of bins is $1$. The greatest
-has mean about $\sqrt{\pi n/2}$ (**Lean**, [`uniform_oracle_mean_tendsto`](lean/StepCounts/Asymptotics.lean)), which is $40$ at $n=1000$. All these partitions give the same histogram, the flat one. The entry says [when the best histogram is unique](entries/best-partition.md#4-is-the-best-partition-unique).
+has mean about $\sqrt{\pi n/2}$ (**Lean**, [`flat_numbers`](lean/Survey/FlatPieces.lean)), which is $40$ at $n=1000$. All these partitions give the same histogram, the flat one. The entry says [when the best histogram is unique](entries/best-partition.md#4-is-the-best-partition-unique).
 
 ### Edges on a grid
 
@@ -537,7 +537,7 @@ Simple pilots can do worse, see [a kernel pilot at jumps](entries/attainment.md#
 **Tails.** The loss needs no condition on them. For densities of bounded variation on the whole line Theorem 8.1 still holds (**Lean**, [`unbounded`](lean/Survey/Domains.lean)). The number of bins does. On $[0,1]$ it is of order $n^{2/3}$ ([section 7](#7-what-the-best-histogram-looks-like)), but in a heavy tail the best histogram puts bins around
 single observations.
 
-**Theorem 8.2 (tails)** (**Lean**, [`no_sublinear_rate`](lean/RateLadder/Sublinear.lean)). *Let $r_n>0$ and $r_n/n\to0$. Some smooth, positive, symmetric density in $H^1(\mathbb R)$ decreases on $[0,\infty)$, and for it the least number of occupied bins of a best histogram, divided by $r_n$, tends to infinity in probability.*
+**Theorem 8.2 (tails)** (**Lean**, [`heavy_tails`](lean/Survey/Tails.lean)). *Let $r_n>0$ and $r_n/n\to0$. Some smooth, positive, symmetric density in $H^1(\mathbb R)$ decreases on $[0,\infty)$, and for it the least number of occupied bins of a best histogram, divided by $r_n$, tends to infinity in probability.*
 
 So no rate below $n$ covers all tails ([entry](entries/best-partition.md#1-the-number-of-bins)).
 
@@ -553,7 +553,7 @@ This compares with the oracle at $f$. At $g$ it may lose more too. Such a $g$ be
 
 **Very small widths.** Fit by least squares with $k$ bins of width at least $w$. If $w$ is tiny, the fit finds the closest pairs of observations and puts a spike on them.
 
-**Theorem 8.4 (close pairs)** (**Lean**, [`perfect_short`](lean/ShortBins/Main.lean)). *Let $f\in H^1[0,1]$ be a positive density, not uniform. Let $n^{\eta}\le n^2w\le n^{3/5-\eta}$ for some $\eta>0$ and all large $n$, and let each fit be within $\tau$ of the best score, with $(n^2w)^{2/3}\tau\to0$. Let $L_k$ be the loss with $k$ bins, $k\le1/w$. Then*
+**Theorem 8.4 (close pairs)** (**Lean**, [`close_pairs`](lean/Survey/ClosePairs.lean)). *Let $f\in H^1[0,1]$ be a positive density, not uniform. Let $n^{\eta}\le n^2w\le n^{3/5-\eta}$ for some $\eta>0$ and all large $n$, and let each fit be within $\tau$ of the best score, with $(n^2w)^{2/3}\tau\to0$. Let $L_k$ be the loss with $k$ bins, $k\le1/w$. Then*
 $$
 (n^2w)^{2/3}\,\mathbb E\min_kL_k\;\to\;3^{-1/3}\int_0^1|f'|^{2/3}.
 $$
@@ -562,7 +562,7 @@ For $w=n^{-3/2}$ this is order $n^{-1/3}$ in place of $n^{-2/3}$, and $J$ is gon
 
 **Flat densities.** If $f$ is uniform, one bin has loss zero, and by chance [finer partitions](#flat-pieces) fit perfectly too.
 
-**Theorem 8.5 (birthdays)** (**Lean**, [`bins_count_trees`](lean/StepCounts/TreeLaw.lean)). *Let $f$ be uniform on $[0,1]$ and $n\ge1$. Almost surely there is one finest best partition. It has $r$ occupied bins with probability $r\,n(n-1)\cdots(n-r+1)/n^{r+1}$, for $1\le r\le n$.*
+**Theorem 8.5 (birthdays)** (**Lean**, [`birthdays`](lean/Survey/FlatPieces.lean)). *Let $f$ be uniform on $[0,1]$ and $n\ge1$. Almost surely there is one finest best partition. It has $r$ occupied bins with probability $r\,n(n-1)\cdots(n-r+1)/n^{r+1}$, for $1\le r\le n$.*
 
 That is the number of people one can ask before a birthday repeats, if a year has $n$ days ([entry](entries/best-partition.md#2-what-is-in-the-bins)).
 
@@ -575,7 +575,7 @@ That is the number of people one can ask before a birthday repeats, if a year ha
 3. **CART with central cuts.** Let CART cut only in the middle half of each bin, start from one bin, go on to widths far below $n^{-1/3}$, and prune with $f$ known. Is its limiting loss above $C_{\rm fix}J$? So far this is proved only for positive $C^1$ densities with $f'\ne0$ and growth from given blocks, twice the best bin width and cut once each, with a tiny excess (**Lean**, [entry](entries/fitted-trees.md#5-cuts-in-the-middle-half-against-equal-bins)).
    Simulations say 8 to 11 percent. This would show a popular method losing to bins fixed in advance.
 4. **Does greedy splitting have a constant?** Does $n^{2/3}$ times the loss in [Theorem 3.6](#3-the-oracle-picks) converge, or does it wave for ever with $\log n$? Simulations see no wave. In the local model, a rule that cuts only at midpoints [has one](entries/greedy.md#2-the-constant) (**Lean**). So $0.29$ may not be one number.
-5. **What is a choice of cuts worth?** Let trees cut each bin only at $q$ equally spaced fractions, and take the best tree for the sample, with $f$ known. How fast does its constant fall to $C$ as $q$ grows? The excess is at least of order $q^{-2}$ and at most of order $q^{-1/2}$, up to logarithms (**Lean**, [`equal_price`](lean/CountGap/Upper.lean)). Simulations suggest $q^{-1}$.
+5. **What is a choice of cuts worth?** Let trees cut each bin only at $q$ equally spaced fractions, and take the best tree for the sample, with $f$ known. How fast does its constant fall to $C$ as $q$ grows? The excess is at least of order $q^{-2}$ and at most of order $q^{-1/2}$, up to logarithms (**Lean**, [`equal_cuts`](lean/Survey/EqualFractions.lean)). Simulations suggest $q^{-1}$.
    This tells how many candidates a tree needs.
 6. **Are equally spaced edges best?** In [Theorem 3.4](#3-the-oracle-picks), zoom in on a line plus noise and allow $r$ edges per natural length. Is equal spacing best for every $r$? Is $\varphi$ decreasing? Equal spacing is best to first order for large $r$, and $\varphi(2r)<\varphi(r)$ (**Lean**, [entry](entries/oracle-loss.md#open)).
 7. **How random is the number of bins?** Let $f\in H^1[0,1]$ be constant on no interval. Is the variance of the number of bins of the best histogram at most $A_fn$, and is the number, centred and divided by its standard deviation, asymptotically normal? Both hold for [well-behaved densities](entries/best-partition.md#3-how-random-the-number-is) (**Lean**). This says how much the picture varies between samples.

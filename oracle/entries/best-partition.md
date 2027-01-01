@@ -57,7 +57,7 @@ For the uniform density the limit is zero. In Lean $\kappa$ is `countC`, and it 
 | Normal, Cauchy | order $n^{2/3}$ | [`normal_order`](../lean/LineUpper/Order.lean), [`cauchy_order`](../lean/LineUpper/Order.lean) |
 | Tail $1/(x\log^px)$, $1<p<\frac32$ | order $n^{1/p}$ | [`power_order`](../lean/LineUpper/TwoSided.lean) |
 | Tail $1/(x\log x\,(\log\log x)^2)$ | order $n/\log n$ | [`log_order`](../lean/LineUpper/TwoSided.lean) |
-| For each $r_n=o(n)$ a suitable smooth $f$ | $m^-/r_n\to\infty$ in probability | [`no_sublinear_rate`](../lean/RateLadder/Sublinear.lean) |
+| For each $r_n=o(n)$ a suitable smooth $f$ | $m^-/r_n\to\infty$ in probability | [`no_sublinear_rate`](../lean/RateLadder/Sublinear.lean); short: [`heavy_tails`](../lean/Survey/Tails.lean) |
 
 ### 2. What is in the bins
 
@@ -72,7 +72,7 @@ The first shares are $0.368$, $0.135$ and $0.075$. This is the **Borel law**: th
 *Take $n$ uniform observations. The contents of the bins of the finest best partition, from left to right, have the joint law of the sizes of the trees of a uniformly random map of $\{1,\dots,n\}$ to itself, listed in uniformly random order* (Lean, [`bins_are_trees`](../lean/StepCounts/TreeLaw.lean)). *They are $k_1,\dots,k_r\ge1$ with sum $n$ with probability* (Lean, [`bins_law`](../lean/StepCounts/TreeLaw.lean))
 $$\frac{n!}{n^n}\prod_{i=1}^r\frac{k_i^{k_i-1}}{k_i!}.$$
 
-* *The number of bins* is the number of points on cycles. This plus one has the law of the first shared birthday in a year of $n$ days (Lean, [`bins_count_trees`](../lean/StepCounts/TreeLaw.lean), [`uniform_oracle_birthday`](../lean/StepCounts/Law.lean)).
+* *The number of bins* is the number of points on cycles. This plus one has the law of the first shared birthday in a year of $n$ days (Lean, [`bins_count_trees`](../lean/StepCounts/TreeLaw.lean), [`uniform_oracle_birthday`](../lean/StepCounts/Law.lean); short: [`birthdays`](../lean/Survey/FlatPieces.lean)).
 * *The contents of one bin.* The first bin holds $k$ observations with a probability that tends to $p_k$ (Lean, [`first_bin_borel`](../lean/StepCounts/TreeLaw.lean)).
 * *Other densities.* The picture is exact inside a flat piece, given its number of observations, if both ends of the piece must be edges (Paper, not refereed, [proof](../notes/step-counts.md#bins-are-trees)). Elsewhere it explains Theorem 2 but does not prove it.
 
@@ -96,7 +96,7 @@ $$\frac{m^--\mathbb E\,m^-}{\sqrt n}\to\sqrt{vq}\,Z,\qquad
 *Here $q=P\{f'(X)\ne0\}=1-\sum p_k$, $Z$ is standard normal, the $R_k$ have the density $xe^{-x^2/2}$ on $x>0$, and all are independent.*
 
 * *Without flat pieces* both limits are $N(0,v)$. This includes the normal, Cauchy, exponential, Gamma and nonuniform Beta densities (Lean, [`named_normalLimit`](../lean/TameBins/NormalPlainNamed.lean); short: [`normal_limit`](../lean/Survey/CountLimit.lean)). The value is $v=0.375\pm0.015$ (Simulation, [local model](../notes/local-model.md)).
-* *For the uniform density* $m^-=1$ and $\mathbb E\,m^+\sim\sqrt{\pi n/2}$ (Lean, [`uniform_oracle_mean_tendsto`](../lean/StepCounts/Asymptotics.lean)).
+* *For the uniform density* $m^-=1$ and $\mathbb E\,m^+\sim\sqrt{\pi n/2}$ (Lean, [`uniform_oracle_mean_tendsto`](../lean/StepCounts/Asymptotics.lean); short: [`flat_numbers`](../lean/Survey/FlatPieces.lean)).
 * *Beyond tame densities.* $\liminf\operatorname{Var}m^\pm/n\ge v\,P\{f'(X)\ne0\}$ for every density on the line that has a continuous derivative near almost every point with $f'\ne0$ (Lean, [`variance_lower`](../lean/VarLower/Final.lean)), and for every $f\in H^1[0,1]$ (Paper, AI-refereed, [proof](../notes/variance-h1.md)). An example that is not tame is the density on $[0,1]$ with $f'(x)=c\sin(1/x)$ (Lean, [`wavy_variance`](../lean/VarLower/Example.lean)).
 * *There is no matching upper bound in general.* Some $C^\infty$ density, as close to $1$ as one likes and constant on no interval, has two limit points of $\operatorname{Var}m^\pm/n$, and so no limit (Lean, [`noVarianceLimit`](../lean/TwoNormal/NoLimit.lean); short: [`no_variance_limit`](../lean/Survey/CountLimit.lean)).
 

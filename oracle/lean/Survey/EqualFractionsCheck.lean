@@ -14,6 +14,7 @@ example : ∃ L : ℝ, C < L ∧ HasRisk line (fun _ => best (equalCuts 9) line)
 example : ({((0:ℝ), (1/2:ℝ))} ∪ {((1/2:ℝ), (1:ℝ))} : Bins) ∈ equalCuts 1 := by
   have h := FromTree.cut (F := {p | ∃ j : ℕ, 1 ≤ j ∧ j ≤ 1 ∧ p = j / ((1:ℕ) + 1)}) (l := 0) (r := 1) (p := 1/2)
     ⟨1, le_rfl, le_rfl, by norm_num⟩ (.stop _ _) (.stop _ _)
-  simpa using h
+  change FromTree _ 0 1 _
+  convert h using 2 <;> norm_num
 
 #print axioms equal_cuts
