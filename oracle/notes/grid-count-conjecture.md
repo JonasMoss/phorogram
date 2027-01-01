@@ -228,3 +228,15 @@ See [the fixed-end phase argument](grid-phase.md) for a proposed justification
 of phase averaging at irrational resolutions and a transfer to positive
 linear densities when $G/n^2$ tends to a fixed positive constant. The
 draft includes a secondary tie rule and a rational counterexample.
+
+## More on the order
+
+These points go with [Theorem 6 of the entry](../entries/best-partition.md#5-edges-on-a-grid). The grid has $M$ cells on $[0,1]$, called $G$ above.
+
+* *The greatest number.* In Lean it has the same order as the least for $n^{1/3}\le M\le n^{3/4}$ ([`grid_count_order`](../lean/GridH1/CountOrder.lean)) and for $M\ge Dn^2$ ([`grid_quadratic_order`](../lean/GridH1/FineUpper.lean)). In between Lean only has the upper bound of order $n^{2/3}$, for all grids at once ([`grid_sup_upper`](../lean/GridH1/FineUpper.lean)). For densities with finitely many pieces of slope bounded away from zero the order is right there too (Paper, AI-refereed, [equal heights](grid-subdivisions.md)).
+* *Zeros.* For $n^{1/3}\le M\le n^{3/4}$ isolated zeros of power $a<2$ change nothing, if near them $f$ is between multiples of $|x-z|^a$ and $\int_{|x-z|\le t}f'^2$ is at most of order $t^{2a-1}$ (Lean, [`grid_count_order_zero`](../lean/GridH1/SpotOrder.lean)). Wilder zeros can ruin the order (Paper, AI-refereed, [grid law](grid-law.md)).
+* *Near $M=n^2$* one meets the single observations, and the two counts can differ by a factor. For positive linear densities and $M/n^2\to d>0$ both have limits. They differ for small $d$, and for large $d$ they are equal and the same as for free edges (Paper, AI-refereed, [phases](grid-phase.md), [ties](grid-ties.md)).
+
+## No jump at price zero
+
+A grid with $r$ places per natural length acts like a price $r^{-6/5}$ per bin ([why](../entries/best-partition.md#why)). In the local model let every bin cost a small multiple $h$ of this price extra, or as much less. [`NoJump`](../lean/GridCounts/PricePsi.lean) says that the number of bins changes only by a small share if $h$ is small: first $r\to\infty$ for fixed $h$, then $h\to0$. It is open. With it the ratio of the counts of a kernel pilot and the oracle tends to one for $M\le n^a$ and $a<\frac7{11}$, without it for $a<\frac{22}{51}$.
