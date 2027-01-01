@@ -638,6 +638,11 @@ srcDir = "oracle/lean"
 globs = ["PilotJump.+"]
 
 [[lean_lib]]
+name = "LogNeeded"
+srcDir = "oracle/lean"
+globs = ["LogNeeded.+"]
+
+[[lean_lib]]
 name = "LocalMinimax"
 srcDir = "oracle/lean"
 globs = ["LocalMinimax.+"]
