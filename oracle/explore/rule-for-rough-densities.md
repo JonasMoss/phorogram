@@ -1,6 +1,6 @@
 # Our rule for rough densities
 
-*Written by an AI agent. No human has read this, and no second agent has checked it. All results here are **Paper** (written proof) unless marked. Nothing new here is in Lean. The literature was not checked, and nothing is claimed to be new.*
+*Written by an AI agent. No human has read this. A second AI agent checked every step of the proofs in sections 2 to 5 and the three cited Lean statements, and found no gap after small repairs ([review](../reviews/rule-for-rough-densities.md)). It did not check the plan for Lean in section 7. All results here are **Paper** (written proof) unless marked. Nothing new here is in Lean. The literature was not checked, and nothing is claimed to be new.*
 
 **Question.** Does the [rule for bounded variation](../notes/bounded-variation.md) have the oracle's limit $CJ$ for every density with $V_p<\infty$ for some $p>\frac23$ ([definition](which-densities.md#one-family))?
 
@@ -31,7 +31,7 @@ $L_*$ is the smallest loss of a histogram on a finite partition of $[0,1)$, chos
 > **Theorem 1 (best bins).** Let (A) hold. Then $J\le12^{1/3}M^{2/3}V<\infty$, and
 >
 > * after the data: $n^{2/3}\,\mathbb EL_*\to C\,J$,
-> * before the data: $n^{2/3}\min_\pi\mathbb EL_\pi\to c_0\,J$, where $L_\pi$ is the loss on the fixed partition $\pi$.
+> * before the data: $n^{2/3}\inf_\pi\mathbb EL_\pi\to c_0\,J$, where $L_\pi$ is the loss on the fixed partition $\pi$.
 >
 > The lower bounds need no condition on $V$: if $f$ is bounded and (1) holds on a measurable set $S$, then both lower limits are at least the constant times $\int_S(f|D|)^{2/3}$.
 
@@ -83,7 +83,7 @@ Let $\lambda\to0$ and then $\delta\to0$. $\square$
 
 **For $V_p$** the second step reads $N_j\le V_p\lambda^{-p/2}2^{-j(3p/2-1)}$. It decays geometrically exactly if $p>\frac23$. For $p=\frac23$ each of about $\log_2\frac1\lambda$ levels can have $V\lambda^{-1/3}$ intervals. Theorem 3 shows that this loss is real.
 
-**Proof of Theorem 2, second part.** Step 5 of the rule gives $\|\widehat H-f\|\le\|H-f\|+2\|q-f\|+(n+1)^{-1/2}$ for every fit $H$. Take the infimum over $H$, square, and take means. The last two terms are $o(n^{-1/3})$ in mean square. So $n^{2/3}\,\mathbb EL(\widehat H)$ has the limit of $n^{2/3}\,\mathbb EL_*$, which is $CJ$ by Theorem 1. This step uses only $f\in L^2$. $\square$
+**Proof of Theorem 2, second part.** Step 5 of the rule gives $\|\widehat H-f\|\le\|H-f\|+2\|q-f\|+(n+1)^{-1/2}$ for every fit $H$. Take the infimum over $H$, square, and take means. The mean squares of the last two terms are $o(n^{-2/3})$, and the cross term is small by Cauchy and Schwarz, since $\mathbb EL_*=O(n^{-2/3})$. So $n^{2/3}\,\mathbb EL(\widehat H)$ has the limit of $n^{2/3}\,\mathbb EL_*$, which is $CJ$ by Theorem 1. This step uses only $f\in L^2$. $\square$
 
 **Simulation** ([code](rule-for-rough-densities.py)). The zigzag with ratio $\frac1{16}$ has $V<\infty$ but not (A). With ratio $\frac1{64}$, $V_p<\infty$ for $p\le\frac45$. The tree of Lemma 2 with $\lambda=\frac1n$ has these sizes $|T|/n^{1/3}$.
 
@@ -116,7 +116,7 @@ Three facts.
 * (M2) For the mesh of $T^2$ cells let $e_T(a,b)=\mathbb E\min_\pi\Psi_\pi$. Then $e_T(a,b)/T\to C(ab)^{2/3}$ as $T\to\infty$ (**Lean**, `modelRisk_tendsto`, same file).
 * (M3) $\psi_\pi\ge T\,c_0(ab)^{2/3}$ for all $\pi$. With $u=T\ell$ a piece costs $a^2u^3/12+b=u\,(a^2u^2/12+b/u)\ge u\,c_0(ab)^{2/3}$, with equality at $u^3=6b/a^2$. For $ab>0$, bins of this length rounded up to the mesh of $T^2$ cells, and a shorter last one, give $\min_\pi\psi_\pi/T\to c_0(ab)^{2/3}$. For $a=0$ one bin is enough, and for $b=0$ take all the cells.
 
-*Counts.* Let (1) hold at $x$, and let $z$ be the left end of $B_n(x)$. The process $G_n(t)=\sqrt{nN}\,\Gamma([z,z+t/N))$ converges in law to $\sqrt{f(x)}\,W$ on $[0,1]$. By (1), $Np_I\to f(x)\ell$ for pieces $I$ of the block with length $\ell/N$. The central limit theorem for multinomial counts gives the finite-dimensional limits. For neighbours $I,I'$ we have $n^2\,\mathbb E\Gamma(I)^2\Gamma(I')^2\le6p_Ip_{I'}$, so the fourth-order moment of the increments of $G_n$ is at most $6M^2(\ell+\ell')^2$. This gives tightness (Billingsley, *Convergence of Probability Measures*, section 13).
+*Counts.* Let (1) hold at $x$, and let $z$ be the left end of $B_n(x)$. The process $G_n(t)=\sqrt{nN}\,\Gamma([z,z+t/N))$ converges in law to $\sqrt{f(x)}\,W$ on $[0,1]$. By (1), $Np_I\to f(x)\ell$ for pieces $I$ of the block with length $\ell/N$. The central limit theorem for multinomial counts gives the finite-dimensional limits. For neighbours $I,I'$ we have $n^2\,\mathbb E\Gamma(I)^2\Gamma(I')^2\le6p_Ip_{I'}$, so the fourth-order moment of the increments of $G_n$ is at most $6M^2(\ell+\ell')^2$. This gives tightness (Billingsley, *Convergence of Probability Measures*, section 13, for the version with limits from the right, which has the same suprema). As $W$ is continuous, the convergence also holds for the supremum norm.
 
 ### Lower bound
 
@@ -136,7 +136,7 @@ $$\sum_{\text{all pieces}}b_I^2+\sum_{\text{inner}}\frac{\Gamma(I)^2}{|I|}.$$
 4. *The limit.* $n$ times the remaining cost is the infimum of a functional of $G_n$ over partitions with pieces of length at least $\eta$. It is nonnegative, and continuous in the supremum norm at continuous paths, since there are at most $\frac1\eta$ pieces. By Fatou's lemma and (M1),
 $$\liminf_n\,n\,\mathbb E\bigl[\text{loss of the best fit on }B_n(x)\bigr]\ge\frac1{1+\varepsilon}\Bigl(T\,C(ab)^{2/3}-\frac{a^2}2-32M(3\log_2T+1)\Bigr).$$
 
-Let $\varepsilon\to0$. The loss is the sum over the blocks. So
+Here the best fit on a block is the infimum over the cuts of this block alone. For every $\pi$ the loss is the sum over the blocks, so $L_*$ is at least the sum of these infima. They are measurable, since rational knots are enough: a knot can move a little to the left without changing a count. Let $\varepsilon\to0$. Then
 $$n^{2/3}\,\mathbb EL_*\ge Nn^{-1/3}\int_0^1n\,\mathbb E[\text{loss on }B_n(x)]\,dx.$$
 Use Fatou on $S_R=\{x\in S:|D(x)|\le R\}$. The lower limit is at least $\int_{S_R}C(f|D|)^{2/3}-\frac{R^2}{2T}-\frac{32M(3\log_2T+1)}T$. Let $T\to\infty$ and then $R\to\infty$. $\square$
 
@@ -189,7 +189,6 @@ since $h_k\log K_k=2^{-k-1}\cdot4^k\log2=2^{k-1}\log2$. $\blacksquare$
 1. Conditions between (A) and (D). Is $\alpha(\eta)=o((\log\frac1\eta)^{-2/3})$ enough for some rule, or for ours?
 2. Is (A) necessary for Theorem 1? If $\alpha(\eta)\not\to0$, our upper bound breaks at the bad blocks only.
 3. The line $\mathbb R$ and poles. The sum over the unit intervals needs a bound like $\sum_k\alpha$ with local heights. For bounded variation this is `rate_bound`.
-4. A check by a second agent. The most delicate places are steps 2 to 4 of the lower bound, and the order of the limits in the upper bound.
 
 ## 7. What a Lean proof would need
 
