@@ -196,7 +196,7 @@ The second term is $O(m^{-2/3}/\log m)$. By (F4) $\mu=O(t^{-3-\delta})$, so up t
 | $0.2$ | $10^5$ | 59.4 | 8.92 | 8.04 | 11.2 | 13.9 | 8.15 |
 | $0.2$ | $10^6$ | 94.0 | 10.6 | 11.1 | 10.8 | 15.8 | 10.6 |
 
-For small $K$ noise is taken for steps, as Lemma 3 warns. The choice is close to the best $K$. For $\beta=0$ the error clearly goes to $0$. For the poles it does not do so visibly at these $n$.
+For small $K$ noise is taken for steps, as Lemma 3 warns. The choice is close to the best $K$. For $\beta=0$ the chosen error falls from $0.28$ to $0.06$. For the poles no fall to $0$ is visible at these $n$, so the numbers do not confirm Theorem 3 there.
 
 ## 5. Open
 
