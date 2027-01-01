@@ -673,7 +673,7 @@ taut-string	proof	oracle/notes/taut-string-line.md	4301	0
 best-partition	proof	oracle/notes/grid-count-conjecture.md	1743	0
 best-partition	proof	oracle/notes/constant-bridge.md	2342	0
 best-partition	proof	oracle/notes/count-short-tail.md	2919	0
-best-partition	proof	oracle/notes/count-upper-gap.md	2546	0
+best-partition	proof	oracle/notes/count-upper-gap.md	3056	0
 best-partition	proof	oracle/notes/fine-grid-counts.md	5548	0
 best-partition	proof	oracle/notes/gap-chain.md	1392	0
 best-partition	proof	oracle/notes/grid-general.md	7642	1
@@ -683,7 +683,7 @@ best-partition	proof	oracle/notes/grid-middle.md	2088	0
 best-partition	proof	oracle/notes/grid-phase.md	3381	0
 best-partition	proof	oracle/notes/grid-pilots.md	5017	19
 best-partition	proof	oracle/notes/grid-ratio-upper.md	2554	0
-best-partition	proof	oracle/notes/grid-research-leads.md	1331	0
+best-partition	deleted	oracle/notes/grid-research-leads.md	1331	0	oracle/notes/many-knots-rate.md section 5.5 and oracle/notes/count-upper-gap.md (Lean menu_excess_ranges, grid_count_full)
 best-partition	proof	oracle/notes/grid-subdivisions.md	3020	4
 best-partition	proof	oracle/notes/intermediate-transfer.md	2432	0
 best-partition	proof	oracle/notes/micro-bridge.md	4968	0
@@ -718,8 +718,8 @@ best-partition	proof	oracle/notes/wip/no-jump.md	4954	0
 best-partition	proof	oracle/notes/wip/paper-grid.md	1366	0
 best-partition	proof	oracle/notes/wip/sample-to-limit.md	4915	0
 oracle-loss	entry	oracle/entries/oracle-loss.md	3621	0
-oracle-loss	proof	oracle/notes/grid-excess-lower.md	2176	0
-oracle-loss	proof	oracle/notes/grid-excess-upper.md	2124	0
+oracle-loss	deleted	oracle/notes/grid-excess-lower.md	2176	0	oracle/notes/many-knots-rate.md section 5.5 (Lean menu_excess_ranges)
+oracle-loss	proof	oracle/notes/grid-excess-upper.md	2197	0
 oracle-loss	proof	oracle/notes/bin-budget.md	5963	0
 oracle-loss	proof	oracle/notes/any-knots.md	1593	0
 oracle-loss	proof	oracle/notes/brownian-constant.md	26653	0
@@ -760,7 +760,7 @@ oracle-loss	keep	oracle/sim/constc/test_precision.py	491	0
 oracle-loss	keep	oracle/sim/constc/bracket.py	705	0
 oracle-loss	keep	oracle/sim/constc/bracket.csv.gz	0	0
 oracle-loss	proof	oracle/notes/limit-constants.md	11446	0
-oracle-loss	proof	oracle/notes/many-knots-rate.md	6880	0
+oracle-loss	proof	oracle/notes/many-knots-rate.md	5708	0
 oracle-loss	proof	oracle/notes/mesh-excess.md	5723	1
 oracle-loss	proof	oracle/notes/parabolic-excursions.md	1875	0
 oracle-loss	proof	oracle/notes/phi-law-finite.md	4102	126

@@ -14,7 +14,7 @@ which also gives the upper tail by Markov. The lower constant in
 probability may depend on the failure budget. This does not settle
 the greatest count among ties or the case of zeros.
 
-This extends [the lead in §2](grid-research-leads.md) in two ways.
+The argument has two main devices.
 We use a larger radius for the run and swing tests while keeping the
 original radius for occupation. For the smallest denominators we use
 bounded variation of the fit to locate the sites directly. The paper argument below motivated the formal proof. Two independent AI referees checked the new fine-grid
