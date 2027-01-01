@@ -3638,6 +3638,20 @@ counts and noise. Thus a possible noise saving must survive
 paying for every downward jump. This consequence has had no
 independent AI review. No human has read this.
 
+### Simpler problems where the loss is larger
+
+Choosing the cuts by the fit changes both the bias and the noise, and the [noise can change either way](knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints). It matters how much the two add to. In simpler problems the loss is proved to be larger than $C_{\rm fix}$:
+
+| Simpler problem | Status |
+|:--|:--|
+| The fitted cuts with heights refitted on new data. A [uniform gap](knot-noise.md#a-uniform-gap-for-independent-refitting), even for data-chosen prices and widths | Lean, [`Free.Refit.fresh_mean`](../lean/HaarRisk/KnotFresh.lean) |
+| [Prunings of one fixed tree](knot-stein.md#selection-from-a-fixed-tree). On a straight line the excess over $C_{\rm fix}$ has a [cubic lower bound](knot-stein.md#how-much-width-cost-must-remain), with the right exponent | Lean, [`SplitTree.tree_cubic`](../lean/HaarRisk/KnotPruning.lean), [`midpoint_sharpness`](../lean/HaarRisk/KnotSandwich.lean) |
+| [Subexponentially many trees](knot-stein.md#choosing-a-tree-on-the-same-data) on the same data. The free fit [does better than exponentially many](knot-stein.md#why-preassigned-trees-miss-the-free-optimum) | Lean, [`Many.brownian_many`](../lean/HaarRisk/KnotBrownian.lean), [`ListGap.tree_comparison`](../lean/HaarRisk/KnotListGap.lean) |
+| [Three equal bins or two with a free cut](knot-stein.md#three-bins-against-a-free-cut-on-a-fixed-span) on a fixed span | Computer-assisted |
+
+For the free fit itself there are only partial bounds: [a bound from outside the fit](gap-analytic.md#1-a-pathwise-bound-from-adjacent-merges) (Lean, [`Free.exterior_mean`](../lean/HaarRisk/KnotExterior.lean)), and on paper [pooling of downward jumps](knot-stein.md#the-cost-of-pooling-downward-jumps)
+and [a given number of bins](knot-tilt.md#many-movable-knots-near-the-largest-count).
+
 ### Where to resume
 
 The [entry](../entries/width-and-price.md) summarises the comparison.

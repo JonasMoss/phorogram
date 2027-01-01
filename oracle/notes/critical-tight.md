@@ -65,6 +65,10 @@ the one below and does not count paths.
    the same limit in mean, it converges in mean absolute error. By step 3 the short bins exceed the long ones by $o(1)$ in mean, and their
    means agree. So the short bins converge too, and with them the number of all bins and the loss.
 
+**Which fits.** `price_below_pieces` is for a fixed choice of the fit. [`below_full`](../lean/PriceSides/BelowMass.lean) is the same for every observable family of near-maximisers, with mixing only at $\gamma=0$,
+and so are `abs_below` and `abs_above`. Short statements for positive $f\in C^2$ with $f'\ne0$ are [`price_below`](../lean/PriceSides/BelowMain.lean) for the mean, and
+[`below_prob`](../lean/PriceSides/InProbMain.lean) and [`above_prob`](../lean/PriceSides/InProbMain.lean) in probability.
+
 ## Inputs and uniform comparisons
 
 Put $l=\log L$, $k=\lceil l\rceil$, $h=1/d$, $q=w/h=e^{-L/2}L^{-1/3}$.

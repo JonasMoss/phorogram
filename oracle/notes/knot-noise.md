@@ -25961,7 +25961,7 @@ claim for $P$ as well.
 ### Strict response to the floor and the price
 
 **Status.** At every price, $P(d,\lambda)-P((1+h)d,\lambda)\ge ch$ for some $c>0$ and all small $h>0$, and
-$P+3\lambda\mu<3R$: **Lean** ([`width_gain`](../lean/BestWidth/WidthStrict.lean), [`score_lt_risk`](../lean/BestWidth/WidthDeriv.lean)). The uniformity on compact sets and the
+$P+3\lambda\mu<3R$: **Lean** ([`width_gain`](../lean/BestWidth/WidthStrict.lean), [`score_lt_risk`](../lean/BestWidth/WidthDeriv.lean), and so the derivative of $P$ in the width is strictly negative: [`width_deriv_neg`](../lean/BestWidth/WidthStrict.lean)). The uniformity on compact sets and the
 statements on $\mu$ are Paper.
 
 **The proof in Lean** is shorter than the one below and needs no change of measure. Take floors $v_k=(1+h)^k$ up to
