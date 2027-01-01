@@ -1,6 +1,6 @@
 # Review of the note on unbounded densities
 
-*Written by two AI agents that did not write what they checked: one for sections 1 to 3, one for [section 4](#section-4-the-rule). No human has read this.*
+*Written by three AI agents that did not write what they checked: one for sections 1 to 3, one for [section 4](#section-4-the-rule), one for [the class $\mathcal F$](#the-class-f). No human has read this.*
 
 Read: [the note](../explore/square.md), sections 1 to 3, as of commit `766aafca`. All steps were redone by hand, with the steps of [the note on the rule](../explore/rule-for-rough-densities.md) that they use. Nothing here is in Lean. Earlier work was not searched.
 
@@ -77,3 +77,27 @@ Read: section 4 as of commit `6d04cbcd`, with step 5 of the [old rule](../notes/
 
 * *Densities with $f(x)=0$ on a set of positive length, and intervals whose mean is far from $f(x)$.* (F3) bounds $\bar f_I$ by $\sqrt{6Rw}$ there, for both too large and too small means.
 * *Extra noise in one cell.* For a flat $f$, the left side of Lemma 4 was simulated for $N$ from $0.03$ to $300$ and $a$ from $10^{-3}$ to $10^6$, with 40000 samples each. Divided by $\frac N{m^2w}\min(N^2,(1+u)^{-3})$ it is at most $0.01$ for $K=16$ and $0$ for $K=32$. For $K=4$ it can be $96$. So a lower bound on $K$ is needed.
+
+## The class F
+
+Read: the part "The class $\mathcal F$" of section 1, as of commit `31cfb3ed`. All steps were redone by hand. No numbers were computed.
+
+**Verdict.** Lemma 0 holds and its proof is complete. Two rows of the table needed a condition.
+
+| Claim | Verdict |
+|:--|:--|
+| $p=2$ and $1<p<\infty$, in terms of $f^2$ | Correct |
+| The same rows, in terms of $f$ | **Incomplete**, repaired (1) |
+| $p=1$, and the bumps of height $\frac1i$ | Correct. The variation is $2\sum\frac1i$ for $f$ and $2\sum\frac1{i^2}$ for $f^2$ |
+| $\frac23<p<1$, poles | Correct |
+| Weaker as $p$ falls, bounded for $p\ge1$ | Correct |
+| Same for $f$ and $f^2$ between two positive bounds | Correct: $m\,b_I(f)\le b_I(f^2)\le2M\,b_I(f)$ |
+| Lemma 0, both directions | Correct (2) |
+
+1. *Jumps.* $\int(ff')^2<\infty$ alone does not give $f^2\in H^1$: a step function has $f'=0$ almost everywhere. So $f^2$ must be absolutely continuous. At zeros $f'$ need not exist, so $ff'$ is read as $\frac12(f^2)'$.
+2. *Lemma 0, where it could fail.*
+    * *Only if.* (F4) uses neither monotone pieces nor a bound. It gives $f^2\in L^s$ for all $s<\frac p{1-p}$, and this is above $2$ exactly for $p>\frac23$. For $p\ge1$ pass to a smaller $p$ first.
+    * *$p$ and $s$.* $\frac s{s+1}>\frac23$ means $s>2$, and $\gamma>0$ means $p<\frac s{s+1}$. So the range for $p$ is not empty. $p$ depends on $\delta$.
+    * *Pole at the other end, or at both sides of a cut.* A monotone piece has a pole at one end at most. The other end is the mirror image. Two pieces with a pole at the same point are treated one by one.
+    * *Intervals across several $I_j$.* Such an interval is counted at its right end. It has length at most $2|I_j|$ there, and it contains the left end of $I_j$ inside, so there is one for each $j$ at most.
+    * *Intervals across a cut.* There are at most as many as cuts, and each term is at most $\|g\|_s^p$.
