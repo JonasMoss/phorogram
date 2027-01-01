@@ -7,7 +7,7 @@ public import SquareRisk.Pilot.Detail
 
 `lines K Y` is the least squares line of the sample Y on (0,1], plus the steps of its least squares
 lines on all dyadic parts down to the length 2^(-depth). A step on a part of length at most
-2^(-start) is used only if its squared norm is at least the price (`used?`).
+2^(-start) is used only if its squared norm is at least the price (`Keep`).
 
 `lines_error`: its squared distance to f is a sum over the dyadic parts. -/
 

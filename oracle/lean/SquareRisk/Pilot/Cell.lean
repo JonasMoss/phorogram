@@ -1,6 +1,6 @@
 module
 
-public import SquareRisk.Pilot.Point
+public import SquareRisk.Pilot.Far
 
 /-! # The mean error on one interval (Lemma 4)
 
