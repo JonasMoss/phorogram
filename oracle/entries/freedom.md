@@ -130,7 +130,7 @@ In that case, as for halving, the loss follows a continuous function that [repea
 
 *Simulation, [note](../notes/split-constants.md) with error bars. The first two by convolution, without random numbers.*
 
-**Theorem 9 (the price of $q$ fractions)** (Lean, [`fraction_liminf`](../lean/CountGap/Final.lean), [`equal_price`](../lean/CountGap/Upper.lean); [lower bound](../notes/split-rate.md), [upper bound](../notes/equal-spacing.md)). *There are universal constants $a,a'>0$ such that the following holds for every $f\in H^1[0,1]$.*
+**Theorem 9 (the price of $q$ fractions)** (Lean, [`fraction_liminf`](../lean/CountGap/Final.lean), [`equal_price`](../lean/CountGap/Upper.lean); short: [`equal_cuts`](../lean/Survey/EqualFractions.lean); [lower bound](../notes/split-rate.md), [upper bound](../notes/equal-spacing.md)). *There are universal constants $a,a'>0$ such that the following holds for every $f\in H^1[0,1]$.*
 
 * *For any $q\ge1$ fractions, $\;\liminf n^{2/3}\,\mathbb EL\ge(C+aq^{-2})J$.*
 * *For the $q\ge3$ equally spaced fractions $\frac j{q+1}$, $\;C_S\le C+a'(\log q)^5q^{-1/2}$.*

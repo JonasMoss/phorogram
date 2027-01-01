@@ -97,7 +97,7 @@ Between the two cases, let $0<b\le\frac12$, and let the integral in (S) be at mo
 
 **The spline rule.** Let $g$ be the least squares continuous linear spline on $\lceil cn^{1/4}\rceil$ equal cells, fitted to the same sample, with any fixed $c>0$. The rule minimizes $\int(H_m-g)^2$ over $n^{1/3}/\log n\le m\le n^{1/3}\log n$.
 
-**Theorem 3 (hindsight can be found)** (Lean, [`exact_choice_unit_rate`](../lean/RegularSecond/Other/Recovery.lean)). *Assume (A) and (S). There is $p>0$ such that for all large $n$, except with probability at most $n^{-p}$, the spline rule has one minimizer, and this is the only $m\ge1$ with the least loss for the sample.*
+**Theorem 3 (hindsight can be found)** (Lean, [`exact_choice_unit_rate`](../lean/RegularSecond/Other/Recovery.lean); short: [`spline_count`](../lean/Survey/SplineCount.lean)). *Assume (A) and (S). There is $p>0$ such that for all large $n$, except with probability at most $n^{-p}$, the spline rule has one minimizer, and this is the only $m\ge1$ with the least loss for the sample.*
 
 *Idea.* The best loss stands out. The chance that the second best is within $\varepsilon\sqrt{m_0}/(n\sqrt{\log n})$ of it is at most $C\varepsilon$ for large $n$, already under (A) (Lean, [`second_rare`](../lean/RegularSecond/Gap/Final.lean)). This distance is of order $\varepsilon\gamma_n/\log n$. The error of the spline score is smaller, except on a few grids, too few to contain the winner.
 
