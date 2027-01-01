@@ -503,3 +503,29 @@ where $\ell_I$ is the left and $t_I$ the right endpoint.
   where $l_n\to e^{-\gamma/2}$, $u_n\to e^{\gamma/2}$, and $hL$ times each error tends to zero.
 * [EndpointShort.mean](../lean/Penalised/FastEndpointShort.lean). Hence $h\,\mathbb EP_n(v)=e^{-x/2}A_J(v)+o(e^{-x/2}+1/L)$.
 * [EndpointPrice.weighted](../lean/Penalised/FastEndpointPrice.lean), and `EndpointPrice.fixed` for $v=f^\gamma$. At $\lambda=L+\frac{11}3\log L+t$ with $t\to t_0$, $hL\,\mathbb EP_n(v)\to e^{-t_0/2}A_J(v)$.
+
+### The first-order theorems
+
+These are the steps behind [Theorem 2](../entries/width-and-price.md#2-the-jump-at-the-critical-price) and [section 3](../entries/width-and-price.md#3-inside-the-window) of the entry. Write $\Lambda$ for the $L$ above, and $B$ and $N$ for bias and noise. A bound for all bins at once shows that $N$ is at most $\Lambda$ for each
+short bin and for each touching pair, up to a small error
+([`Dense.uniform_rate`](../lean/Penalised/FastRate.lean), [`simultaneous_noise`](../lean/Penalised/FastGroup.lean)).
+A convexity inequality bounds the bias from below by the number of long bins, and a deterministic partition attains it,
+with noise bins added next to its cuts when $\lambda<\Lambda$ ([`Model.matching_shorts`](../lean/Penalised/FastMatchingShorts.lean)).
+Comparing scores then forces both the bias and the counts to their limits. Above $\Lambda$, a short bin at price $q\Lambda$ loses at least $(q-1)\Lambda$,
+so the comparison also bounds the noise. The mean needs a bound for the loss that can be integrated. A fit at a higher price is nearly best
+at the price $\Lambda$, up to a multiple of the size of one fixed good partition, so the bound at the price $\Lambda$ is enough.
+
+| Step | Files |
+|:--|:--|
+| Theorem 2: noise of single bins, touching pairs and all short bins | [FastShort](../lean/Penalised/FastShort.lean), [FastPair](../lean/Penalised/FastPair.lean), [FastRate](../lean/Penalised/FastRate.lean) |
+| Theorem 2: long bins, the price term and the expansion of the score | [FastLong](../lean/Penalised/FastLong.lean), [FastPenalty](../lean/Penalised/FastPenalty.lean), [FastExpansion](../lean/Penalised/FastExpansion.lean) |
+| Theorem 2: bias from below, and a partition that attains it | [FastProfile](../lean/Penalised/FastProfile.lean), [FastMatch](../lean/Penalised/FastMatch.lean) |
+| Theorem 2: stability above $\Lambda$, and prices between $\frac12\Lambda$ and $\Lambda$ | [FastPrice](../lean/Penalised/FastPrice.lean), [FastSubMean](../lean/Penalised/FastSubMean.lean), [FastMoving](../lean/Penalised/FastMoving.lean) |
+| Section 3, below the jump | [a short bin is found with probability tending to 1](../lean/PriceSides/BelowScan.lean), [selection](../lean/PriceSides/BelowSelect.lean), [tiles](../lean/PriceSides/BelowTile.lean), [one slope](../lean/PriceSides/BelowLaw.lean), [short bins start at long ones](../lean/PriceSides/BelowOwn.lean), [all pieces](../lean/PriceSides/BelowMass.lean), [theorem](../lean/PriceSides/BelowMain.lean) |
+| Section 2, prices $q\Lambda$ with $q>1$ | [limit in probability](../lean/PriceSides/Above.lean), [mean](../lean/PriceSides/AboveMean.lean), [theorem](../lean/PriceSides/AboveMain.lean), [local model](../lean/PriceSides/AboveLocal.lean) |
+| Theorem 2: other powers $\gamma$, expectations and mixing | [FastTransfer](../lean/Penalised/FastTransfer.lean), [FastPowerMean](../lean/Penalised/FastPowerMean.lean), [FastSmoothKL](../lean/Penalised/FastSmoothKL.lean) |
+| Theorem 2: prices up to $\frac12\Lambda$, and the bound for all prices | [FastEscape](../lean/Penalised/FastEscape.lean), [FastUniversal](../lean/Penalised/FastUniversal.lean), [FastOptimum](../lean/Penalised/FastOptimum.lean) |
+| Section 3, sharp price and supporting estimates | [theorem](../lean/Penalised/FastSlopeSumOptimal.lean), [from single bins to expected counts](#the-estimates-in-lean) |
+
+The loss of short bins, on which the best price rests, is [`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean). The other estimates are in [response-profile.md](response-profile.md) (counts, spacing and flat pieces),
+[rare-exterior.md](rare-exterior.md#tilted-fits-on-an-interior-window) (windows) and [response-tubes.md](response-tubes.md) (Gaussian grids).
