@@ -69,20 +69,17 @@ $$n^{2/3}\,\mathbb E\int(\hat f-f)^2\;\to\;\frac1c\int_0^1f\;\mathcal C\Bigl(c^{
 *where $\mathcal C(v,\lambda)$ is the loss per unit of length of the same rule for Brownian motion with slope
 $v$ and least width 1.*
 
-**This is one curve again** (Lean, [`width_constant`](../lean/OneFormula/Main.lean), with the limit in [`least_width`](../lean/OneFormula/Main.lean)). Let $R(\delta,\lambda)=\mathcal C(\delta^{3/2},\lambda)/\delta$. By Brownian scaling this is the loss per unit of length at slope one, when bins have at least length $\delta$
-(Lean, [`width_loss`](../lean/SmallClaims/WidthLoss.lean), in the mean over long intervals and for all near best fits). At $x$ the least width is $\delta(x)=c\,\theta(x)$ [natural lengths](oracle-loss.md#natural-lengths). Since $|f'|/\sqrt f=\theta^{3/2}$, and the sign of the slope does not matter, the limit in Theorem 1 is, for every density $f\in H^1[0,1]$, $c>0$ and $\lambda\ge0$,
+The fitting power does not enter the limit. $\mathcal C$ has no closed form. A bound with the same rate for finite $n$ is in [`h1_mise_bound`](../lean/Penalised/Rate.lean) (Lean).
+
+*Idea.* On intervals of length $n^{-1/3}$ the sample looks like Brownian motion with a slope. Distant blocks are nearly independent, so the score per unit of length settles. Tilting the score by a small multiple of the loss and taking the derivative gives the loss ([steps](../notes/h1-fixed-width.md#8-the-proof-in-lean)).
+
+**The tolerance.** One unit, or any other fixed tolerance, is allowed for $\alpha\le2$. For $\alpha>2$ one unit is too much
+(Lean, [`one_unit_fails`](../lean/NearZero/HighPower.lean)): for the density $(m+1)x^m$ with an integer $m\ge1/(\alpha-2)$, at every such width and price, some fits within
+one unit of the best score have $n^{2/3}\,\mathbb E\int(\hat f-f)^2\to\infty$. For $\alpha=3$ this covers $f=2x$. These fits [merge all bins in a short interval at zero](../notes/h1-fixed-width.md#6-why-optimisation-accuracy-enters-for-high-powers), where the score hardly changes.
+
+**One curve.** Let $R(\delta,\lambda)=\mathcal C(\delta^{3/2},\lambda)/\delta$. This is the loss per unit of length at slope one, when bins have at least length $\delta$. At $x$ the least width is $\delta(x)=c\,\theta(x)$ [natural lengths](oracle-loss.md#natural-lengths). In these terms the limit in Theorem 1 is, for every density $f\in H^1[0,1]$, $c>0$ and $\lambda\ge0$ (Lean, [`width_constant`](../lean/OneFormula/Main.lean)),
 $$\int_{f'\ne0}\theta f\,R\bigl(\delta(x),\lambda\bigr)\,dx\;+\;\frac{\mathcal C(0,\lambda)}c\int_{f'=0}f .$$
 The first term is [formula (1)](oracle-loss.md#one-formula) of the oracles with another curve. The second is noise fitted on flat pieces. The same width is therefore short for a flat density and long for a steep one.
-
-A finite-sample bound with the same rate is in [`h1_mise_bound`](../lean/Penalised/Rate.lean)
-(Lean). $\mathcal C$ has no closed form. The fitting power does not enter the limit.
-
-One unit, or any other fixed tolerance, is allowed for $\alpha\le2$. The Lean theorem for a rule that
-sees only the sample is [`powerEstimator_mise_limit`](../lean/WidthPower/Mean.lean) (tolerance one unit), and
-[`estimator_mise_limit`](../lean/Penalised/EdgeLimit.lean) for $\alpha=1$ (any fixed tolerance). For $\alpha>2$ one unit is too much
-(Lean, [`one_unit_fails`](../lean/NearZero/HighPower.lean)): for the density $(m+1)x^m$ with an integer $m\ge1/(\alpha-2)$, at every such width and price, some fits within
-one unit of the best score have $n^{2/3}\,\mathbb E\int(\hat f-f)^2\to\infty$. For $\alpha=3$ this covers $f=2x$. These fits merge all bins
-in a short interval at zero, where the score hardly changes ([proof](../notes/h1-fixed-width.md#6-why-optimisation-accuracy-enters-for-high-powers)).
 
 **When do equal bins win?** The best equal bins have the limit $C_{\rm fix}(\int f'^2)^{1/3}$, and $J\le(\int f'^2)^{1/3}$ with equality exactly when $f'^2/f$ is constant ([there](oracle-loss.md#1-the-least-loss)). So
 $H=J/(\int f'^2)^{1/3}\le1$ says how evenly the structure of $f$ is spread. Let $K_*$ be the least value of $R(\delta,\lambda)$ over all widths and prices.
@@ -116,50 +113,18 @@ $R>0.853543$ (Simulation, [terminal score tests](../notes/knot-noise.md#testing-
 A proof cannot rest on [the score of a few paths](../notes/knot-noise.md#how-many-paths-must-the-score-comparison-cover) (Paper, AI-refereed) or on [comparisons at the same or a higher number of bins](../notes/knot-noise.md#why-moving-the-cuts-alone-cannot-suffice) (Computer-assisted) alone.
 See [where to resume](../notes/homogeneous-gap.md#where-to-resume), [what remains](../notes/knot-noise.md#what-remains-to-certify) and [how to check the numbers](../notes/knot-noise.md#how-to-recheck-the-calculation).
 
-**The minimum itself.** Some width and price attain $K_*$
-(**Lean**, [`best_attained`](../lean/BestWidth/Attained.lean)), because the loss is
-[continuous](../lean/BestWidth/Continuous.lean) and large at extreme widths and prices. So for
-$f=3x^2$ the penalised rule reaches its best limiting risk at some width $cn^{-1/3}$ and price
-(**Lean**, [`square_attained`](../lean/BestWidth/Density.lean)).
+**About the minimum.** All of this is at slope one.
 
-Let $P(\delta,\lambda)$ be the best mean score per unit of length at slope one, and $\mu$ the limiting mean number of bins per unit of length.
-
-*For $\delta>0$ and $\lambda\ge0$, $P$ has a derivative in the width, continuous in $(\delta,\lambda)$ down to price zero, and*
-$$2\delta\,\partial_\delta P=P-3R+3\lambda\mu.$$
-*For $\lambda>0$ also $\partial_\lambda P=-\mu$, which is continuous in $(\delta,\lambda)$, and every choice of exact fits
-has $\mu$ bins per unit of length on average in the limit.* **Lean**
-([`width_deriv`](../lean/BestWidth/WidthDeriv.lean), [`width_deriv_continuous`](../lean/BestWidth/WidthDeriv.lean),
-[`price_deriv`](../lean/BestWidth/WidthDeriv.lean), [`binRate_continuous`](../lean/BestWidth/WidthDeriv.lean), [`binRate_limit`](../lean/BestWidth/WidthDeriv.lean)).
-The idea is Brownian scaling, which gives the loss as the derivative of $P$ along one curve in $(\delta,\lambda)$ ([`risk_curve`](../lean/BestWidth/Identity.lean), [proof](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)).
-
-**Two strict inequalities** (**Lean**). At every width and price some $a>0$ has
-$P(\delta,\lambda)-P((1+h)\delta,\lambda)\ge ah$ for all small $h>0$ ([`width_gain`](../lean/BestWidth/WidthStrict.lean)). So the width
-derivative is strictly negative ([`width_deriv_neg`](../lean/BestWidth/WidthStrict.lean)), and
-$P+3\lambda\mu<3R$ ([`score_lt_risk`](../lean/BestWidth/WidthDeriv.lean)). At a best width and price the bias is strictly
-more than one third of the loss ([`bias_strict`](../lean/BestWidth/BiasStrict.lean)).
-([Proofs](../notes/knot-noise.md#strict-response-to-the-floor-and-the-price).)
-
-**Hindsight does not help** (**Lean**, [`hindsight_limit`](../lean/BestWidth/HindsightMain.lean)).
-*On a path of length $T$ at slope one, take the least loss per unit of length over all widths in $(0,T]$, all prices
-$\lambda\ge0$ and all partitions within $\tau$ of the best score at that width and price. If $\tau\ge0$ depends on $T$ and $\tau=o(T)$, it converges to
-$K_*$ in mean as $T\to\infty$.* So choosing the width and price after seeing the true loss of every penalised fit gives the same limit as one
-fixed pair. ([Proof](../notes/knot-noise.md#hindsight-over-all-widths-and-prices).)
-
-The number of bins and the loss have [derivatives of every order in the width](../notes/knot-noise.md#smoothness-in-the-floor), which gives
-[necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser) (Paper, checked by an independent AI agent).
-
-**Why fitting the bins should cost more than $C_{\rm fix}$.** Choosing the cuts by the fit changes both the bias and the
-noise, and the [noise can change either way](../notes/knot-stein.md#noise-on-three-minimum-widths-with-moving-endpoints). It matters how much the two add to. In simpler problems the loss is proved to be larger:
-
-| Simpler problem | Status |
-|:--|:--|
-| The fitted cuts with heights refitted on new data. A [uniform gap](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting), even for data-chosen prices and widths | Lean, [`Free.Refit.fresh_mean`](../lean/HaarRisk/KnotFresh.lean) |
-| [Prunings of one fixed tree](../notes/knot-stein.md#selection-from-a-fixed-tree). On a straight line the excess over $C_{\rm fix}$ has a [cubic lower bound](../notes/knot-stein.md#how-much-width-cost-must-remain), with the right exponent | Lean, [`SplitTree.tree_cubic`](../lean/HaarRisk/KnotPruning.lean), [`midpoint_sharpness`](../lean/HaarRisk/KnotSandwich.lean) |
-| [Subexponentially many trees](../notes/knot-stein.md#choosing-a-tree-on-the-same-data) on the same data. The free fit [does better than exponentially many](../notes/knot-stein.md#why-preassigned-trees-miss-the-free-optimum) | Lean, [`Many.brownian_many`](../lean/HaarRisk/KnotBrownian.lean), [`ListGap.tree_comparison`](../lean/HaarRisk/KnotListGap.lean) |
-| [Three equal bins or two with a free cut](../notes/knot-stein.md#three-bins-against-a-free-cut-on-a-fixed-span) on a fixed span | Computer-assisted |
-
-For the free fit itself there are only partial bounds: [a bound from outside the fit](../notes/gap-analytic.md#1-a-pathwise-bound-from-adjacent-merges) (Lean, [`Free.exterior_mean`](../lean/HaarRisk/KnotExterior.lean)), and on paper [pooling of downward jumps](../notes/knot-stein.md#the-cost-of-pooling-downward-jumps)
-and [a given number of bins](../notes/knot-tilt.md#many-movable-knots-near-the-largest-count).
+* **It is attained** by some width and price (Lean, [`best_attained`](../lean/BestWidth/Attained.lean)). So for
+$f=3x^2$ the rule reaches its best limiting risk at some width $cn^{-1/3}$ and price
+(Lean, [`square_attained`](../lean/BestWidth/Density.lean)).
+* **Hindsight does not help** (Lean, [`hindsight_limit`](../lean/BestWidth/HindsightMain.lean), [proof](../notes/knot-noise.md#hindsight-over-all-widths-and-prices)).
+*On a path of length $T$ take the least loss per unit of length over all widths in $(0,T]$, all prices
+$\lambda\ge0$ and all partitions within $\tau=o(T)$ of the best score at that width and price. It converges to
+$K_*$ in mean as $T\to\infty$.* So choosing the width and price after seeing the true losses gives the same limit as one fixed pair.
+* **Derivatives.** The best mean score has continuous derivatives in the width and the price, and they give the loss and the number of bins (Lean, [`width_deriv`](../lean/BestWidth/WidthDeriv.lean), [`price_deriv`](../lean/BestWidth/WidthDeriv.lean), [formulas](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)).
+  A wider least width always lowers the score (Lean, [`width_deriv_neg`](../lean/BestWidth/WidthStrict.lean)). At a best pair the bias is more than one third of the loss (Lean, [`bias_strict`](../lean/BestWidth/BiasStrict.lean)). There are [derivatives of every order in the width](../notes/knot-noise.md#smoothness-in-the-floor), and [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser) (Paper, AI-refereed).
+* **Simpler problems.** The loss is proved to exceed $C_{\rm fix}$ for [refitted heights, prunings of a fixed tree, and lists of trees](../notes/homogeneous-gap.md#simpler-problems-where-the-loss-is-larger) (marks there). For the free fit itself there are only partial bounds.
 
 ### 2. The jump at the critical price
 
