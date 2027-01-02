@@ -976,3 +976,5 @@ oracle-loss	keep	oracle/benchmark/cards/waves.md	584	0
 oracle-loss	keep	oracle/benchmark/cards/modes.md	322	0	
 oracle-loss	keep	oracle/benchmark/cards/natural.md	317	0	
 roughness	keep	oracle/explore/sample-and-tree-densities.py	941	0	
+roughness	keep	oracle/explore/addresses.md	4329	0	
+roughness	keep	oracle/explore/addresses.py	537	0	
