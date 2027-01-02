@@ -147,5 +147,5 @@ The constant is not explicit, and the exponent is probably not the best. So this
 ## Sources
 
 * Read: Dembo and Kontoyiannis ([arXiv:math/0103007](https://arxiv.org/abs/math/0103007)), Theorems 1 and 10 and Remark 1: random codebooks, and the rate as an infimum over $q$. They assume a finite alphabet and identical blocks, so Proposition 2 has its own proof. Boysen et al. ([2009](https://doi.org/10.1214/07-AOS558)), Theorem 2 and Example 1: the Potts fit as an estimator, with its rate and a logarithm.
-* Not opened here: Gray and Neuhoff, *Quantization* ([1998](https://doi.org/10.1109/18.720541)), for Bennett and for Panter and Dite. Efron ([2004](https://doi.org/10.1198/016214504000000692)) for covariance penalties. Komlós, Major and Tusnády (1975). So section 4 states their formulas as commonly known.
+* Not opened here: Gray and Neuhoff, *Quantization* ([1998](https://doi.org/10.1109/18.720541)), for Bennett and for Panter and Dite. Efron ([2004](https://doi.org/10.1198/016214504000000692)) for covariance penalties. Komlós, Major and Tusnády (1975) for the coupling. The formulas in section 4 are stated as commonly known.
 * The identity behind the factor four is [in print for one cut](../../literature/bins-and-penalties.md). Meyer and Woodroofe use the same derivative for [monotone fits](../../literature/taut-string.md).
