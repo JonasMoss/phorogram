@@ -24,6 +24,22 @@ theorem lowConst_pos (s : ℕ) (hμ : 0 < μ) : 0 < lowConst s μ := by
 theorem rest_smul (X : Fin n → ℝ) (h : Fun) (c : ℝ) (v : Fun) : rest X h (c • v) = c * rest X h v := by
   rw [rest, rest, mean_smul, pair_comm, pair_smul_left, pair_comm h]; ring
 
+theorem sq_two_le {r K a b : ℝ} (h : |r| ≤ (1 + K) * a + K * b) :
+    r ^ 2 ≤ 2 * (1 + K) ^ 2 * a ^ 2 + 2 * K ^ 2 * b ^ 2 := by
+  rw [← sq_abs]
+  refine (pow_le_pow_left₀ (abs_nonneg _) h 2).trans ?_
+  nlinarith [sq_nonneg ((1 + K) * a - K * b)]
+
+/-- The two cases of `window_bound` in one: here `B` is the bias of a block without cuts. -/
+theorem two_cases {B Q I N M : ℝ} (hB : 0 < B) (hN : 0 ≤ N) (hNM : N ≤ M) (h : B ≤ I ∨ Q ≤ I + N) :
+    Q - Q ^ 2 / (4 * B) - M ≤ I := by
+  rcases h with h | h
+  · have h1 : B - (Q - Q ^ 2 / (4 * B)) = (Q - 2 * B) ^ 2 / (4 * B) := by field_simp; ring
+    have h2 : 0 ≤ (Q - 2 * B) ^ 2 / (4 * B) := by positivity
+    linarith
+  · have h2 : 0 ≤ Q ^ 2 / (4 * B) := by positivity
+    linarith
+
 /-- **The mean loss in one window.** -/
 theorem window_mean (hs : 1 ≤ s) (hd : Density f) (hf : Hs s f) (hn : 0 < n) (hq : 0 < q) (hl : 0 ≤ l) (hδ : 0 < δ)
     (hu : u = q * (2 * s * δ)) (hr : l + u ≤ 1) (hD : D0 ≠ 0) (hμ : 0 < μ)
@@ -68,7 +84,7 @@ theorem window_mean (hs : 1 ≤ s) (hd : Density f) (hf : Hs s f) (hn : 0 < n) (
   obtain ⟨m1, m2, m3, -⟩ := rest_moments hd hfs hn hvm hv1
   have m4 := rest_four hd hfs hn hvm hF0.le hl (by linarith : l ≤ l + u) hr hF hvb (by
     rw [add_sub_cancel_left, hu]; refine h2.trans ?_
-    gcongr; exact le_mul_of_one_le_left hΛ.le hq0)
+    exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_left hΛ.le hq0) hn0.le)
   rw [add_sub_cancel_left] at m4
   -- the variance from below
   have hvar : 3 * (μ * κ) / 4 * (u / n) ≤ ∫ X, rest X f v ^ 2 ∂sampling f n := by
@@ -156,7 +172,8 @@ theorem window_mean (hs : 1 ≤ s) (hd : Density f) (hf : Hs s f) (hn : 0 < n) (
         _ ≤ (μ * κ * √q / 2) / (2 * c1 * n * √q) := by gcongr
         _ = _ := by field_simp; norm_num
     have t4 : lowConst s μ / n = μ * κ / 4 / (c1 * n) := by
-      simp only [lowConst, c1]; field_simp; norm_num [K, κ]
+      change μ * κ / (8 * (1 + K) ^ 2) / n = _
+      simp only [c1]; field_simp; norm_num
     rw [t4]
     have t5 : 3 * (μ * κ) / 4 / (c1 * n) = 3 * (μ * κ / 4 / (c1 * n)) := by ring
     linarith
@@ -179,32 +196,19 @@ theorem window_mean (hs : 1 ≤ s) (hd : Density f) (hf : Hs s f) (hn : 0 < n) (
     set Q := (c1 * u)⁻¹ * rest X f v ^ 2
     have hQ : g X = Q - Q ^ 2 / (4 * B) - (c1 * u)⁻¹ * (2 * K ^ 2) * (2⁻¹ * (τ + τ⁻¹ * Y X)) := by
       simp only [g, Q]; congr 2; rw [mul_inv, mul_inv]; ring
-    have hlast : 0 ≤ (c1 * u)⁻¹ * (2 * K ^ 2) * (2⁻¹ * (τ + τ⁻¹ * Y X)) := by have := hY0 X; positivity
     rw [hQ]
-    rcases window_bound hs hV hVZ hX hh hf hq hl hδ hu hr (S := S) (fun i hi x hx =>
-      (le_walk hd hfs D (hl.trans (ha i)) hΛ.le ((hb i hi).trans hr) (hFi i hi) X x hx).trans (hwS i hi)) he
-      with h5 | h5
-    · have h6 : Q - Q ^ 2 / (4 * B) ≤ B := by
-        have : B - (Q - Q ^ 2 / (4 * B)) = (Q - 2 * B) ^ 2 / (4 * B) := by field_simp; ring
-        have h7 : 0 ≤ (Q - 2 * B) ^ 2 / (4 * B) := by positivity
-        linarith
-      linarith
-    · have h6 : |rest X f v| ≤ (1 + K) * √(u * I) + K * S := by
-        rw [rest_smul, abs_mul, abs_of_nonneg (by positivity), inv_mul_le_iff₀ (by positivity)]; exact h5
-      have h7 : rest X f v ^ 2 ≤ c1 * u * I + 2 * K ^ 2 * √(Y X) := by
-        rw [← sq_abs]
-        refine (pow_le_pow_left₀ (abs_nonneg _) h6 2).trans ?_
-        have h8 : √(u * I) ^ 2 = u * I := Real.sq_sqrt (by positivity)
-        rw [← hS2]
-        have h9 : c1 * u * I = 2 * (1 + K) ^ 2 * √(u * I) ^ 2 := by rw [h8]; ring
-        rw [h9]
-        nlinarith [sq_nonneg ((1 + K) * √(u * I) - K * S)]
-      have h10 : Q ≤ I + (c1 * u)⁻¹ * (2 * K ^ 2) * √(Y X) := by
-        calc Q ≤ (c1 * u)⁻¹ * (c1 * u * I + 2 * K ^ 2 * √(Y X)) := by simp only [Q]; gcongr
-          _ = _ := by field_simp
-      have h11 : (c1 * u)⁻¹ * (2 * K ^ 2) * √(Y X) ≤ (c1 * u)⁻¹ * (2 * K ^ 2) * (2⁻¹ * (τ + τ⁻¹ * Y X)) := by
-        gcongr
-      have h12 : 0 ≤ Q ^ 2 / (4 * B) := by positivity
-      linarith
+    have h0 : 0 ≤ (c1 * u)⁻¹ * (2 * K ^ 2) := by positivity
+    refine two_cases hB (mul_nonneg h0 (Real.sqrt_nonneg (Y X))) (mul_le_mul_of_nonneg_left hS4 h0) ?_
+    refine (window_bound hs hV hVZ hX hh hf hq hl hδ hu hr (S := S) (fun i hi x hx =>
+      (le_walk hd hfs D (hl.trans (ha i)) hΛ.le ((hb i hi).trans hr) (hFi i hi) X x hx).trans (hwS i hi)) he).imp
+      id fun h5 => ?_
+    have h6 : |rest X f v| ≤ (1 + K) * √(u * I) + K * S := by
+      rw [rest_smul, abs_mul, abs_of_nonneg (by positivity), inv_mul_le_iff₀ (by positivity)]; exact h5
+    have h7 := sq_two_le h6
+    rw [hS2, Real.sq_sqrt (by positivity)] at h7
+    calc Q ≤ (c1 * u)⁻¹ * (2 * (1 + K) ^ 2 * (u * I) + 2 * K ^ 2 * √(Y X)) :=
+          mul_le_mul_of_nonneg_left h7 (by positivity)
+      _ = (c1 * u)⁻¹ * (c1 * u) * I + (c1 * u)⁻¹ * (2 * K ^ 2) * √(Y X) := by simp only [c1]; ring
+      _ = _ := by rw [inv_mul_cancel₀ (by positivity), one_mul]
 
 end SplineRule
