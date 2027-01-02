@@ -36,6 +36,7 @@ Hindsight helps only where there are many choices. Sections [2](#2-the-oracle-be
 |:--|:--|--:|:-:|
 | Cross-validation | equal | $0.825\,R^{1/3}$ | [6](#6-picking-among-few) |
 | Pilot | free | $0.22\,J$ | [4](#4-a-pilot-picks) |
+| Pruned tree, if $f$ is tame, as all usual densities are | dyadic tree | finite, not known | [8](#six-limits) |
 | Taut string, if $f$ is piecewise monotone | free | $0.664\,J$ | [5](#a-price-on-turns-the-taut-string) |
 | Best fit, with least width of order $n^{-1/3}$ | free | finite, depends on width and price | [5](#a-least-width) |
 | Best fit, with the best price per bin | free | infinite, a power of a logarithm | [5](#a-price-per-bin) |
@@ -44,6 +45,10 @@ Hindsight helps only where there are many choices. Sections [2](#2-the-oracle-be
 With equal bins the rules tie, and the difference is of second order. There hindsight does gain a little, and the usual rules lose a little: AIC loses half as much as hindsight gains, in likelihood loss.
 
 The numbers $0.825$ and $0.664$ come from proofs, and $0.22$ is simulated. That $0.22$ stands for a constant which is the same for every density is proved.
+
+**A simple rule.** The pruned tree only cuts intervals into halves. A cut has to pay a price that follows the number of observations in the interval, and intervals with few observations are left alone. It gives up the constant, but it has the rate $n^{-2/3}$ for every tame density with $J<\infty$ ([Theorem 8.2](#six-limits)).
+
+**Rough densities.** None of this needs a smooth $f$. The limit $0.22\,J$ holds for the oracle, and for one rule that sees only the sample, for all densities of bounded variation, with any jumps, and at poles $x^{-\beta}$ with $\beta<\frac14$ ([Theorem 8.1](#six-limits)). At such a pole equal bins no longer have the rate $n^{-2/3}$ ([Theorem 8.3](#six-limits)). At a pole with $\beta\ge\frac14$ we have $J=\infty$, and free bins lose it too.
 
 **Marks.** **Lean** means that the stated theorem is proved in the proof assistant Lean, and the link goes to the proof. **Paper** means a written proof, here
 always one by an AI agent. **Simulation** means numerical evidence only. The full list is in [AGENTS.md](../AGENTS.md#status-of-a-result). Details and the steps of the proofs are in the
