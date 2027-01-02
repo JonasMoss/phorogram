@@ -4,13 +4,13 @@
     for r in select('poles', series='end'):            # rows of members.tsv
         m = density(r['id']); x = m.sample(1000, [1, 7]); numbers(r['id'])['J']; curve(r['id'], 'V')
 
-    python3 bench.py        prints the hash of the version
+    python3 bench.py        prints the hash of the files, and fails if they are not the frozen version in the file VERSION
 """
 import csv, functools, hashlib, json, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from parts import Density
-FILES = ['catalogue.json', 'members.tsv', 'numbers.tsv', 'curves.tsv', 'coverage.tsv', 'vectors.tsv']
+FILES = ['catalogue.json', 'members.tsv', 'numbers.tsv', 'curves.tsv', 'coverage.tsv', 'vectors.tsv', 'parts.py']
 
 
 @functools.cache
@@ -49,4 +49,6 @@ def digest():
     return h.hexdigest()
 
 
-if __name__ == '__main__': print(digest())
+if __name__ == '__main__':
+    with open(os.path.join(HERE, 'VERSION')) as f: version, frozen = f.read().split()
+    same = digest() == frozen; print(digest(), f'is version {version}' if same else f'differs from version {version}, {frozen}'); sys.exit(not same)

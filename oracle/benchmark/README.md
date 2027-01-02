@@ -1,6 +1,6 @@
 # A benchmark set of densities
 
-*Version 0.10, 2 January 2027. **Not frozen.** Made by AI agents. The [log](#versions) says what has been checked. No human has read this.*
+*Version 1.0, 2 January 2027. **Frozen.** Made by AI agents. The [log](#versions) says what has been checked. No human has read this.*
 
 **What it is.** 566 densities on $[0,1]$, $[0,\infty)$ and $\mathbb R$ with exact numbers about each, in 21 problems. It is made for simulations of histograms, and covers the ground where this project has theorems. No rule has been run on it.
 
@@ -66,7 +66,8 @@ for r in select('poles', series='end'):        # the rows, with id and value of 
 | [`coverage.tsv`](coverage.tsv) | the theorems against the densities |
 | [`vectors.tsv`](vectors.tsv) | $f$, $f'$ and the distribution function at some places, to check an implementation in another language |
 | [`gallery.html`](gallery.html) | a picture of each density |
-| [`bench.py`](bench.py) | the functions above |
+| [`bench.py`](bench.py) | the functions above. `python3 bench.py` checks that the files are those of the frozen version |
+| [`VERSION`](VERSION) | the version and its hash |
 | [`parts.py`](parts.py), [`tags.py`](tags.py), [`curves.py`](curves.py) | the parts, the numbers, the curves |
 | [`series/`](series), [`cards/`](cards) | the recipe and the card of each problem |
 
@@ -151,7 +152,7 @@ At $n=10^2,10^{2.5},\dots,10^6$, computed without simulation:
 
 ## Rules of use
 
-1. Version 1.0 will be frozen, with a hash, before any rule is run on the set. Later changes get a new version and a line in the log. Nothing is removed because of a result.
+1. Version 1.0 was frozen, with a [hash](VERSION), before any rule was run on the set. The hash covers the densities, the tables, the cards and the code that computes and samples the densities. A study names the version it used. Later changes get a new version and a line in the log. Nothing is removed because of a result.
 2. A study reports all densities of its problem, and every exclusion. It averages within a series first. It never averages over the whole set, nor raw losses.
 3. Nobody tunes a rule on this set.
 4. All rules see the same samples.
@@ -168,5 +169,6 @@ At $n=10^2,10^{2.5},\dots,10^6$, computed without simulation:
 
 | Version | Date | What |
 |:--|:--|:--|
+| 1.0 | 2 January 2027 | Frozen by the project owner. Against 0.10 one empty $\rho$ is filled, at a density with a value of about $10^{-14}$ at an end, which was taken for a zero. The separate code of the audit was also run on the new densities, after the agent that made the set had added three kinds of parts to it: integrals, classes, jumps and turns agree. For every fifth of them $V_n$ agrees at $n=10^3$ and $10^5$, and on $[0,1]$ also $E_n$ and $E_n^{\min}$. On $\mathbb R$ and $[0,\infty)$ the equal bins of the new densities have no such check |
 | 0.10 | 2 January 2027 | At the wish of the project owner: problems `waves`, `modes` and `natural`, and several poles in `poles`. Nothing was removed. The gamma density was wrong for shapes above about 170, which no density of 0.9 had, and the quadrature now stops if it misses mass. An audit by a second AI agent, with its own code, found errors, which are corrected: $J$, $\Theta$ and $B$ of the endless zigzags, $E_n$ and $E_n^{\min}$ on $[0,\infty)$ for densities with jumps, lists that were cut off, and some numbers on the cards |
 | 0.9 | 2 January 2027 | First full set. Five AI agents reviewed two drafts of the plan. Four agents built the series, and a fifth made the core, the composites and the table of coverage |

@@ -13,15 +13,15 @@ def place(x):
 def rough(m):
     """jumps [(x, size)], and the sides [(x, side, e, value)] of all points where f is not smooth and flat or sloped on both sides:
     poles (e < 0), cusps and zeros (e < 1), kinks (e = 1), and zeros or flat points of higher order that the parts list"""
-    jumps, sides = [], []; K = 1e-12 * sum(w / g**2 for w, b, l, g in m.parts()); zero = 1e-12 * sum(w / abs(g) for w, b, l, g in m.parts())
+    jumps, sides = [], []; K = 1e-12 * sum(w / g**2 for w, b, l, g in m.parts())
     for x in m.special():
         S = {}
         for sd in (-1, 1):
             if (x == m.lo and sd < 0) or (x == m.hi and sd > 0): continue
             v, k, E = m.beside(x, sd); low = [e for e in E if e < 1]
             if low and min(low) < 0: S[sd] = (INF, None, min(low))
-            elif low: S[sd] = (v if v > zero else 0., None, min(low))
-            else: S[sd] = (v if v > zero else 0., k, None) if abs(k) > K else (v if v > zero else 0., 0., max([e for e in E if e > 1], default=None))
+            elif low: S[sd] = (v, None, min(low))
+            else: S[sd] = (v, k, None) if abs(k) > K else (v, 0., max([e for e in E if e > 1], default=None))
         if len(S) == 2 and max(S[1][0], S[-1][0]) < INF and abs(S[1][0] - S[-1][0]) > 1e-9 * max(S[1][0], S[-1][0]):
             jumps.append((x, S[1][0] - S[-1][0]))
         kink = len(S) == 2 and S[1][1] is not None and S[-1][1] is not None and abs(S[1][1] - S[-1][1]) > K + 1e-9 * max(abs(S[1][1]), abs(S[-1][1]))

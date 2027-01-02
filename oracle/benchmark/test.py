@@ -63,6 +63,7 @@ def regressions():
     m = D('I', [1, 'zigzag', dict(q=1, r=.7)]); t = tags(m); k = np.arange(1, 2000001.); v = lambda k: 1 + .4 * (-1.)**k * k**-.7; h = 1 / (k * (k + 1)); A = ((v(k) + v(k + 1)) / 2 * h)[:1999].sum() + (1 + v(2000.)) / 4000      # the tail of an endless zigzag, summed
     c = np.abs(v(k) - v(k + 1)); s = ((v(k) + v(k + 1)) / 2)**(2 / 3) * c**(2 / 3) * h**(1 / 3); far = .8**(2 / 3) * 2000001.**-(.4 / 3) / (.4 / 3)
     close(t['J'], (s.sum() + far) / A**(4 / 3), 1e-3, 'J of an endless zigzag')
+    t = tags(D('I', [1, 'normcut', dict(m=.5, s=.06)])); assert t['minf'] > 0 and t['rough'] == [] and t['rho'], 'tiny is not zero'
     a = C.study(D('H', [1, 'uniform', {}, 0., .37])); assert np.abs(a['Emin']).max() < 1e-9, 'the width that fits a jump'
     a = C.study(D('H', [.4, 'uniform', {}, 0., 2.], [.6, 'uniform', {}, 2., 8.])); hs = np.exp(np.arange(np.log(.1), np.log(.002), -2e-4)); L = []       # a jump, against a much finer list of widths
     for w in hs: p = np.diff(D('H', [.4, 'uniform', {}, 0., 2.], [.6, 'uniform', {}, 2., 8.]).cdf(np.arange(int(10 / w) + 2) * w)); L.append(a['f2'] + 1 / (1e6 * w) - (1 + 1e-6) * float(p @ p) / w)
