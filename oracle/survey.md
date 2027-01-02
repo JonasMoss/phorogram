@@ -262,6 +262,9 @@ to $g_n$ is within $n^{-3}$ of the least. For every density $f\in H^1[0,1]$ and 
 
 For all partitions $a=CJ$ with $C\approx0.22$, as in [section 3](#3-the-oracle-after-the-data). There are also pilots for densities [on the whole line](entries/attainment.md#5-tails-and-jumps) and for densities [with jumps](#8-rough-densities).
 
+**Monotone densities.** If $f$ increases, so does the best histogram for the sample, without being asked to (**Lean**, [`closest_monotone`](lean/Survey/Monotone.lean)). If two neighbouring bins were in the wrong order, one bin in their place would be closer to $f$ ([proof](entries/oracle-loss.md#1-the-least-loss)).
+So the demand for a monotone histogram costs the oracle nothing. There is also a rule that always gives a monotone histogram, and has the loss $CJ$ for every monotone density in $H^1[0,1]$ (**Lean**, [`monotone_rule`](lean/Survey/Monotone.lean)).
+
 *Earlier work.* Cross-validation of splines on equal cells is Burman's ([1985](https://doi.org/10.1007/BF00532670), section 3d), and the first part of the theorem follows from that paper in probability, up to details of the score (**Paper**, [remark](entries/attainment.md#earlier-work)). To estimate first and then approximate is a known plan. Kon and Plaskota ([2005](https://doi.org/10.1016/j.jco.2004.11.001)) study it for random functions with a known prior. Such a pilot used to choose bins was not found. The [entry](entries/attainment.md#earlier-work) says what differs here.
 
 **Why does this not chase noise?** The rules of the [next section](#5-the-fit-picks) score a histogram by its fit to the sample, and they do chase it. Yet the two scores, to be minimized, look almost the same:

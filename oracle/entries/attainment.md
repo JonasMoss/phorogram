@@ -80,6 +80,10 @@ The classes of all partitions, of few bins and of runs are not countable. There 
 | 500 | 1.26 | 1.63 | 1.84 |
 | 2000 | 1.14 | 1.37 | 1.46 |
 
+**Monotone histograms** (Lean, [`monotone_rule`](../lean/Survey/Monotone.lean). No human has read this). *One rule, computed from the sample alone, always gives a histogram that increases on $[0,1]$ or one that decreases. For every density in $H^1[0,1]$ that is monotone, $n^{2/3}L(\widehat H)\to CJ$ in mean and almost surely.* The rule takes, among the monotone histograms, the one closest to the spline, up to $n^{-3}$.
+
+*Idea.* The comparison of section 1 holds for the class of monotone histograms too, although it depends on the sample. And for a monotone density this class [contains the best histograms](oracle-loss.md#1-the-least-loss). The Grenander estimator, the usual choice here, has [three times this loss](taut-string.md#1-the-constant).
+
 **Several families of pilots** (Lean, [`MenuOK.finite`](../lean/SharpRisk/PooledFinite.lean), [statement](../notes/pooled-pilot-sharp.md#what-the-selection-costs)). Cross-validation can also choose the family. Take $N_n=o(n^{1/3})$ linear estimates, fixed before the data, under mild bounds on their kernels. The root risk of the chosen one is at most that of the best estimate *for each sample*, plus a multiple of $\sqrt{N_n/n}$. So a list that contains the splines is as good as they are. There is a rule with [five families](../lean/SharpRisk/FivePilots.lean) ([`five_sharp`](../lean/SharpRisk/FivePilots.lean)), and a note on [longer lists](../notes/large-pilot-class.md).
 
 ## 3. A linear-time fit
