@@ -926,7 +926,7 @@ survey	entry	oracle/survey.md	13386	1
 roughness	keep	oracle/explore/sample-and-tree.md	1985	0	
 roughness	keep	oracle/reviews/approximation-referee.md	881	0	
 roughness	keep	oracle/reviews/novelty-sample-tree.md	1118	0	
-survey	keep	oracle/open-problems.md	7259	0	
+survey	keep	oracle/open-problems.md	7353	0	
 survey	keep	oracle/notes/survey-sources.md	10170	0
 survey	keep	oracle/reviews/survey-text-2.md	1431	0
 survey	keep	oracle/reviews/survey-text-3.md	550	0
@@ -981,3 +981,6 @@ roughness	keep	oracle/explore/sample-and-tree-densities.py	941	0
 roughness	keep	oracle/explore/addresses.md	5677	0	
 roughness	keep	oracle/explore/addresses.py	537	0	
 oracle-loss	keep	oracle/explore/second-order.md	3272	0	
+greedy	keep	oracle/explore/greedy-wave.md	3248	0	
+greedy	keep	oracle/explore/greedy-wave.py	292	0	
+greedy	keep	oracle/explore/greedy-wave.cpp	129	0	
