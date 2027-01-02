@@ -209,7 +209,9 @@ There is a theorem in this direction. Let each bin toss a coin, and use the best
 $$
 N=\tfrac23\,p-\frac{p'}{3\log2},
 $$
-and a first harmonic of size $a$ in $p$ gives one of size about $3.1a$ in $N$, and nearly the opposite in the bias. The numbers would then mean $a\approx1.4\cdot10^{-5}$: a wave too small to be seen in the sum so far. But greedy does not minimize over everything, so the formula is not justified for it (**Conjecture**).
+and a first harmonic of size $a$ in $p$ gives one of size about $3.1a$ in $N$, and nearly the opposite in the bias. The numbers would then mean $a\approx1.4\cdot10^{-5}$, a wave too small to be seen in the sum so far. The sign and the phase also agree with the data.
+
+But greedy does not minimize over everything, and the formula is not exact for it. On average over phases it says that noise is two thirds of the loss. In simulations it is about $0.645$ ([program](sim/greedy_profile/parts.cpp), [output](sim/greedy_profile/parts.txt)). That error is far larger than the waves. So this is a hint and no more.
 
 ### Why it matters
 
