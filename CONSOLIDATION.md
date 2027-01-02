@@ -103,12 +103,13 @@ The argument is in [the proposal](oracle/simplify/natural-length.md#verdict). Th
 |:--|:--|:--|
 | 1. The natural length | the local model, one formula, what other losses change | [oracle-loss](oracle/entries/oracle-loss.md) |
 | 2. The oracle before the data | bins fixed before the data: Scott, Kogure, few bins | [oracle-loss](oracle/entries/oracle-loss.md), [regular](oracle/entries/regular.md) |
-| 3. The oracle after the data | the least loss, then the price of each limit: bins, edges, runs, information, trees, greedy cuts | [oracle-loss](oracle/entries/oracle-loss.md), [freedom](oracle/entries/freedom.md), [greedy](oracle/entries/greedy.md) |
+| 3. The oracle after the data | the least loss, then the price of each limit: bins, edges, lists | [oracle-loss](oracle/entries/oracle-loss.md), [freedom](oracle/entries/freedom.md), [greedy](oracle/entries/greedy.md) |
 | 4. A pilot picks | matching the oracle from the sample | [attainment](oracle/entries/attainment.md) |
-| 5. The fit picks | width, price, number of bins, trees, the taut string | [width-and-price](oracle/entries/width-and-price.md), [bin-number](oracle/entries/bin-number.md), [fitted-trees](oracle/entries/fitted-trees.md), [taut-string](oracle/entries/taut-string.md) |
+| 5. The fit picks | width, price, number of bins, trees, greedy cuts, the taut string | [width-and-price](oracle/entries/width-and-price.md), [bin-number](oracle/entries/bin-number.md), [fitted-trees](oracle/entries/fitted-trees.md), [taut-string](oracle/entries/taut-string.md) |
 | 6. Picking among few | equal bins and AIC at second order, a fixed number of bins | [regular](oracle/entries/regular.md), [fixed-bins](oracle/entries/fixed-bins.md) |
 | 7. What the best histogram looks like | sizes, contents, grids, fluctuations | [best-partition](oracle/entries/best-partition.md) |
-| 8. Where the picture ends | jumps, weak trends, extreme widths, open problems | all |
+| 8. Rough densities | jumps and poles, a simple rule, rates for classes | [roughness](oracle/entries/roughness.md) |
+| 9. Where the picture ends | tails, weak trends, extreme widths, what squared error leaves out, open problems | all |
 
 Each result of ours gets its status, and a link to the Lean declaration at a fixed
 commit. Results of others get a precise citation.
