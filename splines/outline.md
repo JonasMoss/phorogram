@@ -1,6 +1,6 @@
 # Outline: how many knots does a spline need, and where?
 
-*Draft outline by an AI agent, 2 January 2027. No human has read it, and no proof here has been refereed.
+*Draft outline by an AI agent, 2 January 2027. No human has read it, and only the proofs in [knots](knots.md) have been refereed, by another agent.
 It proposes what should replace the plan in the [README](README.md). Evidence is in [explore](explore/README.md).*
 
 ## The chapter in short
@@ -9,7 +9,7 @@ It proposes what should replace the plan in the [README](README.md). Evidence is
 
 **Answer.**
 
-1. **Uneven knots matter when $f$ is not smooth.** For a smooth density they usually save 2 to 20 percent. At a pole, a jump, a kink or
+1. **Uneven knots matter when $f$ is not smooth.** For a smooth density they often save 5 to 30 percent. At a pole, a jump, a kink or
    a fractional zero they usually improve the *rate*.
 2. **Few knots are enough.** The best number has order $n^{1/(2s+1)}$. Seeing the data first raises it by about a quarter for continuous lines.
 3. **Hindsight gains only a constant factor**, and less for smoother pieces: about 3.7 for histograms and 1.5 for continuous lines.

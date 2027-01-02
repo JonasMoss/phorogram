@@ -1,20 +1,20 @@
 # How many knots, and where, before seeing the data
 
-*Written by an AI agent. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
+*Written by an AI agent. Another AI agent refereed the proofs, and its objections are worked in, but it has not reread the repairs. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
 
 ## The answer
 
 Estimate a density $f$ on $[0,1]$ by least squares with a spline of order $s$, whose pieces have degree $s-1$. Histograms are $s=1$, continuous lines $s=2$, smooth quadratics $s=3$.
 The knots are fixed before the data, and $f$ is known when they are chosen. Should they be equally spaced?
 
-* **If $f$ has $s$ square integrable derivatives**, equal knots have the best rate $n^{-2s/(2s+1)}$. Free knots gain a constant factor, often 2 to 20 percent and more if $f$ has a narrow peak.
+* **If $f$ has $s$ square integrable derivatives**, equal knots have the best rate $n^{-2s/(2s+1)}$. Uneven knots gain a constant factor, often 5 to 30 percent and more if $f$ has a narrow peak.
 * **At a pole, a jump, a kink or a fractional zero** equal knots usually lose the rate, and free knots usually do not. One number $a$ describes all four cases, see [Theorem 2](#2-equal-against-free-knots).
 * **The exception is a jump in exactly the derivative that may jump at a knot**: a jump for histograms, a kink for lines. Then one knot in the right place is enough, and the best number of equal knots nearly always has one close enough.
 * **About $n^{1/(2s+1)}$ knots are enough in every case**, so fewer for higher degree. Near a singular point they go at distances proportional to $(j/m)^{(2s+1)/(1+a)}$.
 
 | | Result | Status |
 |:--|:--|:--|
-| [Theorem 1](#1-one-formula) | The constants for $f\in H^s$ | Paper. Lean for $s=1$ |
+| [Theorem 1](#1-one-formula) | The constants for $f\in H^s$ | Paper, from older notes. Lean for $s=1$ |
 | [Theorem 2](#2-equal-against-free-knots) | The rates at singular points | Paper. Lean for $s=1$ at a pole |
 | [Theorem 3](#the-exception-a-knot-on-the-singular-point) | The exception | Paper |
 | [Section 3](#3-how-many-knots-and-where) | Number and places | Paper, and a calculation |
@@ -42,11 +42,11 @@ where $B_{2s}$ is a Bernoulli number.
 | $C_s$ | 0.825 | 0.442 | 0.345 |
 | Best cell, in natural lengths | 1.8 | 2.8 | 3.4 |
 
-> **Theorem 1** (**Paper**, no referee). *Let $f\in H^s$ be a density on $[0,1]$ that is not a polynomial of degree below $s$. With equal knots*
+> **Theorem 1** (**Paper**). *Let $f\in H^s$ be a density on $[0,1]$ that is not a polynomial of degree below $s$. With equal knots*
 > $$n^{2s/(2s+1)}\min_m\mathbb EL\to C_s\,R_s^{1/(2s+1)}.$$
 > *For a continuous $q>0$ place the knots so that there are about $n^{1/(2s+1)}q(x)$ per unit length at $x$. The limits of $n^{2s/(2s+1)}\mathbb EL$ for such $q$ have the infimum $C_sJ_s$.*
 
-* **Proof.** Theorem 3 and formula (3) of [the Sobolev note](notes/ordinary-sobolev.md). With $q$ fixed the limit is $\int(b_s|f^{(s)}|^2q^{-2s}+fq)$. Minimize over constants $q$, or at each $x$.
+* **Proof.** Theorem 3 and formula (3) of [the Sobolev note](notes/ordinary-sobolev.md). With $q$ fixed the limit is $\int(b_s|f^{(s)}|^2q^{-2s}+fq)$. Minimize over constants $q$, or at each $x$. For equal knots no other $m$ can win: as $m\to\infty$ the bias is about $b_sR_sm^{-2s}$ and the noise about $\frac mn$, and for each fixed $m$ the bias is positive.
 * **All knots.** That no choice of knots at all has a smaller limit is known for $s=1$ (**Lean**, [`equal_free`](https://github.com/JonasMoss/phorogram/blob/main/oracle/lean/Survey/EqualFree.lean) compares $J$ and $R$, and [the entry](https://github.com/JonasMoss/phorogram/blob/main/oracle/entries/oracle-loss.md) has the limits), and for $s=2$ if $f\in H^3$
   (**Paper**, [Theorem 1 here](notes/spline-knots.md)). For $s\ge3$ it is open.
 * **Lines may as well be continuous.** On equal cells the best separate lines for a parabola already meet at the knots. So for $s=2$ allowing jumps does not lower the leading bias, and it costs two coefficients per cell. The constant rises from $0.442$ to $0.770$.
@@ -55,7 +55,7 @@ where $B_{2s}$ is a Bernoulli number.
 
 ### Smooth densities
 
-By Hölder's inequality $J_s\le R_s^{1/(2s+1)}$, with equality exactly if $f^{(s)2}$ is proportional to $f$. The ratio $J_s/R_s^{1/(2s+1)}$ is the loss with free knots divided by the loss with equal knots, for large $n$:
+By Hölder's inequality $J_s\le R_s^{1/(2s+1)}$, with equality exactly if $f^{(s)2}$ is proportional to $f$. The ratio $J_s/R_s^{1/(2s+1)}$ is the loss with the best density $q$ of knots divided by the loss with equal knots, for large $n$:
 
 | $f$ | Histogram | Lines | Quadratics |
 |:--|--:|--:|--:|
@@ -66,7 +66,7 @@ By Hölder's inequality $J_s\le R_s^{1/(2s+1)}$, with equality exactly if $f^{(s
 | $.7\,N(.3,.1^2)+.3\,N(.75,.03^2)$ | 0.74 | 0.64 | 0.59 |
 | $.9$ uniform $+\,.1\,N(.5,.02^2)$ | 0.32 | 0.28 | 0.28 |
 
-*Exact* means that $f$ is itself a quadratic. The normal densities are cut off at 0 and 1. ([Calculation](explore/review/ratio.py).) So free knots pay if $f$ has features of very different width.
+*Exact* means that $f$ is itself a quadratic. The normal densities are cut off at 0 and 1. ([Calculation](explore/review/ratio.py).) So uneven knots pay if $f$ has features of very different width.
 
 ### Singular points
 
@@ -82,9 +82,9 @@ where the first two terms are not together a polynomial, and $g$ is a finite sum
 | Kink | $1$ |
 | Jump in the $k$-th derivative | $k$ |
 
-For $a\le-\frac12$ we have $\int f^2=\infty$. For $a>s-\frac12$ the term is in $H^s$.
+For $a\le-\frac12$ we have $\int f^2=\infty$. For $a>s-\frac12$ the term is in $H^s$. At $a=s-\frac12$ equal knots lose only a power of $\log n$. The histogram for $\sqrt x$ below is such a case.
 
-> **Theorem 2** (**Paper**). *Let $f$ have one singular point, of order $a$, and let $f\in H^s$ away from it. Assume that $f^{(s)}$ is not zero almost everywhere.*
+> **Theorem 2** (**Paper**). *Let $f$ have one singular point, of order $a$, and let $f\in H^s$ away from it. Assume that $f^{(s)}$, taken away from $x_0$, is not zero almost everywhere.*
 >
 > 1. ***Equal knots.*** *The mean loss has the order* $n^{-\frac{1+2a}{2+2a}}$, *unless $a=s-1$ and $x_0$ is inside the interval.*
 > 2. ***Free knots.*** *It has the order*
@@ -92,14 +92,15 @@ For $a\le-\frac12$ we have $\int f^2=\infty$. For $a>s-\frac12$ the term is in $
 > 3. ***One rule for free knots.*** *These orders are reached by $m$ cells on each side of $x_0$, with $m$ of the order $n^{1/(2s+1)}$ and knots at distances proportional to*
 > $$\Bigl(\frac jm\Bigr)^{\frac{2s+1}{1+a}},\qquad j=0,\dots,m.$$
 
-"Order" means between two positive constants times the expression, for large $n$. With several singular points the smallest $a$ decides, and the rule is used at each.
+"Order" means between two positive constants times the expression, for large $n$. With several singular points the smallest $a$ decides, and the rule is used at each. For equal knots this assumes that none of them is of the kind excluded in part 1.
 
 **What it says.**
 
-* **Equal knots do not profit from degree.** Their exponent does not contain $s$: always $\frac12$ at a jump, and below $\frac12$ at a pole.
-* **Free knots always win.** The exponent of equal knots is smaller for every $a<s-\frac12$.
+* **Equal knots do not profit from degree.** Their exponent does not contain $s$: $\frac12$ at a jump, and less at a pole.
+* **Free knots always win**, by a power of $n$, for every $a<s-\frac12$.
+* Both points have the exception of part 1, which is [below](#the-exception-a-knot-on-the-singular-point).
 * **At strong poles degree does not help either.** For $a<-\frac1{2s+2}$ the exponent with free knots is twice that of equal knots, and the same for all $s$. For $s=1$ this is [Theorem 8.3 of the survey](https://github.com/JonasMoss/phorogram/blob/main/oracle/survey.md#8-rough-densities) (**Lean**).
-* **The rule has a simple meaning.** The cell next to $x_0$ holds about one observation, and the $j$-th one about $j^{2s}$.
+* **The rule has a simple meaning** where $f$ itself is of the order $|x-x_0|^a$, as at a pole, a jump or a zero. The cell next to $x_0$ holds about one observation, and the $j$-th one about $j^{2s}$. At a kink with $f(x_0)>0$ the cells hold more.
 
 **In numbers** ([calculation](explore/poles.py), no simulation; equal grids with more than 800 cells are extrapolated). Loss with equal knots divided by loss with knots at $(j/m)^\kappa$, both with the best $m$ and the second with the best $\kappa$ on a short list:
 
@@ -125,7 +126,7 @@ With equal knots $x_0$ is a knot if $mx_0$ is an integer. The best $m$ can use t
 >
 > 1. *If $x_0$ is rational, equal knots have the same limit as without the jump:* $n^{2s/(2s+1)}\min_m\mathbb EL\to C_sR_s^{1/(2s+1)}$.
 > 2. *If $s\ge2$, this also holds for every irrational $x_0$ with $|x_0-\frac pq|\ge cq^{-3+\varepsilon}$ for all fractions $\frac pq$ and some $c,\varepsilon>0$. These are almost all $x_0$, and all irrational algebraic numbers.*
-> 3. *If $s=1$, then for almost all $x_0$ the mean loss is $O\bigl(n^{-2/3}(\log n)^{1+\varepsilon}\bigr)$ for every $\varepsilon>0$.*
+> 3. *If $s=1$, then for almost all $x_0$ the mean loss is $O\bigl(n^{-2/3}(\log n)^{1/3+\varepsilon}\bigr)$ for every $\varepsilon>0$. It is $O(n^{-2/3})$ if the continued fraction of $x_0$ has bounded terms, as for $\frac{\sqrt5-1}2$.*
 
 **This is a fact about the oracle, not advice.** It picks $m$ to put a knot almost exactly on $x_0$. For a typical $m$ the loss is that of Theorem 2 with $a=s-1$, so the exponent is $\frac{2s-1}{2s}$.
 The table has the exponent of the mean loss between $n=10^5$ and $10^6$ ([calculation](sim/singular/hit.py), [output](sim/singular/hit.txt)). *Typical* is the least value of the loss averaged over $m,\dots,1.25m$.
@@ -143,7 +144,7 @@ The table has the exponent of the mean loss between $n=10^5$ and $10^6$ ([calcul
 
 **Smooth densities.** The best number of cells is about $n^{1/(2s+1)}\int a_f$, with density proportional to $a_f$:
 $$a_f=\Bigl(\frac{2s\,b_s\,f^{(s)2}}f\Bigr)^{1/(2s+1)}.$$
-This is the $q$ that minimizes the limit in Theorem 1. If $a_f$ is not continuous and positive, use one that is close. Higher degree needs fewer knots. For $N(.5,.15^2)$ the formula gives:
+This is the $q$ that minimizes the limit in Theorem 1. If $a_f$ is not continuous and positive, or has an infinite integral, use one that is and has nearly the same limit. Higher degree needs fewer knots. For $N(.5,.15^2)$ the formula gives:
 
 | $n$ | Histogram | Lines | Quadratics |
 |--:|--:|--:|--:|
@@ -157,8 +158,10 @@ This is the $q$ that minimizes the limit in Theorem 1. If $a_f$ is not continuou
 | Half as many | 1.7 | 3.6 | 9.6 |
 | Twice as many | 1.4 | 1.6 | 1.7 |
 
-**Singular points.** Use the rule in Theorem 2. It is the same recipe as $a_f$: near $x_0$ the density $a_f$ is proportional to $|x-x_0|^{(a-2s)/(2s+1)}$, whose integral is proportional to $|x-x_0|^{(1+a)/(2s+1)}$. So the
-number of knots has the same order as for smooth densities, also where $J_s=\infty$.
+**Singular points.** Use the rule in Theorem 2. The number of knots has the same order $n^{1/(2s+1)}$ as for smooth densities, also where $J_s=\infty$.
+
+* *At a pole, or a zero where $a$ is not an integer,* this is the same recipe as $a_f$. If $f$ is of the order $|x-x_0|^a$, then $a_f$ is of the order $|x-x_0|^{(a-2s)/(2s+1)}$, and its integral of the order $|x-x_0|^{(1+a)/(2s+1)}$.
+* *At a jump or a kink* $a_f$ does not help. Away from $x_0$ the derivative $f^{(s)}$ does not show that there is one, so $a_f$ puts no extra knots there.
 
 ## Proofs of Theorems 2 and 3
 
@@ -169,7 +172,7 @@ Constants $c,C>0$ do not depend on $n$ or the knots. Write $\operatorname{dist}_
 > **Lemma 1 (upper bounds).** *Let the lengths of neighbouring cells have bounded ratios, and let all interior knots be simple. Then $K_V\le C/h$ on a cell of length $h$. And some $Qf\in V$ has $\int_I(f-Qf)^2\le C\operatorname{dist}_{\tilde I}(f)^2$ on each cell $I$, where $\tilde I$ is $I$ with $s$ more cells on each side.*
 
 *Proof.* These are standard facts about B-splines. Each coefficient of $v\in V$ is at most $Ch^{-1/2}\|v\|_{L^2}$ with the norm over the support of its B-spline. So $v(x)^2\le\frac Ch\int v^2$, and $K_V(x)$ is the largest value of $v(x)^2/\int v^2$.
-The same coefficient functionals define $Q$. It is local, bounded in $L^2$ and keeps polynomials of degree below $s$. $\square$
+The same coefficient functionals define $Q$. It is local, bounded in $L^2$, and $Qv=v$ for all $v\in V$, so also for polynomials of degree below $s$. $\square$
 
 > **Lemma 2 (bias from below).** *Let $I$ have length $u$, and let $f^{(s)}=\psi+e$ on $I$, where $\psi$ has one sign and $|\psi|\ge d>0$. There is $\varepsilon>0$, which depends on $s$ only, such that if $\int_Ie^2\le\varepsilon d^2u$, every function with $k$ polynomial pieces of degree below $s$ on $I$ has squared error at least $c\,d^2u^{2s+1}k^{-2s}$ on $I$.*
 
@@ -232,8 +235,13 @@ Let $h=1/m$ and let $\delta h$ be the distance from $x_0$ to the nearest knot, s
 
 **Lower bound.** It is enough to find the bias when $V$ gets one more function $\psi=(x-x_0)_+^{s-1}$, since this only lowers it. It is then the squared distance from $g$ to $V+\operatorname{span}\psi$, which is
 $$\|g-Pg\|^2-\Bigl(\int(g-Pg)\,w\Bigr)^2,\qquad w=\frac{\psi-P\psi}{\|\psi-P\psi\|},$$
-or $\|g-Pg\|^2$ if $\psi\in V$. The function $\psi-Q\psi$ from Lemma 1 is zero more than $s+1$ cells from $x_0$, and $w$ is the normalized residual of it. For equal knots the projection $P$ decays exponentially in the number of cells. So for each $\eta>0$ there is a $K$, the same for all $m$, such that $w$ has
-norm at most $\eta$ outside the $K$ cells around $x_0$. On those cells $g-Pg$ has norm $o(h^s)$, since $\int|g^{(s)}|^2$ over a shrinking interval tends to zero. So the last square is $o(h^{2s})$, and the bias is at least that of $g$ up to $o(h^{2s})$. The noise has the same limit as in Theorem 1. So the limit cannot be below $C_sR_s^{1/(2s+1)}$.
+or $\|g-Pg\|^2$ if $\psi\in V$. We show that the last square is $o(h^{2s})$.
+
+* *$P$ decays.* For equal knots, if $v$ is zero outside some cells, then $Pv$ has norm at most $Ce^{-ck}\|v\|$ more than $k$ cells away from them. This is a standard fact, since the inverse of a banded matrix with bounded condition number decays like this.
+* *$w$ is concentrated at $x_0$.* The function $\psi-Q\psi$ is zero more than $s+1$ cells from $x_0$. Its norm is at most $C\|\psi-P\psi\|$, since $\psi-Q\psi=(1-Q)(\psi-P\psi)$. And $\psi-P\psi=(1-P)(\psi-Q\psi)$. So for each $\eta>0$ there is a $K$, the same for all $m$, such that $w$ has norm at most $\eta$ outside the $K$ cells around $x_0$.
+* *$g-Pg$ is small there.* We have $g-Pg=(1-P)(g-Qg)$, and on each cell $g-Qg$ has norm at most $Ch^s$ times that of $g^{(s)}$ on the cells nearby. By the decay, $g-Pg$ has norm $o(h^s)$ on the $K$ cells, because $\int|g^{(s)}|^2$ over a shrinking interval tends to zero.
+
+The norm of $g-Pg$ is at most $Ch^s$ in all, and $\eta$ is arbitrary. So the last square is $o(h^{2s})$, and the bias is at least that of $g$ up to $o(h^{2s})$. The noise has the same limit as in Theorem 1. So the limit cannot be below $C_sR_s^{1/(2s+1)}$.
 
 **Upper bound, $s\ge2$.** Let $b$ be the knot nearest to $x_0$. The function $(x-x_0)_+^{s-1}-(x-b)_+^{s-1}$ has at distance $t>h$ to the right of $b$ the form of $(b-x_0)(s-1)(x-b)_+^{s-2}$ plus terms with higher powers of $b-x_0$.
 Lemma 1 therefore gives $\psi$ a distance of at most $C\delta h\cdot h^{s-2}\cdot h^{1/2}=C\delta h^{s-1/2}$ from $V$. This is $o(h^s)$ if $\delta=o(m^{-1/2})$. Then the bias is that of $g$ up to $o(h^{2s})$. So we need an $m$ with this property close to the best number $m_*$ for $g$, where close means $m/m_*\to1$.
@@ -244,7 +252,12 @@ Lemma 1 therefore gives $\psi$ a distance of at most $C\delta h\cdot h^{s-2}\cdo
 
 Almost every $x_0$ meets the condition by Khinchin's theorem, and algebraic numbers do by Roth's theorem.
 
-**Upper bound, $s=1$.** The cell with the jump has the extra bias $A^2\delta(1-\delta)h$ at most, up to a constant and terms of order $h^2$. For almost all $x_0$ we have $q_{k+1}\le Cq_k(\log q_k)^{1+\varepsilon}$ by Khinchin's theorem. So some $m$ between $m_*$ and $2m_*$ has $\delta\le Cm_*^{-1}(\log m_*)^{1+\varepsilon}$. $\square$
+**Upper bound, $s=1$.** The cell with the jump adds at most $C\delta h$ to the bias, up to terms of order $h^2$. Let $M=n^{1/3}$, $q_k\le M<q_{k+1}$ and $\rho=q_{k+1}/q_k$.
+
+* A multiple $m$ of $q_k$ between $M$ and $2M$ has $\delta h\le|x_0-\frac{p_k}{q_k}|<\frac1{q_kq_{k+1}}=\frac\rho{q_{k+1}^2}$.
+* And $m=q_{k+1}$ has $\delta h<\frac1{q_{k+1}^2}$ and noise at most $\frac{q_{k+1}}n$.
+
+With $y=q_{k+1}/M\ge1$ the better of the two has loss at most $Cn^{-2/3}\bigl(1+\min\{\rho y^{-2},y\}\bigr)\le Cn^{-2/3}(1+\rho^{1/3})$. If the terms of the continued fraction are bounded, so is $\rho$. For almost all $x_0$ we have $\rho\le C(\log q_k)^{1+\varepsilon}$ by Khinchin's theorem. $\square$
 
 ## What is open
 
