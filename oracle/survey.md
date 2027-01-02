@@ -610,7 +610,11 @@ $$
 r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.
 $$
 
-The logarithm in the third line is real for this tree. Another rule has $Cn^{-2/3}$ there, also with $C$ depending only on $p$ and the bound. It keeps the Haar coefficients that stand out, and its estimate is a step function but not a histogram (**Paper**, [proofs](explore/addresses.md#5-an-upper-bound-for-every-density), checked by a second AI agent).
+The logarithm in the third line is real for this tree, already for $f\le2$, if the intervals in $V_p$ are dyadic (**Lean**, [`FlatRule.floor_log`](lean/Survey/FloorLog.lean)). Another rule has $Cn^{-2/3}$ there, again with $C$ depending only on $p$ and the bound for $V_p(f^2)$, and no estimator has a better rate (**Lean**, [`no_log`](lean/Survey/NoLog.lean)). It keeps the Haar coefficient of $I$ if
+$$
+(N^+-N^-)^2\ge192\Bigl(1+\log^+\frac N{n^{4/3}|I|^2}\Bigr)N.
+$$
+So the price rises only where $I$ is high and narrow. The estimate is a step function but not a histogram, and it can be negative ([proof in words](explore/addresses.md#5-an-upper-bound-for-every-density)).
 
 *In the first two parts $C$ depends on $f$. In the last $C$ and $k$ do not. No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
 

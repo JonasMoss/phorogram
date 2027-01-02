@@ -40,7 +40,13 @@ Let $\varphi_\beta(v)=v\log\frac v\beta-v+\beta$. For a Poisson process with int
 
 ## What is proved
 
-All of this is **Paper**, checked as said at the top.
+All of this is **Paper**, checked as said at the top, except for these parts in Lean:
+
+* **Lean**, [`no_log_terms`](../lean/Survey/NoLog.lean): Theorem 6 for one price, $t=192(1+\log^+\frac N{n^{4/3}|I|^2})$ for $|I|>n^{-2}$, with other constants.
+* **Lean**, [`no_log`](../lean/Survey/NoLog.lean): the last sentence of Theorem 7, with the lower bound of the same order for each $W>0$. The bound by $\int G^{2/3}(1+\log^+G)$ is not in Lean.
+* **Lean**, [`FlatRule.floor_log`](../lean/Survey/FloorLog.lean): Proposition 8 for the floor $K\log n$, with $f_n\le2$. The floor by the crowd is not in Lean.
+
+The proof of Theorem 7 in Lean is shorter than the one here. It needs no $G$ and no runs along paths. One function of a node, the smaller one of $\frac{y_I^{2/3}}{320}$ and $\frac1{1+R_I}$, replaces both steps, by induction on the depth.
 
 ### 1. Unseen mass
 
