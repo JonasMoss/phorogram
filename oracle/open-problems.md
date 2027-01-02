@@ -2,7 +2,67 @@
 
 *Written by an AI agent. No human has read this.*
 
-The [survey](survey.md#nine-open-problems) ends with nine open problems, in a few lines each. Here they are explained at length: what the question is, the ways to make it precise, what is known, and why it is hard. So far this covers problem 8. The others are added as they are discussed.
+The [survey](survey.md#nine-open-problems) ends with nine open problems, in a few lines each. Here they are explained at length: what the question is, the ways to make it precise, what is known, and why it is hard. So far this covers problems 1 and 8. The others are added as they are discussed.
+
+## 1. The cost of not knowing the slope
+
+### The question
+
+For one fixed density this cost is zero to first order. A pilot learns the slope $f'$ from many natural lengths, and then the rule has the constant $C$ of the oracle. But this uses that $f$ is fixed: once $n$ is large, the slope hardly changes over many natural lengths. What if it may change from one natural length to the next?
+
+**Setting.** Let $f$ be increasing, positive and $C^1$ on $[0,1]$. Let $\mathcal N_n(f,B)$ be all increasing densities $g$ with $|g-f|\le Bn^{-1/3}$ everywhere. Over one natural length $f$ rises by about $n^{-1/3}$. So $g$ can be a staircase around $f$ with steps a few natural lengths long, and the sample hardly tells it from $f$. For a rule put
+$$
+\text{worst case}=\lim_{B\to\infty}\limsup_{n\to\infty}\ \sup_{g\in\mathcal N_n(f,B)}\frac{n^{2/3}\,\mathbb E_gL}{J(f)} .
+$$
+We divide by $J(f)$ and not by $J(g)$, which is $0$ for a staircase.
+
+**In the local model** this has no $n$ and no $f$. One sees $Y(t)=\int_0^tg+W(t)$ with $g$ increasing and close to the line $g(t)=t$, and pays the loss per unit of length. So each rule has two numbers:
+
+| | $g$ is the line | Worst staircase tried |
+|:--|--:|--:|
+| Oracle, $g$ known | 0.22 | 0.3 |
+| A pilot with a long window | 0.22 | no bound |
+| Taut string | 0.664 | 0.885 |
+| Any histogram from the data | tends to 0.22 | at least about 0.75 |
+| Any estimator from the data | tends to 0 | at least 0.73 |
+
+(**Simulation**, except 0.664 and the limits, [details](notes/string-optimality.md#1-the-answer).) In Lean the last entry has the lower bound $0.34$ ([Theorem 9.2](survey.md#five-limits)).
+
+### Ways to read it
+
+| | Question | Status |
+|:--|:--|:--|
+| A | What is the least worst case, for histograms or for any estimator? | Between about $0.75$ and $0.885$ for histograms, by simulation |
+| B | Can one rule have the best worst case and also the constant $C$ at every fixed $f$? | Conjecture: yes, at least with the worst case of the string |
+| C | Who should be the yardstick: $J(f)$, or the oracle at $g$? | At the worst staircase tried the oracle has $0.3$, so the string has about three times its loss, as on a line |
+| D | What if the direction of $f$ is not known either? | For $\mathcal N_n$ with waves in place of steps nothing is known here beyond [Theorem 4.3](survey.md#what-is-impossible) |
+
+**A is a minimax problem for one Gaussian model.** It is like estimating an increasing function in white noise, with a sharp constant. What makes it hard is that the worst prior over increasing $g$ is not known. Equal steps of about three natural lengths are the worst we tried. With random places of the steps one gets the lower bound $0.73$.
+
+**B asks for a rule that notices.** An idea: cut the axis into long blocks, and test in each whether the data fit a line. If they do, take the best bins for that line. If not, take the string. Small departures that the test misses should cost little. Large jumps in a block are not worked out ([note](notes/string-optimality.md#5-open)).
+
+### The link to the slope
+
+For a fixed $f$ a rule matches the oracle only if its histogram fits the right slope: $f'$ can then be read off the histogram ([Theorem 4.5](survey.md#a-sharp-histogram-knows-the-slope)). So to match the oracle is to know the slope, as precisely as a natural length can feel it. Problem 1 asks what happens when nobody can know it.
+
+The mechanism is the same. Take two densities $g_0$ and $g_1$ with mean $m$, and let $d(g)$ be the least distance from $g$ to a histogram of the sample. For every histogram $H$ of this sample
+$$
+\bigl(\|H-g_0\|^2-d(g_0)^2\bigr)+\bigl(\|H-g_1\|^2-d(g_1)^2\bigr)\ \ge\ 2d(m)^2+\tfrac12\|g_0-g_1\|^2-d(g_0)^2-d(g_1)^2\ \ge0
+$$
+(**Paper**, by the parallelogram law). So if the middle expression is large, no histogram is near the best for both. It remains to know whether the sample can tell $g_0$ from $g_1$.
+
+* *Fixed $f$.* The slopes vary slowly. The middle expression is of order $n^{-2/3}$ if they differ. But the sample does tell them apart, over many natural lengths. So there is a good rule, and it must have learned the slope.
+* *Near $f$.* $g_0$ and $g_1$ may differ in each natural length on its own. There the sample gives only a hint. Every rule is then wrong in a fixed part of the natural lengths, and pays at first order. This is the idea of [Theorem 4.3](survey.md#what-is-impossible).
+
+Two things do not carry over. Theorem 4.5 needs slopes that vary slowly, and a staircase has none. And it measures the excess over the oracle at $g$, while problem 1 measures the loss itself. This is reading C, and it may be the better question: what is the least worst *excess* over the oracle? By the inequality this is the cost of guessing between slopes.
+
+### Why it matters
+
+It is the question of how good the taut string is. At a fixed smooth density it has three times the loss of a pilot rule, and looks poor. But near an increasing $f$ its worst case seems to be about $0.885$, and that of any histogram rule at least about $0.75$ (**Simulation**). So no other histogram rule improves the worst case by more than about 15 percent. Pilots with long windows are the opposite: as good as the oracle when $f$ is smooth, and without any bound when it is not. So the two constants $0.22$ and $0.664$ do not say which rule is better. They answer different questions.
+
+### What is hard
+
+The lower bound needs a prior, and the upper bound needs the worst $g$ for a rule. For the string even the second is open: that equal steps are its worst case is a conjecture. A first step would be a proved bound for the string, $n^{2/3}\,\mathbb E_gL\le U\,J(f)$ for all $g\in\mathcal N_n(f,B)$ with some explicit $U$.
 
 ## 8. How large must $n$ be?
 
@@ -51,6 +111,16 @@ $$\mathbb EL=\int(f-\bar f_k)^2+\frac kn-\frac1n\int\bar f_k^2,$$
 * *Counts are not normal.* A natural length holds about $n^{2/3}$ observations. The skewness of such a count is of order $n^{-1/3}$, and a minimum over partitions can feel it.
 
 For equal bins nothing else of this order is left if $f$ is smooth, up to the rounding of $k$. For $\frac12+x$ this is $D=-\int f^2=-1.08$, which agrees with the last column. For free bins we have no formula for $D(f)$. The ends should give a fixed number times $f(0)+f(1)$, since a natural length at $x$ counts $\frac{f(x)}n$. The other two are harder, since the best partition depends on the noise.
+
+**Equal bins: there the next term is known.** Let someone with the density and the sample choose the best number $m$ of equal bins. Write $R=\int f'^2$. If $f$ has two bounded derivatives and is not constant, then
+$$
+n^{2/3}\,\mathbb E\inf_mL_m=n^{2/3}\inf_m\mathbb EL_m-E(f)\,n^{-1/6}\sqrt{\log n}\,(1+o(1)),\qquad E(f)=\Bigl(\tfrac13\int f^2\Bigr)^{1/2}\Bigl(\frac R6\Bigr)^{1/6}
+$$
+(**Lean**, [`hindsight_unit`](lean/RegularSecond/Noise/Main.lean), [Theorem 1 of the entry](entries/regular.md#what-hindsight-gains)). The first term on the right tends to $C_{\rm fix}R^{1/3}$. We even know how much of the second term a rule gets: it is the [share](entries/regular.md#one-number-describes-a-rule) $\rho$, which is $-\frac12$ for AIC with likelihood loss.
+
+*Why is that term larger than $n^{-1/3}$?* With equal bins there is one choice for the whole interval. The noise of the loss is of relative order $n^{-1/6}$, as in C. Choosing the best of many grids moves the mean by this much, times $\sqrt{\log n}$. With free bins a choice is made in each natural length. There the gain from noise is of first order, and is already in $C$. What is left is the sum over many stretches, whose noise averages out in the mean. So for free bins we expect the smaller order $n^{-1/3}$ (**Conjecture**).
+
+*A question for rules.* Is there a share for free bins too? A rule with the limit $CJ$ has its own next term. For a pilot it comes from the error of the pilot, and is probably of a larger order than $n^{-1/3}$. So the second order would rank the rules that are equal at first order, as it does for equal bins.
 
 ### B. A bound with a constant
 
