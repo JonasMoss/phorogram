@@ -26,7 +26,9 @@
 
 This avoids information densities and the variance of the loss.
 
-**Searched.** One-shot coding, channel simulation, sources with memory, rational inattention, generalization bounds. Section 11.5 of Gray's book, on subadditive distortions, may cover the local model. I saw only the title.
+**Searched.** One-shot coding, channel simulation, sources with memory, rational inattention, generalization bounds. 
+
+**Read afterwards by another agent.** Gray's book ([2011](https://doi.org/10.1007/978-1-4419-7970-4)), section 12.6, Theorem 12.4, p. 319, after Mackenthun and Pursley: for a stationary ergodic source and a subadditive distortion, lists do as well as descriptions. The loss of the local model is subadditive up to a bounded cost at each junction. So by our reading the theorem covers the local model. For a density that is not enough, since the source changes along $[0,1]$.
 
 **Proposed.** "For independent blocks this is Shannon's theorem. It also follows from the strong functional representation lemma of Li and El Gamal (2018, Theorem 1). We add the reduction of histograms to blocks."
 
@@ -42,7 +44,7 @@ This avoids information densities and the variance of the loss.
 
 **Difference.** Proposition 1 covers every set $K$ and every $a>1$, in white noise. With a two-line proof it is an observation, not a theorem. Theorem 6.3, for samples and several cuts, was not found.
 
-**Searched.** Degrees of freedom, slope heuristics, learning curves, location of maxima, disordered systems. Abstract only: Seung, Sompolinsky and Tishby (1992).
+**Searched.** Degrees of freedom, slope heuristics, learning curves, location of maxima, disordered systems. Seung, Sompolinsky and Tishby ([1992](https://doi.org/10.1103/PhysRevA.45.6056)) was read afterwards, in section III and section VII C and D. For smooth models at temperature zero the two errors lie symmetrically around their limit, (3.15), which is the factor two. They discuss other exponents, (7.3), but give no ratio there.
 
 **Proposed.** "For one cut the identity is due to Groeneboom (2011) and Janson (2013), and Pimentel (2014) proves it by a derivative like ours. Watanabe (2010, section 5) has a smooth model with rate $n^{-2/3}$ in which the gap is also four times the excess. We have not found the general formula."
 
