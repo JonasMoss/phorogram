@@ -1,6 +1,8 @@
 # Specification of the comparison
 
-*By an AI agent. No human has read this. The plan is in [README.md](README.md), the code in [`rules.cpp`](rules.cpp) and [`pmden.hpp`](pmden.hpp), the driver in [`run.py`](run.py) and [`jobs.py`](jobs.py). Nothing here was chosen on the [benchmark](../benchmark/README.md). After the freeze only errors are corrected, and each correction is listed at the end.*
+*By an AI agent. No human has read this. The plan is in [README.md](README.md), the code in [`rules.cpp`](rules.cpp) and [`pmden.hpp`](pmden.hpp), the driver in [`run.py`](run.py) and [`jobs.py`](jobs.py). Nothing here was chosen on the [benchmark](../benchmark/README.md).*
+
+**Frozen on 2 January 2027.** Hash of the code: `95a180f605648d30`, printed by `python3 -c "import run; print(run.code())"`. After the freeze only errors are corrected, and each correction is listed at the end.
 
 ## Conventions
 
@@ -14,7 +16,7 @@
 
 | | Rule | Definition |
 |:-:|:--|:--|
-| 1 | Freedman and Diaconis | $k=\lceil (b-a)/h\rceil$ equal bins with $h=2\,\mathrm{IQR}\,n^{-1/3}$, quartiles by linear interpolation (type 7 in R). R stops at $10^6$ bins, we do not. The rule fails if $\mathrm{IQR}=0$ or if there are more than $10^{15}$ bins, since the cuts are then not numbers of the computer |
+| 1 | Freedman and Diaconis | $k=\lceil (b-a)/h\rceil$ equal bins with $h=2\,\mathrm{IQR}\,n^{-1/3}$, quartiles by linear interpolation (type 7 in R). R stops at $10^6$ bins, we do not. Where two cuts are the same number in the computer, far from $0$, the bin ends at the next number. The rule fails if $\mathrm{IQR}=0$ |
 | 2 | Cross-validation | least $k\left(\frac2{n-1}-\frac{n+1}{n-1}\sum_j (N_j/n)^2\right)$ |
 | 3 | AIC | largest $\sum_jN_j\log\frac{kN_j}n-(k-1)$ |
 | 4 | Birgé and Rozenholc | largest $\sum_jN_j\log\frac{kN_j}n-(k-1)-\log^{2.5}k$ |
@@ -23,7 +25,7 @@
 | 7 | RMG, equal or free | the same program with `type="combined"`. Up to 1000 equal bins, and equal bins win ties |
 | 8 | Bayesian blocks | `bayesian_blocks(fitness='events', p0=0.05)` of astropy 8.0.3: cuts halfway between observations, price $4-\log(73.53\,p_0n^{-0.478})$ per block. Not run for $n>2\cdot10^5$, as the time grows like $n^2$ |
 | 9 | Random irregular histogram | `RIH` of AutoHist.jl with defaults: $a=5$, uniform prior on the number of bins, grid of $\min(n,\lceil4n/\log^2n\rceil)$ equal cells, greedy search down to $\max(500,\lceil n^{1/3}\rceil)$ cells, then the partition with the largest posterior. Heights $\frac{N_j+a\lvert I_j\rvert}{(n+a)\lvert I_j\rvert}$ with lengths in units of $[a,b]$ |
-| 10 | Least width, AIC's price | largest $\sum_jN_j\log\frac{N_j}{n\lvert I_j\rvert}-k$ over all partitions of $[0,1]$ for $y$ into bins of width at least $w$. Cuts are multiples of $w/16$. $w=0.4\,n^{-1/3}$, made smaller so that $16/w$ is whole |
+| 10 | Least width, AIC's price | largest $\sum_jN_j\log\frac{N_j}{n\lvert I_j\rvert}-k$ over all partitions of $[0,1]$ for $y$ into bins of width at least $w$. Cuts are multiples of $w/16$. $w=0.4\,n^{-1/3}$, made larger so that $16/w$ is whole |
 | 11 | Least width, spline picks | among the same partitions, for each $k$ the one with the largest $\sum_jN_j^2/\lvert I_j\rvert$, and then the $k$ whose histogram is closest to the smooth pilot of rule 17 |
 | 12 | Taut string, fixed tube | the shortest path from $(a,0)$ to $(b,1)$ between $F_n-\varepsilon$ and $F_n+\varepsilon$, $\varepsilon=n^{-1/2}$. Cuts at its knots. Heights are shares of the sample: a knot on the upper bound counts the observations before it, a knot on the lower bound also the one at it |
 | 13 | Taut string of Davies and Kovac | `pmden` of ftnonpar 0.1-88 with defaults: Kuiper bounds, then the tube shrinks by $0.9$ where the local test fails. The known ends $0$ and $1$ are added to the sample as two (or on $[0,\infty)$ one) observations. Heights as in the program: slope of the string at local extremes' neighbours, share of the sample at the extremes. Fails if its rounds do not end, or if observations are equal at a place where the program cannot spread them |
@@ -39,25 +41,28 @@
 
 **Kernel pilots are rounded.** Each observation goes to a cell of $\frac1{64}$ bandwidth for $n\le2000$ and $\frac1{16}$ above.
 
-**References.** *Best partition for the sample* (101): the same sum with the true $f$ for $q$, over all partitions with cuts among about 64 points per natural length, at least 4000 and at most 200000. No bin longer than 20 natural lengths is tried. *Best equal bins* (102): the number in the list with the least loss, $F$ by interpolation between 24000 points.
+**References.** *Best partition for the sample* (101): the same sum with the true $f$ for $q$, over all partitions with cuts among about 64 points per natural length, about 4000 at least and 200000 at most. For $n\ge1000$ no bin longer than 20 natural lengths is tried. *Best equal bins* (102): the number in the list with the least loss, $F$ by interpolation between 24000 points.
 
 **The constants of ours** at half and double: rule 10 $w$ and price, rule 11 $w$, rule 12 $\varepsilon$, rule 16 $\lambda$ and $K$, rule 18 shifts and $\theta_0$. Its power is run at $0.45$ and at $1$, the largest that makes sense. All at $n=10^3$ and $10^4$.
 
 ## Samples
 
-* **Number.** $400,400,100,24,10$ at $n=10^2,10^3,10^4,10^5,10^6$. For `trap` at $n$ between these: 400 below 4000, 100 below 40000, 24 below 400000. `equal-choice`: 4000 at $n=10^3,10^4$ and 1000 at $10^5$, rules 2 to 5 and reference 102. Constants at half and double: 100 and 25, the first of the same samples.
+* **Number.** $400,400,100,24,10$ at $n=10^2,10^3,10^4,10^5,10^6$. For `trap` at $n$ between these: 400 below 4000, 100 below 40000, 24 below 400000. `equal-choice`: 4000 at $n=10^3,10^4$ and 1000 at $10^5$, rules 2 to 5 and reference 102. Constants at half and double, and the default beside them: 100 and 25, the first of the same samples.
+* **New densities.** 40 on $[0,1]$, 30 on $[0,\infty)$ and 30 on $\mathbb R$, in `new.json`, made by [`new.py`](new.py): `drawn(d, k, seed)` with $k=2,4,7,12$ in turn and seeds from 101 on, which the benchmark does not use. $400,400,100,24$ samples at $n=10^2,\dots,10^5$, all rules, once.
 * **Changes against the plan.** The plan had 40 samples at $10^5$, and 4000 for `equal-choice` there. By the times of step 1 that is about 16 hours, and the plan says that samples at $n\ge10^5$ are cut first.
 * **Seed.** `[10001, h, n, i]` for sample number $i=0,1,\dots$, where $h$ is made of the first 8 bytes of the SHA-256 of the parts of the density. So the two entries of `domain` with the same density and different domains have the same samples.
 * **Loss** is exact: $\int f^2+\sum_j(H_j^2\lvert I_j\rvert-2H_jP_j)$ with the true $P_j$.
-* **Failure.** A rule fails if it gives no histogram, if its edges do not increase, if a height is negative or not finite, or if it needs more than 60 seconds at $n\le10^5$. It then gets the loss of one bin on its interval.
+* **Failure.** A rule fails if it gives no histogram, if its edges do not increase, if a height is negative or not finite, if its program stops with an error, or if it needs more than 60 seconds at $n\le10^5$. It then gets the loss of one bin on its interval.
+* **Hash.** Each file of results holds a hash of all code that decides a loss. [`summary.py`](summary.py) refuses files with another hash, and stops if a run is missing or has the wrong number of samples.
 * **Time** is measured while four processes run on four cores. It is a rough guide.
 
 ## Reporting
 
 * $Q$ is the mean loss over $V_n$. For the uniform density it is $n$ times the mean loss. For the other 18 piecewise constant densities $V_n>0$ and $Q$ is defined, and $n$ times the loss is also listed.
-* A **series** is the set of rows of a problem with role `series` and one name. In `composite` all rows are one series. Its $Q$ is the geometric mean. The $Q$ of a **problem** is the mean over its series, and the worst density is given beside it. Controls and near misses are listed and enter no mean.
-* **Heavy tails of the loss.** Some rules make a very narrow bin in rare samples, and then the mean is ruled by these. So the median of the loss is given beside the mean, and means with a standard error above 20 percent are marked. Verdicts use the mean.
-* **Regret** of a rule at a problem and $n$: its $Q$ over the least $Q$ of rules 1 to 18. `trap` has no $Q$ and is left out, and so is the uniform density. **Advice**: the rule with the least largest regret over all problems and $n=10^3,10^4,10^5$.
+* A **series** is the set of rows of a problem with role `series` and one name. In `composite` all rows are one series. Its $Q$ is the geometric mean. The $Q$ of a **problem** is the mean over its series, and the worst density is given beside it. Controls and near misses are listed and enter no mean. The uniform density enters no mean either, also not in the series *blocks* of `flat`.
+* **Heavy tails of the loss.** Some rules make a very narrow bin in rare samples, and then the mean is ruled by these. So the median of the loss is given beside the mean, and means with a standard error above 20 percent are marked. Verdicts use the mean. For rule 6, where such samples are so rare that the standard error cannot be trusted, the verdict by medians is taken as well. If the two differ, the verdict is *not clear*.
+* **Pairs.** For `domain` the loss of each sample is kept, so that the two domains can be compared on the same samples.
+* **Regret** of a rule at a problem and $n$: its $Q$ over the least $Q$ of rules 1 to 18. `trap` is left out, since its members enter no mean, and so is the uniform density. **Advice**: the rule with the least largest regret over all problems and $n=10^3,10^4,10^5$.
 
 ## How the predictions are judged
 
@@ -76,8 +81,8 @@ All at $n=10^5$ unless stated. $L_r$ is the mean loss of rule $r$. Ratios over s
 | 9 | $Q$ of rule 10 in `flat-rise` over the one in `flat-tilted` | $q=0.5,0.75,0.9$ | above $1$ |
 | 10 | worst $L_{12}$ over worst $L_{17}$ | the five `trap-stairs` | below $1$ |
 | 11 | $Q$ of rules 1 to 5 | `pole-end` with $\beta\ge\frac14$ | all are at least $2$ |
-| 12 | $Q$ of rules 1 to 5 | `tails-H` and `tails-R`: `exponential`, `a1`, `a0.25` | it grows at each of the two steps, for each rule. The log tails are shown beside it, since $Q$ of a rule that has failed cannot grow |
-| 13 | $L_{20}$ over the least $L_r$, $r\le18$ | `ramp-s18` and `curved-s18`; the densities of row 6 | below $1$ for the first, above $1$ for the second |
+| 12 | $Q$ of rules 1 to 5 | `tails-H` and `tails-R`: `exponential` and `a1` | it grows, for each rule. Heavier tails are shown beside it, with the loss over $\int f^2$. They do not count, since a rule that has lost everything has $Q=\int f^2/V_n$, which says nothing about the rule |
+| 13 | $L_{20}$ over the least $L_r$, $r\le18$ | `ramp-s18` and `curved-s18`; the densities of row 6 | below $1$ for the first, above $1$ for the second. The best rule is taken for each density by its estimated mean. This makes it look slightly too good, which helps the second part and hurts the first |
 
 ## Checks made before the freeze
 
@@ -85,9 +90,9 @@ All on densities outside the benchmark, with [`check.py`](check.py).
 
 | Rules | Against | Cases | Result |
 |:--|:--|--:|:--|
-| 6, 7 | `histogram` 0.0-25 in R | 72 each | same edges and heights |
-| 8 | astropy 8.0.3 | 72 | same edges |
-| 13 | `pmden` in R, for the sample and with $0$ and $1$ added | 108 | same edges and heights |
+| 6, 7 | `histogram` 0.0-25 in R, up to $n=10^4$ | 80 each | same edges and heights |
+| 8 | astropy 8.0.3 | 80 | same edges |
+| 13 | `pmden` in R, for the sample and with $0$ and $1$ added | 120 | same edges and heights |
 | 9 | slow version in Python. That one reproduces the example in the documentation of AutoHist.jl, with another prior and grid | 24 | same |
 | 1 to 5, 10, 11, 14 to 16, 19 | slow versions in Python, written from the definitions above | 12 or 24 each | same |
 | 12 | its definition: inside the tube, and bent the right way at each contact | 24 | holds |
@@ -95,9 +100,13 @@ All on densities outside the benchmark, with [`check.py`](check.py).
 | 101, 102 | slow versions | 24 each | same |
 | 6, 7, 18, 101 | the table in [practical-first-estimate](../notes/practical-first-estimate.md), other code and samples, $n=10^3,10^4$ | 32 means | 30 agree within three standard errors. Two cannot be compared: RMG with free bins, where the package makes very narrow bins that the older code excluded |
 
-**Not checked.** Rule 20 is the program of the forests itself. `rpart` fits regressions, and its trees are not histograms, so rule 14 has no original. Rule 9 stops its search over the number of bins 100 steps after the best, which the slow version does not.
+**Not checked.** Rule 20 is the program of the forests itself. `rpart` fits regressions, and its trees are not histograms, so rule 14 has no original.
 
-**Known failures.** On log tails some observations lie at the largest quantile the benchmark uses, $e^{700}$. There rules 1 and 13 give nothing and RMG's shift of the cuts is larger than all other observations. We keep this, as the original programs do no better.
+**The review.** A second AI agent read the code and this text before the freeze, and wrote its own tests. It compared rules 6, 7 and 13 with R at $n=10^4$ and $10^5$, rule 9 with its own version of the Julia source up to $10^5$, rules 14 and 15 up to $n=12000$, and rule 19 on all three domains. It found eight errors, which are corrected: RMG's greedy search differed from the package for observations closer than $10^{-7}$ of the range, rule 9 stopped its search over the number of bins too early, rule 1 gave up above $10^{15}$ bins, the best partition was limited too much at $n=100$, and four in summaries and text.
+
+**Densities seen before the freeze.** Five densities of the benchmark were used in tests by mistake or habit, with other samples. All rules were run on $f=\frac12+x$ (`jumps-none`) and on the uniform density, and, for speed tests and the driver, on the normal (`unb-normal`). Our older notes had used these three in many tests as well. The reviewer ran rule 9 on `like-city`, and rules 14 and 15 on `pole-end-0.45`. No setting was changed because of any of these runs. The corrections came from comparisons with the original programs.
+
+**Known failures.** On log tails some observations lie at the largest quantile the benchmark uses, $e^{700}$. There rule 13 gives nothing and RMG's shift of the cuts is larger than all other observations. We keep this, as the original programs do no better.
 
 ## Corrections after the freeze
 

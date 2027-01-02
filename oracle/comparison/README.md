@@ -1,6 +1,6 @@
 # All rules on the same samples
 
-*Plan for F1 of 2 January 2027, by an AI agent. Approved on 2 January 2027. Step 1 (rules and checks) is in progress. No rule has been run on the [benchmark](../benchmark/README.md), version 1.0.1. When the study is done, its results replace this text.*
+*Plan for F1 of 2 January 2027, by an AI agent. Approved on 2 January 2027. The settings are frozen in [SPEC.md](SPEC.md), and the runs on the [benchmark](../benchmark/README.md), version 1.0.1, are in progress. When the study is done, its results replace this text.*
 
 ## The question
 
@@ -79,12 +79,12 @@ Rules 19 and 20 give many small steps and have a better rate on smooth densities
 | $10^2$ | 400 | all |
 | $10^3$ | 400 | all |
 | $10^4$ | 100 | all |
-| $10^5$ | 40 | all |
+| $10^5$ | 24 | all |
 | $10^6$ | 10 | the problems whose cards need it: `onset`, `turns`, `hidden`, `place`, `poles`, `roughness`, `tails` |
 
 * In earlier runs the loss varied between samples by about 45, 30, 19 and 14 percent at $n=10^3,\dots,10^6$. So the mean loss of one rule has a standard error of 2 to 5 percent. A mean over a series of five is about twice as good, and so is a comparison of two rules that err together.
 * The 56 densities of `trap` change with $n$ and are run at their own $n$ only.
-* `equal-choice` asks for differences of a few percent. It gets 4000 samples at $n=10^3,10^4,10^5$, for rules 2 to 5 only.
+* `equal-choice` asks for differences of a few percent. It gets 4000 samples at $n=10^3,10^4$ and 1000 at $10^5$, for rules 2 to 5 only.
 * The seed is made from the version, the density, $n$ and the number of the sample. So every rule sees the same samples on every machine.
 
 **Round 1** is $[0,1]$: 340 densities and `trap`. **Round 2** is $[0,\infty)$ and $\mathbb R$: 170 densities. There a rule that needs an interval gets the range of the sample, with left end $0$ on $[0,\infty)$. The cards predict that this fails for heavy tails. `domain` is run in all three tracks.
@@ -138,6 +138,6 @@ The [benchmark](../benchmark/README.md) says it about the densities. In this stu
 5. **Sensitivity, advice and new densities.**
 6. **Write up**: this note becomes the entry, and the main table goes into the survey.
 
-**Time.** Six to ten hours on four cores, a rough guess from earlier timings. Most of it goes to the average of trees, which takes about 1.5 seconds at $n=10^5$ and 11 at $10^6$. Step 1 gives a better number. If it is much larger, we cut samples at $n\ge10^5$, not rules or densities.
+**Time.** About 12 hours on four cores, after samples at $n=10^5$ were cut from 40 to 24. Most of it goes to the average of trees and to Bayesian blocks.
 
 **What is kept.** Code, summaries and covariances are committed. The loss of every rule on every sample is too large for Git, and the seeds give it back.

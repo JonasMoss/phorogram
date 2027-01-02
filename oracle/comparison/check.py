@@ -34,7 +34,7 @@ def hist(x, e):
 
 # ---------------------------------------------------------------- original programs
 def originals():
-    cases = [(d, n, s) for d in TEST for n in (60, 400, 1500) for s in range(3)]; X = [sample(*c) for c in cases]; tmp = tempfile.mkdtemp()
+    cases = [(d, n, s) for d in TEST for n in (60, 400, 1500, 10000) for s in range(3 if n < 2000 else 1)]; X = [sample(*c) for c in cases]; tmp = tempfile.mkdtemp()
     for i, x in enumerate(X): np.savetxt(f'{tmp}/{i}.x', x, fmt='%.17g')
     R = '''suppressMessages({library(histogram);library(ftnonpar)}); a<-commandArgs(TRUE); w<-function(f,e,h) cat(format(e,digits=17),"\\n",format(h,digits=17),"\\n",file=f)
     for(i in 0:(as.integer(a[2])-1)){x<-scan(paste0(a[1],"/",i,".x"),quiet=TRUE)
@@ -117,7 +117,7 @@ def slow():
             same('rule 5, slow', fit(5, x, dom), eq(kk[np.argmin(v)]))
             M = min(n, math.ceil(4 * n / math.log(n)**2)); same('rule 9, slow', fit(9, x, dom), slow_random(x, a, b, np.arange(M + 1) / M, lambda k: 0 * k), 1e-9)
             # least width. All partitions of a grid, by dynamic programming over numpy matrices
-            M = int(16 / (.4 * n**(-1 / 3))); g = np.arange(M + 1) / M; N = np.searchsorted(y, g); N[-1] = n; m = N[None] - N[:, None]; w = g[None] - g[:, None]; wide = w > 15.5 / M
+            M = int(16 / (.4 * n**(-1 / 3)) + 1e-9); g = np.arange(M + 1) / M; N = np.searchsorted(y, g); N[-1] = n; m = N[None] - N[:, None]; w = g[None] - g[:, None]; wide = w > 15.5 / M
             with np.errstate(all='ignore'): c = np.where(wide, 1 - np.where(m > 0, m * np.log(m / n / w), 0), np.inf); ls = np.where(wide, -(m / n)**2 / w, np.inf)
             V, path = best_path(c, M, M // 16); same('rule 10, slow', fit(10, x, dom), hist(x, a + (b - a) * g[path(V.argmin() + 1)]))
             if dom == 'I':

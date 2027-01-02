@@ -25,7 +25,9 @@ struct S{const D*x;long n;int dom;D a,b,w;V y;                                  
   Vi counts(const V&t)const{Vi r(t.size());for(size_t i=0;i<t.size();i++)r[i]=below(t[i]);return r;}
   void hist(const V&t,Out&o)const{o.e={at(t[0])};int p=0;for(size_t i=1;i<t.size();i++){int q=i+1==t.size()?n:below(t[i]);D l=at(t[i-1]),r=at(t[i]);if(r>o.e.back()){o.bin(r,(D)(q-p)/n/(r-l));p=q;}}}
   void equal(D k,Out&o)const{k=max(1.,floor(k));o.e={a};if(k<=4*n){V t((int)k+1);for(int i=0;i<=k;i++)t[i]=i/k;hist(t,o);return;}              // many bins: only those with observations, and the gaps
-    D u=w/k;for(long i=0;i<n;){D j=min(k-1,floor(y[i]*k));long p=i;while(i<n&&min(k-1,floor(y[i]*k))==j)i++;D l=max(a+j*u,o.e.back()),r=j==k-1?b:a+(j+1)*u;if(r<=l)r=nextafter(l,BIG);if(l>o.e.back())o.bin(l,0);o.bin(r,(D)(i-p)/n/max(u,r-l));}}
+    // cuts are r+j*u with whole j and r = a modulo u, which is exact, so they are precise near 0 also if a is huge. Where two cuts are the same double, the bin ends at the next double
+    D u=w/k,r0=fmod(a,u);auto bin=[&](D v){return floor((v-r0)/u);};D ja=bin(a+u/2),jb=ja+k-1;auto of=[&](D v){return min(jb,max(ja,bin(v)));};
+    for(long i=0;i<n;){D j=of(x[i]);long p=i;while(i<n&&of(x[i])==j)i++;D l=max(j==ja?a:r0+j*u,o.e.back()),r=j==jb?b:r0+(j+1)*u;if(r<=l)r=nextafter(l,DBL_MAX);if(l>o.e.back())o.bin(l,0);o.bin(r,(D)(i-p)/n/max(u,r-l));}}
 };
 
 // ------------------------------------------------------------------------------------------------ equal bins
@@ -33,7 +35,7 @@ struct S{const D*x;long n;int dom;D a,b,w;V y;                                  
 Vi menu(long n){Vi k;int K=max(1,(int)floor(n/log((D)n)));for(int i=1;i<=K;i+=i<2000?1:i/100)k.push_back(i);return k;}
 template<class F>void eachk(const S&s,const Vi&ks,F f){Vi N;for(int k:ks){N.assign(k,0);if((D)k*16>s.n)for(D v:s.y)N[min(k-1,(int)(v*k))]++;else{int p=0;for(int j=1;j<=k;j++){int q=j==k?s.n:s.below((D)j/k);N[j-1]=q-p;p=q;}}f(k,N);}}
 D loglik(const Vi&N,D k,D n){D l=0;for(int m:N)if(m)l+=m*log(m*k/n);return l;}
-int freedman(const S&s,Out&o){auto q=[&](D p){D t=p*(s.n-1);long i=t;return s.x[i]+(t-i)*(s.x[min(s.n-1,i+1)]-s.x[i]);};D h=2*(q(.75)-q(.25))*pow(s.n,-1./3);if(h<=0||s.w/h>1e15)return -1;s.equal(ceil(s.w/h),o);return 0;}
+int freedman(const S&s,Out&o){auto q=[&](D p){D t=p*(s.n-1);long i=t;return s.x[i]+(t-i)*(s.x[min(s.n-1,i+1)]-s.x[i]);};D h=2*(q(.75)-q(.25))*pow(s.n,-1./3);if(h<=0)return -1;s.equal(ceil(s.w/h),o);return 0;}
 // which 2: cross-validation, 3: AIC, 4: Birge and Rozenholc
 void penal(const S&s,int which,Out&o){D n=s.n,best=-BIG;int kb=1;eachk(s,menu(s.n),[&](int k,const Vi&N){D v;if(which==2){D q=0;for(int m:N)q+=(D)m*m;v=-k*(2/(n-1)-(n+1)/(n-1)*q/n/n);}else v=loglik(N,k,n)-(k-1)-(which==4?pow(log((D)k),2.5):0);if(v>best)best=v,kb=k;});s.equal(kb,o);}
 // least squares linear spline on m equal cells of [0,1]: values at the knots, and its integral
@@ -49,7 +51,7 @@ void splinecount(const S&s,Out&o){D n=s.n;auto g=solve(s.y,ceil(pow(n,.25)-1e-9)
 void rmg(const S&s,bool combined,Out&o){const D eps=1e-7;const V&y=s.y;long m=s.n;V g={s.dom==2?-eps:0.};Vi N={0};if(m>1){g.push_back((y[0]+y[1])/2);for(long i=1;i<m;i++)if(y[i]+eps>g.back())g.push_back(y[i]+eps);}
   if(s.dom==0){if(m>1)g.pop_back();while(g.back()>=1)g.pop_back();g.push_back(1);}if(g[1]<=g[0])g.erase(g.begin()+1);for(size_t j=1;j<g.size();j++)N.push_back(j+1==g.size()?m:upper_bound(y.begin()+N[j-1],y.end(),g[j])-y.begin());
   int G=g.size()-1;D n=s.n;auto L=[&](int i,int j)->D{D m=N[j]-N[i],w=g[j]-g[i];return m>0?m*log(m/w/n):0;};Vi b;int most=ceil(min(max(100.,pow((D)G,1./3)),(D)G));
-  if(G>most){b={0,G};V inc(G+1,-BIG);auto up=[&](int i,int j){D old=L(i,j),A=g[i],Bb=g[j];int a=N[i],e=N[j];const D*gp=&g[0];const int*Np=&N[0];D*I=&inc[0];for(int k=i+1;k<j;k++){D m=Np[k]-a,q=e-Np[k];I[k]=(m>0?m*ln(max(m,.5)/(gp[k]-A)/n):0)+(q>0?q*ln(max(q,.5)/(Bb-gp[k])/n):0)-old;}};up(0,G);
+  if(G>most){b={0,G};V inc(G+1,-BIG);auto up=[&](int i,int j){D old=L(i,j),A=g[i],Bb=g[j];int a=N[i],e=N[j];const D*gp=&g[0];const int*Np=&N[0];D*I=&inc[0];for(int k=i+1;k<j;k++){D m=Np[k]-a,q=e-Np[k];I[k]=(m>0?m*ln(max(m,.5)/(gp[k]-A)/n)-old:0)+(q>0?q*ln(max(q,.5)/(Bb-gp[k])/n):0);}};up(0,G);
     while((int)b.size()<most+1){int k=max_element(inc.begin(),inc.end())-inc.begin();if(inc[k]<=0)break;auto it=lower_bound(b.begin(),b.end(),k);int j=*it,i=*(it-1);b.insert(it,k);inc[k]=-BIG;up(i,k);up(k,j);}}
   else for(int i=0;i<=G;i++)b.push_back(i);
   int M=b.size()-1;vector<V>W(M+1,V(M+1)),A(M+1,V(M+1,-BIG));vector<Vi>P(M+1,Vi(M+1,0));for(int i=0;i<M;i++)for(int j=i+1;j<=M;j++)W[j][i]=L(b[i],b[j]);A[0][0]=0;
@@ -77,7 +79,7 @@ void random_irregular(const S&s,Out&o,D a){D n=s.n;int K=min(n,ceil(4*n/sq(log(n
     #pragma GCC ivdep
     for(int i=0;i<j;i++)w[i]=f(a,m[j]-m[i],G[j]-G[i]);}
   V A(M+1,-BIG),A2;A[0]=0;vector<vector<short>>P(M+1);D best=-BIG,lc=0;int db=1;
-  for(int d=1;d<=M;d++){A2.assign(M+1,-BIG);P[d].assign(M+1,0);for(int j=d;j<=M;j++){const D*w=&W[j][0],*p=&A[0];D m=-BIG;for(int i=d-1;i<j;i++)m=max(m,p[i]+w[i]);int i=d-1;while(p[i]+w[i]<m)i++;A2[j]=m;P[d][j]=i;}swap(A,A2);if(d>1)lc+=log((D)(K-d+1)/(d-1));if(A[M]-lc>best)best=A[M]-lc,db=d;else if(d>db+100)break;}
+  for(int d=1;d<=M;d++){A2.assign(M+1,-BIG);P[d].assign(M+1,0);for(int j=d;j<=M;j++){const D*w=&W[j][0],*p=&A[0];D m=-BIG;for(int i=d-1;i<j;i++)m=max(m,p[i]+w[i]);int i=d-1;while(p[i]+w[i]<m)i++;A2[j]=m;P[d][j]=i;}swap(A,A2);if(d>1)lc+=log((D)(K-d+1)/(d-1));if(A[M]-lc>best)best=A[M]-lc,db=d;}
   Vi r;for(int d=db,j=M;d>=0;d--){r.push_back(j);if(d)j=P[d][j];}reverse(r.begin(),r.end());o.e={s.a};for(size_t i=1;i<r.size();i++){D w=g[r[i]]-g[r[i-1]],R=s.at(g[r[i]]);if(R>o.e.back())o.bin(R,(N[r[i]]-N[r[i-1]]+a*w)/(n+a)/w/s.w);}}
 
 // ------------------------------------------------------------------------------------------------ a pilot
@@ -117,11 +119,11 @@ void pilot_hist(const S&s,Pilot p,Out&o,bool scaled){V t=closest_cuts(p);if(scal
 
 // ------------------------------------------------------------------------------------------------ least width
 // cuts on multiples of w/16, where 1/w is a multiple of 1/16. Likelihood with a price per bin in units of 2 log-likelihood
-void least_width(const S&s,Out&o,D c,D price){D n=s.n;int G=max(1.,floor(16/(c*pow(n,-1./3)))),W=min(16,G);V N(G+1),A(G+1,-BIG),lw(G+1),t(G+1);Vi P(G+1,0);for(int i=0;i<=G;i++)t[i]=(D)i/G,N[i]=i==G?n:s.below(t[i]),lw[i]=log(n*max(i,1)/G);A[0]=0;V v(G+1),L(G+1);
+void least_width(const S&s,Out&o,D c,D price){D n=s.n;int G=max(1.,floor(16/(c*pow(n,-1./3))+1e-9)),W=min(16,G);V N(G+1),A(G+1,-BIG),lw(G+1),t(G+1);Vi P(G+1,0);for(int i=0;i<=G;i++)t[i]=(D)i/G,N[i]=i==G?n:s.below(t[i]),lw[i]=log(n*max(i,1)/G);A[0]=0;V v(G+1),L(G+1);
   for(int j=W;j<=G;j++){D Nj=N[j];for(int i=0;i<=j-W;i++){D m=Nj-N[i];v[i]=A[i]+m*(ln(max(m,.5))-lw[j-i]);}D b=-BIG;int k=0;for(int i=0;i<=j-W;i++)b=max(b,v[i]);while(v[k]<b)k++;A[j]=b-price/2;P[j]=k;}
   V r;for(int j=G;j>0;j=P[j])r.push_back(t[j]);r.push_back(0);reverse(r.begin(),r.end());s.hist(r,o);}
 // the same width, least squares, and for each number of bins the best fit. The pilot chooses the number
-void least_width_pilot(const S&s,Out&o,D c){D n=s.n;int G=max(1.,floor(16/(c*pow(n,-1./3)))),W=min(16,G),K=G/W;vector<float>A(G+1,-1e30f),B(G+1),N(G+1),iw(G+1);V t(G+1);for(int i=0;i<=G;i++)t[i]=(D)i/G,N[i]=i==G?1:s.below(t[i])/n,iw[G-i]=(float)G/max(i,1);
+void least_width_pilot(const S&s,Out&o,D c){D n=s.n;int G=max(1.,floor(16/(c*pow(n,-1./3))+1e-9)),W=min(16,G),K=G/W;vector<float>A(G+1,-1e30f),B(G+1),N(G+1),iw(G+1);V t(G+1);for(int i=0;i<=G;i++)t[i]=(D)i/G,N[i]=i==G?1:s.below(t[i])/n,iw[G-i]=(float)G/max(i,1);
   Pilot p=smooth_pilot(s);V Q(G+1);for(int i=0;i<=G;i++){D x=s.dom==0?t[i]:s.at(t[i]);int k=upper_bound(p.t.begin(),p.t.end(),x)-p.t.begin();Q[i]=k==0?0:k==(int)p.t.size()?p.Q.back():p.Q[k-1]+(x-p.t[k-1])/(p.t[k]-p.t[k-1])*(p.Q[k]-p.Q[k-1]);}
   vector<vector<short>>P(K+1,vector<short>(G+1,0));A[0]=0;D best=BIG;V rb;vector<float>v(G+1);for(int k=1;k<=K;k++){fill(B.begin(),B.end(),-1e30f);for(int j=k*W;j<=G;j++){if(j<G&&G-j<W)continue;int lo=(k-1)*W,hi=j-W;float Nj=N[j],m=-1e30f;const float*a=&A[0],*M=&N[0],*q=&iw[G-j];float*r=&v[0];for(int i=lo;i<=hi;i++){float d=Nj-M[i];r[i]=a[i]+d*d*q[i];}for(int i=lo;i<=hi;i++)m=max(m,r[i]);int i=lo;while(r[i]<m)i++;B[j]=m;P[k][j]=i;}swap(A,B);
     V r;int j=G;D sc=0;for(int d=k;d>0;d--){int i=P[d][j];D a=(D)N[j]-N[i];sc+=a*(a-2*(Q[j]-Q[i]))*G/(j-i);r.push_back(t[j]);j=i;}r.push_back(0);if(j==0&&sc<best)best=sc,rb=r;}

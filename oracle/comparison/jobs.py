@@ -44,6 +44,7 @@ if __name__ == '__main__':
         if time.time() > end: skipped += 1; return
         n, count, first, opt, ids = j; d = os.path.join(out, 'choice' if '--rules' in opt else 'vary' if opt else 'main')
         p = subprocess.run([sys.executable, os.path.join(HERE, 'run.py'), d, str(n), str(count), str(first), *ids, *opt], env=env, capture_output=True, text=True)
+        if p.stderr and not p.returncode: print('said', j, p.stderr[-600:], flush=True)
         if p.returncode: bad.append(j); print('FAILED', j, p.stderr[-600:], flush=True)
     with ThreadPoolExecutor(4) as ex: list(ex.map(go, J))
     print('part', part, 'jobs', len(J), 'failed', len(bad), 'left for later', skipped)
