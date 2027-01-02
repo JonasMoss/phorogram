@@ -110,7 +110,9 @@ All on densities outside the benchmark, with [`check.py`](check.py).
 
 ## Corrections after the freeze
 
-No code has been corrected.
+The code of the rules and its hash are unchanged.
+
+**The integral of $f^2$ had seven digits.** `run.py` took it from `numbers.tsv`, where it is rounded. So all losses of a density were off by one and the same number, at most $5\cdot10^{-7}\int f^2$. This was found after the runs of rounds 1 and 2, since a mean loss was negative. [`f2.py`](f2.py) computes the integral with all digits, as it was used for $V_n$, and [`summary.py`](summary.py) adds the difference to each loss. No run was repeated, and the files of `run.py` still have the old losses. After the correction no loss is below $-2\cdot10^{-15}\int f^2$. The number was more than 1 percent of $V_n$ in 43 of 2225 pairs of density and $n$, all with very small $V_n$: the pairs of `trap`, `curved` and `ramp` at small $s_n$, and some piecewise constant densities. The new densities had all digits from the start.
 
 **The reference "best partition" (101) is somewhat too high.** It was found in part 1b at $n=10^4$, where rule 18 beat it at 5 of 340 densities, by up to 2.7 percent. The search is exact on its grid of cuts, but the grid of 64 points per natural length is too coarse, since the best cuts follow the noise at a smaller scale. [`reference_grid.py`](reference_grid.py) refines the grid on the same samples (**Simulation**, few samples):
 

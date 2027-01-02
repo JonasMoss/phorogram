@@ -6,20 +6,25 @@
 PART.npz: id, n, count, rules, par (the constants, or None), and for each density and n: mean, median and covariance matrix of the loss, mean number of bins, seconds, failures.
 The losses of `domain` are also kept sample by sample (loss, and where: the id and n), since twins are compared on the same samples.
 PART.tsv: Q = mean loss / V_n for each density, n and rule, and n times the mean loss for the uniform density."""
-import os, sys
+import json, os, sys
 import numpy as np
 from lib import HERE
 import bench
 from jobs import jobs
 from run import code
+with open(os.path.join(HERE, 'f2.json')) as f: EXACT = json.load(f)
 
 
 def unit(id, n):
     "V_n, or 1/n for the uniform density"
     if id.startswith('new-'):
-        import json
         with open(os.path.join(HERE, 'new.json')) as f: return json.load(f)[id]['V'][str(n)]
     v = bench.curve(id, 'V')[round(2 * np.log10(n) - 4)]; return v if v > 0 else 1 / n
+
+
+def shift(id):
+    "what to add to each loss of run.py, which took the integral of f^2 with 7 digits. See the corrections in SPEC.md"
+    return 0. if id.startswith('new-') else EXACT[id] - bench.numbers(id)['f2']
 
 
 def collect(out, parts):
@@ -33,7 +38,7 @@ def collect(out, parts):
             z = np.load(f); Z.append(z)
             if str(z['code']) != now: raise SystemExit(f'{f} was made by other code')
             if len(z['loss']) != count: raise SystemExit(f'{f} has {len(z["loss"])} samples and not {count}')
-        L, K, S = (np.concatenate([z[k] for z in Z]) for k in ('loss', 'bins', 'time')); yield key, Z[0]['rules'], Z[0]['par'], L, K, S
+        L, K, S = (np.concatenate([z[k] for z in Z]) for k in ('loss', 'bins', 'time')); L = L + shift(key[0]); yield key, Z[0]['rules'], Z[0]['par'], L, K, S
 
 
 if __name__ == '__main__':
