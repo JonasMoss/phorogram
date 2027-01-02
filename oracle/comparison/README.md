@@ -141,3 +141,14 @@ The [benchmark](../benchmark/README.md) says it about the densities. In this stu
 **Time.** About 12 hours on four cores, after samples at $n=10^5$ were cut from 40 to 24. Most of it goes to the average of trees and to Bayesian blocks.
 
 **What is kept.** Code, summaries and covariances are committed. The loss of every rule on every sample is too large for Git, and the seeds give it back.
+
+## Where to resume
+
+Steps 1 and 2 are done. Step 3 runs on [Modal](modal_app.py) if a token is at hand, and otherwise with [`jobs.py`](jobs.py), about 12 hours on four cores. Raw output stays out of git. Its summaries go to `results/`.
+
+1. **Check.** In `oracle/comparison`, `python3 -c "import run; print(run.code())"` must print the hash in [SPEC.md](SPEC.md).
+2. **Modal.** Its client reads `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` from the environment and speaks only HTTP/2. In a cloud session the host `api.modal.com` must be allowed, and no network secret may be stored for it, since the proxy then opens the connection and speaks HTTP/1.1. Install with `pip install "modal[api-proxy-support]==1.7.1"`.
+3. **Trial.** Run one job both ways and compare the losses. Only the last digits may differ.
+4. **Runs.** `modal run modal_app.py --out OUT --parts 1a,1b,1c,1d,1e`, then `2a,2b,2c,2e`, then `va,vb` and `na,nb,nc`. Files that exist are skipped, so a stopped run can be started again.
+5. **Summaries.** `python3 summary.py main OUT 1a 1b ...`, with separate calls for the parts with other rules (`choice`) and other constants (`vary`). Then `judge.py`. Commit after each part.
+6. **Then** steps 5 and 6.
