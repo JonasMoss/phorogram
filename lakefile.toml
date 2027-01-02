@@ -677,6 +677,11 @@ srcDir = "oracle/lean"
 globs = ["FixedLink.+"]
 
 [[lean_lib]]
+name = "NoLog"
+srcDir = "oracle/lean"
+globs = ["NoLog.+"]
+
+[[lean_lib]]
 name = "SampleTree"
 srcDir = "oracle/lean"
 globs = ["SampleTree.+"]
