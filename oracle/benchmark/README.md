@@ -1,5 +1,7 @@
 # A benchmark set of densities
 
+**[Version 2](v2/README.md)** adds 79 densities, units for kernels and splines, and a loss for any estimate. This page is about version 1, which stays as it is.
+
 *Version 1.0.1, 2 January 2027. **Frozen.** Made by AI agents. The [log](#versions) says what has been checked. No human has read this.*
 
 **What it is.** 566 densities on $[0,1]$, $[0,\infty)$ and $\mathbb R$ with exact numbers about each, in 21 problems. It is made for simulations of histograms, and covers the ground where this project has theorems. Twenty rules have been [run on it](../comparison/README.md), after it was frozen.
@@ -67,7 +69,7 @@ for r in select('poles', series='end'):        # the rows, with id and value of 
 | [`classes.tsv`](classes.tsv) | [Sobolev order and shape](#classes-for-other-estimators) of each density, by [`classes.py`](classes.py). Added after the freeze and not in the hash |
 | [`vectors.tsv`](vectors.tsv) | $f$, $f'$ and the distribution function at some places, to check an implementation in another language |
 | [`gallery.html`](gallery.html) | a picture of each density |
-| [`bench.py`](bench.py) | the functions above. `python3 bench.py` checks that the files are those of the frozen version |
+| [`bench.py`](bench.py) | the functions above. `python3 bench.py` checks that the files are those of the frozen versions |
 | [`VERSION`](VERSION) | the version and its hash |
 | [`parts.py`](parts.py), [`tags.py`](tags.py), [`curves.py`](curves.py) | the parts, the numbers, the curves |
 | [`series/`](series), [`cards/`](cards) | the recipe and the card of each problem |
@@ -180,6 +182,19 @@ At $n=10^2,10^{2.5},\dots,10^6$, computed without simulation:
 4. All rules see the same samples.
 5. Conclusions that hang on a threshold, such as the 20 percent in the onset, are also given at half and at double.
 6. **Unknown domain.** There are three tracks: the true domain, $\mathbb R$, and the range of the sample. Rules are compared within a track. The price of ignorance is a paired ratio for one rule across tracks.
+
+### New versions
+
+We expect many versions. These rules let old results stand.
+
+1. **A version only adds.** Each later version is a folder with its own densities, rows, tables, cards, code and hash. That hash also covers the hash before it and the code that computes the units.
+2. **An id means the same density for ever, and a series never gets new members.** If a density is wrong, its whole series is issued again under a new name, and the old one is listed as withdrawn with the reason. Nothing is withdrawn because of a result.
+3. **Wrong numbers for a right density** are corrected in the next version, in a new table. The first case is $\int f^2$, which has seven digits here and about 15 in version 2. The [comparison](../comparison/README.md) already corrects its losses for this.
+4. **Samples never change.** Their seeds come from `seed` in [`bench.py`](bench.py): a fixed number, a hash of the density's parts, $n$, and the number of the sample. The number $10001$ names the stream and is not raised with the version. The promise is the same uniform numbers, and samples equal up to about $10^{-10}$, since the quantile functions differ in the last digits between processors.
+5. **A study names version and series.** `select` gives version 1 unless asked for more.
+6. **Each version is audited** by an agent that did not build it, and frozen by the project owner.
+
+Densities and samples that are used again and again invite tuning. So a claim that one rule is best has to be confirmed on new densities, drawn from a stated law. [`drawn-poles`](v2/cards/drawn-poles.md) is such a law with poles.
 
 ## Left out
 

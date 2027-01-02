@@ -1,6 +1,6 @@
 """Checks of loss.py against closed forms, mpmath and cosine series. By an AI agent. No human has read this.
 
-    python3 test_loss.py        # about 15 seconds. Prints the largest error and the time of each check, and stops with an error if one fails"""
+    python3 test_loss.py        # about 40 seconds. Prints the largest error and the time of each check, and stops with an error if one fails"""
 import os, sys, time
 import mpmath as mp
 import numpy as np
@@ -9,7 +9,7 @@ from loss import Pieces, Function, histogram, loss, square, value
 from parts import Density, Base, KINDS, bisect
 mp.mp.dps = 60; M = mp.mpf; rng = np.random.default_rng(1); FAILED = []
 
-KINDS['logpole'] = lambda: Base(lambda t: (1 - np.log(t)) / 2, lambda t: t - t * np.log(t) / 2, lambda u: bisect(lambda t: t - t * np.log(t) / 2, u, 0 * u, u), pts=[(0., 1, 0.), (1., -1, 1.)])
+KINDS['testlog'] = lambda: Base(lambda t: (1 - np.log(t)) / 2, lambda t: t - t * np.log(t) / 2, lambda u: bisect(lambda t: t - t * np.log(t) / 2, u, 0 * u, u), pts=[(0., 1, 0.), (1., -1, 1.)])
 
 
 def check(name, got, exact, tol, f2=None):
@@ -120,7 +120,7 @@ def poles():
             line = lambda at, slope, sg, l, r: (I(r, 0) - I(l, 0)) * at + sg * slope * (I(r, 1) - I(l, 1))          # int |x-s|^-a (at + slope (x-s)) over l < |x-s| < r
             fg = (line(1 + S / Q / 2, 1 / Q / 2, -1, M(0), S) + line(1 + S / Q / 2, 1 / Q / 2, 1, M(0), Q - S) + line(M(1.5) + (Q - S) / (1 - Q), -1 / (1 - Q), 1, Q - S, 1 - S)) / Z / z; g2 = (S**(1 - 2 * A) + (1 - S)**(1 - 2 * A)) / (1 - 2 * A) / z**2; zz = float(z)
             check(f'fhat ~ |x-s|^-{a} inside, f has a corner at s + {gap:.0e}', timed(m, Function(lambda c, d: np.abs((c - s) + d)**-a / zz, [(s, a, a)], 1., (0., 1.), 1.)), square(m) - 2 * fg + g2, 1e-3)
-    m = Density('I', [1., 'logpole', {}]); check('f = (1 + log 1/x) / 2, fhat the same times 1.01', timed(m, Function(lambda c, d: .505 * (1 - np.log(c + d)), [], 1., (0., 1.), 1.01)), 1.25e-4, 1e-3)
+    m = Density('I', [1., 'testlog', {}]); check('f = (1 + log 1/x) / 2, fhat the same times 1.01', timed(m, Function(lambda c, d: .505 * (1 - np.log(c + d)), [], 1., (0., 1.), 1.01)), 1.25e-4, 1e-3)
     e = np.r_[0, np.geomspace(1e-9, 1, 30)]; H = rng.random(30); check('   histogram', timed(m, histogram(e, H), 1.25), m.loss(e, H, 1.25), 1e-14, 1.25); assert abs(square(m) - 1.25) < 1e-13
     # f = .3 + .7 (pole 0.4 at s, both sides), fhat = |x-r|^-a / z with r = s + gap
     s, b, a = .3, .4, .35; m = Density('I', [.3, 'uniform', {}], [.35, 'pole', {'b': b}, s, .25, True], [.35, 'pole', {'b': b}, s, .5]); L, R, f2 = pole(b, .35, s, -1, .25), pole(b, .35, s, 1, .5), square(m)
@@ -163,7 +163,16 @@ def tails():
     m = Density('I', [1., 'uniform', {}]); r, t = timed(m, Function(lambda c, d: np.where(c + d < 0, .25, .75), [(0., 0., 0.)], 1., (-1., 1.), 1.)); check('fhat with mass outside the domain', (r, t), .0625, 1e-3); check('the same pieces', timed(m, Pieces([-1., 0., 1.], [.25, .75])), .0625, 1e-12)
 
 
+def new():
+    "the densities of version 2: a histogram against the exact loss of parts.py, and cubic pieces against the same as a function"
+    import bench
+    for i in bench.read('v2/catalogue.json'):
+        m = bench.density(i); f2 = square(m); e = np.linspace(0, 1, 38) if m.domain == 'I' else np.linspace(-.1, 1.2, 41); H = np.diff(m.cdf(e)) / np.diff(e) * 1.05; check(f'{i}, histogram', timed(m, histogram(e, H)), m.loss(e, H, f2), 1e-9, f2)
+        P = near(m, np.linspace(0, 1, 9) if m.domain == 'I' else np.linspace(-.1, 1.2, 9), 3, .05) if i.split('-')[0] not in ('log', 'look', 'terms', 'poledomain') and not i.startswith('drawn') else Pieces(np.linspace(0, 1, 6), rng.standard_normal((5, 4)))
+        r = loss(m, P); check('   cubic pieces against the same as a function', timed(m, P.function()), r.value, 1e-3 * r.value / f2, f2)
+
+
 if __name__ == '__main__':
     t = time.time()
-    for part in (powers, smooth, many, kernels, poles, spikes, tails): s = time.time(); part(); print(f'---- {part.__name__}: {time.time() - s:.1f} s')
+    for part in (powers, smooth, many, kernels, poles, spikes, tails, new): s = time.time(); part(); print(f'---- {part.__name__}: {time.time() - s:.1f} s')
     print(f'{time.time() - t:.0f} s,', 'FAILED: ' + '; '.join(FAILED) if FAILED else 'all checks passed'); sys.exit(bool(FAILED))
