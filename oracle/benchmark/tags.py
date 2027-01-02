@@ -51,6 +51,8 @@ def breaks(m):
     B = set(m.special())
     for w, b, l, g in m.parts(): B |= {float(l + g * t) for t in b.mesh}
     B |= {float(q) for q in m.quantiles(np.array([.1, .5, .9]))}
+    for w, b, l, g in m.parts():                                    # a part that is narrow among the others still gets its own breaks
+        if not b.mesh and (b.hi == INF or b.lo == -INF): B |= {float(l + g * t) for t in b.ppf(np.array([.001, .05, .5, .95, .999])) if abs(t) < 1e30}
     q = m.quantiles(np.linspace(.0005, .9995, 300)); q = np.unique(np.r_[q[np.abs(q) < 1e280], sorted(B)]); mid = q[:-1] + .4871 * np.diff(q); h = m.at(mid, 0.)[1]
     cells = []
     for i in np.nonzero(h[1:] * h[:-1] < 0)[0]:
@@ -86,6 +88,7 @@ class Table:
             o = np.lexsort((d, c + d)); s.x, s.w, s.f, s.g = (c + d)[o], w[o], f[o], np.abs(g[o]); s.off = (np.abs(d) > 1e-12 * np.maximum(1, np.abs(c)))[o]; lf, lg = np.log(s.f), np.log(s.g); on = (s.f > 0) & (s.g > 1e-300)          # below this doubles lose digits
             s.theta = np.where(on, np.exp((2 * lg - lf) / 3), 0.); s.cost = np.where(on, np.exp((lf + lg) * 2 / 3), 0.); s.b = np.where(on, np.exp((lf + lg) / 3), 0.)
             s.fisher = np.where(on, np.exp(2 * lg - lf), 0.)
+        if not any(isinstance(b.tail, tuple) for b in m.base) and abs(s.I(s.f) - 1) > 1e-6: raise ValueError(f'the quadrature misses mass: it finds {s.I(s.f):.8f}')
     def I(s, y):
         with np.errstate(all='ignore'): z = s.w * y
         return float(z[np.isfinite(z)].sum())
@@ -114,20 +117,23 @@ def tags(m, tab=None):
     covered = sorted((l + min(g * b.lo, g * b.hi), l + max(g * b.lo, g * b.hi)) for w, b, l, g in m.parts()); gap, end = covered[0][0] > m.lo, covered[0][1]
     for a, b in covered[1:]: gap |= a > end; end = max(end, b)
     mn = 0. if gap or end < m.hi or INF in (m.hi, -m.lo) or any(q[3] == 0 for q in sides) else float(t.f.min())
-    o = dict(domain=m.domain, mass=t.I(t.f), L2=L2, BV=emin >= 0 and not wig, H1=H1, S=S, tame=all(b.tame for b in m.base), pstar='none' if p is None else p, pstar_attained=at, jumps=len(jumps),
-             rough=[(x, sd, e, 'zero' if v == 0 else 'pole' if e < 0 else 'positive') for x, sd, e, v in sides][:40], jump_list=[(x, h) for x, h in jumps][:40],
+    o = dict(domain=m.domain, L2=L2, BV=emin >= 0 and not wig, H1=H1, S=S, tame=all(b.tame for b in m.base), pstar='none' if p is None else p, pstar_attained=at, jumps=len(jumps),
+             rough=[(x, sd, e, 'zero' if v == 0 else 'pole' if e < 0 else 'positive') for x, sd, e, v in sides if not any(b.zigzag and x == l for w, b, l, g in m.parts())], jump_list=[(x, h) for x, h in jumps],
              places=sorted({place(x) for x in [q[0] for q in jumps] + [q[0] for q in sides if q[2] < 1]}), beta=max(-emin, 0.) if emin < 0 else 0., turns=n_t, minf=mn, flat=min(flat, 1.) if flat > 1e-9 else 0.,
              f2=f2, J=J, Theta=Th, R=R, B=B, tail=('log', min(logs)) if logs else min(power) if power else ('between' if 'between' in tail else 'exponential' if 'exponential' in tail else 'lighter') if tail else None,
-             ends=[float(t.f[0]) if np.isfinite(t.f[0]) else None if m.lo > -INF else 0., float(t.f[-1]) if m.hi < INF else 0.], sequence=False)
+             ends=[float(m.beside(m.lo, 1)[0]) if m.lo > -INF else 0., float(m.beside(m.hi, -1)[0]) if m.hi < INF else 0.], sequence=False)
     if o['J'] == 0: o['flat'] = 1.
-    o['F'] = None if J in (0., INF) else R**(1 / 3) / J if H1 else INF
-    o['u'] = t.I(t.f * t.g**2) / (R * f2) if H1 and J > 0 else None
-    o['rho'] = (t.I(t.fisher) / R)**(1 / 3) if H1 and J > 0 and all(e > 1 for x, sd, e, v in sides if v == 0) else None
+    ffg, fis = (t.I(t.f * t.g**2), t.I(t.fisher)) if H1 else (INF, INF)
     for w, b, l, g in m.parts():              # the pieces of an endless zigzag that the code leaves out: swings amp k^-r, widths q k^(-q-1)
         if b.zigzag:
-            q, r, amp, K = b.zigzag; v = float(m.at(l, 0.)[0]); D, W = w * amp / abs(g), q * abs(g); far = lambda a: (K + .5)**(1 - a) / (a - 1)
-            j = D**(2 / 3) * W**(1 / 3) * far((2 * r + q + 1) / 3); o['J'] += v**(2 / 3) * j; o['Theta'] += v**(-1 / 3) * j
-            o['B'] += v**(1 / 3) * D**(1 / 3) * W**(2 / 3) * far((r + 2 * q + 2) / 3); o['turns'] = INF
+            q, r, amp, K = b.zigzag; v = m.beside(l, 1 if g > 0 else -1)[0]; D, W = w * amp / abs(g), q * abs(g); last = (D / 2 * K**-r)**(1 / 3), (abs(g) * K**-q)**(1 / 3)      # the piece that closes the cut one
+            far = lambda a: K**(1 - a) / (a - 1); j = D**(2 / 3) * W**(1 / 3) * far((2 * r + q + 1) / 3) - last[0]**2 * last[1]; o['J'] += v**(2 / 3) * j; o['Theta'] += v**(-1 / 3) * j
+            o['B'] += v**(1 / 3) * (D**(1 / 3) * W**(2 / 3) * far((r + 2 * q + 2) / 3) - last[0] * last[1]**2); o['turns'] = INF
+            if H1: z = D**2 / W * far(2 * r - q - 1); o['R'] += z; ffg += v * z; fis += z / v
+    R, J = o['R'], o['J']
+    o['F'] = None if J in (0., INF) else R**(1 / 3) / J if H1 else INF
+    o['u'] = ffg / (R * f2) if H1 and J > 0 else None
+    o['rho'] = (fis / R)**(1 / 3) if H1 and J > 0 and all(e > 1 for x, sd, e, v in sides if v == 0) else None
     return o
 
 
@@ -150,6 +156,9 @@ RULES = {
     'tails': lambda t: t['domain'] != 'I' and t['tame'] and t['tail'] is not None,
     'domain': lambda t: t['L2'],
     'trap': lambda t: True,
+    'waves': lambda t: t['H1'] and fin(t) and t['flat'] == 0 and t['turns'] >= 2,
+    'modes': lambda t: t['H1'] and t['turns'] >= 2,
+    'natural': lambda t: t['L2'] and t['J'] != 0,
     'composite': lambda t: t['L2'] and t['J'] != 0,
     'unbounded': lambda t: t['domain'] != 'I' and t['L2'] and (t['H1'] or t['BV']),
 }

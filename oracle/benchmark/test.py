@@ -1,6 +1,7 @@
 """python3 test.py: checks of the parts, the tags and the curves. Takes under a minute."""
 import os, sys
 import numpy as np
+from scipy.special import gammaln
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parts import Density as D, KINDS, INF
 from tags import Table, tags
@@ -48,7 +49,7 @@ def classes():
                     (D('I', [.3, 'uniform', {}, r, 1 - r], L), dict(jumps=1, H1=False, pstar=1, places=['other'])), (D('R', [1, 'subbotin', dict(a=1)]), dict(H1=True, S=True, turns=1)), (D('I', [1, 'zigzag', dict(q=1, r=.6)]), dict(BV=False, H1=False, pstar=1 / 1.4)),
                     (D('I', [.1, 'cusp', dict(e=.3), r, .1], [.1, 'cusp', dict(e=.3), r, .1, True], L), dict(jumps=0, H1=False, pstar=1 / .7, BV=True))):
         t = tags(m); [close(t[k], v, 1e-9, (m.spec, k)) if isinstance(v, float) and v < INF and v else None for k, v in want.items()]; assert all(t[k] == v or isinstance(v, float) and v < INF for k, v in want.items()), (m.spec, {k: t[k] for k in want})
-        close(t['mass'], 1, 1e-10, 'mass')
+        q = Table(m); close(q.I(q.f), 1, 1e-10, 'mass')
 
 
 def regressions():
@@ -58,6 +59,14 @@ def regressions():
     assert tags(D('H', [.5, 'uniform', {}], [.5, 'gamma', dict(a=1.), 1., 1.]))['turns'] == 0; o = C.study(D('R', [1, 'uniform', {}])); assert (o['V'] == 0).all() and (o['E'] > 0).all()
     c = .5**.5; t = tags(D('I', [.5, 'power', dict(e=.04), c, 1 - c], [.5, 'power', dict(e=.04), c, c, True])); assert t['jumps'] == 0; close(t['pstar'], 1 / .92, 1e-9, 'small exponent')
     a, b = (tags(D(d, [1, 'logtail', dict(p=4), *r])) for d, r in (('H', []), ('R', [0., 1., True]))); close(a['B'], b['B'], 1e-9, 'log tail to the left')
+    t = tags(D('H', [1, 'gamma', dict(a=178.), 0., .45])); close(t['f2'] * .45, np.exp(gammaln(355) - 2 * gammaln(178) - 355 * np.log(2)), 1e-9, 'a gamma curve of large shape')
+    m = D('I', [1, 'zigzag', dict(q=1, r=.7)]); t = tags(m); k = np.arange(1, 2000001.); v = lambda k: 1 + .4 * (-1.)**k * k**-.7; h = 1 / (k * (k + 1)); A = ((v(k) + v(k + 1)) / 2 * h)[:1999].sum() + (1 + v(2000.)) / 4000      # the tail of an endless zigzag, summed
+    c = np.abs(v(k) - v(k + 1)); s = ((v(k) + v(k + 1)) / 2)**(2 / 3) * c**(2 / 3) * h**(1 / 3); far = .8**(2 / 3) * 2000001.**-(.4 / 3) / (.4 / 3)
+    close(t['J'], (s.sum() + far) / A**(4 / 3), 1e-3, 'J of an endless zigzag')
+    a = C.study(D('H', [1, 'uniform', {}, 0., .37])); assert np.abs(a['Emin']).max() < 1e-9, 'the width that fits a jump'
+    a = C.study(D('H', [.4, 'uniform', {}, 0., 2.], [.6, 'uniform', {}, 2., 8.])); hs = np.exp(np.arange(np.log(.1), np.log(.002), -2e-4)); L = []       # a jump, against a much finer list of widths
+    for w in hs: p = np.diff(D('H', [.4, 'uniform', {}, 0., 2.], [.6, 'uniform', {}, 2., 8.]).cdf(np.arange(int(10 / w) + 2) * w)); L.append(a['f2'] + 1 / (1e6 * w) - (1 + 1e-6) * float(p @ p) / w)
+    k = int(np.log(1.2) / 2e-4); q = np.r_[0, np.cumsum(L)]; close(a['E'][-1], ((q[k:] - q[:-k]) / k).min(), .01, 'E at a jump')
 
 
 def curves():

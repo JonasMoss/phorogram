@@ -7,7 +7,7 @@
 * **Control.** $r=0$ for the wave, $r=0.001$ for the fold.
 * **Range of $n$.** All. At $r=\frac18$ the price shows only from $n=10^5$ on.
 * **Expected.**
-  * *Oracle.* No price in the limit: with the domain $\mathbb R$ the density has bounded variation, and the limit is $CJ$ in both tracks ([`unbounded`](../../entries/attainment.md#5-tails-and-jumps)). The curves $V_n$ of the two tracks are the same. Only for the wave with $r=0$ is $\mathbb R$ better, by 0.8 percent at $n=100$, since there the outer bins may be left out (**Computer-assisted**: curves of this benchmark).
+  * *Oracle.* No price in the limit: with the domain $\mathbb R$ the density has bounded variation, and the limit is $CJ$ in both tracks ([`unbounded`](../../entries/attainment.md#5-tails-and-jumps)). The curves $V_n$ of the two tracks are the same. Only at heights near $0$ is $\mathbb R$ better, by 0.8 percent at $n=100$ for the wave with $r=0$ and by 0.1 percent for the fold with $r=0.001$, since there the outer bins may be left out (**Computer-assisted**: curves of this benchmark).
   * *Equal bins.* With the true domain they keep the rate $n^{-2/3}$ ([Theorem 2.1](../../survey.md#2-the-oracle-before-the-data) on $[0,1]$). With $\mathbb R$ the ends are jumps, and a typical grid has the rate $n^{-1/2}$ (**Paper**, not refereed, [equal bins and one jump](../../entries/roughness.md#2-the-usual-classes-are-steps-on-one-scale)). The price, $E_n$ on $\mathbb R$ over $E_n$ on the true domain (**Computer-assisted**):
 
 | $r$ | $0$ | $\frac18$ | $\frac14$ | $\frac12$ | $1$ | $1.3$ |

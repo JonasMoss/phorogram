@@ -1,8 +1,8 @@
 # A benchmark set of densities
 
-*Version 0.9, 2 January 2027. **Not frozen.** Made by AI agents. The [log](#versions) says what has been checked. No human has read this.*
+*Version 0.10, 2 January 2027. **Not frozen.** Made by AI agents. The [log](#versions) says what has been checked. No human has read this.*
 
-**What it is.** 406 densities on $[0,1]$, $[0,\infty)$ and $\mathbb R$ with exact numbers about each, in 18 problems. It is made for simulations of histograms, and covers the ground where this project has theorems. No rule has been run on it.
+**What it is.** 566 densities on $[0,1]$, $[0,\infty)$ and $\mathbb R$ with exact numbers about each, in 21 problems. It is made for simulations of histograms, and covers the ground where this project has theorems. No rule has been run on it.
 
 **What favours us**, to have it said first:
 
@@ -11,7 +11,7 @@
 * Most densities come with a known domain.
 * We made the set, and we have rules of our own. The [rules of use](#rules-of-use) are there for this reason.
 
-It was designed from our questions. It does not extend, contain or replace the sets of Marron and Wand, of Jones and Henderson, or anyone else's.
+It was designed from our questions, and one problem, [`natural`](cards/natural.md), has shapes like those of real data instead. It does not extend, contain or replace the sets of Marron and Wand, of Jones and Henderson, or anyone else's.
 
 ## The problems
 
@@ -23,20 +23,23 @@ Each problem is an experiment: one factor moves, and the rest is held as still a
 | [`equal-vs-free`](cards/equal-vs-free.md) | $F$, the price of equal widths | 13 |
 | [`equal-choice`](cards/equal-choice.md) | $u$ and $\rho$, which decide how well cross-validation and AIC choose the number of equal bins | 23 |
 | [`turns`](cards/turns.md) | number of turns | 15 |
+| [`waves`](cards/waves.md) | number of equal modes, in step with a grid or not | 39 |
+| [`modes`](cards/modes.md) | number of clear modes of different sizes | 28 |
 | [`hidden`](cards/hidden.md) | width of a ripple that a pilot may miss | 11 |
 | [`flat`](cards/flat.md) | probability $q$ of the flat pieces | 25 |
 | [`stationary`](cards/stationary.md) | order of a single point with $f'=0$ | 8 |
 | [`first-cut`](cards/first-cut.md) | what the first cut gains | 12 |
 | [`few-cuts`](cards/few-cuts.md) | how nearly two partitions into few bins tie | 16 |
-| [`poles`](cards/poles.md) | order $\beta$ of a pole | 23 |
+| [`poles`](cards/poles.md) | order, number and distance of poles | 44 |
 | [`roughness`](cards/roughness.md) | $p^*$, at equal difficulty | 20 |
 | [`jumps`](cards/jumps.md) | number and height of jumps | 17 |
 | [`place`](cards/place.md) | place of one rough point | 17 |
 | [`tails`](cards/tails.md) | the tail | 19 |
 | [`domain`](cards/domain.md) | what it costs not to know the domain | 24 |
 | [`unbounded`](cards/unbounded.md) | six of the problems above, on $[0,\infty)$ and $\mathbb R$ | 48 |
+| [`natural`](cards/natural.md) | nothing in order: shapes like those of real data | 70 |
 | [`trap`](cards/trap.md) | $f$ changes with $n$, so that no rule can do well | 56 |
-| [`composite`](cards/composite.md) | several features at once | 65 |
+| [`composite`](cards/composite.md) | several features at once | 67 |
 
 Every row has a role. A *series* row has a value of the factor and obeys the condition of its problem. A *control* lacks the feature. A *near miss* breaks exactly one condition of a theorem. A *composite* has several features.
 
@@ -67,7 +70,7 @@ for r in select('poles', series='end'):        # the rows, with id and value of 
 | [`parts.py`](parts.py), [`tags.py`](tags.py), [`curves.py`](curves.py) | the parts, the numbers, the curves |
 | [`series/`](series), [`cards/`](cards) | the recipe and the card of each problem |
 
-To make it again: `python3 test.py` (seconds), `python3 build.py` (two minutes), `python3 cover.py`, `python3 vectors.py`, `python3 gallery.py`. With names of problems `build.py` prints a report and writes nothing. [`cards.py`](cards.py) gives two numbers on the cards that are not in the tables.
+To make it again: `python3 test.py` (seconds), `python3 build.py` (three minutes), `python3 cover.py`, `python3 vectors.py`, `python3 gallery.py`. With names of problems `build.py` prints a report and writes nothing. [`cards.py`](cards.py) gives two numbers on the cards that are not in the tables.
 
 ## The numbers
 
@@ -97,7 +100,7 @@ Let $p^*=\sup\{p:V_p(f^2)<\infty\}$, see [the entry](../entries/roughness.md#set
 | Endless zigzag with corners at $k^{-q}$ and swings of order $k^{-r}$ on a positive background, $r<q+1$ | $\frac q{q+1-r}$ | no |
 | Anything smoother | $\infty$ | |
 
-Endless zigzags are in $H^1$ if $p^*>2$, and meet (S) if $r>q+\frac32$. The code cuts them at 2000 corners. Their tags are those of the endless density.
+Endless zigzags are in $H^1$ if $p^*>2$, and meet (S) if $r>q+\frac32$. The code cuts them at 2000 corners. The integrals in the table below and the turns are those of the endless density, and $f$ itself, $\int f^2$ and the curves are those of the cut one.
 
 ### Numbers from the natural length
 
@@ -111,20 +114,20 @@ Let $\theta=(f'^2/f)^{1/3}$, so the natural length is $\ell=\theta^{-1}n^{-1/3}$
 | $q$ | $P(f'(X)=0)$ | flat mass. $F\ge(1-q)^{-2/3}$ |
 | $u$ | $\int ff'^2/(\int f'^2\int f^2)$ | the constant of cross-validation, [Theorem 6.2](../survey.md#equal-bins-aic-and-hindsight) |
 | $\rho$ | $\bigl(\int\frac{f'^2}f/\int f'^2\bigr)^{1/3}$ | AIC aims at $\rho$ times the best number of equal bins ([entry](../entries/regular.md#aic-and-cross-validation)) |
-| $s_n$ | $S_n$ over the number of monotone pieces | natural lengths per monotone piece |
+| $s_n$ | $S_n$ over the number of monotone pieces | natural lengths per monotone piece. A jump is a piece of its own, and a one-sided pole adds turns |
 | $B$ | $\int(f\lvert f'\rvert)^{1/3}$ | the number of bins, [Theorem 7.1](../survey.md#7-what-the-best-histogram-looks-like) |
 | $M_n$ | $\int\min\{f^2,n^{-2/3}(f\lvert f'\rvert)^{2/3}\}$ | the order of the loss if $J=\infty$ |
 
 If $x$ is rescaled by $\sigma$, then $J$ becomes $J/\sigma$, and $F$, $\Theta$, $q$, $u$, $\rho$ and $B$ stay. If $f\notin H^1$, then $u$ and $\rho$ are empty and $F=\infty$, and if $J$ is $0$ or $\infty$, $F$ is empty.
 
-The tables also have $\min f$, the number of turns, the jumps with their places and heights, the share of the bias of one bin that the best cut and the best two cuts remove, and the tail: a power $a$ for $x^{-1-a}$, `["log", p]` for $x^{-1}\log^{-p}x$, `between` for log-normal, `exponential`, or `lighter`. *Tame* means, roughly, given by one of the usual formulas on finitely many pieces ([definition](../entries/best-partition.md#setting)).
+The tables also have $\min f$, the number of turns, the jumps with their places and heights, the share of the bias of one bin that the best cut and the best two cuts remove, the places of the rough points (`rational` if the denominator is at most $64$), the values at the two ends, the largest order $\beta$ of a pole, and the tail: a power $a$ for $x^{-1-a}$, `["log", p]` for $x^{-1}\log^{-p}x$, `between` for log-normal, `exponential`, or `lighter`. *Tame* means, roughly, given by one of the usual formulas on finitely many pieces ([definition](../entries/best-partition.md#setting)).
 
 ### Curves
 
 At $n=10^2,10^{2.5},\dots,10^6$, computed without simulation:
 
 * **$V_n$**: the least mean loss over partitions fixed before the data. On unbounded domains there are finitely many bounded bins, and $H=0$ elsewhere.
-* **$E_n$**: a *typical* equal grid. On $[0,1]$ it is the least over $m$ of the average mean loss over $m\le k\le1.2m$ bins. On $\mathbb R$ it is the average over 16 origins, and on $[0,\infty)$ over widths in $[h/1.2,h]$.
+* **$E_n$**: a *typical* equal grid. On $[0,1]$ it is the least over $m$ of the average mean loss over $m\le k\le1.2m$ bins. On $\mathbb R$ it is the least over widths of the average over 16 origins, and on $[0,\infty)$ the least over $h$ of the average over widths in $[h/1.2,h]$.
 * **$E_n^{\min}$**: the least over single numbers of bins, or widths on $[0,\infty)$. It is the reference for rules that choose the number. At jumps it can be much lower than $E_n$, since [the best number can fit a jump](../entries/roughness.md#2-the-usual-classes-are-steps-on-one-scale).
 * **$D_n$**: the best dyadic partition fixed before the data, on $[0,1]$. The reference for dyadic trees.
 * **$G_n$**: greedy cuts with $f$ known, stopped at the best moment, on $[0,1]$. The reference for CART.
@@ -133,7 +136,7 @@ At $n=10^2,10^{2.5},\dots,10^6$, computed without simulation:
 
 **A gap in our theory.** For partitions fixed before the data, the limit $0.8255J$ is proved on $[0,1]$ only. On $[0,\infty)$ and $\mathbb R$ it is a **Conjecture** with a [sketch](../entries/oracle-loss.md#open).
 
-**Accuracy.** Integrals: about $10^{-6}$, by double exponential quadrature between the rough points. $V_n$: about $10^{-3}$, by dynamic programming over thousands of edges. Poles with $0.24<\beta<0.25$ or $0.25<\beta<0.26$ are not used, since $J$ or $V_n/M_n$ is out of reach there. Quantiles of log tails are cut at $e^{700}$, see [`tails`](cards/tails.md).
+**Accuracy.** Integrals: about $10^{-6}$, by double exponential quadrature between the rough points. $V_n$: about $10^{-3}$, by dynamic programming over thousands of edges. $E_n$ and $E_n^{\min}$: about $10^{-3}$ on $[0,1]$ and $\mathbb R$. On $[0,\infty)$ with jumps or narrow bumps about 1 and 3 percent, as the loss then depends on how the width fits them. $D_n$: about $10^{-5}$. $G_n$: 1 percent, and a few percent where two cuts gain nearly the same (`mix-264` at $n=10^3$). Poles with $0.24<\beta<0.25$ or $0.25<\beta<0.26$ are not used, since $J$ or $V_n/M_n$ is out of reach there. Quantiles of log tails are cut at $e^{700}$, see [`tails`](cards/tails.md).
 
 ## Coverage
 
@@ -157,12 +160,13 @@ At $n=10^2,10^{2.5},\dots,10^6$, computed without simulation:
 
 ## Left out
 
-* **A random population.** An average over chosen densities depends on who chose them. An average over draws from a stated law would mean something, but the law needs its own thought.
-* Rounded data, real data, densities outside $L^2$, and poles on $[0,\infty)$ and $\mathbb R$.
+* **A large random population.** An average over chosen densities depends on who chose them. Only the 28 densities `drawn` in [`natural`](cards/natural.md) come from a stated law.
+* Rounded data, real data, and densities outside $L^2$.
 * Densities made against one given rule. They come in only if they can be constructed for that rule.
 
 ## Versions
 
 | Version | Date | What |
 |:--|:--|:--|
+| 0.10 | 2 January 2027 | At the wish of the project owner: problems `waves`, `modes` and `natural`, and several poles in `poles`. Nothing was removed. The gamma density was wrong for shapes above about 170, which no density of 0.9 had, and the quadrature now stops if it misses mass. An audit by a second AI agent, with its own code, found errors, which are corrected: $J$, $\Theta$ and $B$ of the endless zigzags, $E_n$ and $E_n^{\min}$ on $[0,\infty)$ for densities with jumps, lists that were cut off, and some numbers on the cards |
 | 0.9 | 2 January 2027 | First full set. Five AI agents reviewed two drafts of the plan. Four agents built the series, and a fifth made the core, the composites and the table of coverage |

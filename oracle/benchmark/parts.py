@@ -110,7 +110,7 @@ def wave(k, a, phase=0.):
     "1 - a cos(2 pi (k t + phase)) on [0,1], k a whole number"
     w = 2 * np.pi; s0 = np.sin(w * phase); F = lambda t: t - a * (np.sin(w * (k * t + phase)) - s0) / (w * k)
     return Base(lambda t: 1 - a * np.cos(w * (k * t + phase)), F, lambda u: bisect(F, u, np.maximum(u - a / k, 0), np.minimum(u + a / k, 1)),
-                pts=[(0., 1, 2.), (1., -1, 2.)], mesh=np.linspace(0, 1, 4 * k + 1))
+                pts=[(0., 1, 2.), (1., -1, 2.)] + [((j - phase) / k, sd, 2.) for j in range(k + 2) for sd in (-1, 1) if a == 1 and 1e-9 < (j - phase) / k < 1 - 1e-9], mesh=np.linspace(0, 1, 4 * k + 1))
 @kind
 def expcut(r):
     "proportional to exp(-r t) on [0,1]"
@@ -169,7 +169,8 @@ def zero(e): return [(0., 1, e if e != 0 else 1.)]
 @kind
 def gamma(a):
     c = np.exp(-sp.gammaln(a))
-    return Base(lambda t: c * np.exp(-t) * t**(a - 1), lambda t: sp.gammainc(a, t), lambda u: sp.gammaincinv(a, u), 0., INF, zero(a - 1), tail='exponential')
+    pdf = (lambda t: c * np.exp(-t) * t**(a - 1)) if a < 20 else lambda t: np.where(t == 0, 0, np.exp((a - 1) * np.log(np.where(t == 0, 1, t)) - t - sp.gammaln(a)))
+    return Base(pdf, lambda t: sp.gammainc(a, t), lambda u: sp.gammaincinv(a, u), 0., INF, zero(a - 1), tail='exponential')
 @kind
 def weibull(k):
     return Base(lambda t: k * t**(k - 1) * np.exp(-t**k), lambda t: -np.expm1(-t**k), lambda u: (-np.log1p(-u))**(1 / k), 0., INF, zero(k - 1),

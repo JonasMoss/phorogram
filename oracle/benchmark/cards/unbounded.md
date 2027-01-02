@@ -20,7 +20,7 @@
   * *`equal-vs-free`.* By the conjecture and the known limit of [equal bins](../../survey.md#2-the-oracle-before-the-data), $E_n/V_n\to F$. At $10^4$ it is within 9 percent of $F$ for `peak` and `drop`, except $7.1$ for `drop` at $F=8$. The lognormal density with $F=8$ has $2.3$ at $10^4$ and $7.0$ at $10^6$: its steep part has little mass.
   * *`turns`.* The onset goes from $10^3$ with one turn to $3\cdot10^4$ with 31.
   * *`flat`.* $F=F_0(1-q)^{-2/3}$ exactly, where $F_0$ belongs to the tails alone: $1.36$ to $11.6$. Free bins take one bin for the flat piece.
-  * *`jumps`.* $V_n$ does not notice from $n=10^5$ on. With 16 jumps it is $1.9$ times the limit at $n=100$. Typical equal bins lose more with more jumps: $E_n/V_n=6.4,9.1,13,19$ at $n=10^6$. On the half-line the best single width keeps $1.3$ with one jump and has $1.9$ and $7.9$ with $3$ and $9$.
+  * *`jumps`.* $V_n$ does not notice from $n=10^5$ on. With 16 jumps it is $1.9$ times the limit at $n=100$. Typical equal bins lose more with more jumps: $E_n/V_n=6.4,9.1,13,19$ at $n=10^6$. On the half-line the best single width has $1.07$ with one jump, and $1.9$ and $6.4$ with $3$ and $9$.
   * *`stationary`.* Free bins change by less than 3 percent from $n=10^4$ on. Equal bins do change, because $F$ grows with the order, from $1.06$ to $2.3$ in `peak` and from $1.03$ to $1.28$ in `terrace`.
 * **Should lose.** Equal bins in `equal-vs-free`, `flat` and `jumps`. Rules with a Gaussian kernel pilot in `jumps`. The taut string in `turns`.
 * **Moves along.** $\Theta$ in `turns`, $3.7$ to $7.0$, and in `flat`, $2.1$ to $0.7$.

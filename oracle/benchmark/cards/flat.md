@@ -9,7 +9,7 @@
   The uniform density is the first level of arm 2.
 * **Range of $n$.** Arm 1: from $10^3$. The gentle slopes of the control show only from about $10^4$. Arm 2: all $n$. Compare losses times $n$ there, not ratios to a limit.
 * **Expected.**
-  * Flat pieces cost the best bins fixed before the data nothing in the limit, and equal bins lose the factor $F$ ([Theorem 2.1](../../survey.md#2-the-oracle-before-the-data), **Lean**). Here $F$ is at most 2 percent above $(1-q)^{-2/3}$, so it runs from $1.04$ to $10.6$. At $n=10^6$ all $E_n/V_n$ are within 2 percent of $F$.
+  * Flat pieces cost the best bins fixed before the data nothing in the limit, and equal bins lose the factor $F$ ([Theorem 2.1](../../survey.md#2-the-oracle-before-the-data), **Lean**). Here $F$ is at most 2 percent above $(1-q)^{-2/3}$, so it runs from $1.04$ to $10.6$. At $n=10^6$ all $E_n/V_n$ are within 4 percent of $F$.
   * A least width $cn^{-1/3}$ with a fixed price $\lambda$ per bin adds $\frac{\mathcal C(0,\lambda)}cq$ to the limit, in proportion to $q$ ([entry](../../entries/width-and-price.md#1-width-of-order-n-13), **Lean**, for $H^1$, so not for arm 2 beyond the uniform density).
   * The taut string pays nothing extra for plateaus in the limit ([Theorem 5.4](../../survey.md#a-price-on-turns-the-taut-string), **Lean**, for arm 1).
   * In arm 2 the partition with an edge at each jump has mean loss $\frac1n(\sum_ia_i-\int f^2)$ with the heights $a_i$. $V_n$ equals it from $n=316$ on for 32 blocks, and from $n=10^5$ on for 32 stairs (**Computer-assisted**: curves of this benchmark). Before that many stairs look like a slope.

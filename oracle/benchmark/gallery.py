@@ -5,11 +5,13 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from bench import curve, density, numbers, read
 from parts import INF
 
-PROBLEMS = [('onset', 'How many natural lengths does a monotone piece need before the limit is near?', 'natural lengths per monotone piece at n = 1000'), ('equal-vs-free', 'What does it cost that all bins have the same width?', 'F, the price of equal widths in the limit'),
+PROBLEMS = [('natural', 'Shapes like those of real data', 'nothing in order: most are made up with one kind of data in mind, the others are drawn at random'),
+            ('onset', 'How many natural lengths does a monotone piece need before the limit is near?', 'natural lengths per monotone piece at n = 1000'), ('equal-vs-free', 'What does it cost that all bins have the same width?', 'F, the price of equal widths in the limit'),
             ('equal-choice', 'How well do cross-validation and AIC choose the number of equal bins?', 'u for cross-validation, or ρ for AIC'), ('turns', 'What does each change of direction cost?', 'number of turns'),
+            ('waves', 'What if many clear modes are in step with the grid of a rule, or just out of step?', 'number of modes'), ('modes', 'What do clear modes cost, when they are far apart or of very different size?', 'number of modes, or the share of the floor'),
             ('hidden', 'What if a smooth pilot misses a ripple that a good histogram would see?', 'width of a bend, in natural lengths'), ('flat', 'What does a rule pay where the density has no slope?', 'probability of the flat pieces'),
             ('stationary', 'Does one point with slope zero matter?', 'order of the point'), ('first-cut', 'What if the first cut shows almost nothing, but two cuts show nearly everything?', 'place, or share of the gain'),
-            ('few-cuts', 'What if two partitions into few bins are nearly equally good?', 'distance from a tie'), ('poles', 'What does a pole cost each kind of bins?', 'order of the pole'), ('roughness', 'What do free bins and equal bins notice of the roughness, at equal difficulty?', 'p*'),
+            ('few-cuts', 'What if two partitions into few bins are nearly equally good?', 'distance from a tie'), ('poles', 'What do poles cost each kind of bins?', 'order, number, or distance of the poles'), ('roughness', 'What do free bins and equal bins notice of the roughness, at equal difficulty?', 'p*'),
             ('jumps', 'Does the number of jumps matter, or only their size?', 'number of jumps, or height in units of the noise'), ('place', 'How much does the place of one rough point matter?', 'the place'), ('tails', 'How does the number of bins depend on the tail, when the loss does not?', 'the tail'),
             ('domain', 'What does it cost not to know where the density ends?', 'height at the end'), ('unbounded', 'Do six of the answers hold on the half-line and the line?', 'as in the other problem'), ('trap', 'How much does any rule lose where the sample cannot show what the best cuts depend on?', 'the sample size and the member'),
             ('composite', 'What happens when several features come together?', 'six things at once, see the card')]

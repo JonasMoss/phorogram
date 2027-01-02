@@ -5,6 +5,7 @@
 * **Families.** `zigzag`: two slopes $\pm s$ in turn, with sharp corners. `wave`: $1-a\cos$, with round turns, where the natural length is long.
 * **Held fixed.** $\Theta=1.5$, so there are $S_n=1.5\,n^{1/3}$ natural lengths at every level. The swings are about as high as $1/$turns. $F$ is $1.00$ to $1.02$ for the zigzag and $1.11$ to $1.12$ for the wave. Corners are never at dyadic points.
 * **Control.** `updown-t0`, a straight line with the same $\Theta$.
+* **Near misses.** `endless-2` and `endless-3` are in $H^1$ but have infinitely many turns: corners at $\frac1k$, and swings of order $k^{-2}$ and $k^{-3}$. Theorem 5.4 on the taut string needs finitely many.
 * **Range of $n$.** One bin is best as long as a monotone piece has fewer than two to three natural lengths. So $32$ turns show from $n=10^5$ on for the wave and from $3\cdot10^5$ for the zigzag, and $64$ only at $10^6$. A zigzag with $64$ turns cannot be told from the uniform density up to $n=10^6$ and was left out. At small $n$ many turns are a test for false cuts.
 * **Expected.**
   * The limits do not see the number of turns: $0.8255J$ for the best bins fixed before the data ([Theorem 2.1](../../survey.md#2-the-oracle-before-the-data), **Lean**), and $GJ$ with $G\approx0.664$ for the taut string ([Theorem 5.4](../../survey.md#a-price-on-turns-the-taut-string), **Lean**).

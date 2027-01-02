@@ -1,13 +1,13 @@
 """composite: several features in one density. Every possible pair of levels occurs at least twice, in different families. Card: cards/composite.md
 
-    python3 series/composite.py     searches the pool again and prints CHOSEN and the table of pairs (about a minute)
+    python3 series/composite.py     searches the pool again and prints CHOSEN and the table of pairs (some minutes). The last of CHOSEN was added by hand
 """
 import itertools, os, sys
 if __name__ == '__main__': sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from lib import *
 
 CHOSEN = [6, 11, 14, 24, 318, 837, 47, 35, 873, 3, 173, 454, 18, 80, 646, 39, 264, 775, 1034, 8, 117, 221, 326, 472, 492, 501, 139, 50, 142, 236,
-          288, 257, 277, 291, 523, 571, 648, 70, 138, 183, 188, 216, 437, 440, 491, 757, 27, 48, 53, 73, 88, 97, 129, 152, 156, 172, 185, 322, 538, 1285]
+          288, 257, 277, 291, 523, 571, 648, 70, 138, 183, 188, 216, 437, 440, 491, 757, 27, 48, 53, 73, 88, 97, 129, 152, 156, 172, 185, 322, 538, 1285, 1016]
 LEVELS = dict(rough=['smooth', 'cusp', 'jump', 'pole', 'steep pole'], price=['low', 'middle', 'high'], room=['little', 'middle', 'much'],
               flat=['none', 'some', 'most'], place=['dyadic', 'rational', 'other'], tail=['bounded', 'light', 'power', 'log'])
 PLACES = dict(dyadic=[.5, .25, .75, .375], rational=[1 / 3, 2 / 3, .6, .4], other=[2**-.5, 5**-.5, 7**-.5])
@@ -69,7 +69,7 @@ PAIRS = [p for f, g in itertools.combinations(LEVELS, 2) for p in itertools.prod
 
 
 def by_hand():
-    "five densities for the pairs that the pool does not reach: a steep pole that equal bins do not notice yet, and poles or nothing beside much flat mass"
+    "six densities for the pairs that the pool does not reach: a steep pole or a jump that equal bins do not notice yet, and poles or nothing beside much flat mass"
     flat = lambda q, b: ['lines', dict(x=[0., (1 - q) / 2, (1 + q) / 2, 1.], left=[1 - b / 2, 1., 1., 1 + b / 2])]
     pole = lambda b, w, c, r: [[w / 2, 'pole', dict(b=b), c, r], [w / 2, 'pole', dict(b=b), c, r, True]]; D = lambda *p: Density('I', *p)
     yield 'slope, steep', 'other', D([.98, *ramp(1.5)[1:]], *pole(.3, .02, PLACE, .25))
@@ -77,6 +77,7 @@ def by_hand():
     yield 'wide terrace, pole', 'other', D([.9, *flat(.8, 1.)], *pole(.15, .1, PLACE, .05))
     yield 'wide terrace, steep', 'dyadic', D([.9, *flat(.8, 1.)], *pole(.35, .1, .25, .05))
     yield 'wide terrace, none', 'none', D([1., *flat(.6, .1)])
+    yield 'slope, jump', 'other', D([.98, *ramp(1.5)[1:]], [.02, 'cusp', dict(e=1.), PLACE, .25])
 
 
 def rows():

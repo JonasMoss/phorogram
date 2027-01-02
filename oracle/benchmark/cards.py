@@ -1,6 +1,6 @@
 """The numbers on the cards of `hidden` and `equal-choice` that build.py does not give. All are exact mean losses with f known, or first order for the likelihood.
 
-    python3 cards.py hidden | equal-choice
+    python3 cards.py hidden | equal-choice | waves
 """
 import importlib, os, sys
 import numpy as np
@@ -50,5 +50,10 @@ if __name__ == '__main__':
         d = r['density']
         if what == 'hidden':
             d = d or S.LINE; v = C.study(d, tree=False)['V'][6]; e, q = pilot(d, 1e5); print(f"{r['id']:12} missed {missed(d, S.LINE, 1e5) / v:.2f}   pilot {e / v:.2f} with {q} cells", flush=True)
+        elif what == 'waves':
+            if d.domain != 'I': continue
+            v = C.study(d, tree=False)['V']; one = tags(d)['f2'] - 1; o = []
+            for n, i in ((1e4, 4), (1e5, 6)): e, q = pilot(d, n); o.append(f'n={n:g}: one bin {one / v[i]:5.1f}   pilot {e / v[i]:5.2f} with {q:2} cells')
+            print(f"{r['id']:16}", '   '.join(o), flush=True)
         elif d is not None and r['id'][:5] in ('spike', 'exp-r', 'cusp-', 'trian', 'zero-'):
             t = tags(d); print(f"{r['id']:12} rho {t['rho'] or 0:.2f} predicted {(2 * t['rho'] + t['rho']**-2) / 3 if t['rho'] and t['rho'] < 1e9 else 0:.3f}   computed {aic(d, 1e5):.3f}", flush=True)

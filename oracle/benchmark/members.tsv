@@ -4,6 +4,7 @@ composite	mix-hand-2	composite	exponential, steep	rational
 composite	mix-hand-3	composite	wide terrace, pole	other	
 composite	mix-hand-4	composite	wide terrace, steep	dyadic	
 composite	mix-hand-5	composite	wide terrace, none	none	
+composite	mix-hand-6	composite	slope, jump	other	
 composite	mix-6	composite	slope, cusp	rational	
 composite	mix-11	composite	uniform, pole	dyadic	
 composite	mix-14	composite	terrace, pole	other	
@@ -64,6 +65,7 @@ composite	mix-185	composite	slope, cusp	dyadic
 composite	mix-322	composite	slope, cusp	dyadic	
 composite	mix-538	composite	uniform, steep	rational	
 composite	mix-1285	composite	uniform, none	none	
+composite	mix-1016	composite	lomax, cusp	none	
 domain	domain-wave-r0-I	control	wave, known	0	
 domain	domain-wave-r0.125-I	series	wave, known	0.125	
 domain	domain-wave-r0.25-I	series	wave, known	0.25	
@@ -205,6 +207,104 @@ jumps	jump-size-10.5	series	size	10.5
 jumps	jumps-line-1	series	size	17.2	
 jumps	jumps-none	control	control	0	
 jumps	jump-and-cusp	near miss	on a line	1	no cusp
+modes	modes-equal-2	series	equal	2	
+modes	modes-equal-3	series	equal	3	
+modes	modes-equal-5	series	equal	5	
+modes	modes-equal-8	series	equal	8	
+modes	modes-equal-13	series	equal	13	
+modes	modes-equal-21	series	equal	21	
+modes	modes-widths-2	series	widths	2	
+modes	modes-widths-3	series	widths	3	
+modes	modes-widths-5	series	widths	5	
+modes	modes-widths-8	series	widths	8	
+modes	modes-widths-13	series	widths	13	
+modes	modes-masses-2	series	masses	2	
+modes	modes-masses-3	series	masses	3	
+modes	modes-masses-5	series	masses	5	
+modes	modes-masses-8	series	masses	8	
+modes	modes-masses-13	series	masses	13	
+modes	modes-floor-0	series	valley	0	
+modes	modes-floor-0.05	series	valley	0.05	
+modes	modes-floor-0.2	series	valley	0.2	
+modes	modes-floor-0.5	series	valley	0.5	
+modes	modes-floor-0.8	series	valley	0.8	
+modes	modes-R-2	series	line	2	
+modes	modes-R-3	series	line	3	
+modes	modes-R-5	series	line	5	
+modes	modes-R-8	series	line	8	
+modes	modes-H-2	series	half-line	2	
+modes	modes-H-3	series	half-line	3	
+modes	modes-H-5	series	half-line	5	
+natural	like-share	series	on [0,1]	share	
+natural	like-turnout	series	on [0,1]	turnout	
+natural	like-opinion	series	on [0,1]	opinion	
+natural	like-pvalues	series	on [0,1]	pvalues	
+natural	like-pvalues-few	series	on [0,1]	pvalues few	
+natural	like-bathtub	series	on [0,1]	bathtub	
+natural	like-scores	series	on [0,1]	scores	
+natural	like-threshold	series	on [0,1]	threshold	
+natural	like-commute	series	on [0,1]	commute	
+natural	like-night	series	on [0,1]	night	
+natural	like-season	series	on [0,1]	season	
+natural	like-ages	series	on [0,1]	ages	
+natural	like-grey	series	on [0,1]	grey	
+natural	like-saturated	series	on [0,1]	saturated	
+natural	like-gc	series	on [0,1]	gc	
+natural	like-traffic	series	on [0,1]	traffic	
+natural	like-income	series	half-line	income	
+natural	like-income-two	series	half-line	income two	
+natural	like-minimum-wage	series	half-line	minimum wage	
+natural	like-waiting	series	half-line	waiting	
+natural	like-reaction	series	half-line	reaction	
+natural	like-gaps	series	half-line	gaps	
+natural	like-rain	series	half-line	rain	
+natural	like-lifetime	series	half-line	lifetime	
+natural	like-claims	series	half-line	claims	
+natural	like-weight	series	half-line	weight	
+natural	like-price	series	half-line	price	
+natural	like-files	series	half-line	files	
+natural	like-city	series	half-line	city	
+natural	like-distance	series	half-line	distance	
+natural	like-height	series	line	height	
+natural	like-returns	series	line	returns	
+natural	like-returns-mixed	series	line	returns mixed	
+natural	like-outliers	series	line	outliers	
+natural	like-log-wealth	series	line	log wealth	
+natural	like-late	series	line	late	
+natural	like-marker	series	line	marker	
+natural	like-genes	series	line	genes	
+natural	like-galaxies	series	line	galaxies	
+natural	like-temperature	series	line	temperature	
+natural	like-arrival	series	line	arrival	
+natural	like-forecast	series	line	forecast	
+natural	drawn-I-2-1	series	drawn, on [0,1]	2	
+natural	drawn-I-2-2	series	drawn, on [0,1]	2	
+natural	drawn-I-2-3	series	drawn, on [0,1]	2	
+natural	drawn-I-4-1	series	drawn, on [0,1]	4	
+natural	drawn-I-4-2	series	drawn, on [0,1]	4	
+natural	drawn-I-4-3	series	drawn, on [0,1]	4	
+natural	drawn-I-7-1	series	drawn, on [0,1]	7	
+natural	drawn-I-7-2	series	drawn, on [0,1]	7	
+natural	drawn-I-7-3	series	drawn, on [0,1]	7	
+natural	drawn-I-12-1	series	drawn, on [0,1]	12	
+natural	drawn-I-12-2	series	drawn, on [0,1]	12	
+natural	drawn-I-12-3	series	drawn, on [0,1]	12	
+natural	drawn-H-2-1	series	drawn, half-line	2	
+natural	drawn-H-2-2	series	drawn, half-line	2	
+natural	drawn-H-4-1	series	drawn, half-line	4	
+natural	drawn-H-4-2	series	drawn, half-line	4	
+natural	drawn-H-7-1	series	drawn, half-line	7	
+natural	drawn-H-7-2	series	drawn, half-line	7	
+natural	drawn-H-12-1	series	drawn, half-line	12	
+natural	drawn-H-12-2	series	drawn, half-line	12	
+natural	drawn-R-2-1	series	drawn, line	2	
+natural	drawn-R-2-2	series	drawn, line	2	
+natural	drawn-R-4-1	series	drawn, line	4	
+natural	drawn-R-4-2	series	drawn, line	4	
+natural	drawn-R-7-1	series	drawn, line	7	
+natural	drawn-R-7-2	series	drawn, line	7	
+natural	drawn-R-12-1	series	drawn, line	12	
+natural	drawn-R-12-2	series	drawn, line	12	
 onset	ramp-s0.3	series	ramp	0.3	
 onset	curved-s0.3	series	curved	0.3	
 onset	ramp-s0.6	series	ramp	0.6	
@@ -259,6 +359,27 @@ poles	pole-one-0.35	series	one side	0.35
 poles	pole-two-0.35	series	two sides	0.35	
 poles	pole-one-0.45	series	one side	0.45	
 poles	pole-two-0.45	series	two sides	0.45	
+poles	poles-2	series	several	2	
+poles	poles-3	series	several	3	
+poles	poles-5	series	several	5	
+poles	poles-8	series	several	8	
+poles	poles-mixed-2	series	several orders	2	
+poles	poles-mixed-3	series	several orders	3	
+poles	poles-mixed-5	series	several orders	5	
+poles	poles-ends-0.1	series	both ends	0.1	
+poles	poles-ends-0.2	series	both ends	0.2	
+poles	poles-ends-0.3	series	both ends	0.3	
+poles	poles-ends-0.4	series	both ends	0.4	
+poles	poles-near-0.3	series	two poles	0.3	
+poles	poles-near-0.1	series	two poles	0.1	
+poles	poles-near-0.03	series	two poles	0.03	
+poles	poles-near-0.01	series	two poles	0.01	
+poles	poles-R-1	series	on the line	1	
+poles	poles-R-2	series	on the line	2	
+poles	poles-R-4	series	on the line	4	
+poles	poles-H-1	series	on the half-line	1	
+poles	poles-H-2	series	on the half-line	2	
+poles	poles-H-4	series	on the half-line	4	
 poles	spike-4	control	two sides	0	
 poles	saw	control	one side	0	
 roughness	tent	control	cusp	inf	
@@ -427,3 +548,42 @@ unbounded	unb-terrace-1	control	unbounded: stationary, terrace	1
 unbounded	unb-terrace-2	series	unbounded: stationary, terrace	2	
 unbounded	unb-terrace-4	series	unbounded: stationary, terrace	4	
 unbounded	unb-terrace-8	series	unbounded: stationary, terrace	8	
+waves	waves-step-2	series	in step	2	
+waves	waves-step-4	series	in step	4	
+waves	waves-step-8	series	in step	8	
+waves	waves-step-16	series	in step	16	
+waves	waves-step-32	series	in step	32	
+waves	waves-shift-2	series	shifted by a quarter	2	
+waves	waves-shift-4	series	shifted by a quarter	4	
+waves	waves-shift-8	series	shifted by a quarter	8	
+waves	waves-shift-16	series	shifted by a quarter	16	
+waves	waves-shift-32	series	shifted by a quarter	32	
+waves	waves-odd-2	series	general shift	2	
+waves	waves-odd-4	series	general shift	4	
+waves	waves-odd-8	series	general shift	8	
+waves	waves-odd-16	series	general shift	16	
+waves	waves-odd-32	series	general shift	32	
+waves	waves-step-3	series	not dyadic	3	
+waves	waves-step-5	series	not dyadic	5	
+waves	waves-step-11	series	not dyadic	11	
+waves	waves-step-23	series	not dyadic	23	
+waves	waves-uneven-4	series	uneven	4	
+waves	waves-uneven-8	series	uneven	8	
+waves	waves-uneven-16	series	uneven	16	
+waves	waves-uneven-32	series	uneven	32	
+waves	waves-chirp-4	series	chirp	4	
+waves	waves-chirp-8	series	chirp	8	
+waves	waves-chirp-16	series	chirp	16	
+waves	waves-chirp-32	series	chirp	32	
+waves	waves-fading-4	series	fading	4	
+waves	waves-fading-8	series	fading	8	
+waves	waves-fading-16	series	fading	16	
+waves	waves-tilted-4	series	tilted	4	
+waves	waves-tilted-8	series	tilted	8	
+waves	waves-tilted-16	series	tilted	16	
+waves	waves-H-4	series	half-line	4	
+waves	waves-H-8	series	half-line	8	
+waves	waves-H-16	series	half-line	16	
+waves	waves-R-4	series	line	4	
+waves	waves-R-8	series	line	8	
+waves	waves-R-16	series	line	16	

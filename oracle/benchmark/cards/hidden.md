@@ -2,7 +2,7 @@
 
 * **Question.** A rule first estimates $f$ by a smooth pilot and then takes the best bins for the pilot. What if the pilot misses something that a good histogram would see?
 * **Factor.** The width $w$ of one bend of a local ripple, in natural lengths of the background at $n=10^5$: $1,1.8,3.2,5.6,10$, and $1,1.4,2,2.8,4$.
-* **Families.** `pair`: one bend up and one down. `train`: six bends, each of them fainter. Both are a sine times a squared cosine on the line `ramp-s9.6`, centred at $\frac1{\sqrt2}$. They add no mass, and $f'$ is continuous.
+* **Families.** `pair`: one bend up and one down. `train`: six bends, each of them fainter. Both are a sine times a squared cosine on the line `ramp-s9.6`, centred at $\frac1{\sqrt2}$. They add no mass, and $f'$ is continuous. Waves that fill the whole interval are in [`waves`](waves.md).
 * **Held fixed.** The background, and the integrated square of the ripple, $7.2\cdot10^{-4}$. That is twice the limit loss of the background at $n=10^5$, so somebody who knows the shape would find all of them about equally easy to detect.
 * **Control.** The background alone. A good rule cuts nothing extra there.
 * **Range of $n$.** $10^5$ and $10^6$. At $n=10^4$ even the best histogram gains little from the narrow ripples.

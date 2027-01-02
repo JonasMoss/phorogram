@@ -1,27 +1,27 @@
 theorem	where	densities	kinds	near misses
-limit of the best bins, before and after the data	survey 2.1, 2.2, 3.1, 4.1, 4.2, 7.1	136	15	lives on [0,1]: 69, such as mix-80; f in H^1: 106, such as mix-hand-1
-what hindsight, lists and few bins are worth	survey 3.2 to 3.5, 5.1, entry best-partition 2	135	14	lives on [0,1]: 69, such as mix-80; f in H^1: 88, such as mix-hand-1; not piecewise constant: 1, such as uniform
-greedy cuts of f have the rate	survey 3.6	129	14	lives on [0,1]: 69, such as mix-80; no jump: 38, such as mix-24; no cusp, sharp zero or pole: 69, such as mix-hand-1; finitely many turns: 5, such as zigzag-0.9
-the critical price	survey 5.2	32	6	lives on [0,1]: none (the domain is part of the definition of f > 0); f' continuous: 13, such as few-cuts-corner; f > 0: 1, such as triangle; f' nowhere 0: 46, such as mix-139
-CART with the best pruning	survey 5.3	77	11	lives on [0,1]: none (as above); f' continuous: 130, such as mix-hand-1; f > 0: 8, such as domain-wave-r0-I; not piecewise constant: 1, such as uniform
-the taut string	survey 5.4	134	14	lives on [0,1]: 69, such as mix-80; f in H^1: 103, such as mix-hand-1; finitely many turns: 2, such as endless-2
-AIC	survey 6.1	121	12	lives on [0,1]: none (as above); f in H^1: none ((S) contains it); condition (S): 4, such as cusp-S0.55; f > 0: 8, such as domain-wave-r0-I; not piecewise constant: 1, such as uniform
-cross-validation	survey 6.2	129	14	lives on [0,1]: 69, such as mix-80; f in H^1: none ((S) contains it); condition (S): 6, such as cusp-S0.55; not piecewise constant: 1, such as uniform
-grids, close pairs, few bins nearly as good	survey 7.3 and 8.6, entry best-partition 7	125	12	lives on [0,1]: none (as above); f in H^1: 82, such as mix-hand-1; f > 0: 10, such as domain-wave-r0-I; not piecewise constant: 1, such as uniform
-the limit for rough densities	survey 8.1, entry roughness 1	214	28	lives on [0,1]: 107, such as mix-3; p* > 2/3: 28, such as mix-hand-1
-the limit for tame densities	entry roughness 4	209	27	lives on [0,1]: 107, such as mix-3; tame: 5, such as zigzag-0.9; J finite: 28, such as mix-hand-1
-the rate for tame densities	entry roughness 5	218	26	lives on [0,1]: 108, such as mix-3; tame: 5, such as zigzag-0.9; not piecewise constant: 19, such as flat-blocks-2
-the constant at steep poles	entry roughness 6	25	7	lives on [0,1]: 1, such as tails-gamma0.7; tame: none (as above); f in L^2: none (the loss is infinite); a pole of order above 1/4: 212, such as mix-hand-3
-equal bins at a pole	entry roughness 7	47	7	lives on [0,1]: 1, such as tails-gamma0.7; tame: none (as above); f in L^2: none (the loss is infinite); a pole: 190, such as mix-hand-5
-equal bins at jumps	entry roughness, section 2	38	7	lives on [0,1]: 30, such as mix-3; a jump: 134, such as mix-hand-5; no cusp, sharp zero or pole: 1, such as jump-and-cusp
-the crowd floor	entry roughness 11	19	6	lives on [0,1]: 1, such as tails-gamma0.7; tame: none (as above); a pole of order above 1/4: 211, such as mix-hand-3; the steepest poles two-sided or at a rational place: 6, such as mix-318
-the limit on the half-line and the line	entry attainment, section 5	107	41	an unbounded domain: 192, such as mix-hand-5; f in L^2: none (the loss is infinite); H^1 or bounded variation: 1, such as tails-gamma0.7
-the number of bins is normal	survey 7.2, entry best-partition 4	326	65	tame: 5, such as zigzag-0.9; not piecewise constant: 19, such as flat-blocks-2
-the number of bins for a very heavy tail	entry best-partition 3	5	3	an unbounded domain: none (the bounded case has B finite); tame: none (as above); B infinite: 103, such as mix-3
+limit of the best bins, before and after the data	survey 2.1, 2.2, 3.1, 4.1, 4.2, 7.1	214	21	lives on [0,1]: 119, such as mix-80; f in H^1: 126, such as mix-hand-1
+what hindsight, lists and few bins are worth	survey 3.2 to 3.5, 5.1, entry best-partition 2	213	20	lives on [0,1]: 119, such as mix-80; f in H^1: 108, such as mix-hand-1; not piecewise constant: 1, such as uniform
+greedy cuts of f have the rate	survey 3.6	207	20	lives on [0,1]: 119, such as mix-80; no jump: 40, such as mix-hand-6; no cusp, sharp zero or pole: 87, such as mix-hand-1; finitely many turns: 5, such as zigzag-0.9
+the critical price	survey 5.2. It needs two derivatives, which all of these have	32	6	lives on [0,1]: none (the domain is part of the definition of f > 0); f' continuous: 14, such as mix-hand-6; f > 0: 1, such as triangle; f' nowhere 0: 115, such as mix-139
+CART with the best pruning	survey 5.3	146	16	lives on [0,1]: none (as above); f' continuous: 149, such as mix-hand-1; f > 0: 17, such as domain-wave-r0-I; not piecewise constant: 1, such as uniform
+the taut string	survey 5.4	212	20	lives on [0,1]: 119, such as mix-80; f in H^1: 123, such as mix-hand-1; finitely many turns: 2, such as endless-2
+AIC	survey 6.1	190	17	lives on [0,1]: none (as above); f in H^1: none ((S) contains it); condition (S): 4, such as cusp-S0.55; f > 0: 17, such as domain-wave-r0-I; not piecewise constant: 1, such as uniform
+cross-validation	survey 6.2	207	20	lives on [0,1]: 119, such as mix-80; f in H^1: none ((S) contains it); condition (S): 6, such as cusp-S0.55; not piecewise constant: 1, such as uniform
+grids, close pairs, few bins nearly as good	survey 7.3 and 8.6, entry best-partition 7	194	17	lives on [0,1]: none (as above); f in H^1: 101, such as mix-hand-1; f > 0: 19, such as domain-wave-r0-I; not piecewise constant: 1, such as uniform
+the limit for rough densities	survey 8.1, entry roughness 1	306	35	lives on [0,1]: 162, such as mix-3; p* > 2/3: 34, such as mix-hand-1
+the limit for tame densities	entry roughness 4	301	34	lives on [0,1]: 162, such as mix-3; tame: 5, such as zigzag-0.9; J finite: 34, such as mix-hand-1
+the rate for tame densities	entry roughness 5	316	33	lives on [0,1]: 170, such as mix-3; tame: 5, such as zigzag-0.9; not piecewise constant: 19, such as flat-blocks-2
+the constant at steep poles	entry roughness 6	34	8	lives on [0,1]: 8, such as like-rain; tame: none (as above); f in L^2: none (the loss is infinite); a pole of order 1/4 or more: 301, such as mix-hand-3
+equal bins at a pole	entry roughness 7	65	8	lives on [0,1]: 10, such as like-gaps; tame: none (as above); f in L^2: none (the loss is infinite); a pole: 270, such as mix-hand-5
+equal bins at jumps	entry roughness, section 2	40	8	lives on [0,1]: 32, such as mix-3; a jump: 212, such as mix-hand-5; no cusp, sharp zero or pole: 1, such as jump-and-cusp
+the crowd floor	entry roughness 11	25	7	lives on [0,1]: 2, such as like-rain; tame: none (as above); a pole of order above 1/4: 303, such as mix-hand-3; the steepest poles two-sided or at a rational place: 6, such as mix-318
+the limit on the half-line and the line	entry attainment, section 5	160	51	an unbounded domain: 272, such as mix-hand-5; f in L^2: none (the loss is infinite); H^1 or bounded variation: 10, such as like-gaps
+the number of bins is normal	entry best-partition 4, with flat pieces for the least number only. Survey 7.2 for named densities	486	83	tame: 5, such as zigzag-0.9; not piecewise constant: 19, such as flat-blocks-2
+the number of bins for a very heavy tail	entry best-partition 3	5	3	an unbounded domain: none (the bounded case has B finite); tame: none (as above); B infinite: 165, such as mix-3
 survey 1.1				exempt: about formulas for the loss
 survey 4.3, 4.4, 8.5				exempt: about sequences: problem `trap`
 survey 6.3				exempt: problem `few-cuts`, with its own near misses
-survey 8.2, entry roughness 8 to 10				exempt: bounds for every f in L^2, or for classes
+survey 8.2, entry roughness 8 to 10				exempt: bounds without the best constant, for tame densities or for classes
 survey 8.3				exempt: pure powers: series `end` in `poles`
 survey 8.4				exempt: about one density that depends on the rate r_n
 survey 8.7				exempt: the uniform density

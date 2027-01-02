@@ -23,19 +23,19 @@ def facts(i, d, t, m):
     top = [(x, s) for x, s, e, z in R if beta and abs(e + beta) < 1e-9]; rational = lambda x: abs(float(Fraction(x).limit_denominator(1000)) - x) < 1e-15
     return dict(unit=unit, H1=t['H1'] == 'True', S=t['S'] == 'True', positive=(num(t['minf']) or 0) > 1e-12, varies=J != 0, L2=t['L2'] == 'True', tame=t['tame'] == 'True', variation=ps is not None and ps > 2 / 3, smooth=J < INF,
                 C1=t['H1'] == 'True' and not inside and (not unit or all(e >= 1 for *_, e, z in R)), slopes=unit and num(t['turns']) == 0 and num(t['flat']) == 0 and not any(0 < x < 1 and e > 1 for x, s, e, z in R) and bool((np.abs(df) > 1e-9).all()),
-                turns=num(t['turns']) < INF, jumpfree=t['jumps'] == '0', corners=all(e >= 1 for *_, e, z in R), jump=t['jumps'] != '0', pole=beta > 0, steep=beta > .25,
+                turns=num(t['turns']) < INF, jumpfree=t['jumps'] == '0', corners=all(e >= 1 for *_, e, z in R), jump=t['jumps'] != '0', pole=beta > 0, steep=beta > .25, quarter=beta >= .25,
                 sides=all(len([1 for y, _ in top if y == x]) == 2 or rational(x) for x, _ in top), tail=t['domain'] != 'I', known=t['H1'] == 'True' or t['BV'] == 'True', manybins=num(t['B']) == INF)
 
 
 SAY = dict(unit='lives on [0,1]', H1='f in H^1', S='condition (S)', positive='f > 0', varies='not piecewise constant', L2='f in L^2', tame='tame', variation='p* > 2/3', smooth='J finite', C1="f' continuous", slopes="f' nowhere 0", turns='finitely many turns',
-           jumpfree='no jump', corners='no cusp, sharp zero or pole', jump='a jump', pole='a pole', steep='a pole of order above 1/4', sides='the steepest poles two-sided or at a rational place', tail='an unbounded domain', known='H^1 or bounded variation', manybins='B infinite')
+           jumpfree='no jump', corners='no cusp, sharp zero or pole', jump='a jump', pole='a pole', steep='a pole of order above 1/4', quarter='a pole of order 1/4 or more', sides='the steepest poles two-sided or at a rational place', tail='an unbounded domain', known='H^1 or bounded variation', manybins='B infinite')
 S_, E_, B_, G_, T_, A_ = '../survey.md#', '../entries/roughness.md#', '../entries/best-partition.md#', '../entries/greedy.md', '../entries/taut-string.md', '../entries/attainment.md'
 # theorem, where, its conditions, and those that cannot fail alone, with the reason
 THEOREMS = [
     ('limit of the best bins, before and after the data', 'survey 2.1, 2.2, 3.1, 4.1, 4.2, 7.1', ['unit', 'H1'], {}),
     ('what hindsight, lists and few bins are worth', 'survey 3.2 to 3.5, 5.1, entry best-partition 2', ['unit', 'H1', 'varies'], {}),
     ('greedy cuts of f have the rate', 'survey 3.6', ['unit', 'jumpfree', 'corners', 'turns'], {}),
-    ('the critical price', 'survey 5.2', ['unit', 'C1', 'positive', 'slopes'], dict(unit='the domain is part of the definition of f > 0')),
+    ('the critical price', 'survey 5.2. It needs two derivatives, which all of these have', ['unit', 'C1', 'positive', 'slopes'], dict(unit='the domain is part of the definition of f > 0')),
     ('CART with the best pruning', 'survey 5.3', ['unit', 'C1', 'positive', 'varies'], dict(unit='as above')),
     ('the taut string', 'survey 5.4', ['unit', 'H1', 'turns'], {}),
     ('AIC', 'survey 6.1', ['unit', 'H1', 'S', 'positive', 'varies'], dict(H1='(S) contains it', unit='as above')),
@@ -44,15 +44,15 @@ THEOREMS = [
     ('the limit for rough densities', 'survey 8.1, entry roughness 1', ['unit', 'variation'], {}),
     ('the limit for tame densities', 'entry roughness 4', ['unit', 'tame', 'smooth'], dict(tame='endless zigzags with p* below 2/3 were left out, as we have no theorem there')),
     ('the rate for tame densities', 'entry roughness 5', ['unit', 'tame', 'varies'], {}),
-    ('the constant at steep poles', 'entry roughness 6', ['unit', 'tame', 'L2', 'steep'], dict(tame='as above', L2='the loss is infinite')),
+    ('the constant at steep poles', 'entry roughness 6', ['unit', 'tame', 'L2', 'quarter'], dict(tame='as above', L2='the loss is infinite')),
     ('equal bins at a pole', 'entry roughness 7', ['unit', 'tame', 'L2', 'pole'], dict(tame='as above', L2='the loss is infinite')),
     ('equal bins at jumps', 'entry roughness, section 2', ['unit', 'jump', 'corners'], {}),
     ('the crowd floor', 'entry roughness 11', ['unit', 'tame', 'steep', 'sides'], dict(tame='as above')),
     ('the limit on the half-line and the line', 'entry attainment, section 5', ['tail', 'L2', 'known'], dict(L2='the loss is infinite')),
-    ('the number of bins is normal', 'survey 7.2, entry best-partition 4', ['tame', 'varies'], {}),
+    ('the number of bins is normal', 'entry best-partition 4, with flat pieces for the least number only. Survey 7.2 for named densities', ['tame', 'varies'], {}),
     ('the number of bins for a very heavy tail', 'entry best-partition 3', ['tail', 'tame', 'manybins'], dict(tail='the bounded case has B finite', tame='as above')),
 ]
-EXEMPT = {'survey 1.1': 'about formulas for the loss', 'survey 4.3, 4.4, 8.5': 'about sequences: problem `trap`', 'survey 6.3': 'problem `few-cuts`, with its own near misses', 'survey 8.2, entry roughness 8 to 10': 'bounds for every f in L^2, or for classes',
+EXEMPT = {'survey 1.1': 'about formulas for the loss', 'survey 4.3, 4.4, 8.5': 'about sequences: problem `trap`', 'survey 6.3': 'problem `few-cuts`, with its own near misses', 'survey 8.2, entry roughness 8 to 10': 'bounds without the best constant, for tame densities or for classes',
           'survey 8.3': 'pure powers: series `end` in `poles`', 'survey 8.4': 'about one density that depends on the rate r_n', 'survey 8.7': 'the uniform density', 'entry greedy 2 to 5': 'local, about one family, or about growing searches', 'entry regular 1 to 4': 'the conditions of 6.1 and 6.2'}
 
 if __name__ == '__main__':

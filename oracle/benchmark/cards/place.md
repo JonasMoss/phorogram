@@ -2,7 +2,7 @@
 
 * **Question.** How much does the place of one rough point matter, for bins that are cut in halves and for equal bins?
 * **Factor.** The place: $\frac12$, just beside $\frac12$, $\frac13$ and $\frac1{\sqrt2}$.
-* **Families.** `jump, line`: a jump of height $0.8$ on the line from $\frac12$ to $\frac32$. `jump, flat`: the same jump between two constants. `pole`: a pole of order $0.3$, steep to the right only, on the line.
+* **Families.** `jump, line`: a jump on the line from $\frac12$ to $\frac32$. Its height is $0.8$ at $\frac12$, $0.92$ at $\frac13$ and $0.69$ at $\frac1{\sqrt2}$, since the density has to integrate to $1$. `jump, flat`: the same jump between two constants. `pole`: a pole of order $0.3$, steep to the right only, on the line.
 * **Levels beside $\frac12$.** They are set by effect.
   * *Jump:* at distance $\frac1{640}$ and $\frac1{64000}$. A cut at $\frac12$ then misses the jump by a squared bias of $\frac1n$, about the price of one bin, at $n=10^3$ and $n=10^5$.
   * *Pole:* to the left of $\frac12$, so that the piece between the pole and $\frac12$ holds one expected observation at $n=10^2$, $10^4$ and $10^6$. One mirror image to the right.

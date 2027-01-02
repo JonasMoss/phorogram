@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Benchmark densities</title>
-<meta name="claude:search" content="A gallery of 406 benchmark probability densities for histograms, in 18 problems. Pick a problem to see its densities as small plots with the factor that moves, then open one to see its numbers and the price of equal, dyadic and greedy bins as the sample size grows.">
+<meta name="claude:search" content="A gallery of 566 benchmark probability densities for histograms, in 21 problems. Pick a problem to see its densities as small plots with the factor that moves, then open one to see its numbers and the price of equal, dyadic and greedy bins as the sample size grows.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#5f5f5f,#a6a6a6);--rule:light-dark(#dedede,#3a3a3a);--band:light-dark(#0f2f57,#10233d);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624);--c:light-dark(#00b894,#00a888);--d:light-dark(#f2a600,#d28e05);--fill:light-dark(#257de01f,#338ced33)}
@@ -25,7 +25,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10
 .scroll{overflow-x:auto}table{border-collapse:collapse;font-size:13px;width:100%}td,th{padding:4px 7px;text-align:end;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}td:first-child,th:first-child{text-align:start}
 .key{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-inline-end:6px}
 </style></head><body>
-<header><h1>Benchmark densities</h1><p>406 densities for histograms in 18 problems. In each problem one thing moves, and the rest is held as still as possible. Version 0.9, not frozen. Choose a problem, then a density.</p><nav id="nav"></nav></header>
+<header><h1>Benchmark densities</h1><p>566 densities for histograms in 21 problems. In each problem one thing moves, and the rest is held as still as possible. Version 0.10, not frozen. Choose a problem, then a density.</p><nav id="nav"></nav></header>
 <main id="main"></main>
 <dialog id="dlg" aria-labelledby="name"><div class="top"><div><h2 id="name"></h2><p id="why" style="margin:0 0 12px;color:var(--soft)"></p></div><button class="x" id="close" aria-label="Close">✕</button></div>
 <svg class="big" id="big" viewBox="0 0 1000 430" preserveAspectRatio="none" role="img"></svg><div class="ax" id="ax"></div><dl id="nums"></dl><h3 id="ct">Mean loss of other bins over that of the best bins fixed before the data</h3><svg id="chart" role="img" aria-label="Price against sample size. The table below has the numbers"></svg><div class="scroll"><table id="tab"></table></div></dialog>

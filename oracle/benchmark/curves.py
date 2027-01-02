@@ -56,30 +56,38 @@ def equal_unit(m, f2, K=3000):
 
 
 def equal_open(m, t, tg, Vn, origins=16):
-    "on R: mean over origins. On [0,inf): mean over widths in [h/1.2, h], and the least over single widths"
+    """on R: the least over widths of the mean over origins. On [0,inf): the least over h of the mean over widths in [h/1.2, h], uniform in log h, and the
+    least over single widths. There a width can fit a jump or a narrow bump, so neighbouring widths differ by a third of a bin at the last such place"""
     f2 = tg['f2']; v = np.linspace(-5, 5, 161); e = np.exp(np.pi / 2 * np.sinh(v)); we = (v[1] - v[0]) * np.pi / 2 * np.cosh(v) * e
+    with np.errstate(all='ignore'): y = np.minimum(np.nan_to_num(t.w * t.g**2, posinf=1e300), 1e300); up, dn = np.cumsum(y), np.cumsum(y[::-1])[::-1]
+    sp = m.special(); line = m.lo == -INF; O = origins if line else 1; q = np.sort(m.quantiles(np.array([.1, .9])))
     def beyond(x, sd):
         with np.errstate(all='ignore'): L = 1 + np.abs(x)[:, None]; return float(np.nansum(L * we * m.pdf(x[:, None] + sd * L * e)**2)) / O
-    with np.errstate(all='ignore'): y = np.minimum(np.nan_to_num(t.w * t.g**2, posinf=1e300), 1e300); up, dn = np.cumsum(y), np.cumsum(y[::-1])[::-1]
-    sp = m.special(); line = m.lo == -INF; O = origins if line else 1; step = 1.025 if not line else 1.05; q = np.sort(m.quantiles(np.array([.1, .9]))); h = min(2 * (q[-1] - q[0]), 20 / f2)
-    hs, S = [], []; best = np.full(len(NS), INF); typical = INF
-    while h > 0:
+    def square(h):
+        "the integral of (f averaged over the bins)^2, and the number of bins. Far out f is its own average"
         tol = 1e-4 * Vn[-1] * (np.pi / h)**2; i, j = np.nonzero(up > tol)[0], np.nonzero(dn > tol)[0]
         A = (t.x[i[0]] if len(i) else q[0]) if line else 0.; B = t.x[j[-1]] if len(j) else q[-1]
         if sp: A, B = min(A, sp[0]), max(B, sp[-1])
         B = max(B, A + h); i0 = np.floor(A / h) - 1 if line else 0.; i1 = np.ceil(B / h) + 1
-        if i1 - i0 > 4e6: break
+        if i1 - i0 > 4e6: return None, 0
         k = np.arange(i0, i1 + 1); o = np.arange(O) / O; s = beyond((k[-1] + o) * h, 1) + (beyond((k[0] + o) * h, -1) if line else 0.)
-        for o in range(O):
-            x = (k + o / O) * h; p = np.diff(m.cdf(x)); s += float(p @ p) / h / O
-        hs.append(h); S.append(s); best = np.minimum(best, f2 + 1 / (NS * h) - (1 + 1 / NS) * s)
-        now = best[-1] if line or len(hs) < 9 else np.mean(f2 + 1 / (NS[-1] * np.array(hs[-9:])) - (1 + 1 / NS[-1]) * np.array(S[-9:])); typical = min(typical, now) if len(hs) >= 9 else INF
+        for o in range(O): p = np.diff(m.cdf((k + o / O) * h)); s += float(p @ p) / h / O
+        return s, len(k)
+    def loss(hs, S): return f2 + 1 / (NS[:, None] * hs) - (1 + 1 / NS[:, None]) * np.array(S)
+    h = min(2 * (q[-1] - q[0]), 20 / f2); hs, S, size, typical = [], [], [], INF; step = 1.05 if line else 1.025
+    while h > 0:                                                # a coarse pass, which finds the range of widths that matter
+        s, k = square(h)
+        if s is None: break
+        hs.append(h); S.append(s); size.append(k); last = loss(np.array(hs[-1 if line else -9:]), S[-1 if line else -9:])[-1].mean(); typical = min(typical, last) if line or len(hs) >= 9 else INF
         if 1 / (NS[-1] * h) > 2 * typical: break
         h /= step
-    hs, S = np.array(hs), np.array(S); L = f2 + 1 / (NS[:, None] * hs) - (1 + 1 / NS[:, None]) * S
-    if line: return L.min(1), None
-    w = int(round(np.log(1.2) / np.log(step))) + 1; c = np.cumsum(np.c_[np.zeros(len(NS)), L], axis=1)
-    return ((c[:, w:] - c[:, :-w]) / w).min(1), L.min(1)
+    if line: return loss(np.array(hs), S).min(1), None
+    X = max([x for x in sp if np.isfinite(x)] + [q[0]]); jumps = [x for x, _ in tg['jump_list'] if x > 0]; lo, hi = hs[-1], hs[0]; fine = []; h = hi
+    while h > lo:                                               # then widths whose grids differ by a third of a bin at X, where that can be paid for
+        fine.append(h); k = np.interp(-h, -np.array(hs), size); h /= 1 + (min(.01, .3 * h / X) if X / h < 3000 and k < 2e4 else .02)
+    fine = np.r_[fine, lo]; fit = [x / k for x in jumps for k in range(1, 1001) if lo < x / k < hi]      # widths that fit a jump count for the least loss, not for the mean
+    L = loss(fine, [square(h)[0] for h in fine]); one = L.min(1) if not fit else np.minimum(L.min(1), loss(np.array(fit), [square(h)[0] for h in fit]).min(1)); z = -np.log(fine); c = np.c_[np.zeros(len(NS)), np.cumsum((L[:, 1:] + L[:, :-1]) / 2 * np.diff(z), axis=1)]
+    w = np.log(1.2); ok = z + w <= z[-1]; return np.array([((np.interp(z[ok] + w, z, a) - a[ok]) / w).min() for a in c]), one
 
 
 def dyadic(m, f2, depth=60):

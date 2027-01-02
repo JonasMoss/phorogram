@@ -1,9 +1,9 @@
 # `jumps`
 
 * **Question.** What do jumps cost free bins, a typical equal grid, and the best equal grid? Does their number matter, or only their size?
-* **Factor.** Two arms. The number of jumps: $1,2,4,8,16$. The height of one jump, in units of the noise over one natural length at $n=10^4$: $2$, $3.5$, $6$, $10.5$ and $17.2$. In plain numbers the heights are $0.09$ to $0.8$.
+* **Factor.** Two arms. The number of jumps: $1,2,4,8,16$. The height of one jump, in units of the noise over one natural length at $n=10^4$: $2$, $3.5$, $6$, $10.5$ and $17.2$. In plain numbers the heights are $0.09$ to $0.69$.
 * **Families.** `on a line`: jumps down and up in turn, on the line from $\frac12$ to $\frac32$, so $J>0$. `piecewise constant`: the same jumps and nothing else, so $J=0$. `size`: one jump on the line.
-* **Held fixed.** In the number arm the sum of the squared heights is $0.64$, so a typical equal grid has the same bias for every number. On the line $J$ is $0.90$ to $1.02$. One jump is at $\frac1{\sqrt2}$. Several jumps are in general position: one in each of $N$ equal cells, moved by the fractional part of the root of a prime.
+* **Held fixed.** In the number arm the sum of the squared heights is $0.47$ for one jump and $0.64$ to $0.72$ for more, so a typical equal grid has nearly the same bias for two and for sixteen. On the line $J$ is $0.90$ to $1.02$. One jump is at $\frac1{\sqrt2}$. Several jumps are in general position: one in each of $N$ equal cells, moved by the fractional part of the root of a prime.
 * **Control.** The line without a jump.
 * **Range of $n$.** All. With $16$ jumps of height $0.2$ free bins begin to see them at $n\approx3000$. For piecewise constant $f$ compare losses or exponents, not ratios to a limit.
 * **Expected.**
@@ -13,4 +13,4 @@
   * For $N$ jumps in general position the exponent should be $\frac{N+1}{2N+1}$ (**Conjecture**, from simultaneous approximation of $N$ numbers by fractions). That is $0.67$, $0.60$, $0.56$, $0.53$ and $0.52$. Between $n=10^4$ and $10^6$ the piecewise constant densities have $0.64$, $0.56$, $0.57$, $0.52$ and $0.51$.
 * **Near miss.** `jump-and-cusp` has a cusp beside its one jump. The theorem for a typical grid asks for a Lipschitz density away from the jumps.
 * **Should lose.** Equal bins with any choice of their number. Dyadic trees at many jumps: on the line $D_n/V_n$ at $n=10^4$ grows from $1.4$ to $3.0$. [Pilot rules](../../entries/attainment.md#5-tails-and-jumps) that smooth over the jump.
-* **Moves along.** The height of each jump falls from $0.8$ to $0.2$ as the number grows, and the turns grow with the number. In the size arm $J$ falls from $0.98$ to $0.90$.
+* **Moves along.** The height of each jump falls from $0.69$ to $0.20$ as the number grows, and the turns grow with the number. In the size arm $J$ falls from $0.98$ to $0.90$.
