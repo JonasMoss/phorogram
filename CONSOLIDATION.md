@@ -12,7 +12,7 @@ Step 5 has a draft of [`best-partition`](oracle/entries/best-partition.md). Its 
 The step "absorb and delete" is done for all entries (31 December 2026). No row of the ledger is waiting to be absorbed or retired. Plans, handoffs and
 Lean contracts that had been carried out are deleted, and the [front page of the oracle project](oracle/README.md) lists the entries.
 On 31 December 2026 agents started on the entries that are missing, on `Survey.lean`, on one notation for all entries, and on a [proposal](oracle/simplify/natural-length.md) for the outline of the survey.
-Step 6 has begun. The [survey](oracle/survey.md) has its opening and all eight sections, which await review by Jonas.
+Step 6 has begun. The [survey](oracle/survey.md) has its opening and all nine sections, which await review by Jonas.
 
 **Goal.** One readable entry per topic, then one survey over histogram results
 that refers to Lean for proofs. No new series of papers.

@@ -52,11 +52,11 @@ What is missing, and in which order to do it, is in the [Lean queue](oracle/lean
 |---|---|---|---|
 | D1 | Are [forests](forest/README.md) a chapter? | Four theorems on paper, AI-refereed. The rest is not refereed. The pilot missed a fine ripple at $n=10^4$ | Yes, a short chapter with the four theorems, and forests in F1. No new theory |
 | D4 | Merge the branch `codex/cart-packing`? | 103 commits. It raises the CART bound from 1.059 to about 2.10 and has a register of failed approaches | Merge, then freeze (Z2) |
-| D5 | For which densities does the loss follow $n^{-2/3}J$, and is there a largest class? | One rule has the limit $CJ$ whenever $V_p(f^2)<\infty$ for some $p>\frac23$ (Lean). At $p=\frac23$ no rule has it for all (Paper). Now an entry, [How rough may the density be?](oracle/entries/roughness.md). Condition (A) is not necessary. For densities between two positive bounds the exact class before the data is [known](oracle/explore/which-densities.md#not-the-largest-class) (Paper). Open: after the data | Jonas chose the class $\mathcal F$ of [square.md](oracle/explore/square.md#the-class-mathcal-f) on 1 January 2027. One rule for all of it is in [Lean](oracle/lean/SquareRisk/Final.lean) and in the survey (Theorem 8.1). Left: the results marked Paper in the entry |
+| D5 | For which densities does the loss follow $n^{-2/3}J$, and is there a largest class? | One rule has the limit $CJ$ whenever $V_p(f^2)<\infty$ for some $p>\frac23$ (Lean). At $p=\frac23$ no rule has it for all (Lean). Now an entry, [How rough may the density be?](oracle/entries/roughness.md). Condition (A) is not necessary. For densities between two positive bounds the exact class before the data is [known](oracle/explore/which-densities.md#not-the-largest-class) (Paper). Open: after the data | Jonas chose the class $\mathcal F$ of [square.md](oracle/explore/square.md#the-class-mathcal-f) on 1 January 2027. One rule for all of it is in [Lean](oracle/lean/SquareRisk/Final.lean) and in the survey (Theorem 8.1). Left: the results marked Paper in the entry |
 
 ## State as open
 
-These are easy to state and look hard. [Section 8 of the survey](oracle/survey.md#eight-open-problems) has eight: O1, O4, O5, O6, O10, O12 from here, and Z1, Z2 from *Freeze*.
+These are easy to state and look hard. [Section 9 of the survey](oracle/survey.md#nine-open-problems) has nine: O1, O4, O5, O6, O10, O12 from here, Z1, Z2 from *Freeze*, and one on the [pruned tree at poles](oracle/entries/roughness.md#open).
 
 | | Question | What is known | Entry |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # What can a histogram gain from its bins?
 
-*A first draft, written by AI agents. No human has read this. Other agents have checked it against Lean ([opening and sections 1, 2, 3 and 6](reviews/survey-text.md), [sections 4, 5, 7 and the present 9](reviews/survey-text-2.md), and [all of it](reviews/survey-text-3.md) after the wording was edited). Section 8 is newer, and only its author has compared it with Lean.
+*A first draft, written by AI agents. No human has read this. Other agents have checked it against Lean ([opening and sections 1, 2, 3 and 6](reviews/survey-text.md), [sections 4, 5, 7 and the present 9](reviews/survey-text-2.md), [all of it](reviews/survey-text-3.md) after the wording was edited, and [section 8 and the other newer parts](reviews/survey-text-4.md)).
 The plan is in [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
 Draw a histogram of $n$ independent observations from a density $f$ on $[0,1]$. First the interval is cut into bins. Where two bins meet there is an *edge*, also called a *cut*. Then a bin $I$ with $N_I$ observations gets the height $N_I/(n|I|)$.
@@ -36,7 +36,7 @@ Hindsight helps only where there are many choices. Sections [2](#2-the-oracle-be
 |:--|:--|--:|:-:|
 | Cross-validation | equal | $0.825\,R^{1/3}$ | [6](#6-picking-among-few) |
 | Pilot | free | $0.22\,J$ | [4](#4-a-pilot-picks) |
-| Pruned tree, if $f$ is tame, as all usual densities are | dyadic tree | finite, not known | [8](#8-rough-densities) |
+| Pruned tree, if $J<\infty$ and $f$ is tame, as all usual densities are | dyadic tree | bounded, no constant known | [8](#8-rough-densities) |
 | Taut string, if $f$ is piecewise monotone | free | $0.664\,J$ | [5](#a-price-on-turns-the-taut-string) |
 | Best fit, with least width of order $n^{-1/3}$ | free | finite, depends on width and price | [5](#a-least-width) |
 | Best fit, with the best price per bin | free | infinite, a power of a logarithm | [5](#a-price-per-bin) |
@@ -48,7 +48,7 @@ The numbers $0.825$ and $0.664$ come from proofs, and $0.22$ is simulated. That 
 
 **A simple rule.** The pruned tree only cuts intervals into halves. A cut has to pay a price that follows the number of observations in the interval, and intervals with few observations are left alone. It gives up the constant, but it has the rate $n^{-2/3}$ for every tame density with $J<\infty$ ([Theorem 8.2](#8-rough-densities)).
 
-**Rough densities.** None of this needs a smooth $f$. The limit $0.22\,J$ holds for the oracle, and for one rule that sees only the sample, for all densities of bounded variation, with any jumps, and at poles $x^{-\beta}$ with $\beta<\frac14$ ([Theorem 8.1](#8-rough-densities)). At such a pole equal bins no longer have the rate $n^{-2/3}$ ([Theorem 8.3](#8-rough-densities)). At a pole with $\beta\ge\frac14$ we have $J=\infty$, and free bins lose it too.
+**Rough densities.** The limit $0.22\,J$ does not need a smooth $f$. It holds for the oracle, and for one rule that sees only the sample, for all densities of bounded variation, with any jumps, and at poles $x^{-\beta}$ with $\beta<\frac14$ ([Theorem 8.1](#8-rough-densities)). At such a pole equal bins no longer have the rate $n^{-2/3}$ ([Theorem 8.3](#8-rough-densities)). At a pole with $\beta\ge\frac14$ we have $J=\infty$, and free bins lose it too.
 
 **Marks.** **Lean** means that the stated theorem is proved in the proof assistant Lean, and the link goes to the proof. **Paper** means a written proof, here
 always one by an AI agent. **Simulation** means numerical evidence only. The full list is in [AGENTS.md](../AGENTS.md#status-of-a-result). Details and the steps of the proofs are in the
@@ -367,7 +367,7 @@ $$
 The cure is to offer fewer cuts. Let every offered cut leave a fixed share of the width on both sides, as halving does. Then a fixed price per bin is enough for the rate $n^{-2/3}$, if it is above a bound that depends on that share and on the bounds of $f$. This holds for least widths far below $n^{-1/3}$, down to $a\log n/n$ for any fixed $a>0$, on which the price then depends too
 (**Lean**, [`high_price`](lean/Survey/TreePrices.lean), for $f\in H^1[0,1]$, and with likelihood also $f$ bounded away from zero).
 
-The [pruned tree](#a-simple-rule) of section 8 is a tree of this kind. It only halves, and instead of a least width it asks for a least count. It has the right rate for rough densities too.
+The [pruned tree](#a-simple-rule) of section 8 is a tree of this kind. It only halves, and instead of a least width it asks for a least count. It has the rate $n^{-2/3}$ for every tame density with $J<\infty$.
 
 **Is it the greed?** Not by itself. Let an oracle, which knows $f$, build a tree in the same greedy way. It starts with one bin, always makes the cut that lowers the true loss most, never takes a cut back, and stops where no cut helps.
 
@@ -565,7 +565,7 @@ $r^{1/5}$ bins per natural length.
 
 ## 8. Rough densities
 
-**How rough may $f$ be?** So far $f$ was in $H^1$, without jumps. That is much more than is needed. At a jump there is no slope, and so no natural length, but the oracle just cuts there. Since $f|f'|=\frac12|(f^2)'|$, it is the roughness of $f^2$ that counts. For $p>0$ let
+**How rough may $f$ be?** So far $f$ was mostly in $H^1$, without jumps. That is much more than is needed. At a jump there is no slope, and so no natural length, but the oracle just cuts there. Since $f|f'|=\frac12|(f^2)'|$, it is the roughness of $f^2$ that counts. For $p>0$ let
 $$
 V_p(f^2)=\sup\sum_I\Bigl(\frac{\omega_I}{|I|}\Bigr)^p|I|,
 $$
@@ -587,7 +587,7 @@ The rule in Theorem 8.1 is built for the constant, and it is complicated. For th
 $$
 \frac{(N^+-N^-)^2}{n^2|I|},\qquad\lambda\,\frac N{n^2|I|}.
 $$
-The price is about $\lambda$ times the variance of the gain without a trend. Only intervals with $N\ge K\log n$ may be cut. Among the trees that keep to this, take the one with the largest sum of gain minus price. This is [CART](#fewer-cuts-on-offer) for squared error that may only halve, whose price depends on the count, and which leaves small counts alone. We call it the **pruned tree**.
+The price is about $\lambda$ times the mean gain without a trend. Only intervals with $N\ge K\log n$ may be cut. Among the trees that keep to this, take the one with the largest sum of gain minus price. This is [CART](#fewer-cuts-on-offer) for squared error that may only halve, whose price depends on the count, and which leaves small counts alone. We call it the **pruned tree**.
 
 **Theorem 8.2 (one simple rule)** (**Lean**, [`flat_rule`](lean/Survey/FlatRule.lean), and [`class_bound`](lean/Survey/ClassBound.lean) for the last sentence). *Let $\lambda=2500$ and $K=100$. The pruned tree has the following mean loss.*
 
@@ -599,7 +599,7 @@ $$
 r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.
 $$
 
-*In the first two parts $C$ depends on $f$, in the last it does not. No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
+*In the first two parts $C$ depends on $f$. In the last $C$ and $k$ do not. No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
 
 The rule knows nothing about $f$, not even which part applies. In the first part it has the order of the best bins, without a logarithm, unless $f$ is piecewise constant. The third part also holds for $p=\frac23$, and there no estimator has a better rate in the worst case (**Lean**, [`log_needed`](lean/Survey/LogNeeded.lean)). The densities in the last part can have poles $x^{-\beta}$ with $\beta<\frac12$, where $J$ may be infinite. The constants are not known, and the $\lambda$ and $K$ of the theorem are far too large for practice. In simulations with $\lambda=6$ and $K=2$ no logarithm is seen for $f=\frac12+x$ (**Simulation**, [entry](entries/roughness.md#simulation)), but no theorem covers these values. The rate in the last part is not ours. The lower bound with the second exponent is by Birgé ([2014](https://doi.org/10.1007/s00440-013-0488-x)), and Sart ([2021](https://doi.org/10.1214/21-EJS1856)) has the rate up to logarithms on larger classes, with a similar rule over the same partitions. His price also follows the count, but has a logarithm ([comparison](entries/roughness.md#dyadic-trees)).
 
@@ -613,7 +613,7 @@ The rule knows nothing about $f$, not even which part applies. In the first part
 |:--|:-:|:-:|:-:|
 | Oracle, any bins, before or after the data | $n^{-2/3}$ | $n^{-2/3}\log n$ | $n^{-(1-2\beta)/(1-\beta)}$ |
 | Pruned tree | $n^{-2/3}$ | $n^{-2/3}\log n$ | $\bigl(\frac{\log n}n\bigr)^{(1-2\beta)/(1-\beta)}$ |
-| Oracle, equal bins | $n^{-(1-2\beta)/(2(1-\beta))}$ | $n^{-1/3}$ | $n^{-(1-2\beta)/(2(1-\beta))}$ |
+| Oracle, equal bins, before the data | $n^{-(1-2\beta)/(2(1-\beta))}$ | $n^{-1/3}$ | $n^{-(1-2\beta)/(2(1-\beta))}$ |
 
 For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if their number is chosen with $f$ known. Near the pole they are too wide, and far from it too narrow. For $\beta\le\frac14$ the pruned tree has the order of the oracle, which no histogram can beat. For $\beta>\frac14$ it loses a logarithm, because of the floor $K\log n$ on the counts. The floor $K(1+\log Z_I)$ removes it, where $Z_I$ counts the intervals of the same length with at least $\frac14N_I$ observations (**Paper**, [Theorem 11 of the entry](entries/roughness.md#a-floor-by-the-crowd)). The idea is from Sart ([2026](https://hal.science/hal-05497989)).
 
@@ -688,4 +688,4 @@ We ask how well a histogram estimates $f$, not which bins show a data set best.
 6. **Are equally spaced edges best?** In [Theorem 3.4](#3-the-oracle-after-the-data), zoom in on a line plus noise and allow $r$ edges per natural length. Is equal spacing best for every $r$? Is $\varphi$ decreasing? Equal spacing is best to first order for large $r$, and $\varphi(2r)<\varphi(r)$ (**Lean**, [entry](entries/oracle-loss.md#open)).
 7. **How random is the number of bins?** Let $f\in H^1[0,1]$ be constant on no interval. Is the variance of the number of bins of the best histogram at most $A_fn$, and is the number, centred and divided by its standard deviation, asymptotically normal? Both hold for [well-behaved densities](entries/best-partition.md#3-how-random-the-number-is) (**Lean**). This says how much the picture varies between samples.
 8. **How large must $n$ be?** At what rate does $n^{2/3}\,\mathbb EL_*$ approach $CJ$ in Theorem 3.1? No rate is proved. With one, the constants would say something about a given sample.
-9. **No logarithm at any pole?** The floor $K(1+\log Z_I)$ of [section 8](#poles) gives a tree the rate of the oracle for most densities with strong poles. Does it for every tame density in $L^2$? One that is steep on one side only, next to a coarse dyadic point, [may be a problem](entries/roughness.md#a-floor-by-the-crowd). Then one simple rule would have the rate of the best bins at every density with a formula.
+9. **No logarithm at any pole?** The floor $K(1+\log Z_I)$ of [section 8](#poles) gives a tree the rate of the oracle for most densities with strong poles. Does it for every tame density in $L^2$ that is not piecewise constant? One that is steep on one side only, next to a coarse dyadic point, [may be a problem](entries/roughness.md#a-floor-by-the-crowd). Then one simple rule would have the rate of the best bins at all these densities.
