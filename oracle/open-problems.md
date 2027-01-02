@@ -261,7 +261,7 @@ So the question is how well trees use their freedom. The measured exponent, near
 | | Question | Status |
 |:--|:--|:--|
 | A | What is the exponent for $q$ equally spaced places? | Between $\frac12$ and $2$ |
-| B | What is the best set of $q$ places? | Not equal spacing, it seems. Open |
+| B | What is the best set of $q$ places? | Open, and not searched for |
 | C | What if the $q$ places are drawn at random for each bin? | For greedy splitting there is a constant for each $q$ (**Lean**, [Theorem 5 there](entries/greedy.md#5-random-candidate-cuts)). Its rate in $q$ is open too |
 | D | What if the best tree is not found with $f$ known, but by its fit? | Then more places also mean more noise, see [problem 2](#2-equal-bins-or-fitted-bins) |
 
