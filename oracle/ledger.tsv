@@ -987,3 +987,7 @@ oracle-loss	keep	oracle/explore/second-order.md	3272	0
 greedy	keep	oracle/explore/greedy-wave.md	3248	0	
 greedy	keep	oracle/explore/greedy-wave.py	292	0	
 greedy	keep	oracle/explore/greedy-wave.cpp	129	0	
+oracle-loss	keep	oracle/explore/quadratic-bound.md	2553	0	
+oracle-loss	keep	oracle/sim/quadratic-bound/check.cpp	1231	0	
+oracle-loss	keep	oracle/sim/quadratic-bound/output.txt	663	0	
+oracle-loss	keep	oracle/sim/quadratic-bound/run.sh	132	0	
