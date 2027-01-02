@@ -1,0 +1,22 @@
+rule, largest regret over problems and n, where, and the geometric mean of the regrets
+ 18 Average of trees                  1  new, R 1000          1
+ 19 Shifted histogram              1.33  new, H 1000      0.948  (average of histograms, not a candidate)
+ 17 Smooth pilot                   1.56  new, H 10000      1.29
+ 13 Taut string, pmden             2.53  new, H 10000      2.35
+ 12 Taut string, fixed tube        3.33  new, R 10000      2.99
+ 16 Dyadic tree, pruned            4.51  new, H 100000     3.68
+  2 Cross-validation               4.78  new, H 100000     3.53
+  7 RMG, equal or free             6.95  new, H 100000     4.48
+  3 AIC                            7.17  new, H 100000     4.17
+  4 Birge-Rozenholc                7.59  new, H 100000     4.62
+  6 RMG, free                      8.03  new, H 100000     6.48
+  8 Bayesian blocks                8.05  new, H 100000     5.73
+  9 Random irregular               9.15  new, H 100000     6.15
+ 15 CART, stopped                  12.2  new, H 100000     8.44
+ 14 CART, pruned                   12.7  new, H 100000     8.46
+ 20 Learned forest                   16  new, H 100000     2.18  (average of histograms, not a candidate)
+ 11 Least width, spline picks      44.5  new, H 100000     9.86
+ 10 Least width, AIC price         49.3  new, H 100000     11.1
+  1 Freedman-Diaconis              69.8  new, H 100000     14.3
+  5 Spline picks the number         356  new, H 100000       42
+advice: Average of trees
