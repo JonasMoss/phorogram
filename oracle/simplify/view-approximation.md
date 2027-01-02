@@ -81,7 +81,7 @@ This explains $\frac23$, $f^2$ and the limit on one page. But it starts with a n
 
 ### Payoff 1. What the sample can find is what a tree can approximate
 
-**Theorem** (**Paper**, white noise, [full proof](../explore/sample-and-tree.md)). *Let $y_I=b_I+\sigma Z_I$ for dyadic $I\subset[0,1]$, and*
+**Theorem** (**Lean**, white noise, [`sample_tree`](../lean/Survey/SampleTree.lean), [full proof in words](../explore/sample-and-tree.md)). *Let $y_I=b_I+\sigma Z_I$ for dyadic $I\subset[0,1]$, and*
 $$A(b)=\min_T\Bigl\{\sum_{I\notin T}b_I^2+\sigma^2|T|\Bigr\}$$
 *over finite trees $T$, the empty one included. Let $\Theta\ne\emptyset$ be a class of square summable $b$ that (i) contains $b'$ if $|b'_I|\le|b_I|$ for all $I$ and $b\in\Theta$, and (ii) is kept by swapping the halves of any dyadic interval. Then the minimax risk over $\Theta$ is between $c\sup_\Theta A$ and $C\sup_\Theta A$, with absolute $c$, $C$.*
 

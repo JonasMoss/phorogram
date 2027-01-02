@@ -12,7 +12,7 @@ We observe $y_I=b_I+\sigma Z_I$ for all dyadic $I\subset[0,1]$, with independent
 $$A(b)=\min_T\Bigl\{\sum_{I\notin T}b_I^2+\sigma^2|T|\Bigr\}.$$
 The minimum exists, since there are finitely many trees of each size.
 
-**Theorem** (**Paper**). *Let $\Theta\ne\emptyset$ be a set of square summable $b$ such that*
+**Theorem** (**Lean**, [`sample_tree`](../lean/Survey/SampleTree.lean), with the constants $\frac1{261}$ and $184$; the proof below has others). *Let $\Theta\ne\emptyset$ be a set of square summable $b$ such that*
 
 * *(i) if $b\in\Theta$ and $|b'_I|\le|b_I|$ for all $I$, then $b'\in\Theta$;*
 * *(ii) if $b\in\Theta$ and we swap all coefficients below the left half of some $I$ with those below the right half, the halves included, the result is in $\Theta$.*
@@ -26,6 +26,8 @@ $$\tfrac1{700}\sup_\Theta A\le R\le205\,\sup_\Theta A.$$
 
 * *Without (ii).* Let $\sigma=1$ and let $b$ have one coefficient $b_J^2=m$, at depth $m$. The $b'$ with $|b'_I|\le|b_I|$ satisfy (i). Here $A(b)=m$, but $J$ is known, and the risk of $y_J$ is $1$.
 * *Without (i).* Let $\sigma^2=\frac1n$ with $n=2^k$. Let $f$ jump from $0$ to $1$ at $\frac13$. In each dyadic interval around $\frac13$ the jump is a third from one end. So $b_I^2=c|I|$ there, and $b_I=0$ elsewhere. Let $\Theta$ be all results of swaps. A swap moves the path and keeps the sizes. We have $A\ge c'\frac{\log n}n$. But least squares over the $2^k$ paths down to depth $k$, with $0$ below, has risk $O(\frac1n)$. Indeed a wrong path that leaves the right one at depth $j$ loses at most $C2^{-j}$. There are at most $2^{k-j}$ such paths, and each wins with probability at most $e^{-c''2^{k-j}}$. So the risk is at most $\frac Cn+C\sum_j2^{-j}2^{k-j}e^{-c''2^{k-j}}=O(\frac1n)$.
+
+*The proof in Lean* is shorter in the lower bound. One induction on the depth takes the place of Hall's theorem, the chains, and the two parts inside and outside the best tree. Each subtree hides what its visible coefficients do not pay for. The upper bound uses least squares over trees of bounded size, and that estimator depends on $\sup_\Theta A$. The one below does not, except when $\sup_\Theta A<\sigma^2$. That both conditions are needed is **Paper**.
 
 ## Upper bound
 
