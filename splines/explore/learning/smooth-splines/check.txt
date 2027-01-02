@@ -1,0 +1,7 @@
+A: s, max|b_i| off the break, max|b_i| at it, worst fitted decay, worst cost/bound, smallest Gram eigenvalue
+2 3.9e-13 1.92 0.58 0.10 0.500
+3 3.0e-12 2.32 0.57 0.22 0.213
+4 3.6e-11 1.99 0.73 0.00 0.078
+B: s, largest difference of even fit to P(Phi), of odd fit to P(Phi+q), and zeta at L
+2 1.2e-12 1.2e-12 6.8e-16
+3 2.3e-08 5.6e-08 -2.1e-11
