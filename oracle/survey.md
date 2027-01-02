@@ -1,6 +1,6 @@
 # What can a histogram gain from its bins?
 
-*A first draft, written by AI agents. No human has read this. Other agents have checked it against Lean ([opening and sections 1, 2, 3 and 6](reviews/survey-text.md), [sections 4, 5, 7 and 8](reviews/survey-text-2.md), and [all of it](reviews/survey-text-3.md) after the wording was edited). Theorems 8.2 and 8.3 are newer, and only their author has compared them with Lean.
+*A first draft, written by AI agents. No human has read this. Other agents have checked it against Lean ([opening and sections 1, 2, 3 and 6](reviews/survey-text.md), [sections 4, 5, 7 and the present 9](reviews/survey-text-2.md), [all of it](reviews/survey-text-3.md) after the wording was edited, and [section 8 and the other newer parts](reviews/survey-text-4.md)).
 The plan is in [CONSOLIDATION.md](../CONSOLIDATION.md#the-survey).*
 
 Draw a histogram of $n$ independent observations from a density $f$ on $[0,1]$. First the interval is cut into bins. Where two bins meet there is an *edge*, also called a *cut*. Then a bin $I$ with $N_I$ observations gets the height $N_I/(n|I|)$.
@@ -12,7 +12,7 @@ What changes is the constant.
 * An **oracle** knows $f$. If it has to pick before the data arrive, it gets the constant $0.83$.
 * If it sees the data first, it gets $0.22$. This gain from **hindsight** is worth about seven times as many observations.
 * The gain is made of many small choices, a few for each stretch of the axis. Allow only a few choices in all, such as the number of equal bins, and it is gone to first order.
-* The gain is not reserved for those who know $f$. A **pilot**, that is a first estimate of $f$ from the same data, picks bins that are as good to first order. The common idea, to pick the bins whose histogram
+* The gain is not reserved for those who know $f$. A **pilot**, that is a first estimate of $f$ from the same data, picks bins that are as good to first order. This is a limit: in simulations the loss with a pilot was $2.65$, $1.84$ and $1.46$ times that of the oracle at $n=125$, $500$ and $2000$ ([details](#4-a-pilot-picks)). The common idea, to pick the bins whose histogram
   fits the data best, costs more. The [taut string](#a-price-on-turns-the-taut-string), a rule of this kind with a known constant, gets $0.66$.
 
 Two numbers describe the roughness of $f$:
@@ -36,6 +36,7 @@ Hindsight helps only where there are many choices. Sections [2](#2-the-oracle-be
 |:--|:--|--:|:-:|
 | Cross-validation | equal | $0.825\,R^{1/3}$ | [6](#6-picking-among-few) |
 | Pilot | free | $0.22\,J$ | [4](#4-a-pilot-picks) |
+| Pruned tree, if $J<\infty$ and $f$ is tame, as all usual densities are | dyadic tree | bounded, no constant known | [8](#8-rough-densities) |
 | Taut string, if $f$ is piecewise monotone | free | $0.664\,J$ | [5](#a-price-on-turns-the-taut-string) |
 | Best fit, with least width of order $n^{-1/3}$ | free | finite, depends on width and price | [5](#a-least-width) |
 | Best fit, with the best price per bin | free | infinite, a power of a logarithm | [5](#a-price-per-bin) |
@@ -44,6 +45,10 @@ Hindsight helps only where there are many choices. Sections [2](#2-the-oracle-be
 With equal bins the rules tie, and the difference is of second order. There hindsight does gain a little, and the usual rules lose a little: AIC loses half as much as hindsight gains, in likelihood loss.
 
 The numbers $0.825$ and $0.664$ come from proofs, and $0.22$ is simulated. That $0.22$ stands for a constant which is the same for every density is proved.
+
+**A simple rule.** The pruned tree only cuts intervals into halves. A cut has to pay a price that follows the number of observations in the interval, and intervals with few observations are left alone. It gives up the constant, but it has the rate $n^{-2/3}$ for every tame density with $J<\infty$ ([Theorem 8.2](#8-rough-densities)).
+
+**Rough densities.** The limit $0.22\,J$ does not need a smooth $f$. It holds for the oracle, and for one rule that sees only the sample, for all densities of bounded variation, with any jumps, and at poles $x^{-\beta}$ with $\beta<\frac14$ ([Theorem 8.1](#8-rough-densities)). At such a pole equal bins no longer have the rate $n^{-2/3}$ ([Theorem 8.3](#8-rough-densities)). At a pole with $\beta\ge\frac14$ we have $J=\infty$, and free bins lose it too.
 
 **Marks.** **Lean** means that the stated theorem is proved in the proof assistant Lean, and the link goes to the proof. **Paper** means a written proof, here
 always one by an AI agent. **Simulation** means numerical evidence only. The full list is in [AGENTS.md](../AGENTS.md#status-of-a-result). Details and the steps of the proofs are in the
@@ -83,29 +88,22 @@ n^{2/3}\int_0^1(H-f)^2\;\approx\;\int_0^1\theta f\;\psi\bigl(r(x)\bigr)\,dx. \qq
 $$
 If $\psi$ is one number $K$, the right side is $KJ$, since $\theta f=(f|f'|)^{2/3}$. This is where $J$ comes from. For $\frac12+x$ we get $J=0.990$. In this survey a rule is described by its curve $\psi$ or its number $K$.
 
-**What is proved.** Formula (1) has two halves. That a rule really has a local cost is a limit theorem, and each rule needs its own. They follow in the next sections. The other half is a change of units. Let $c(a,b,s)$ be the limiting cost per unit of $x$ where the slope is $a$, the density is $b$, and the rule has $sn^{1/3}$ of its resource per unit of $x$.
+**What is proved.** That a rule really has a local cost is a limit theorem, and each rule needs its own. They follow in the next sections. Once $\psi$ is known, the rest of (1) is a change of units (**Lean**, [`one_formula`](lean/Survey/Formula.lean), for $f\in H^1[0,1]$). Where $f$ is flat there is an extra term for the noise. It is zero for the oracle, which can use one long bin there ([all the curves](entries/oracle-loss.md#one-formula)).
 
-**Theorem 1.1 (one formula)** (**Lean**, [`one_formula`](lean/Survey/Formula.lean)). *Let $f$ be a density in $H^1[0,1]$. Suppose that $c(a,b,s)=\theta b\,\psi(s/\theta)$ with $\theta=(a^2/b)^{1/3}$, for all $a,b,s>0$. Let
-$s(x)>0$ for almost all $x$, and let $c(|f'|,f,s)$ be integrable. Then, with $r=s/\theta$,*
-$$
-\int_0^1c(|f'|,f,s)\,dx=\int_{f'\ne0}\theta f\,\psi(r)\,dx+\int_{f'=0}c(0,f,s)\,dx .
-$$
-
-Here $H^1[0,1]$ means that $f$ is the integral of a derivative with $\int f'^2<\infty$. Corners and zeros are allowed, jumps are not. The last term is the noise that a rule pays on flat stretches. It is zero for the oracle, which
-can use one long bin there. The theorem proves no limit for any histogram. Its use is that only $\psi$ has to be found for each new rule
-([all of them](entries/oracle-loss.md#one-formula)).
+Here $H^1[0,1]$ means that $f$ is the integral of a derivative with $\int f'^2<\infty$. Corners and zeros are allowed, jumps are not.
 
 **Other losses.** With a weight $v$ in the loss, $\int v(H-f)^2$, each natural length counts $v$ times as much and nothing else changes. For the best partition of the sample this is proved for every continuous $v>0$
 (**Lean**, [`weighted_loss`](lean/Survey/Formula.lean)). With $v=1/f$ every natural length counts the same. For likelihood, where the loss is close to
 $\frac12\int(H-f)^2/f$, one expects the same, but it is proved [for some rules only](simplify/natural-length.md).
 
-**What squared error leaves out.** Denby and Mallows ([2009](https://doi.org/10.1198/jcgs.2009.0002), section 5) point out that limits like these treat $f$ as nearly a line within each bin. So they do not see spikes as narrow as a bin, or single outliers. Squared error hardly counts such a spike if it holds few observations.
-We ask how well a histogram estimates $f$, not which bins show a data set best.
-
 ## 2. The oracle before the data
 
 **How good can bins be that are fixed before the data?** The oracle knows $f$, chooses the best partition from that, and then draws the sample. Its loss is about $0.83\,n^{-2/3}J$, and all other rules are compared with it. It has not looked at the
-observations, so each bin pays the average noise. In the units of section 1 a bin of $h$ natural lengths costs $\frac{h^3}{12}+1$, which is
+observations, so each bin pays the average noise. For $f\in L^2$ the mean loss of fixed bins is, up to an error of at most $\frac1n\int f^2$,
+$$
+\sum_I\Bigl(\int_I(f-\bar f_I)^2+\frac{\bar f_I}n\Bigr),
+$$
+where $\bar f_I$ is the mean of $f$ over $I$. So we look for the best step function near $f$, with the price $\bar f_I/n$ for each step. The price grows with $f$, and that is why $J$ has $f|f'|$ and not $|f'|$. In the units of section 1 a bin of $h$ natural lengths costs $\frac{h^3}{12}+1$, which is
 $$
 \frac{h^2}{12}+\frac1h\quad\text{per natural length.}
 $$
@@ -236,13 +234,7 @@ least. An oracle with a list has to move *every* edge, and over a short distance
 So the oracle needs a real choice in every natural length, or at least in a fixed share of them. Changes of bin width have the same threshold (**Lean**, [`oracle_gap_iff`](lean/PseudoRegular/Critical.lean), see [freedom](entries/freedom.md)).
 The number of equal bins is a single choice, and [section 6](#6-picking-among-few) shows how little it gives.
 
-**Cuts that stay.** Let the oracle build a tree. It starts with one bin, always makes the cut that lowers the true loss most, never takes a cut back, and stops where no cut helps.
-
-**Theorem 3.6 (greedy cuts)** (**Lean**, [`one_bin`](lean/Survey/Greedy.lean)). *Let $f$ be continuous and made of finitely many pieces. On each piece $f$ is constant, or it is $C^1$ inside with $f'\ne0$ and $|f'|$ behaves like a power $|x-e|^{\alpha-1}$, $\alpha\ge1$, at each end $e$. Then there is a number
-$A_f$ such that every greedy rule with a measurable loss has $\mathbb E L\le A_fn^{-2/3}$ for all $n\ge1$. Such rules exist.*
-
-The loss is about $0.29\,n^{-2/3}J$ (**Simulation**), 1.3 times the best. Splitting does not stop too early: where $f$ is monotone, no further cuts can improve a bin at which it has stopped (**Lean**, [`stuck`](lean/Survey/Greedy.lean)).
-The trouble is old edges in the wrong places ([greedy splitting](entries/greedy.md)).
+**Hindsight as a message.** Theorem 3.5 has a reading in information theory. A partition is a message about the noise, and a list of $e^b$ partitions is a code with $b$ nats. With no nats the limit is $0.83\,J$, and with more and more nats per natural length it falls to $0.22\,J$. In between there is a curve, as for the distortion of a compressed signal. Lists are as good as messages of any other kind with the same number of nats (**Paper**, [Proposition 2](simplify/other-views.md#lists-do-as-well-as-descriptions), checked by a second AI agent). Once the problem is cut into independent blocks, this is Shannon's theorem. The values between the ends are not known ([freedom](entries/freedom.md#1-nats)).
 
 ## 4. A pilot picks
 
@@ -268,7 +260,10 @@ intervals, where $q$ is a power of two with $q^3\le n$, chosen by cross-validati
 *For each $n$ fix a list of partitions before the data: all of them, or all with at most $K_n\ge1$ bins, or any nonempty countable list. One rule, computed from the sample alone, picks from the list a histogram whose squared distance
 to $g_n$ is within $n^{-3}$ of the least. For every density $f\in H^1[0,1]$ and every number $a$: if $n^{2/3}\,\mathbb EL_*\to a$, with $L_*$ the least loss in the list, then $n^{2/3}\,\mathbb EL(\widehat H)\to a$.*
 
-For all partitions $a=CJ$ with $C\approx0.22$, as in [section 3](#3-the-oracle-after-the-data). There are also pilots for densities [on the whole line](entries/attainment.md#5-tails-and-jumps) and for densities [with jumps](#six-limits).
+For all partitions $a=CJ$ with $C\approx0.22$, as in [section 3](#3-the-oracle-after-the-data). There are also pilots for densities [on the whole line](entries/attainment.md#5-tails-and-jumps) and for densities [with jumps](#8-rough-densities).
+
+**Monotone densities.** If $f$ increases, so does the best histogram for the sample, without being asked to (**Lean**, [`closest_monotone`](lean/Survey/Monotone.lean)). If two neighbouring bins were in the wrong order, one bin in their place would be closer to $f$ ([proof](entries/oracle-loss.md#1-the-least-loss)).
+So the demand for a monotone histogram costs the oracle nothing. There is also a rule that always gives a monotone histogram, and has the loss $CJ$ for every monotone density in $H^1[0,1]$ (**Lean**, [`monotone_rule`](lean/Survey/Monotone.lean)).
 
 *Earlier work.* Cross-validation of splines on equal cells is Burman's ([1985](https://doi.org/10.1007/BF00532670), section 3d), and the first part of the theorem follows from that paper in probability, up to details of the score (**Paper**, [remark](entries/attainment.md#earlier-work)). To estimate first and then approximate is a known plan. Kon and Plaskota ([2005](https://doi.org/10.1016/j.jco.2004.11.001)) study it for random functions with a known prior. Such a pilot used to choose bins was not found. The [entry](entries/attainment.md#earlier-work) says what differs here.
 
@@ -345,16 +340,25 @@ $$
 As $q$ passes $1$ the loss falls by a factor three. At $q=1$ smaller terms of the price decide ([where it falls](entries/width-and-price.md#2-the-jump-at-the-critical-price)).
 
 *Why there.* Call a short bin around a chance cluster a noise bin. It gains about $\Lambda$. In the middle of a long bin it needs two new cuts, so it pays only if $2\lambda<\Lambda$. Next to an existing cut on a slope it needs one, since that cut can move to the cluster at little cost, and it pays if $\lambda<\Lambda$. So just below $\Lambda$ every ordinary cut carries one
-noise bin. Just above, none does.
+noise bin. Just above, none does. The price $\Lambda$ is also what it costs to say where the edges are: to name $k$ of $1/w$ places takes about $k\log\frac1{kw}$ nats, and with $k$ of order $(n/\Lambda)^{1/3}$ twice this is $\Lambda$ per bin, to first order.
 
 *Why three.* Just below $\Lambda$ the sum is that of section 2, with noise $\Lambda$ per bin in place of $1$. The bins are $(6\Lambda)^{1/3}$ natural lengths long, and the loss is one third bias and two thirds noise. Just above $\Lambda$ the bins are as long, but the noise is gone. Only the third that is bias is left.
 
-Every fixed price, such as AIC's, is too low in the end. The price of BIC grows, and how it does is in a [table](entries/width-and-price.md#6-usual-penalties).
+**What the usual prices do.** Every fixed price, such as AIC's, is too low in the end. BIC has a price that grows. Take $w=(\log n)^4/n$, so that $\Lambda\approx\frac43\log n$.
 
-**Choosing a number of bins is not another way out.** One can fit with each number of bins $k$, and then choose $k$. At widths of order $n^{-1/3}$ every number of bins below the largest possible gives the same limiting loss as some price, and the best number the same as the best price (**Lean**, [`number_price`](lean/Survey/NumberPrice.lean), with its [conditions](entries/bin-number.md#6-a-number-of-bins-is-a-price-per-bin)).
+| Price per bin | Share $q$ of $\Lambda$ | Limit, in units of $\frac13C_{\rm fix}J$ |
+|:--|:-:|--:|
+| AIC: $2$ | $0$ | $\infty$ |
+| BIC, one parameter per bin: $\log n$ | $\frac34$ | $3.15$ |
+| BIC that counts places too: $2\log n$ | $\frac32$ | $1.31$ |
+| Just above $\Lambda$, by $\frac23\log\Lambda$ | $1$ | $3$ |
 
-Let $f$ be a positive $C^1$ density on $[0,1]$ that is not uniform. A hold-out sample finds a $k$ as good as the best one, to first order. But if $w$ is much smaller than $n^{-1/3}$, the best $k$ itself loses to
-$\lfloor n^{1/3}\rfloor$ equal bins by a factor that tends to infinity. Both are **Lean** under conditions on [$w$](entries/bin-number.md#setting), on $\tau$ and on the [hold-out sample](entries/bin-number.md#without-a-smooth-estimate) ([`held_out_matches`](lean/Survey/BinNumber.lean), [`hindsight_beaten`](lean/Survey/BinNumber.lean)).
+The third is from [Yao (1988)](https://doi.org/10.1016/0167-7152%2888%2990118-6). The last is the margin that Rozenholc, Mildenberger and Gather have in their penalty. It is not enough to get past the jump (**Lean**, [`rmg_below`](lean/PriceSides/BelowMain.lean)). At real sample sizes the order of the rules can be [another](entries/width-and-price.md#6-usual-penalties).
+
+**Choosing a number of bins is not another way out.** One can fit with each number of bins $k$, and then choose $k$. That amounts to choosing a price. At widths of order $n^{-1/3}$ the best number and the best price have the same limiting loss (**Lean**, [`number_price`](lean/Survey/NumberPrice.lean), with its [conditions](entries/bin-number.md#6-a-number-of-bins-is-a-price-per-bin)). At much smaller widths even the best $k$, chosen with $f$ known, loses to $\lfloor n^{1/3}\rfloor$ equal bins by a factor that tends to infinity (**Lean**, [`hindsight_beaten`](lean/Survey/BinNumber.lean), for positive $C^1$ densities that are not uniform, and with conditions on [the setting](entries/bin-number.md#setting)).
+
+*Earlier work.* Sorba ([2017](https://theses.hal.science/tel-01515957)) has the lower price $\frac12\Lambda$ for regression on a grid. That a price of logarithmic order is enough for all partitions of a grid is known, for example from Barron, Birgé and Massart ([1999](https://doi.org/10.1007/s004400050210), Theorem 2 and (3.17)). They use likelihood and Hellinger distance, and their bound holds for every density and every $n$.
+The rate is $(\log n/n)^{2/3}$ if $\sqrt f$ has bounded variation ((4.35) there). Theorem 5.2 is about the constant in the price, which they leave open.
 
 ### Fewer cuts on offer
 
@@ -372,6 +376,18 @@ $$
 The cure is to offer fewer cuts. Let every offered cut leave a fixed share of the width on both sides, as halving does. Then a fixed price per bin is enough for the rate $n^{-2/3}$, if it is above a bound that depends on that share and on the bounds of $f$. This holds for least widths far below $n^{-1/3}$, down to $a\log n/n$ for any fixed $a>0$, on which the price then depends too
 (**Lean**, [`high_price`](lean/Survey/TreePrices.lean), for $f\in H^1[0,1]$, and with likelihood also $f$ bounded away from zero).
 
+The [pruned tree](#a-simple-rule) of section 8 is a tree of this kind. It only halves, and instead of a least width it asks for a least count. It has the rate $n^{-2/3}$ for every tame density with $J<\infty$.
+
+**Is it the greed?** Not by itself. Let an oracle, which knows $f$, build a tree in the same greedy way. It starts with one bin, always makes the cut that lowers the true loss most, never takes a cut back, and stops where no cut helps.
+
+**Theorem 5.4 (greedy cuts)** (**Lean**, [`one_bin`](lean/Survey/Greedy.lean)). *Let $f$ be continuous and made of finitely many pieces. On each piece $f$ is constant, or it is $C^1$ inside with $f'\ne0$ and $|f'|$ behaves like a power $|x-e|^{\alpha-1}$, $\alpha\ge1$, at each end $e$. Then there is a number
+$A_f$ such that every greedy rule with a measurable loss has $\mathbb E L\le A_fn^{-2/3}$ for all $n\ge1$. Such rules exist.*
+
+The loss is about $0.29\,n^{-2/3}J$ (**Simulation**), 1.3 times the best. Splitting does not stop too early: where $f$ is monotone, no further cuts can improve a bin at which it has stopped (**Lean**, [`stuck`](lean/Survey/Greedy.lean)).
+The trouble is old edges in the wrong places ([greedy splitting](entries/greedy.md)).
+
+*Earlier work.* That trees cut near the ends is well known, see [Ishwaran (2015)](https://doi.org/10.1007/s10994-014-5451-2).
+
 ### A price on turns: the taut string
 
 One fitted rule searches all partitions without a least width, and for many densities it still beats all bins fixed in advance. Draw a tube of radius $\varepsilon$ around the empirical distribution function and pull a string tight through it, from $(0,0)$ to $(1,1)$. Its straight pieces
@@ -387,7 +403,7 @@ A staircase that only goes up costs the same with ten steps as with a thousand. 
 
 *A simulated sample with $n=200$ and $\varepsilon=0.06$, from a density with two peaks. The histogram has the bins of the string and the usual heights. At peaks, dips and ends these differ from the slope of the string.*
 
-**Theorem 5.4 (taut string)** (**Lean**, [`string_risk`](lean/Survey/TautString.lean), [`string_constant`](lean/Survey/TautString.lean), [`string_rule`](lean/Survey/TautString.lean)). *Let $f\in H^1[0,1]$ be a density, and let $[0,1]$ be a finite union of intervals on which $f$ is monotone. Let $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. The histogram $H$ with the
+**Theorem 5.5 (taut string)** (**Lean**, [`string_risk`](lean/Survey/TautString.lean), [`string_constant`](lean/Survey/TautString.lean), [`string_rule`](lean/Survey/TautString.lean)). *Let $f\in H^1[0,1]$ be a density, and let $[0,1]$ be a finite union of intervals on which $f$ is monotone. Let $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. The histogram $H$ with the
 bins of the string, where an observation at an edge counts for the bin in which the string is steeper, has*
 $$
 n^{2/3}\,\mathbb E\int(H-f)^2\;\to\;G\int_0^1(f|f'|)^{2/3},\qquad0.6635<G<0.6645 .
@@ -399,10 +415,7 @@ So $\varepsilon_n=cn^{-1/2}$ will do for any $c>0$. *Idea.* On a rising stretch 
 Its loss $G$ is three times $C$. This is not for lack of bins. It has at least $1.32$ per natural length, with probability tending to one (**Lean**, [`string_bins`](lean/Survey/StringCount.lean)), and with $1.33$ the oracle would lose only $0.23$ (**Simulation**, panel 4 of the [first picture](#1-the-natural-length)). The string cuts at the corners of a hull, and the
 best cuts are [elsewhere](#7-what-the-best-histogram-looks-like).
 
-*Earlier work.* Sorba ([2017](https://theses.hal.science/tel-01515957)) has the lower price $\frac12\Lambda$ for regression on a grid. That a price of logarithmic order is enough for all partitions of a grid is known, for example from Barron, Birgé and Massart ([1999](https://doi.org/10.1007/s004400050210), Theorem 2 and (3.17)). They use likelihood and Hellinger distance, and their bound holds for every density and every $n$.
-The rate is $(\log n/n)^{2/3}$ if $\sqrt f$ has bounded variation ((4.35) there). Theorem 5.2 is about the constant in the price, which they leave open.
-That trees cut near the ends is well known, see [Ishwaran (2015)](https://doi.org/10.1007/s10994-014-5451-2).
-Davies and Kovac use the string for densities ([2004](https://arxiv.org/abs/math/0410071)) and for regression ([2001](https://doi.org/10.1214/aos/996986501)). In both its error at a point away from the peaks is at most of order $(\log n/n)^{1/3}$ (2004, Theorem 4.2 (d), and 2001, Theorem 6), without a constant.
+*Earlier work.* Davies and Kovac use the string for densities ([2004](https://arxiv.org/abs/math/0410071)) and for regression ([2001](https://doi.org/10.1214/aos/996986501)). In both its error at a point away from the peaks is at most of order $(\log n/n)^{1/3}$ (2004, Theorem 4.2 (d), and 2001, Theorem 6), without a constant.
 That the string is locally a monotone fit is due to Mammen and van de Geer ([1997](https://doi.org/10.1214/aos/1034276635), Theorem 12), for regression and at one point.
 For smooth, strictly monotone densities the limit $GJ$ is known for the Grenander estimator, in probability (Kulikov and Lopuhaä [2005](https://doi.org/10.1214/009053605000000462), Durot [2007](https://doi.org/10.1214/009053606000001497)).
 More in the entries on [width and price](entries/width-and-price.md#earlier-work), [the number of bins](entries/bin-number.md#earlier-work), [trees](entries/fitted-trees.md#earlier-work) and the
@@ -465,7 +478,9 @@ We add expected values, all $m\ge1$, and the second order. For kernel estimates 
 | 10,000 | 12 | 20% | 31% |
 | 100,000 | 26 | 16% | 19% |
 
-Both are in percent of $\bar L$. The ratio of the two columns is still far from $\frac12$ at these sizes. And one can do better than AIC. For squared loss, fit a rough linear spline to the data first. Among the numbers of bins between $n^{1/3}/\log n$ and $n^{1/3}\log n$, take the one whose
+Both are in percent of $\bar L$. The ratio of the two columns is still far from $\frac12$ at these sizes.
+
+**A better rule than AIC.** For squared loss, fit a rough linear spline to the data first. Among the numbers of bins between $n^{1/3}/\log n$ and $n^{1/3}\log n$, take the one whose
 histogram is closest to it. Under the conditions of Theorem 6.2, this is *the same* number that hindsight picks, with probability tending to one (**Lean**, [`spline_count`](lean/Survey/SplineCount.lean), see [equal bins](entries/regular.md#rules-computed-from-the-sample)). The spline does not know the noise in the bins, so it does not lean the wrong way.
 
 ### A fixed number of fitted bins
@@ -485,6 +500,8 @@ $$
 
 For the same $f$ with fixed cuts the factor is exactly two, for every $n$ (**Lean**, [`gap_two`](lean/Survey/BinNumber.lean)). That is the two in AIC. *Idea of the four.* The fit gains $M$ in score by moving the cut. Because the noise grows like $\sqrt u$ and the loss like $u^2$, the loss
 goes up by only $\frac13M$ on average (for one cut this is known, Groeneboom [2011](https://doi.org/10.1214/EJP.v16-959), Lemma 2.4). The gap is $\frac43M$, four times as much.
+
+So the four comes from the rate and not from the cuts as such. Take a model with white noise of size $\sigma$, and any fit by least squares. If noise lowers the mean of the least score by about $c\sigma^a$, with $a>1$, then the gap is about $\frac a{a-1}$ times the extra loss. Errors of order $\frac1n$ are $a=2$, which gives two. Errors of order $n^{-2/3}$ are $a=\frac43$, which gives four (**Paper**, [Proposition 1](simplify/other-views.md#2-optimism), checked by a second AI agent). Watanabe ([2010](https://arxiv.org/abs/1001.2957), section 5) has a smooth model with this rate and no cuts, and his formulas give four as well.
 
 In the example $m\approx0.42$ (**Simulation**). At $n=1000$ the leading terms are $0.0042$ for the extra loss and $0.0167$ for the correction that an honest score needs. AIC's correction is $0.0019$, too small by a factor of nine, and the factor grows like $n^{1/3}$. So a count
 of parameters says little about what fitted cuts cost. What a corrected score can do is in the entry on [the number of bins](entries/bin-number.md).
@@ -557,13 +574,9 @@ $r^{1/5}$ bins per natural length.
 
 *Earlier work.* The Borel law and the count of crossings belong to classical probability. For the number of bins of this oracle nothing earlier was found in a [limited search](../literature/irregular-count/README.md). The [entry](entries/best-partition.md) has the sources, the laws for heavy tails, the normal limit with flat pieces, and what is open.
 
-## 8. Where the picture ends
+## 8. Rough densities
 
-**When does this picture fail?** Formula (1) needs a fixed density, a large sample and a cost that settles within a natural length. Here are six ways to leave this setting. After the first two the formula for the loss still holds, but other things break.
-
-### Six limits
-
-**Rough densities.** At a jump there is no slope, and so no natural length. The oracle just cuts there. How rough may $f$ be? Since $f|f'|=\frac12|(f^2)'|$, it is the roughness of $f^2$ that counts. For $p>0$ let
+**How rough may $f$ be?** So far $f$ was mostly in $H^1$, without jumps. That is much more than is needed. At a jump there is no slope, and so no natural length, but the oracle just cuts there. Since $f|f'|=\frac12|(f^2)'|$, it is the roughness of $f^2$ that counts. For $p>0$ let
 $$
 V_p(f^2)=\sup\sum_I\Bigl(\frac{\omega_I}{|I|}\Bigr)^p|I|,
 $$
@@ -579,11 +592,13 @@ over all finite families of disjoint intervals in $[0,1]$, where $\omega_I$ is t
 
 Simple pilots can do worse, see [a kernel pilot at jumps](entries/attainment.md#5-tails-and-jumps).
 
-**A simple rule.** The rule in Theorem 8.1 is built for the constant, and it is complicated. For the rate a dyadic tree is enough. Cut $[0,1]$ into halves, some of these into halves, and so on, down to length $n^{-2}$. Let $I$ have $N$ observations, $N^-$ and $N^+$ in its halves. Cutting $I$ has the gain and the price
+### A simple rule
+
+The rule in Theorem 8.1 is built for the constant, and it is complicated. For the rate a dyadic tree is enough. Cut $[0,1]$ into halves, some of these into halves, and so on, down to length $n^{-2}$. Let $I$ have $N$ observations, $N^-$ and $N^+$ in its halves. Cutting $I$ has the gain and the price
 $$
 \frac{(N^+-N^-)^2}{n^2|I|},\qquad\lambda\,\frac N{n^2|I|}.
 $$
-The price is about $\lambda$ times the variance of the gain without a trend. Only intervals with $N\ge K\log n$ may be cut. Among the trees that keep to this, take the one with the largest sum of gain minus price. This is [CART](#fewer-cuts-on-offer) for squared error that may only halve, whose price depends on the count, and which leaves small counts alone. We call it the **pruned tree**.
+The price is about $\lambda$ times the mean gain without a trend. Only intervals with $N\ge K\log n$ may be cut. Among the trees that keep to this, take the one with the largest sum of gain minus price. This is [CART](#fewer-cuts-on-offer) for squared error that may only halve, whose price depends on the count, and which leaves small counts alone. We call it the **pruned tree**.
 
 **Theorem 8.2 (one simple rule)** (**Lean**, [`flat_rule`](lean/Survey/FlatRule.lean), and [`class_bound`](lean/Survey/ClassBound.lean) for the last sentence). *Let $\lambda=2500$ and $K=100$. The pruned tree has the following mean loss.*
 
@@ -595,26 +610,60 @@ $$
 r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.
 $$
 
-*In the first two parts $C$ depends on $f$, in the last it does not. No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
+*In the first two parts $C$ depends on $f$. In the last $C$ and $k$ do not. No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
 
 The rule knows nothing about $f$, not even which part applies. In the first part it has the order of the best bins, without a logarithm, unless $f$ is piecewise constant. The third part also holds for $p=\frac23$, and there no estimator has a better rate in the worst case (**Lean**, [`log_needed`](lean/Survey/LogNeeded.lean)). The densities in the last part can have poles $x^{-\beta}$ with $\beta<\frac12$, where $J$ may be infinite. The constants are not known, and the $\lambda$ and $K$ of the theorem are far too large for practice. In simulations with $\lambda=6$ and $K=2$ no logarithm is seen for $f=\frac12+x$ (**Simulation**, [entry](entries/roughness.md#simulation)), but no theorem covers these values. The rate in the last part is not ours. The lower bound with the second exponent is by Birgé ([2014](https://doi.org/10.1007/s00440-013-0488-x)), and Sart ([2021](https://doi.org/10.1214/21-EJS1856)) has the rate up to logarithms on larger classes, with a similar rule over the same partitions. His price also follows the count, but has a logarithm ([comparison](entries/roughness.md#dyadic-trees)).
 
 *Idea.* On a tree the loss is a sum over the intervals. So the pruned tree loses at most a multiple of what the best tree costs, chosen with $f$ known, if that tree cuts only intervals with mass at least $\frac{2K\log n}n$ ([`flat_tree`](lean/Survey/FlatPrice.lean)). This holds for every $f\in L^2$. The price has no logarithm, so on the way down some cuts are made by chance. The floor on the counts keeps the sum of these small. What is left is to find one good tree for each $f$. Steps: [entry, section 6](entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates).
 
-**Theorem 8.3 (poles)** (**Lean**, [`best_poles`](lean/Survey/BestRate.lean), [`equal_poles`](lean/Survey/Poles.lean) and [`flat_rule`](lean/Survey/FlatRule.lean)). *Let $f(x)=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$. The mean loss has the following order. For the pruned tree it is an upper bound.*
+**Why trees are enough.** A narrow spike among $2^m$ places has an address of $m$ bits. A tree needs about $m$ cuts to reach it. The sample needs about $m$ units of evidence to find it, because on the way down it sees nothing. So both pay the same. In white noise this is a theorem. Take a class of signals that is closed under shrinking the Haar coefficients and under swapping the halves of dyadic intervals. Then the least worst risk of any estimator is between two absolute multiples of the worst cost of the best tree (**Lean**, [`sample_tree`](lean/Survey/SampleTree.lean), [proof in words](explore/sample-and-tree.md)). For densities with $f\le M$ the same holds, with constants that depend only on $M$. There one only asks for the shrunken densities between $\frac12$ and $\frac32$ (**Paper**, [proof](explore/sample-and-tree-densities.md), checked by a second AI agent). The constants must grow with $M$. What replaces the cost of the tree for classes with poles is open.
+
+*Idea of the lower bound.* Hide a part of the signal at random addresses. Two independent copies of it then rarely overlap. An estimate that is good from one sample would also predict a second sample well, better than is possible if the copies do not overlap.
+
+For a single density it is false. With one jump, at $\frac13$, a tree needs about $\log n$ cuts and loses order $\frac{\log n}n$, but two bins with a fitted edge lose order $\frac1n$. That address is as long, but every interval around the jump shows where to go next. So an address costs something only where the sample sees nothing.
+
+*Earlier work.* The upper bound is model selection as in Birgé and Massart ([2001](https://doi.org/10.1007/s100970100031), Theorem 2). For some smoothness classes Donoho ([1997](https://doi.org/10.1214/aos/1069362377), section 10) has the risk of the best tree as the minimax risk, up to constants. There addresses never matter. For classes closed under shrinking, Donoho ([1993](https://doi.org/10.1006/acha.1993.1008), Theorem 11) has the risk up to a logarithm as $\sup\sum_I\min(b_I^2,\sigma^2)$, the cost of the best terms without a tree. The theorem here says what becomes of that logarithm. Prasadan and Neykov ([2026](https://arxiv.org/abs/2412.03832)) give the risk in terms of local entropy. We have not found the lower bound for all classes with the two conditions ([search](reviews/novelty-sample-tree.md)).
+
+### Poles
+
+**Theorem 8.3 (poles)** (**Lean**, [`best_poles`](lean/Survey/BestRate.lean), [`equal_poles`](lean/Survey/Poles.lean), [`flat_rule`](lean/Survey/FlatRule.lean) and [`pole_order`](lean/Survey/PoleOrder.lean)). *Let $f(x)=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$. The mean loss has the following order.*
 
 | | $\beta<\frac14$ | $\beta=\frac14$ | $\beta>\frac14$ |
 |:--|:-:|:-:|:-:|
 | Oracle, any bins, before or after the data | $n^{-2/3}$ | $n^{-2/3}\log n$ | $n^{-(1-2\beta)/(1-\beta)}$ |
 | Pruned tree | $n^{-2/3}$ | $n^{-2/3}\log n$ | $\bigl(\frac{\log n}n\bigr)^{(1-2\beta)/(1-\beta)}$ |
-| Oracle, equal bins | $n^{-(1-2\beta)/(2(1-\beta))}$ | $n^{-1/3}$ | $n^{-(1-2\beta)/(2(1-\beta))}$ |
+| Oracle, equal bins, before the data | $n^{-(1-2\beta)/(2(1-\beta))}$ | $n^{-1/3}$ | $n^{-(1-2\beta)/(2(1-\beta))}$ |
 
-For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if their number is chosen with $f$ known. Near the pole they are too wide, and far from it too narrow. The logarithm in the last column comes from the floor $K\log n$ on the counts. For $\beta>\frac14$ the floor $K(1+\log Z_I)$ removes it, where $Z_I$ counts the intervals of the same length with at least $\frac14N_I$ observations (**Paper**, [Theorem 11 of the entry](entries/roughness.md#a-floor-by-the-crowd)). The idea is from Sart ([2026](https://hal.science/hal-05497989)).
+For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if their number is chosen with $f$ known. Near the pole they are too wide, and far from it too narrow. For $\beta\le\frac14$ the pruned tree has the order of the oracle, which no histogram can beat. For $\beta>\frac14$ it loses a logarithm, because of the floor $K\log n$ on the counts. The floor $K(1+\log Z_I)$ removes it, where $Z_I$ counts the intervals of the same length with at least $\frac14N_I$ observations (**Paper**, [Theorem 11 of the entry](entries/roughness.md#a-floor-by-the-crowd)). The idea is from Sart ([2026](https://hal.science/hal-05497989)).
+
+### The worst density of a class
+
+So far the limits were for one $f$ at a time. Now fix $M>1$ and $v>0$, and take all densities with $f\le M$ and $V_p(f)\le v$. Here the roughness is that of $f$ itself. For $p=2$ these are densities in $H^1$, and for $p=1$ all densities of bounded variation are in such a class.
+
+**Theorem 8.4 (rates for classes)** (**Lean**, [`flat_class`](lean/Survey/FlatClass.lean), [`best_class`](lean/Survey/RoughClassBest.lean), [`equal_class`](lean/Survey/RoughClassEqual.lean) and [`equal_class_two`](lean/Survey/RoughClassRule.lean)). *The worst mean loss over the class has the order*
+
+| | $p=2$ | $p=1$ | $\frac23<p<1$ | $p=\frac23$ |
+|:--|:-:|:-:|:-:|:-:|
+| The pruned tree, and the best estimator of any kind | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ | $\bigl(\frac{\log n}n\bigr)^{2/3}$ |
+| Oracle, any bins, before or after the data | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ |
+| Equal bins, one number for the class | $n^{-2/3}$ | $n^{-1/2}$ | $n^{-p/(p+1)}$ | $n^{-2/5}$ |
+
+So equal bins are made for $H^1$, and free bins for everything down to $p=\frac23$. There the sample no longer shows where the bins should be, and even the best estimator falls behind the oracle.
+
+In the first row it is one and the same tree, with $\lambda=2500$ and $K=100$, for all $p\ge\frac23$, $M$ and $v$. It knows none of them. So up to constants a simple histogram rule is as good on these classes as any estimator, smooth ones included. *Idea.* Cut where the squared distance of $f$ from its mean is above $\frac1n$. By the bound on $V_p$ there are few such cuts on each level, and for $p>\frac23$ their numbers fall geometrically away from one level. At $p=\frac23$ all levels can count, and that is the logarithm.
+
+*Earlier work.* The rates of the first row are classical in form. That one dyadic histogram has them for all $p\ge\frac23$ follows from an inequality of Akakpo ([2012](https://arxiv.org/abs/1102.3108), Theorem 3 and Proposition 5) and a count of the cuts, though we have not found it stated. Sart ([2026](https://hal.science/hal-05497989), p. 24) has $n^{-2/3}$ for $p>\frac23$ with a wavelet rule. More is in the [literature check](reviews/novelty-sample-tree.md).
+
+## 9. Where the picture ends
+
+**When does this picture fail?** Formula (1) needs a fixed density, a large sample and a cost that settles within a natural length. Here are five ways to leave this setting. After the first the formula for the loss still holds, but the number of bins changes.
+
+### Five limits
 
 **Tails.** The loss needs no condition on them. For densities of bounded variation on the whole line both limits still hold (**Lean**, [`unbounded`](lean/Survey/Domains.lean)). The number of bins does. On $[0,1]$ it is of order $n^{2/3}$ ([section 7](#7-what-the-best-histogram-looks-like)), but in a heavy tail the best histogram puts bins around
 single observations.
 
-**Theorem 8.4 (tails)** (**Lean**, [`heavy_tails`](lean/Survey/Tails.lean)). *Let $r_n>0$ and $r_n/n\to0$. Some smooth, positive, symmetric density in $H^1(\mathbb R)$ decreases on $[0,\infty)$, and for it the least number of occupied bins of a best histogram, divided by $r_n$, tends to infinity in probability.*
+**Theorem 9.1 (tails)** (**Lean**, [`heavy_tails`](lean/Survey/Tails.lean)). *Let $r_n>0$ and $r_n/n\to0$. Some smooth, positive, symmetric density in $H^1(\mathbb R)$ decreases on $[0,\infty)$, and for it the least number of occupied bins of a best histogram, divided by $r_n$, tends to infinity in probability.*
 
 So no rate below $n$ covers all tails ([entry](entries/best-partition.md#1-the-number-of-bins)).
 
@@ -623,14 +672,14 @@ So no rate below $n$ covers all tails ([entry](entries/best-partition.md#1-the-n
 
 **Whole classes.** All limits are for one $f$ at a time. Over all densities with bounded slope no rule keeps up with the oracle ([Theorem 4.3](#what-is-impossible)). Even near one good density $f$, no estimator stays at $CJ(f)$ uniformly.
 
-**Theorem 8.5 (near one density)** (**Lean**, [`local_bound`](lean/Survey/TautString.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$, not uniform. There is $A$ such that for all large $n$ every estimator, histogram or not, has a density $g$ with $|g-f|\le An^{-1/3}$ everywhere, rising and falling where $f$ does, at which its mean
+**Theorem 9.2 (near one density)** (**Lean**, [`local_bound`](lean/Survey/TautString.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$, not uniform. There is $A$ such that for all large $n$ every estimator, histogram or not, has a density $g$ with $|g-f|\le An^{-1/3}$ everywhere, rising and falling where $f$ does, at which its mean
 loss is at least $0.34\,n^{-2/3}J(f)$. This is more than $1.04\,CJ(f)n^{-2/3}$.*
 
 This compares with the oracle at $f$. At $g$ it may lose more too. Such a $g$ bends unseen, within a few natural lengths ([entry](entries/taut-string.md#4-the-string-as-a-pilot)).
 
 **Very small widths.** Fit by least squares with $k$ bins of width at least $w$. If $w$ is tiny, the fit finds the closest pairs of observations and puts a spike on them.
 
-**Theorem 8.6 (close pairs)** (**Lean**, [`close_pairs`](lean/Survey/ClosePairs.lean)). *Let $f\in H^1[0,1]$ be a positive density, not uniform. Let $n^{\eta}\le n^2w\le n^{3/5-\eta}$ for some $\eta>0$ and all large $n$, and let each fit be within $\tau$ of the best score, with $(n^2w)^{2/3}\tau\to0$. Let $L_k$ be the loss with $k$ bins, $k\le1/w$. Then*
+**Theorem 9.3 (close pairs)** (**Lean**, [`close_pairs`](lean/Survey/ClosePairs.lean)). *Let $f\in H^1[0,1]$ be a positive density, not uniform. Let $n^{\eta}\le n^2w\le n^{3/5-\eta}$ for some $\eta>0$ and all large $n$, and let each fit be within $\tau$ of the best score, with $(n^2w)^{2/3}\tau\to0$. Let $L_k$ be the loss with $k$ bins, $k\le1/w$. Then*
 $$
 (n^2w)^{2/3}\,\mathbb E\min_kL_k\;\to\;3^{-1/3}\int_0^1|f'|^{2/3}.
 $$
@@ -639,21 +688,27 @@ For $w=n^{-3/2}$ this is order $n^{-1/3}$ in place of $n^{-2/3}$, and $J$ is gon
 
 **Flat densities.** If $f$ is uniform, one bin has loss zero, and by chance [finer partitions](#flat-pieces) fit perfectly too.
 
-**Theorem 8.7 (birthdays)** (**Lean**, [`birthdays`](lean/Survey/FlatPieces.lean)). *Let $f$ be uniform on $[0,1]$ and $n\ge1$. Almost surely there is one finest best partition. It has $r$ occupied bins with probability $r\,n(n-1)\cdots(n-r+1)/n^{r+1}$, for $1\le r\le n$.*
+**Theorem 9.4 (birthdays)** (**Lean**, [`birthdays`](lean/Survey/FlatPieces.lean)). *Let $f$ be uniform on $[0,1]$ and $n\ge1$. Almost surely there is one finest best partition. It has $r$ occupied bins with probability $r\,n(n-1)\cdots(n-r+1)/n^{r+1}$, for $1\le r\le n$.*
 
 That is the number of people one can ask before a birthday repeats, if a year has $n$ days ([entry](entries/best-partition.md#2-what-is-in-the-bins)). The law is due to [Dwass (1974)](https://doi.org/10.2307/1426298), p. 361, who counts how often an empirical distribution function meets the true one.
 
-### Eight open problems
+### What squared error leaves out
+
+Denby and Mallows ([2009](https://doi.org/10.1198/jcgs.2009.0002), section 5) point out that limits like these treat $f$ as nearly a line within each bin. So they do not see spikes as narrow as a bin, or single outliers. Squared error hardly counts such a spike if it holds few observations.
+We ask how well a histogram estimates $f$, not which bins show a data set best.
+
+### Nine open problems
 
 1. **The cost of not knowing the slope.** Let $f$ be increasing, positive and $C^1$. Take the worst mean loss of a histogram rule, in units of $n^{-2/3}J(f)$, over increasing densities within $Bn^{-1/3}$ of $f$, for large $n$ and then large $B$. What is the least value, and can one rule reach it and also have $CJ$ at every fixed $f$?
-   Theorem 8.5 gives the lower bound $0.34$. In simulations no estimator gets below $0.73$, and the string has about [$0.885$](entries/taut-string.md#4-the-string-as-a-pilot). An answer would say how good the [taut string](entries/taut-string.md#open) is.
+   Theorem 9.2 gives the lower bound $0.34$. In simulations no estimator gets below $0.73$, and the string has about [$0.885$](entries/taut-string.md#4-the-string-as-a-pilot). An answer would say how good the [taut string](entries/taut-string.md#open) is.
 2. **Equal bins or fitted bins?** Let $f=3x^2$, where all natural lengths are equal and equal bins reach $C_{\rm fix}J$. Does the limit in [Theorem 5.1](#5-the-fit-picks) exceed this by a fixed amount, for all widths $c$ and prices? Simulations say yes, and there are [proofs for some widths and prices](entries/width-and-price.md#1-width-of-order-n-13).
    If so, choosing edges by their fit, with a least width and a price, does not pay when natural lengths are nearly equal.
 3. **CART with central cuts.** Let CART cut only in the middle half of each bin, start from one bin, go on to widths far below $n^{-1/3}$, and prune with $f$ known. Is its limiting loss above $C_{\rm fix}J$? So far this is proved only for positive $C^1$ densities with $f'\ne0$ and growth from given blocks, twice the best bin width and cut once each, with a tiny excess (**Lean**, [entry](entries/fitted-trees.md#5-cuts-in-the-middle-half-against-equal-bins)).
    Simulations say 8 to 11 percent. This would show a popular method losing to bins fixed in advance.
-4. **Does greedy splitting have a constant?** Does $n^{2/3}$ times the loss in [Theorem 3.6](#3-the-oracle-after-the-data) converge, or does it wave for ever with $\log n$? Simulations see no wave. In the local model, a rule that cuts only at midpoints [has one](entries/greedy.md#2-the-constant) (**Lean**). So $0.29$ may not be one number.
+4. **Does greedy splitting have a constant?** Does $n^{2/3}$ times the loss in [Theorem 5.4](#fewer-cuts-on-offer) converge, or does it wave for ever with $\log n$? Simulations see no wave. In the local model, a rule that cuts only at midpoints [has one](entries/greedy.md#2-the-constant) (**Lean**). So $0.29$ may not be one number.
 5. **What is a choice of cuts worth?** Let trees cut each bin only at $q$ equally spaced fractions, and take the best tree for the sample, with $f$ known. How fast does its constant fall to $C$ as $q$ grows? The excess is at least of order $q^{-2}$ and at most of order $q^{-1/2}$, up to logarithms (**Lean**, [`equal_cuts`](lean/Survey/EqualFractions.lean)). Simulations suggest $q^{-1}$.
    This tells how many candidates a tree needs.
 6. **Are equally spaced edges best?** In [Theorem 3.4](#3-the-oracle-after-the-data), zoom in on a line plus noise and allow $r$ edges per natural length. Is equal spacing best for every $r$? Is $\varphi$ decreasing? Equal spacing is best to first order for large $r$, and $\varphi(2r)<\varphi(r)$ (**Lean**, [entry](entries/oracle-loss.md#open)).
 7. **How random is the number of bins?** Let $f\in H^1[0,1]$ be constant on no interval. Is the variance of the number of bins of the best histogram at most $A_fn$, and is the number, centred and divided by its standard deviation, asymptotically normal? Both hold for [well-behaved densities](entries/best-partition.md#3-how-random-the-number-is) (**Lean**). This says how much the picture varies between samples.
-8. **How large must $n$ be?** At what rate does $n^{2/3}\,\mathbb EL_*$ approach $CJ$ in Theorem 3.1? No rate is proved. With one, the constants would say something about a given sample.
+8. **How large must $n$ be?** At what rate does $n^{2/3}\,\mathbb EL_*$ approach $CJ$ in Theorem 3.1? If $f$ and $|f'|$ are bounded away from zero and $f'$ is Lipschitz, as for $\frac12+x$, the error is $O(n^{-1/6}\sqrt{\log n})$ (**Paper**, [Proposition 3](simplify/other-views.md#a-rate-in-theorem-31), checked by a second AI agent). The bound has no explicit constant, and the exponent is probably not the best. An explicit bound would say what the constants mean for a given sample.
+9. **No logarithm at any pole?** The floor $K(1+\log Z_I)$ of [section 8](#poles) gives a tree the rate of the oracle for most densities with strong poles. Does it for every tame density in $L^2$ that is not piecewise constant? One that is steep on one side only, next to a coarse dyadic point, [may be a problem](entries/roughness.md#a-floor-by-the-crowd). Then one simple rule would have the rate of the best bins at all these densities.

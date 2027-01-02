@@ -11,8 +11,8 @@
 * **Expected.**
   * Flat pieces cost the best bins fixed before the data nothing in the limit, and equal bins lose the factor $F$ ([Theorem 2.1](../../survey.md#2-the-oracle-before-the-data), **Lean**). Here $F$ is at most 2 percent above $(1-q)^{-2/3}$, so it runs from $1.04$ to $10.6$. At $n=10^6$ all $E_n/V_n$ are within 4 percent of $F$.
   * A least width $cn^{-1/3}$ with a fixed price $\lambda$ per bin adds $\frac{\mathcal C(0,\lambda)}cq$ to the limit, in proportion to $q$ ([entry](../../entries/width-and-price.md#1-width-of-order-n-13), **Lean**, for $H^1$, so not for arm 2 beyond the uniform density).
-  * The taut string pays nothing extra for plateaus in the limit ([Theorem 5.4](../../survey.md#a-price-on-turns-the-taut-string), **Lean**, for arm 1).
+  * The taut string pays nothing extra for plateaus in the limit ([Theorem 5.5](../../survey.md#a-price-on-turns-the-taut-string), **Lean**, for arm 1).
   * In arm 2 the partition with an edge at each jump has mean loss $\frac1n(\sum_ia_i-\int f^2)$ with the heights $a_i$. $V_n$ equals it from $n=316$ on for 32 blocks, and from $n=10^5$ on for 32 stairs (**Computer-assisted**: curves of this benchmark). Before that many stairs look like a slope.
-  * For the uniform density the best partition for the sample has loss zero, in many ways ([Theorem 8.7](../../survey.md#six-limits), **Lean**).
+  * For the uniform density the best partition for the sample has loss zero, in many ways ([Theorem 9.4](../../survey.md#five-limits), **Lean**).
 * **Should lose.** Least width with a low price, AIC, and every rule that uses about $n^{1/3}$ bins whatever it sees. Equal bins in arm 2, where $E_n/V_n$ is above $100$ at $n=10^6$ for all `blocks`.
 * **Moves along.** $F$, as said. $J$ stays between $0.92$ and $1$ in `mesas`, but grows from $0.40$ to $0.52$ in `rise`. $B$ falls from $0.62$ to $0.11$ and from $0.97$ to $0.17$. $u$ falls to $0.68$ at $q=0.97$. In `blocks` each jump but one is also a turn. In `stairs` there is no turn.

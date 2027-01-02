@@ -196,6 +196,14 @@ $$n^{2/3}L_*\;\to\;CJ\qquad\text{in mean and almost surely.}$$
 * *One third is bias* (Lean, [`near_shares`](../lean/BiasShare/Main.lean); short: [`shares`](../lean/Survey/Oracle.lean)). For $f\in H^1[0,1]$, choose bins from the sample with loss at most $L_*+\tau_n$, where $n^{2/3}\tau_n\to0$. Then $n^{2/3}$ times the mean bias tends to $\frac13CJ$, and $n^{2/3}$ times the mean noise to twice this. The bins must be chosen measurably, among countably many partitions.
   Such bins always exist ([`exists_near`](../lean/BiasShare/Main.lean)), and it is enough that the risk is least to first order ([`loss_shares`](../lean/BiasShare/Main.lean)). In the local model on a mesh, all partitions with mean cost per length tending to $C$ have the same shares ([`cost_shares`](../lean/SharpRisk/Shares.lean), [idea](../notes/brownian-constant.md#1-existence-bounded-boundary-error-and-a-scaling-identity)).
 
+**Monotone densities** (Lean, [`closest_monotone`](../lean/Survey/Monotone.lean), [`monotone_free`](../lean/Survey/Monotone.lean). No human has read this). *Let $f$ increase on $[0,1]$. Then every best histogram for the sample increases too, and $L_*$ does not change if only increasing histograms are allowed. The same holds for decreasing $f$. This is exact, for every sample.* It also holds with at most $K$ bins, and with [allowed edges](#3-allowed-edges-fixed-before-the-data).
+
+*Proof.* Let two neighbouring bins have widths $h_1,h_2$, heights $H_1,H_2$ and means $\bar f_1\le\bar f_2$ of $f$. One bin in their place changes the loss by
+$$\frac{h_1h_2}{h_1+h_2}\,(H_2-H_1)\bigl(2(\bar f_2-\bar f_1)-(H_2-H_1)\bigr).$$
+If $H_2<H_1$ this is negative. So a best histogram has no neighbours in the wrong order, and any other histogram improves until it has none. $\square$
+
+So it is not the order that makes the [Grenander estimator](taut-string.md#1-the-constant) lose $0.66\,J$ against $0.22\,J$. That estimator is the histogram with its edges at the corners of a hull, and the best edges are elsewhere. A rule from the sample alone that gives monotone histograms with the constant $C$ is in [the next entry](attainment.md#2-one-pilot-for-many-partition-classes).
+
 **The constant.** $C$ is the least loss per unit of length in the [local model](#why). What is known:
 
 | Statement | Status |

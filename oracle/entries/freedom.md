@@ -46,7 +46,7 @@ $I_5$ is the integral that appears for [many bins](oracle-loss.md#where-the-edge
 
 Let a description $Y$ of the partition be any random variable, computed from the sample, from $f$ and from outside randomness. Its cost is the mutual information $I(X;Y)$ with the sample, in nats. A nat is $1.44$ bits. Only the partition is charged, not the heights. A **list of partitions** is finite and fixed before the data. To choose from it costs at most the logarithm of its length, so a list is a special case.
 
-Let $D(\nu)$ be the least limiting value of $n^{2/3}\,\mathbb EL$ with at most $\nu n^{1/3}$ nats, and $D_{\rm list}(\nu)$ the same for lists of at most $e^{\nu n^{1/3}}$ partitions. Then $D\le D_{\rm list}$. (Precisely: the infimum of the numbers $y$ such that for each $\varepsilon>0$ and all large $n$, $(\nu+\varepsilon)n^{1/3}$ nats give $n^{2/3}\,\mathbb EL\le y+\varepsilon$.)
+Let $D(\nu)$ be the least limiting value of $n^{2/3}\,\mathbb EL$ with at most $\nu n^{1/3}$ nats, and $D_{\rm list}(\nu)$ the same for lists of at most $e^{\nu n^{1/3}}$ partitions. Then $D\le D_{\rm list}$. (Precisely: the infimum of the numbers $y$ such that for each $\varepsilon>0$ and all large $n$, $(\nu+\varepsilon)n^{1/3}$ nats give $n^{2/3}\,\mathbb EL\le y+\varepsilon$.) In fact $D=D_{\rm list}$ at every $\nu\ge0$, for every density in $H^1[0,1]$ (**Paper**, [proof](../simplify/other-views.md#lists-do-as-well-as-descriptions), checked by a second AI agent).
 
 **Theorem 1 (the threshold)** (Lean, [`budget_iff`](../lean/Information/Main.lean), [`sharp_budget_iff`](../lean/HaarRisk/FiniteRate.lean); short: [`list_length`](../lean/Survey/Lists.lean), [proof](../notes/information-theorem.md)). *Let $f$ not be uniform and let $b_n$ be any budgets in nats.*
 
@@ -180,7 +180,6 @@ For small samples it is [not free](attainment.md#2-one-pilot-for-many-partition-
 
 ## Open
 
-* Is $D=D_{\rm list}$ at every rate? The two agree at both ends, to first order for few nats and in order for many.
 * How fast does the cost of $q$ fractions fall, between $q^{-2}$ and $q^{-1/2}$? The simulations suggest $q^{-1}$. Which $q$ fractions are best?
 * Does any balanced fixed tree reach the lower bound $0.68586$? That 50 percent is the best single fraction is also only read off the numbers.
 * Is the best shifted halving grid better than a fixed one in the limit?

@@ -34,13 +34,13 @@ S_, E_, B_, G_, T_, A_ = '../survey.md#', '../entries/roughness.md#', '../entrie
 THEOREMS = [
     ('limit of the best bins, before and after the data', 'survey 2.1, 2.2, 3.1, 4.1, 4.2, 7.1', ['unit', 'H1'], {}),
     ('what hindsight, lists and few bins are worth', 'survey 3.2 to 3.5, 5.1, entry best-partition 2', ['unit', 'H1', 'varies'], {}),
-    ('greedy cuts of f have the rate', 'survey 3.6', ['unit', 'jumpfree', 'corners', 'turns'], {}),
+    ('greedy cuts of f have the rate', 'survey 5.4', ['unit', 'jumpfree', 'corners', 'turns'], {}),
     ('the critical price', 'survey 5.2. It needs two derivatives, which all of these have', ['unit', 'C1', 'positive', 'slopes'], dict(unit='the domain is part of the definition of f > 0')),
     ('CART with the best pruning', 'survey 5.3', ['unit', 'C1', 'positive', 'varies'], dict(unit='as above')),
-    ('the taut string', 'survey 5.4', ['unit', 'H1', 'turns'], {}),
+    ('the taut string', 'survey 5.5', ['unit', 'H1', 'turns'], {}),
     ('AIC', 'survey 6.1', ['unit', 'H1', 'S', 'positive', 'varies'], dict(H1='(S) contains it', unit='as above')),
     ('cross-validation', 'survey 6.2', ['unit', 'H1', 'S', 'varies'], dict(H1='(S) contains it')),
-    ('grids, close pairs, few bins nearly as good', 'survey 7.3 and 8.6, entry best-partition 7', ['unit', 'H1', 'positive', 'varies'], dict(unit='as above')),
+    ('grids, close pairs, few bins nearly as good', 'survey 7.3 and 9.3, entry best-partition 7', ['unit', 'H1', 'positive', 'varies'], dict(unit='as above')),
     ('the limit for rough densities', 'survey 8.1, entry roughness 1', ['unit', 'variation'], {}),
     ('the limit for tame densities', 'entry roughness 4', ['unit', 'tame', 'smooth'], dict(tame='endless zigzags with p* below 2/3 were left out, as we have no theorem there')),
     ('the rate for tame densities', 'entry roughness 5', ['unit', 'tame', 'varies'], {}),
@@ -52,8 +52,8 @@ THEOREMS = [
     ('the number of bins is normal', 'entry best-partition 4, with flat pieces for the least number only. Survey 7.2 for named densities', ['tame', 'varies'], {}),
     ('the number of bins for a very heavy tail', 'entry best-partition 3', ['tail', 'tame', 'manybins'], dict(tail='the bounded case has B finite', tame='as above')),
 ]
-EXEMPT = {'survey 1.1': 'about formulas for the loss', 'survey 4.3, 4.4, 8.5': 'about sequences: problem `trap`', 'survey 6.3': 'problem `few-cuts`, with its own near misses', 'survey 8.2, entry roughness 8 to 10': 'bounds without the best constant, for tame densities or for classes',
-          'survey 8.3': 'pure powers: series `end` in `poles`', 'survey 8.4': 'about one density that depends on the rate r_n', 'survey 8.7': 'the uniform density', 'entry greedy 2 to 5': 'local, about one family, or about growing searches', 'entry regular 1 to 4': 'the conditions of 6.1 and 6.2'}
+EXEMPT = {'survey 4.3, 4.4, 9.2': 'about sequences: problem `trap`', 'survey 6.3': 'problem `few-cuts`, with its own near misses', 'survey 8.2, entry roughness 8 to 10': 'bounds without the best constant, for tame densities or for classes',
+          'survey 8.3': 'pure powers: series `end` in `poles`', 'survey 8.4': 'about the worst density of a class', 'survey 9.1': 'about one density that depends on the rate r_n', 'survey 9.4': 'the uniform density', 'entry greedy 2 to 5': 'local, about one family, or about growing searches', 'entry regular 1 to 4': 'the conditions of 6.1 and 6.2'}
 
 if __name__ == '__main__':
     with open(os.path.join(HERE, 'catalogue.json')) as f: cat = json.load(f)

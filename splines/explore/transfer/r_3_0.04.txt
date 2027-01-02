@@ -1,0 +1,1 @@
+s=3 T=40 mesh=0.04 lam=0 loss=0.4271 (0.0067) pieces/len=0.301  >0.2: 0.301  >1: 0.286 bias share=0.143

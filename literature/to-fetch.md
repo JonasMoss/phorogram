@@ -21,6 +21,14 @@ The papers that mattered most for what we may call new have been read in their r
 | Yao and Au (1989), Sankhyā A 51, 370–381 | none | Limit laws at true jumps. No DOI found |
 | Kim and Van Ryzin (1975), *Uniform consistency of a histogram density estimator and modal estimation* | [doi](https://doi.org/10.1080/03610917508548363) | Data-based histograms |
 
+## For the tree theorem
+
+For the [novelty check](../oracle/reviews/novelty-sample-tree.md). Each could hold a general theorem that we missed.
+
+| Paper | Link | Why |
+|:--|:--|:--|
+| Johnstone, *Gaussian estimation: sequence and wavelet models* | none | Ideal risk over solid classes. The author's site could not be reached |
+
 ## Exploration: rough densities
 
 For the [note on the largest class](../oracle/explore/which-densities.md). The references are in Paperpile, and seven of ten missing PDFs came on 1 January 2027. These three are hard to find and not needed.

@@ -1,13 +1,13 @@
 theorem	where	densities	kinds	near misses
 limit of the best bins, before and after the data	survey 2.1, 2.2, 3.1, 4.1, 4.2, 7.1	214	21	lives on [0,1]: 119, such as mix-80; f in H^1: 126, such as mix-hand-1
 what hindsight, lists and few bins are worth	survey 3.2 to 3.5, 5.1, entry best-partition 2	213	20	lives on [0,1]: 119, such as mix-80; f in H^1: 108, such as mix-hand-1; not piecewise constant: 1, such as uniform
-greedy cuts of f have the rate	survey 3.6	207	20	lives on [0,1]: 119, such as mix-80; no jump: 40, such as mix-hand-6; no cusp, sharp zero or pole: 87, such as mix-hand-1; finitely many turns: 5, such as zigzag-0.9
+greedy cuts of f have the rate	survey 5.4	207	20	lives on [0,1]: 119, such as mix-80; no jump: 40, such as mix-hand-6; no cusp, sharp zero or pole: 87, such as mix-hand-1; finitely many turns: 5, such as zigzag-0.9
 the critical price	survey 5.2. It needs two derivatives, which all of these have	32	6	lives on [0,1]: none (the domain is part of the definition of f > 0); f' continuous: 14, such as mix-hand-6; f > 0: 1, such as triangle; f' nowhere 0: 115, such as mix-139
 CART with the best pruning	survey 5.3	146	16	lives on [0,1]: none (as above); f' continuous: 149, such as mix-hand-1; f > 0: 17, such as domain-wave-r0-I; not piecewise constant: 1, such as uniform
-the taut string	survey 5.4	212	20	lives on [0,1]: 119, such as mix-80; f in H^1: 123, such as mix-hand-1; finitely many turns: 2, such as endless-2
+the taut string	survey 5.5	212	20	lives on [0,1]: 119, such as mix-80; f in H^1: 123, such as mix-hand-1; finitely many turns: 2, such as endless-2
 AIC	survey 6.1	190	17	lives on [0,1]: none (as above); f in H^1: none ((S) contains it); condition (S): 4, such as cusp-S0.55; f > 0: 17, such as domain-wave-r0-I; not piecewise constant: 1, such as uniform
 cross-validation	survey 6.2	207	20	lives on [0,1]: 119, such as mix-80; f in H^1: none ((S) contains it); condition (S): 6, such as cusp-S0.55; not piecewise constant: 1, such as uniform
-grids, close pairs, few bins nearly as good	survey 7.3 and 8.6, entry best-partition 7	194	17	lives on [0,1]: none (as above); f in H^1: 101, such as mix-hand-1; f > 0: 19, such as domain-wave-r0-I; not piecewise constant: 1, such as uniform
+grids, close pairs, few bins nearly as good	survey 7.3 and 9.3, entry best-partition 7	194	17	lives on [0,1]: none (as above); f in H^1: 101, such as mix-hand-1; f > 0: 19, such as domain-wave-r0-I; not piecewise constant: 1, such as uniform
 the limit for rough densities	survey 8.1, entry roughness 1	306	35	lives on [0,1]: 162, such as mix-3; p* > 2/3: 34, such as mix-hand-1
 the limit for tame densities	entry roughness 4	301	34	lives on [0,1]: 162, such as mix-3; tame: 5, such as zigzag-0.9; J finite: 34, such as mix-hand-1
 the rate for tame densities	entry roughness 5	316	33	lives on [0,1]: 170, such as mix-3; tame: 5, such as zigzag-0.9; not piecewise constant: 19, such as flat-blocks-2
@@ -18,12 +18,12 @@ the crowd floor	entry roughness 11	25	7	lives on [0,1]: 2, such as like-rain; ta
 the limit on the half-line and the line	entry attainment, section 5	160	51	an unbounded domain: 272, such as mix-hand-5; f in L^2: none (the loss is infinite); H^1 or bounded variation: 10, such as like-gaps
 the number of bins is normal	entry best-partition 4, with flat pieces for the least number only. Survey 7.2 for named densities	486	83	tame: 5, such as zigzag-0.9; not piecewise constant: 19, such as flat-blocks-2
 the number of bins for a very heavy tail	entry best-partition 3	5	3	an unbounded domain: none (the bounded case has B finite); tame: none (as above); B infinite: 165, such as mix-3
-survey 1.1				exempt: about formulas for the loss
-survey 4.3, 4.4, 8.5				exempt: about sequences: problem `trap`
+survey 4.3, 4.4, 9.2				exempt: about sequences: problem `trap`
 survey 6.3				exempt: problem `few-cuts`, with its own near misses
 survey 8.2, entry roughness 8 to 10				exempt: bounds without the best constant, for tame densities or for classes
 survey 8.3				exempt: pure powers: series `end` in `poles`
-survey 8.4				exempt: about one density that depends on the rate r_n
-survey 8.7				exempt: the uniform density
+survey 8.4				exempt: about the worst density of a class
+survey 9.1				exempt: about one density that depends on the rate r_n
+survey 9.4				exempt: the uniform density
 entry greedy 2 to 5				exempt: local, about one family, or about growing searches
 entry regular 1 to 4				exempt: the conditions of 6.1 and 6.2

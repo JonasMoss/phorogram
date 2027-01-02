@@ -139,7 +139,7 @@ For halving, $K=2$: the first rule has at most 6 times the error of the best tre
 |---|---|---|
 | With $o(n^{1/3})$ nats hindsight gains nothing to first order | **O** Xu and Raginsky, [arXiv:1705.07809](https://arxiv.org/abs/1705.07809), Lemma 1, p. 3: a choice that carries $I$ nats about noise of size $\sigma$ gains at most $\sigma\sqrt{2I}$ | The tool is known. The threshold for partitions: not found |
 | The curve of loss against nats, starting with infinite slope | **O** Zhu and Lafferty, [arXiv:1503.07368](https://arxiv.org/abs/1503.07368), pp. 1–2: a sharp curve of minimax risk against bits, for Sobolev classes. There the estimator is stored in bits, and few bits hurt. **O** Kipnis, Rini and Goldsmith, [arXiv:1602.02201](https://arxiv.org/abs/1602.02201), pp. 1–3: the *data* are stored in bits | Other problems. In ours the heights are free, and bits only choose the partition. Not found |
-| A list of $e^b$ partitions does as well as $b$ nats, at both ends of the curve | Shannon's source coding theorem gives this kind of statement for independent blocks, and our proof for few nats [uses it](../oracle/notes/small-rate.md) | The idea is known. Equality at every rate is open in our entry, and this theorem is the natural tool |
+| A list of $e^b$ partitions does as well as $b$ nats, at every budget ([Proposition 2](../oracle/simplify/other-views.md#lists-do-as-well-as-descriptions)) | **O** Li and El Gamal, [arXiv:1701.02827](https://arxiv.org/abs/1701.02827), Theorem 1, p. 2, and p. 6: a description can be coded in $I+\log(I+1)+O(1)$ bits for any source, and block by block also with fixed length. **O** Kostina and Verdú, [arXiv:1102.3944](https://arxiv.org/abs/1102.3944), Theorem 1, p. 3: the random coding bound for any source | **Corollary**, once the problem is cut into independent blocks. The cutting is ours ([check of 2 January 2027](../oracle/reviews/novelty-views.md#1-lists-and-descriptions)) |
 | $\log(4q)$ nats per cut for trees with $q$ fractions | **O** Cohen and Mirebeau, [arXiv:1101.1587](https://arxiv.org/abs/1101.1587), p. 7: a dyadic partition with $N$ cells takes $2N$ bits. Earlier, **O** [Cohen, Dahmen, Daubechies and DeVore (2001)](https://doi.org/10.1006/acha.2001.0336), Lemma 6.1, p. 211: two bits per node of a binary tree, up to a term for the roots. [Birman and Solomyak (1967)](https://doi.org/10.1070/sm1967v002n03abeh002343), Lemma 2.3, p. 301, counts such partitions | The count is known. What it costs in loss: not found |
 | Halving is worse than free cuts by a constant factor | **O** Cohen and Mirebeau, Theorems 2.2 and 2.3, pp. 6 and 8: without noise, in the sup norm, both have order $N^{-1}$. For halving the proof has a constant that is not sharp, and needs slightly more than $f'\in L^1$. Earlier, **O** [Birman and Solomyak (1967)](https://doi.org/10.1070/sm1967v002n03abeh002343), Theorem 3.1, p. 305: the order $N^{-1}$ in the sup norm for $f'\in L^p$, $p>1$, by repeated halving. **O** [Cohen, Dahmen, Daubechies and DeVore (2001)](https://doi.org/10.1006/acha.2001.0336), Corollary 4.2, pp. 207–209: for wavelets, terms on a tree do as well as free terms, in order, over Besov balls above the critical line | The order is known. Sharp constants with noise: not found |
 | The loss for halving oscillates in $\log n$. It converges unless all pieces are powers of one number | **O** Keßeböhmer and Niemann (December 2026), [arXiv:2612.20693](https://arxiv.org/abs/2612.20693), Example 3.13, pp. 15–16: the least number of cells with local error below $1/x$ has the same two cases, by the renewal theorem. Halving with uniform mass oscillates. In their Example 3.14, p. 16, one smooth density has a limit even for halving. **O** Janson and Neininger, [arXiv:math/0609350](https://arxiv.org/abs/math/0609350), Example 8.1, p. 35, for fragmentation | **Partly known.** The two cases are known without noise. For the loss of an oracle that sees the sample: not found |
@@ -150,6 +150,8 @@ It does show that oscillation depends on $f$, and that "halving oscillates" is n
 
 **The best fixed bins again.** **O** Li, Guo and Munk, [arXiv:1708.03942](https://arxiv.org/abs/1708.03942), call the best partition fixed before the data the *oracle* (Theorem 4, p. 17). That is our $K$, not our $C$. For $f(x)=x$ with Gaussian noise their Example 2, p. 17, gives the constant as $(6^{2/3}+6^{-1/3})/12\approx0.321$.
 By our calculation this is a slip. With $m=(n/6)^{1/3}$ bins the loss is $\frac1{12m^2}+\frac mn=(\frac{6^{2/3}}{12}+6^{-1/3})n^{-2/3}$, which is $0.8255\,n^{-2/3}$, that is $K$.
+
+**How fast the limit is reached** (2 January 2027). **O** Koo and Lee, [arXiv:math/0609382](https://arxiv.org/abs/math/0609382), Theorem 4, p. 20: rates for the mean of Euclidean functionals such as tours through random points, for Hölder densities, by blocks. **O** Kulikov and Lopuhaä, [arXiv:math/0602244](https://arxiv.org/abs/math/0602244), Theorem 1.1, p. 3: for the Grenander estimator the centring error is $o(n^{-1/6})$. A rate for the best partition was not found ([check](../oracle/reviews/novelty-views.md#3-the-rate)).
 
 **Free knots for a Brownian path.** The constant of Creutzig, Müller-Gronbach and Ritter in the sup norm is now explicit for free lines: **O** Chen (2026), [arXiv:2609.08068](https://arxiv.org/abs/2609.08068), Theorem 1.2, p. 2, has $\mathbb E\tau=40\zeta(3)/\pi^2-\frac43\approx3.538$. It does not help with $C$, since the cost is another.
 
@@ -164,6 +166,23 @@ Of the 9132 papers that cite Donoho and Johnstone (1994) only those with certain
 Not found: $C$ or its Brownian form, factor one over all partitions, and a limit, order or variance for the number of bins of the best partition. The closest on factor one is Navarro and Saumard (2017), [arXiv:1505.05654](https://arxiv.org/abs/1505.05654) **O**, pp. 8–9: regression, and a list of models of polynomial size, as in Lerasle and in Celisse.
 
 One doubt about Vu and Watson, which no human has checked: in the worked example for their main assumption, the number of cuts in a block seems to depend on the size of the tree, while the induction in their proof seems to need one number.
+
+## Minimax risk and trees
+
+*Search of 2 January 2027 by an AI agent. The verdicts and the closest results are in [the novelty check](../oracle/reviews/novelty-sample-tree.md). This is the rest.*
+
+Citing papers, screened by title in Semantic Scholar: all that cite Akakpo (2012), Autin, Freyermuth and von Sachs (2011) and Neykov (2022), and 150 of 189 that cite Cohen, Dahmen, Daubechies and DeVore (2001). In OpenAlex: those that cite Arias-Castro et al. (2008), by key words, and about 200 of 480 that cite Donoho (1993). Then OpenAlex refused access. Papers that cite Birgé and Massart (2001) were not screened.
+
+* Soni and Haupt (2013), [arXiv:1306.4391](https://arxiv.org/abs/1306.4391) **O**: finding the support of a vector that is sparse on a tree. Estimation has only an upper bound and is deferred, pp. 25–27.
+* Jia and Polyanskiy, [arXiv:2507.16734](https://arxiv.org/abs/2507.16734) **O**: relates testing and estimation over convex orthosymmetric sets. No trees.
+* Raskutti, Wainwright and Yu, [arXiv:0910.2042](https://arxiv.org/abs/0910.2042) **O**: Corollary 1, (22): over $\ell_q$ balls with $0<q\le1$ the risk is of order $(\log n/n)^{1-q/2}$. At $q=\frac23$ this is our $(\log n/n)^{2/3}$.
+* Castillo and Ročková, [arXiv:1910.07635](https://arxiv.org/abs/1910.07635) **O**: Theorem 2: Bayesian trees lose a real logarithm in sup norm. It comes from the prior, not from the class.
+* Castillo and Mismer, [arXiv:1911.12106](https://arxiv.org/abs/1911.12106) **O**: Theorem 2: Pólya trees in sup norm, for Hölder densities bounded below.
+* Agapiou, Castillo and Egels, [arXiv:2505.15543](https://arxiv.org/abs/2505.15543) **O**: only $p\ge1$, and logarithms are not tracked.
+* Van der Pas and Ročková, [arXiv:1708.00078](https://arxiv.org/abs/1708.00078) **A**: nearly minimax for step functions.
+* Krishnamurthy, [arXiv:1506.07902](https://arxiv.org/abs/1506.07902) **A**: recovery from a finite collection.
+
+**O** here means that the cited statement was read, not the whole paper.
 
 ## Opened, and not close to ours
 

@@ -7,8 +7,7 @@ import SquareRisk.Main
 
 If f ≤ M then V_p(f²) ≤ (2M)^p V_p(f). So the bounds for the roughness of f² hold on the class. The simple rule has the rate
 (log n / n)^(2/3) for every p ≥ 2/3, and for p = 2/3 no estimator has a better one. For p > 2/3 the logarithm is not needed
-(`class_rate`), but we do not know if the simple rule has the rate n^(-2/3) on the whole class. Equal bins have that rate
-for p = 2. -/
+(`Survey.flat_class` in FlatClass.lean). Equal bins have the rate n^(-2/3) for p = 2. -/
 
 open MeasureTheory Set Filter
 noncomputable section

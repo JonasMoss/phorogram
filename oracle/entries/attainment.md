@@ -80,6 +80,10 @@ The classes of all partitions, of few bins and of runs are not countable. There 
 | 500 | 1.26 | 1.63 | 1.84 |
 | 2000 | 1.14 | 1.37 | 1.46 |
 
+**Monotone histograms** (Lean, [`monotone_rule`](../lean/Survey/Monotone.lean). No human has read this). *One rule, computed from the sample alone, always gives a histogram that increases on $[0,1]$ or one that decreases. For every density in $H^1[0,1]$ that is monotone, $n^{2/3}L(\widehat H)\to CJ$ in mean and almost surely.* The rule takes, among the monotone histograms, the one closest to the spline, up to $n^{-3}$.
+
+*Idea.* The comparison of section 1 holds for the class of monotone histograms too, although it depends on the sample. And for a monotone density this class [contains the best histograms](oracle-loss.md#1-the-least-loss). The Grenander estimator, the usual choice here, has [three times this loss](taut-string.md#1-the-constant).
+
 **Several families of pilots** (Lean, [`MenuOK.finite`](../lean/SharpRisk/PooledFinite.lean), [statement](../notes/pooled-pilot-sharp.md#what-the-selection-costs)). Cross-validation can also choose the family. Take $N_n=o(n^{1/3})$ linear estimates, fixed before the data, under mild bounds on their kernels. The root risk of the chosen one is at most that of the best estimate *for each sample*, plus a multiple of $\sqrt{N_n/n}$. So a list that contains the splines is as good as they are. There is a rule with [five families](../lean/SharpRisk/FivePilots.lean) ([`five_sharp`](../lean/SharpRisk/FivePilots.lean)), and a note on [longer lists](../notes/large-pilot-class.md).
 
 ## 3. A linear-time fit
@@ -145,7 +149,9 @@ $$a\Bigl(\frac1{nb}+b\Bigr)\le\mathbb EL(\widehat H)\le A\Bigl(\frac1{nb}+b\Bigr
 * *Estimate the slope* (Lean, [`histLoss_slope`](../lean/SlopeRule/Basic.lean), [`slope_sharp_grow`](../lean/SlopeRule/Main.lean)). Let $F_n$ be the empirical distribution function and $E_H(x)=F_n(x)-\int_0^xH$. Integration by parts gives, almost surely,
 $$L(H)=K_{f'}(H)+\int f^2-\frac2n\sum_if(X_i),\qquad K_s(H)=\int H^2-2\int E_Hs.$$
   So the loss depends on $H$ through $f'$ only. Let $s_n\in L^2$ be computed from the sample, with an integrable squared error, and let $\beta_n\to\infty$, not random, with $\beta_n^4\,\mathbb E\|s_n-f'\|^2\to0$. Every rule with measurable loss that minimizes $K_{s_n}$ to within $o(n^{-2/3})$, over bins of length at most $\beta_nn^{-1/3}$, attains the risk.
-  Without the limit on the length even a consistent slope can fail, for $f=2x$ (Lean, [`cap_needed`](../lean/SlopeRule/CapNeeded.lean)). See [slope fits](../notes/knot-density-slope.md), [series estimates](../notes/slope-series.md) and [bin budgets](../notes/slope-budget.md).
+  Without the limit on the length even a consistent slope can fail, for $f=2x$ (Lean, [`cap_needed`](../lean/SlopeRule/CapNeeded.lean)). 
+  *A consistent slope is also needed* (Lean, [`slope_needed`](../lean/SlopeNeeded/Compact.lean), [`slope_iff`](../lean/SlopeNeeded/Iff.lean), [`hindsight`](../lean/SlopeNeeded/Rules.lean), for slopes that are tight in $L^2$). If $f'\ne0$ almost everywhere, the fits with slowly growing bins attain the risk if and only if $s_n\to f'$ in $L^2$, in probability. And the slope can be read off any histogram that attains the risk: take the slope in a fixed compact set for which this histogram is best. It tends to $f'$ where $f'\ne0$. For all slowly varying slopes this is a [paper proof](../notes/slope-necessary.md), AI-refereed.
+  See also [slope fits](../notes/knot-density-slope.md), [series estimates](../notes/slope-series.md) and [bin budgets](../notes/slope-budget.md).
 * *Penalize what is not smooth* (Lean, [`penalized_sharp`](../lean/FrequencyRule/Rule.lean)). Choose a number $m$ of cosine frequencies by cross-validation over the powers of two up to $n^{1/3}$, and put $a=n^{1/3}/m$. Let $P_m$ project onto the constant and the first $m$ cosines. For every $\tau_n>0$ that is not random and $o(n^{-2/3})$ there is a rule that attains the risk by minimizing
 $$\int H^2-\frac2n\sum_iH(X_i)+4a\|H-P_mH\|^2$$
   to within $\tau_n$, over bins of length at most $a^{1/4}n^{-1/3}$. The [penalty](../notes/penalized-sharp.md) charges what the histogram's own smooth part misses. Compare a [price per bin](width-and-price.md).
