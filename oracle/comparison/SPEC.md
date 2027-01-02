@@ -1,6 +1,6 @@
 # Specification of the comparison
 
-*By an AI agent. No human has read this. The plan is in [README.md](README.md), the code in [`rules.cpp`](rules.cpp) and [`pmden.hpp`](pmden.hpp), the driver in [`run.py`](run.py) and [`jobs.py`](jobs.py). Nothing here was chosen on the [benchmark](../benchmark/README.md).*
+*By an AI agent. No human has read this. The results are in [README.md](README.md), the code in [`rules.cpp`](rules.cpp) and [`pmden.hpp`](pmden.hpp), the driver in [`run.py`](run.py) and [`jobs.py`](jobs.py). Nothing here was chosen on the [benchmark](../benchmark/README.md).*
 
 **Frozen on 2 January 2027.** Hash of the code: `95a180f605648d30`, printed by `python3 -c "import run; print(run.code())"`. After the freeze only errors are corrected, and each correction is listed at the end.
 
