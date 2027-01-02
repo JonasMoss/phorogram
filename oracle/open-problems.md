@@ -182,6 +182,8 @@ So the loss per natural length may depend on the *phase* $s$, the fractional par
 | Halve all bins, stop at the best time | 12 percent | **Paper** |
 | Only halving, best tree for the sample | At least one for every line that is not flat, $\pm0.19$ percent for $\frac12+x$ | **Lean** that it does not converge, [`linear_no_limit`](lean/Halving/Linear.lean). Size by **Simulation**, [entry](entries/freedom.md#3-cuts-at-a-few-fractions) |
 | Cut a bin in the middle if that helps | At least 0.0035, around 0.72 | **Lean**, [`midpoint_wave`](lean/RandomCuts/Wave.lean) |
+| Halve down to a fixed length $B$, then greedy with cuts on a fixed number of cells per bin | Always, for every $B$ and every number of cells | **Paper**, [Theorem 1 there](explore/greedy-wave.md#theorem-1-finite-resolution-no-exceptions) |
+| Best of the cuts at $\frac i{16}$ of each bin | About $5\cdot10^{-4}$, around 0.40 | **Simulation**, [table](explore/greedy-wave.md#2-checks-and-numbers) |
 | Best of all cuts: greedy | First harmonic at most $2.9\cdot10^{-5}$, around 0.29 | **Simulation**, at 95 percent confidence, [data](notes/greedy-profile-constancy.md#3-numbers) |
 | Best of $M$ random cuts per bin | None | **Lean**, [Theorem 5 of the entry](entries/greedy.md#5-random-candidate-cuts) |
 
@@ -204,15 +206,15 @@ On average over $n$ there is a constant in any case, if the drafts hold: the mea
 
 *To prove that there is none* one needs a reason. We know of no symmetry that would make $p$ constant. Noise only damps a wave. It usually does not kill it. So it would be odd if $p$ were exactly constant, and a tiny wave is our guess (**Conjecture**).
 
-There is a theorem in this direction. Let each bin toss a coin, and use the best cut with probability $\theta$ and the middle otherwise, below some fixed length. Then there is a wave for all but finitely many $\theta$ (**Paper**, [Theorem 1 there](notes/greedy-profile-constancy.md#1-mixing-in-the-middle-rule)). But $\theta=1$, which is greedy, could be one of the exceptions.
+**What is proved nearby.** Halve all bins down to some length $B$. Divide each of them into $n$ cells, and from then on split greedily with cuts between cells. Then there is a wave, for *every* $B$ and $n$ (**Paper**, [Theorem 1 there](explore/greedy-wave.md#theorem-1-finite-resolution-no-exceptions)). The proof is short. The mean loss per length of such a rule on $[0,l]$ is an analytic function of $l$. If it were constant for $l$ between $\frac B2$ and $B$, it would be constant everywhere. But it is at least $\frac1l$, which is unbounded at $0$.
 
-**A hint from the two parts.** Split the loss into bias and noise. In simulations each part has a clear wave, of $-47\pm8$ and $42\pm9$ in units of $10^{-6}$, and they cancel in the sum within the errors (**Simulation**, [data](notes/greedy-profile-constancy.md#3-numbers)). For a rule that minimizes the loss over everything, this has an explanation. Change the variance of the noise by a factor $v$. By scaling the loss is $v^{2/3}p\bigl(\log_2T-\frac13\log_2v\bigr)$, and its derivative in $v$ at $v=1$ is the noise part $N$. So
-$$
-N=\tfrac23\,p-\frac{p'}{3\log2},
-$$
-and a first harmonic of size $a$ in $p$ gives one of size about $3.1a$ in $N$, and nearly the opposite in the bias. The numbers would then mean $a\approx1.4\cdot10^{-5}$, a wave too small to be seen in the sum so far. The sign and the phase also agree with the data.
+If the drafts hold, one gets plain greedy splitting by letting $n\to\infty$ and then $B\to\infty$. But the waves could tend to zero on the way. So the theorem makes a wave plausible and does not prove it.
 
-But greedy does not minimize over everything, and the formula is not exact for it. On average over phases it says that noise is two thirds of the loss. In simulations it is about $0.645$ ([program](sim/greedy_profile/parts.cpp), [output](sim/greedy_profile/parts.txt)). That error is far larger than the waves. So this is a hint and no more.
+**A sign that is none.** Split the loss into bias and noise. In simulations each part has a clear wave, and they cancel in the sum within the errors (**Simulation**, [data](notes/greedy-profile-constancy.md#3-numbers)). Is this a trace of a wave in the sum? There is an exact identity behind it. Change the noise level a little, and use scaling. For the noise part $N$ this gives
+$$
+N+J_{\rm tie}=\tfrac23\,p-\frac{p'}{3\log2},
+$$
+where $J_{\rm tie}$ comes from *ties*: bins where two cuts gain equally much, but the later gains differ (**Paper**, [Theorem 2 there](explore/greedy-wave.md#theorem-2-the-derivative-in-the-noise-level), for finite resolution). For a rule that minimizes the whole loss $J_{\rm tie}=0$, and then a wave in $N$ would mean a wave in $p$. But greedy looks only one step ahead. For it $J_{\rm tie}$ is about $0.006$ on average. If it waves by one percent of itself, that explains the wave in $N$ with $p$ constant. So the parts say nothing about $p$.
 
 ### Why it matters
 
