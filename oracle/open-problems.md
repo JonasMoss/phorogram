@@ -2,7 +2,7 @@
 
 *Written by an AI agent. No human has read this.*
 
-The [survey](survey.md#nine-open-problems) ends with nine open problems, in a few lines each. Here they are explained at length: what the question is, the ways to make it precise, what is known, and why it is hard. So far this covers problems 1, 2, 4, 5 and 8. The others are added as they are discussed.
+The [survey](survey.md#nine-open-problems) ends with nine open problems, in a few lines each. Here they are explained at length: what the question is, the ways to make it precise, what is known, and why it is hard. So far this covers problems 1, 2, 4, 5, 6 and 8. The others are added as they are discussed.
 
 ## 1. The cost of not knowing the slope
 
@@ -274,6 +274,65 @@ It also speaks for places *in each bin* rather than one list of edges for the wh
 ### What is hard
 
 For the upper bound one has to build a good tree with detours, and show that the places it meets are spread as if at random. They are not random: they are fixed fractions of fractions. For the lower bound the count would have to see that many trees give nearly the same partition, or that detours are never quite free. A first step would be any exponent above $\frac12$.
+
+## 6. Are equally spaced edges best?
+
+### The question
+
+In practice edges are often restricted: to round numbers, to whole units, to the pixels of a screen. Such a list is fixed before the data. The histogram may use any of its edges, and we again take the best one for the sample.
+
+If one may offer a given number of edges, where should they be? On a line, where all places are alike, one would guess: equally spaced. **Is this true?**
+
+**In the local model.** Let $W$ be a Brownian motion, and let a bin of length $h$ cost $\frac{h^3}{12}+\frac{(\Delta W)^2}h$. Let $S$ be a set of points on the line with $r$ points per unit of length. Let $\varphi_S$ be the mean cost per unit of length of the best partition with edges in $S$, over a long interval. Write $\varphi(r)$ for equally spaced points. **Is $\varphi_S\ge\varphi(r)$ for every $S$ and every $r$?**
+
+The curve $\varphi$ gives the loss for every density ([Theorem 3.4](survey.md#3-the-oracle-after-the-data)).
+
+### One question, not two
+
+The survey also asks whether $\varphi$ is decreasing, that is, whether more edges always help. They should, but a grid with $5$ points per unit does not contain the one with $4$. Only $\varphi(2r)<\varphi(r)$ is clear, as there the old points are kept.
+
+**This would follow** (**Paper**, short proof). *If equal spacing is best for every $r$, then $\varphi$ is convex and strictly decreasing.*
+
+*Proof.* Put $r_1$ points per unit on a share $\lambda$ of a long interval and $r_2$ on the rest, in long stretches. The cost per unit is $\lambda\varphi(r_1)+(1-\lambda)\varphi(r_2)$, since the ends of the stretches do not count in the limit. The set has $\lambda r_1+(1-\lambda)r_2$ points per unit. So $\varphi(\lambda r_1+(1-\lambda)r_2)\le\lambda\varphi(r_1)+(1-\lambda)\varphi(r_2)$. A convex function on $(0,\infty)$ that stays bounded at infinity does not increase. If it were constant on some interval it would be constant from there on, by convexity. But $\varphi(2r)<\varphi(r)$. $\square$
+
+So the spacing question has two sides. *Within* a stretch the gaps should be equal. *Between* stretches the curve must be convex, or else it would pay to have many edges here and few there, on a line where no place is special.
+
+### What is known
+
+| | Status |
+|:--|:--|
+| For few edges, $r\to0$: equal is best. Then all edges are used, and $\sum\frac{h^3}{12}$ is least for equal $h$ | **Paper**, heuristic |
+| For many edges, $r\to\infty$: no list beats equal spacing to first order | **Lean**, [entry](entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data) |
+| For two gaps that alternate, $\frac{1+u}r$ and $\frac{1-u}r$: equal is best at every $r$ and $u$ tried | **Simulation**, below |
+| $\varphi(2r)<\varphi(r)$ | **Lean**, [`phi_double`](lean/GridGeneral/BestStrict.lean) |
+| $\varphi$ is convex at the nine values of $r$ below | **Simulation** |
+
+| $r$ | 0.4 | 0.55 | 0.7 | 1 | 1.4 | 2 | 3 | 4 | 8 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| $\varphi(r)$ | 0.916 | 0.759 | 0.671 | 0.565 | 0.492 | 0.433 | 0.383 | 0.355 | 0.309 |
+| Excess at $u=0.2$ | 0.0623 | 0.0295 | 0.0153 | 0.0069 | 0.0040 | 0.0025 | 0.0017 | 0.0014 | 0.0008 |
+| Excess at $u=0.4$ | 0.2467 | 0.1156 | 0.0604 | 0.0274 | 0.0166 | 0.0109 | 0.0073 | 0.0056 | 0.0033 |
+
+(Same paths for all $u$, standard errors of the excess at most $0.0006$, [code](sim/edge-patterns/patterns.cpp), [output](sim/edge-patterns/patterns.txt).) The excess grows like $u^2$ at each $r$. So equal spacing is a clear minimum among these patterns, not a flat one. Longer patterns have not been tried.
+
+### Ways to read it
+
+| | Question | Status |
+|:--|:--|:--|
+| A | Is equal spacing best at every $r$? | Open. Simulations agree |
+| B | Is $\varphi$ convex? Is it at least decreasing? | Open. Both follow from A |
+| C | For a density that is not a line: where to put $\nu n^{1/3}$ edges? | Known for many edges: with density proportional to $\lvert f'\rvert^{2/3}f^{1/3}$ ([entry](entries/oracle-loss.md#where-the-edges-go)). For other $\nu$ it depends on the shape of $\varphi$. If $\varphi$ is convex it is a convex problem |
+| D | What if the list may depend on the sample? | Then a pilot can choose it, [entry](entries/oracle-loss.md#4-allowed-edges-chosen-from-the-data) |
+
+### What is hard
+
+For many edges only one thing matters: how far the nearest allowed edge is from the place where the path has its extreme. That is a question about the maximum of Brownian motion seen at some times only. For it equal spacing is best, and there is a proof ([note](notes/equal-spacing.md)).
+
+For a moderate $r$ the best partition itself changes with the list. Then the cost is a minimum over all partitions, and nobody knows how its mean depends on the gaps. A proof could show that averaging the gaps, over shifts of the list, never raises the mean cost. This is a kind of convexity in the gaps. For a first step one could try lists close to equal spacing, and show that the second-order term is positive.
+
+### Why it matters
+
+It says that nobody needs to think about clever lists. On a stretch where $f$ is nearly a line, round numbers are as good as any list of the same length. What counts is how many there are, and that the list is finer where $f$ is large and steep.
 
 ## 8. How large must $n$ be?
 
