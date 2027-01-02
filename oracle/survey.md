@@ -601,7 +601,7 @@ The rule knows nothing about $f$, not even which part applies. In the first part
 
 *Idea.* On a tree the loss is a sum over the intervals. So the pruned tree loses at most a multiple of what the best tree costs, chosen with $f$ known, if that tree cuts only intervals with mass at least $\frac{2K\log n}n$ ([`flat_tree`](lean/Survey/FlatPrice.lean)). This holds for every $f\in L^2$. The price has no logarithm, so on the way down some cuts are made by chance. The floor on the counts keeps the sum of these small. What is left is to find one good tree for each $f$. Steps: [entry, section 6](entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates).
 
-**Theorem 8.3 (poles)** (**Lean**, [`best_poles`](lean/Survey/BestRate.lean), [`equal_poles`](lean/Survey/Poles.lean) and [`flat_rule`](lean/Survey/FlatRule.lean)). *Let $f(x)=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$. The mean loss has the following order. For the pruned tree it is an upper bound.*
+**Theorem 8.3 (poles)** (**Lean**, [`best_poles`](lean/Survey/BestRate.lean), [`equal_poles`](lean/Survey/Poles.lean), [`flat_rule`](lean/Survey/FlatRule.lean) and [`pole_order`](lean/Survey/PoleOrder.lean)). *Let $f(x)=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$. The mean loss has the following order.*
 
 | | $\beta<\frac14$ | $\beta=\frac14$ | $\beta>\frac14$ |
 |:--|:-:|:-:|:-:|
@@ -609,7 +609,7 @@ The rule knows nothing about $f$, not even which part applies. In the first part
 | Pruned tree | $n^{-2/3}$ | $n^{-2/3}\log n$ | $\bigl(\frac{\log n}n\bigr)^{(1-2\beta)/(1-\beta)}$ |
 | Oracle, equal bins | $n^{-(1-2\beta)/(2(1-\beta))}$ | $n^{-1/3}$ | $n^{-(1-2\beta)/(2(1-\beta))}$ |
 
-For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if their number is chosen with $f$ known. Near the pole they are too wide, and far from it too narrow. The logarithm in the last column comes from the floor $K\log n$ on the counts. For $\beta>\frac14$ the floor $K(1+\log Z_I)$ removes it, where $Z_I$ counts the intervals of the same length with at least $\frac14N_I$ observations (**Paper**, [Theorem 11 of the entry](entries/roughness.md#a-floor-by-the-crowd)). The idea is from Sart ([2026](https://hal.science/hal-05497989)).
+For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if their number is chosen with $f$ known. Near the pole they are too wide, and far from it too narrow. For $\beta\le\frac14$ the pruned tree has the order of the oracle, which no histogram can beat. For $\beta>\frac14$ it loses a logarithm, because of the floor $K\log n$ on the counts. The floor $K(1+\log Z_I)$ removes it, where $Z_I$ counts the intervals of the same length with at least $\frac14N_I$ observations (**Paper**, [Theorem 11 of the entry](entries/roughness.md#a-floor-by-the-crowd)). The idea is from Sart ([2026](https://hal.science/hal-05497989)).
 
 **Tails.** The loss needs no condition on them. For densities of bounded variation on the whole line both limits still hold (**Lean**, [`unbounded`](lean/Survey/Domains.lean)). The number of bins does. On $[0,1]$ it is of order $n^{2/3}$ ([section 7](#7-what-the-best-histogram-looks-like)), but in a heavy tail the best histogram puts bins around
 single observations.
