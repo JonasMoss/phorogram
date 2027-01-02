@@ -920,8 +920,10 @@ oracle-loss	keep	oracle/simplify/map.md	296	0
 oracle-loss	keep	oracle/simplify/natural-length.md	2966	0
 oracle-loss	keep	oracle/simplify/other-views.md	2938	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
-roughness	keep	oracle/simplify/view-approximation.md	2523	0	
-survey	entry	oracle/survey.md	11541	1
+roughness	keep	oracle/simplify/view-approximation.md	2723	0	
+survey	entry	oracle/survey.md	11714	1
+roughness	keep	oracle/explore/sample-and-tree.md	1661	0	
+roughness	keep	oracle/reviews/approximation-referee.md	881	0	
 survey	keep	oracle/notes/survey-sources.md	10170	0
 survey	keep	oracle/reviews/survey-text-2.md	1431	0
 survey	keep	oracle/reviews/survey-text-3.md	550	0

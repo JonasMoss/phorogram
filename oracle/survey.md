@@ -613,6 +613,10 @@ The rule knows nothing about $f$, not even which part applies. In the first part
 
 *Idea.* On a tree the loss is a sum over the intervals. So the pruned tree loses at most a multiple of what the best tree costs, chosen with $f$ known, if that tree cuts only intervals with mass at least $\frac{2K\log n}n$ ([`flat_tree`](lean/Survey/FlatPrice.lean)). This holds for every $f\in L^2$. The price has no logarithm, so on the way down some cuts are made by chance. The floor on the counts keeps the sum of these small. What is left is to find one good tree for each $f$. Steps: [entry, section 6](entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates).
 
+**Why trees are enough.** A narrow spike among $2^m$ places has an address of $m$ bits. A tree needs about $m$ cuts to reach it. The sample needs about $m$ units of evidence to find it, because on the way down it sees nothing. So both pay the same. In white noise this is a theorem. Take a class of signals that is closed under shrinking the Haar coefficients and under swapping the halves of dyadic intervals. Then the least worst risk of any estimator is between two absolute multiples of the worst cost of the best tree (**Paper**, [proof](explore/sample-and-tree.md), checked by a second AI agent). For densities this is not proved.
+
+For a single density it is false. With one jump, at $\frac13$, a tree needs about $\log n$ cuts and loses order $\frac{\log n}n$, but two bins with a fitted edge lose order $\frac1n$. That address is as long, but every interval around the jump shows where to go next. So an address costs something only where the sample sees nothing.
+
 ### Poles
 
 **Theorem 8.3 (poles)** (**Lean**, [`best_poles`](lean/Survey/BestRate.lean), [`equal_poles`](lean/Survey/Poles.lean), [`flat_rule`](lean/Survey/FlatRule.lean) and [`pole_order`](lean/Survey/PoleOrder.lean)). *Let $f(x)=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$. The mean loss has the following order.*
