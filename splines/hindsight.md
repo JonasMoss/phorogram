@@ -109,7 +109,7 @@ Here $t_+^{s-1}$ is $t^{s-1}$ for $t\ge0$ and 0 for $t<0$, also for $s=1$. These
 So as $\eta\to0$, a basis of the smooth space tends to a basis of the space of separate pieces, at every point and boundedly. Then the Gram matrices and the sums over the sample converge, and with them the fits and the losses ([`cluster_tendsto`](../oracle/lean/SplineRule/Copy.lean)).
 The knots come from the left because an observation at a cut belongs to the cell on its right. $\square$
 
-So smoothness does not restrict an oracle that has enough knots. It only adds cheaper kinds of knots. In particular $C^*$ for smooth splines is at most $C^*$ for separate pieces. The best smooth spline for a sample need not exist, because two knots may want to merge.
+So smoothness does not restrict an oracle that has enough knots. It only adds cheaper kinds of knots. In particular $C^*$ for smooth splines is at most $C^*$ for separate pieces (**Paper**). The best smooth spline for a sample need not exist, because two knots may want to merge.
 
 ## 3. How many knots
 
