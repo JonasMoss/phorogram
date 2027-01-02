@@ -942,7 +942,7 @@ oracle-loss	keep	oracle/reviews/survey-statements.md	2086	0
 survey	keep	oracle/reviews/survey-statements-2.md	1632	0
 oracle-loss	keep	oracle/reviews/survey-text.md	771	0
 best-partition	keep	oracle/reviews/rewritten-entries-2.md	1064	0
-oracle-loss	keep	oracle/explore/README.md	314	0	
+oracle-loss	keep	oracle/explore/README.md	307	0	
 oracle-loss	keep	oracle/explore/which-densities.md	5100	0	
 oracle-loss	keep	oracle/explore/rule-for-rough-densities.md	3540	0	
 oracle-loss	keep	oracle/explore/square.md	6795	0	
@@ -951,5 +951,5 @@ oracle-loss	keep	oracle/reviews/rule-for-rough-densities.md	884	0
 oracle-loss	keep	oracle/reviews/spaces-and-rates.md	1763	0	
 oracle-loss	keep	oracle/reviews/square.md	1697	0	
 roughness	keep	oracle/explore/crowd-floor.md	2514	0	
-roughness	keep	oracle/explore/sample-and-tree-densities.md	4693	0	
+roughness	keep	oracle/explore/sample-and-tree-densities.md	4776	0	
 roughness	keep	oracle/explore/sample-and-tree-densities.py	941	0	

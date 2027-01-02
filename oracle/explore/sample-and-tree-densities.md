@@ -20,7 +20,7 @@ A *swap* at $I$ exchanges the two halves of $I$ with all that $f$ does there. It
 
 ## The theorem
 
-**Theorem** (**Paper**). *Let $M\ge1$, and let $\Theta\ne\emptyset$ be a set of densities with $f\le M$. Let $R$ be the minimax risk over $\Theta$.*
+**Theorem** (**Lean** for (a), [`sample_tree_density_upper`](../lean/Survey/SampleTreeDensity.lean), (b), [`sample_tree_density_lower`](../lean/Survey/SampleTreeDensity.lean), and (c), [`sample_tree_density_height`](../lean/Survey/SampleTreeDensity.lean), with the same powers of $M$ and the constants $2400$, $1.1\cdot10^5$ and $9600$; **Paper** for (d) and for the constants below). *Let $M\ge1$, and let $\Theta\ne\emptyset$ be a set of densities with $f\le M$. Let $R$ be the minimax risk over $\Theta$.*
 
 *(a) Without further conditions $R\le1344\,M\sup_\Theta A$.*
 
@@ -266,4 +266,4 @@ So the price of an address is not a number of cuts, but the count that stands ou
 * **The power of $M$.** The factor $M$ in (a) is needed. Whether the $M^2$ in (b) is needed, we do not know. For $A^{\rm h}$ the truth is between $\log M$ and $4\cdot10^4M^3$ on one side, and between $\frac M{\log M}$ and $5376M^3$ on the other.
 * **A stronger (i).** In example 3 the class has, apart from swaps of $f$, only shrunken densities between $\frac12$ and $\frac32$. If all densities with smaller coefficients are in the class, the logarithm there may go away.
 * **One rule.** The estimate in (a) knows $M$ and whether $\sup A<\frac1n$, but nothing else about $\Theta$. It is a histogram on a dyadic tree, with clipped heights. Whether the pruned tree with counts has the bound (a) is not clear: its floor can cost a logarithm if $\sup_\Theta A$ is near $\frac1n$.
-* **Lean.** Nothing here is in Lean. The induction in [`SampleTree/Energy.lean`](../lean/SampleTree/Energy.lean) would need (5), which it does not have now.
+* **Lean.** Part (d) and the examples are not in Lean. The proof in Lean differs in places. One induction with a capacity for each subtree replaces Hall's theorem and the choice of the lowest nodes. The step to the risk needs no projection on densities. The upper bound uses least squares over step functions with at most $k$ cuts and coefficients on a lattice, with no penalty, so it needs no negative association.
