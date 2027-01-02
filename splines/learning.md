@@ -167,12 +167,13 @@ In Theorems 2 and 3, apart from steep poles, $\mathbb E\|g-f\|^2=o(\mathbb EL_*)
 
 > **Proposition 6** (**Lean**, [`oneStep_rate`](../oracle/lean/SplineRule/OneStepMean.lean)). *Let $f\in H^s$ be a density, and let $g\in H^s$ be made from the sample, with $\mathbb E\|g^{(s)}-f^{(s)}\|^2\to0$. Let $P_K$ be the projection on separate pieces of order $s$ on $K$ equal cells, and $\hat g_K$ the least squares fit there. Then there are $K_n$ such that*
 > $$h=g+\hat g_{K_n}-P_{K_n}g\qquad\text{has}\qquad n^{\frac{2s}{2s+1}}\,\mathbb E\|h-f\|^2\to0 .$$
+> *If $f$ is not a polynomial of degree below $s$, then also $\mathbb E\|h-f\|^2/\mathbb EL_*\to0$, for both families* ([`oneStep_beats`](../oracle/lean/SplineRule/Lower.lean)).
 
 *Proof.* With the noise $\xi$ we have $\hat g_K-P_Kf=P_K\xi$, so $h-f=(I-P_K)(g-f)+P_K\xi$, and the two parts are orthogonal. The first has squared norm at most $K^{-2s}\|g^{(s)}-f^{(s)}\|^2$. The second has mean square at most $s^2K/n$, since $v(x)^2\le s^2K\int v^2$ for all separate pieces $v$ on these cells. So for all $n$ and $K$ ([`oneStep_mean`](../oracle/lean/SplineRule/OneStepMean.lean))
 $$\mathbb E\|h-f\|^2\le K^{-2s}\,\mathbb E\|g^{(s)}-f^{(s)}\|^2+\frac{s^2K}n .$$
-Take $K_n=\varepsilon_nn^{1/(2s+1)}$, rounded up, with $\varepsilon_n\to0$ so slowly that $\varepsilon_n^{-2s}\,\mathbb E\|g^{(s)}-f^{(s)}\|^2\to0$. $\square$
+Take $K_n=\varepsilon_nn^{1/(2s+1)}$, rounded up, with $\varepsilon_n\to0$ so slowly that $\varepsilon_n^{-2s}\,\mathbb E\|g^{(s)}-f^{(s)}\|^2\to0$. For the last part, $\mathbb EL_*\ge cn^{-2s/(2s+1)}$ by [Theorem 1 (a) on hindsight](hindsight.md#1-the-rate-does-not-change). $\square$
 
-If $f$ is not a polynomial of degree below $s$, then $\mathbb EL_*$ has the exact order $n^{-2s/(2s+1)}$. So the mean loss of $h$ is of smaller order than that of the best spline of order $s$ for the sample (**Paper**), with one linear step and no search for knots. The choice of $K_n$ needs a bound on the speed at which $g^{(s)}$ converges.
+So $h$ beats the best spline of order $s$ for the sample, with one linear step and no search for knots. The choice of $K_n$ needs a bound on the speed at which $g^{(s)}$ converges.
 
 **Together with Theorem 5: behind every sharp rule there is something better.** Let $f^{(s)}\ne0$ almost everywhere and $f^{(s)}\in\mathcal K$. Take the spline of any sharp rule, read off $\hat\sigma_n$ as in the corollary, and integrate it $s$ times to get $g$. Since $\mathcal K$ is bounded, $\mathbb E\|\hat\sigma_n-f^{(s)}\|^2\to0$, and Proposition 6 applies (**Paper**). One has to know $\mathcal K$ for this, and for $K_n$ a bound on the speed of $\hat\sigma_n$.
 
@@ -437,7 +438,7 @@ By (8) with $m$, $n\{K_m(V)-K_m(V')\}\ge(\frac15-\frac18)\|q\|^2\ge g_0$ for sma
 * **Weak poles without the extra fraction** of a derivative in (2).
 * **The limit on the cells** for smooth splines of order $s\ge3$: the exact condition and the choice from the data. And what $\delta$ must be without a limit if $f^{(s)}$ has zeros.
 * **Fractional order of the spline itself.** What if the pieces are spanned by a fractional power, and $f^{(s)}$ is replaced by a fractional derivative? Nothing here covers this, since such a derivative is not local. Some bounds are in [an older note](notes/fractional-phorograms.md).
-* **Lean.** For $s\ge2$ only Propositions 1, 6 and 7, Lemma 1 and the need for a limit on the cells of separate pieces are done. What is missing for "better than the spline" is that $\mathbb EL_*$ is at least of order $n^{-2s/(2s+1)}$. Theorem 5 could follow the Lean proof for histograms.
+* **Lean.** For $s\ge2$ only Propositions 1, 6 and 7, Lemma 1 and the need for a limit on the cells of separate pieces are done. Theorem 5 could follow the Lean proof for histograms.
 
 ## Earlier work
 
