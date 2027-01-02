@@ -247,7 +247,7 @@ Lower bounds for the rate are orders of $\mathcal F$, or parts of it. All are **
 
   So relative entropy has the right border, $m\log2$, at all heights. The proof has it only up to the constant $126\log2$.
 * *Theorem 6.* On a grid of $x,u$ and constant $t$ the risk was at most $1.03$ times the sum without the factor $768$.
-* *Proposition 8.* For $n=10^4,\dots,10^{10}$ with $K=6$, the loss of both floors times $n^{2/3}$ grows from $2.2$ to $4.05$, as $(\log n)^{2/3}$. With Theorem 7's rule and $A=4$ it stays between $3.9$ and $6.6$. With the largest log likelihood minus $3$ per cut it stays between $4.8$ and $7.1$. So up to $n=10^{10}$ the floors are still better here. The gain is in the order only.
+* *Proposition 8.* For $n=10^4,\dots,10^{10}$ with $K=6$, the loss of both floors times $n^{2/3}$ grows from $2.2$ to $4.05$, as $(\log n)^{2/3}$. With Theorem 7's rule and $A=4$ it stays between $3.9$ and $6.6$. With the largest log likelihood minus $3$ per cut it stays between $4.8$ and $7.1$. Cuts inside the flat pieces are left out of these numbers. So up to $n=10^{10}$ the floors are still better here. The gain is in the order only.
 
 ## What is conjecture
 

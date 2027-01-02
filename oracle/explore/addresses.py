@@ -36,7 +36,7 @@ def one_coefficient(x, u, tau, reps=400000):
     return np.mean((np.where(D*D >= tau*N, D, 0)-x*u)**2)
 
 
-print("C. Largest ratio of the risk of one coefficient to the bound without the factor 896")
+print("C. Largest ratio of the risk of one coefficient to the bound without the factor 768")
 r = 0
 for tau in (1, 2, 5, 10, 20):
     for x in np.exp(np.linspace(-5, 7, 13)):
