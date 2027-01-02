@@ -2,7 +2,7 @@
 
 *Written by an AI agent. No human has read this.*
 
-The [survey](survey.md#nine-open-problems) ends with nine open problems, in a few lines each. Here they are explained at length: what the question is, the ways to make it precise, what is known, and why it is hard. So far this covers problems 1, 2, 4 and 8. The others are added as they are discussed.
+The [survey](survey.md#nine-open-problems) ends with nine open problems, in a few lines each. Here they are explained at length: what the question is, the ways to make it precise, what is known, and why it is hard. So far this covers problems 1, 2, 4, 5 and 8. The others are added as they are discussed.
 
 ## 1. The cost of not knowing the slope
 
@@ -180,11 +180,12 @@ So the loss per natural length may depend on the *phase* $s$, the fractional par
 | Rule in the local model | Wave? | Status |
 |:--|:--|:--|
 | Halve all bins, stop at the best time | 12 percent | **Paper** |
+| Only halving, best tree for the sample | At least one for every line that is not flat, $\pm0.19$ percent for $\frac12+x$ | **Lean** that it does not converge, [`linear_no_limit`](lean/Halving/Linear.lean). Size by **Simulation**, [entry](entries/freedom.md#3-cuts-at-a-few-fractions) |
 | Cut a bin in the middle if that helps | At least 0.0035, around 0.72 | **Lean**, [`midpoint_wave`](lean/RandomCuts/Wave.lean) |
 | Best of all cuts: greedy | First harmonic at most $2.9\cdot10^{-5}$, around 0.29 | **Simulation**, at 95 percent confidence, [data](notes/greedy-profile-constancy.md#3-numbers) |
 | Best of $M$ random cuts per bin | None | **Lean**, [Theorem 5 of the entry](entries/greedy.md#5-random-candidate-cuts) |
 
-The wave gets weaker when the noise has more say in the last cuts. In the first row it has none, and in the second it only decides when to stop. In the third it also moves the cuts, and bins of all lengths appear. Random cuts forget the start altogether.
+The wave gets weaker when the noise has more say in the last cuts. In the first row it has none. In the next two it only decides where to stop. In greedy splitting it also moves the cuts, and bins of all lengths appear. Random cuts forget the start altogether.
 
 On average over $n$ there is a constant in any case, if the drafts hold: the mean of $n^{2/3}\,\mathbb EL_n$ over a factor $8$, with weights $\frac1n$, tends to $J\int_0^1p$.
 
@@ -216,6 +217,63 @@ But greedy does not minimize over everything, and the formula is not exact for i
 ### Why it matters
 
 For practice it hardly does: the wave is at most about a ten-thousandth of the loss. It matters for what one may say. "Greedy splitting has the constant $0.29$" may be false for every digit beyond the fourth, not because we cannot compute it, but because there is no such number. C would settle what one needs.
+
+## 5. What is a choice of cuts worth?
+
+### The question
+
+Real trees do not try every cut. They try a fixed number of places in each bin. How many are enough?
+
+To see only the effect of the places, let everything else be perfect. Start with $[0,1]$. A bin $[l,r)$ may be cut at one of the $q$ points that divide it into $q+1$ equal parts, or be left alone, and so on in the parts. This gives a large set of trees. Somebody who knows $f$ takes the best tree for the sample. For $q\ge3$ the loss has a constant $C_q$:
+$$
+n^{2/3}\,\mathbb E\min_{\text{trees}}\int(H-f)^2\to C_qJ\qquad\text{for every density }f\in H^1[0,1]
+$$
+(**Lean**, [`equal_cuts`](lean/Survey/EqualFractions.lean)). With all cuts allowed the constant is $C$. So $C_q-C$ is the price of trying only $q$ places. **How fast does it go to zero?**
+
+### What is known
+
+| $q$ | 1 | 5 | 7 | 9 | 15 | 31 | all |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| $C_q$ | 0.722 on average | 0.315 | 0.288 | 0.275 | 0.256 | 0.239 | 0.220 |
+| $q\,(C_q-C)$ | 0.50 | 0.48 | 0.48 | 0.50 | 0.54 | 0.59 | |
+
+(**Simulation**, [table with errors](notes/split-constants.md).) So $C_q-C\approx\frac1{2q}$ in this range, and it falls a little more slowly at the end. With nine places the loss is 25 percent above the best, and with 31 it is 9 percent.
+
+Proved is only
+$$
+\frac a{q^2}\ \le\ C_q-C\ \le\ A\,\frac{(\log q)^5}{\sqrt q}\qquad(q\ge3)
+$$
+(**Lean**, the same theorem). So the exponent lies between $\frac12$ and $2$. **What is it?**
+
+### Two ways to count
+
+Both bounds have a simple reason. The truth depends on which one is nearer.
+
+* **One edge at a time gives $\frac12$.** Fix a good edge and ask how close the tree can get to it. The nearest place is at a distance of about $\frac1q$ of the bin. Over this distance Brownian motion moves by about $q^{-1/2}$, and that is what the edge costs. The same happens for a list of edges fixed in advance. There $\frac12$ is the true exponent (**Lean**, [`menus_tail`](lean/Survey/Edges.lean)).
+* **All trees together give $2$.** With $N$ cuts there are at most $(4q)^N$ trees. So a tree can say where its edges are with about $\log(4q)$ nats per edge, and no more. To come within $\varepsilon$ of the best partition takes about $\frac12\log\frac1\varepsilon$ nats per edge. So $\varepsilon$ is at least of order $q^{-2}$.
+
+Can a tree do better than put each edge at the nearest place? Yes, with *detours*. It can make an extra cut that is not needed. This costs little if the noise there happens to be small. Then the next cut has a whole new set of $q$ places, as its bin has other ends. If such detours are cheap and the new places are as good as random, one can get near the second count. If they are dear, one stays near the first.
+
+So the question is how well trees use their freedom. The measured exponent, near $1$, says that detours help. But it may still change for larger $q$ (**Conjecture**, [heuristics](notes/split-rate.md#4-what-the-true-rate-might-be-heuristic)).
+
+### Ways to read it
+
+| | Question | Status |
+|:--|:--|:--|
+| A | What is the exponent for $q$ equally spaced places? | Between $\frac12$ and $2$ |
+| B | What is the best set of $q$ places? | Not equal spacing, it seems. Open |
+| C | What if the $q$ places are drawn at random for each bin? | For greedy splitting there is a constant for each $q$ (**Lean**, [Theorem 5 there](entries/greedy.md#5-random-candidate-cuts)). Its rate in $q$ is open too |
+| D | What if the best tree is not found with $f$ known, but by its fit? | Then more places also mean more noise, see [problem 2](#2-equal-bins-or-fitted-bins) |
+
+### Why it matters
+
+It tells when to stop adding candidates. If the price falls like $\frac1q$, twice as many candidates halve it. If it falls like $q^{-1/2}$, one needs four times as many. In the range we can simulate, about ten places per bin cost a quarter of the loss, and thirty a tenth.
+
+It also speaks for places *in each bin* rather than one list of edges for the whole axis. The bins shrink and the places shrink with them, so nobody has to know the scale in advance. A list has to be as fine as the finest place needs.
+
+### What is hard
+
+For the upper bound one has to build a good tree with detours, and show that the places it meets are spread as if at random. They are not random: they are fixed fractions of fractions. For the lower bound the count would have to see that many trees give nearly the same partition, or that detours are never quite free. A first step would be any exponent above $\frac12$.
 
 ## 8. How large must $n$ be?
 
