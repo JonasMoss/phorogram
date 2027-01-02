@@ -1,0 +1,80 @@
+problem	id	role	series	value	breaks
+order	order-waves-2	series	waves	2	
+order	order-waves-3	series	waves	3	
+order	order-waves-4	series	waves	4	
+order	order-waves-6	series	waves	6	
+order	order-bell-0.065	series	bell	0.065	
+order	order-bell-0.04	series	bell	0.04	
+order	order-bell-0.02	series	bell	0.02	
+order	order-bell-0.01	series	bell	0.01	
+smoothness	smoothness-1	series	one rough point	1	
+smoothness	smoothness-1.5	series	one rough point	1.5	
+smoothness	smoothness-2	series	one rough point	2	
+smoothness	smoothness-2.5	series	one rough point	2.5	
+smoothness	smoothness-3	series	one rough point	3	
+smoothness	smoothness-3.5	series	one rough point	3.5	
+smoothness	smoothness-none	control	control	inf	
+ends	ends-slope-0	series	slope	0	
+ends	ends-slope-1	series	slope	0.0625	
+ends	ends-slope-2	series	slope	0.125	
+ends	ends-slope-3	series	slope	0.1875	
+ends	ends-slope-4	series	slope	0.25	
+ends	ends-zero-0.5	series	zero	0.5	
+ends	ends-zero-1	series	zero	1	
+ends	ends-zero-1.5	series	zero	1.5	
+ends	ends-zero-2	series	zero	2	
+ends	ends-zero-3	series	zero	3	
+one-bandwidth	scales-one	control	control	0	
+one-bandwidth	scales-0.05	series	two scales	0.05	
+one-bandwidth	scales-0.035	series	two scales	0.035	
+one-bandwidth	scales-0.02	series	two scales	0.02	
+one-bandwidth	scales-0.01	series	two scales	0.01	
+one-bandwidth	scales-0.005	series	two scales	0.005	
+one-bandwidth	scales-0.002	series	two scales	0.002	
+one-bandwidth	scales-0.0008	series	two scales	0.0008	
+log-poles	log-end-0.5	series	end	0.5	
+log-poles	log-end-1	series	end	1	
+log-poles	log-end-2	series	end	2	
+log-poles	log-inside-0.5	series	inside	0.5	
+log-poles	log-inside-1	series	inside	1	
+log-poles	log-inside-2	series	inside	2	
+log-poles	log-none-end	control	control	0	
+log-poles	log-none-inside	control	control	0	
+look-alike	look-0.2-pole	series	pole 0.2	inf	
+look-alike	look-0.2-2e2	series	pole 0.2	200	
+look-alike	look-0.2-1e3	series	pole 0.2	1000	
+look-alike	look-0.2-1e4	series	pole 0.2	1e+04	
+look-alike	look-0.2-1e5	series	pole 0.2	1e+05	
+look-alike	look-0.2-1e6	series	pole 0.2	1e+06	
+look-alike	look-0.4-pole	series	pole 0.4	inf	
+look-alike	look-0.4-1e2	series	pole 0.4	100	
+look-alike	look-0.4-1e3	series	pole 0.4	1000	
+look-alike	look-0.4-1e4	series	pole 0.4	1e+04	
+look-alike	look-0.4-1e5	series	pole 0.4	1e+05	
+look-alike	look-0.4-1e6	series	pole 0.4	1e+06	
+two-terms	terms-minus-0.15	series	falling second term	0.15	
+two-terms	terms-plus-0.15	series	rising second term	0.15	
+two-terms	terms-minus-0.5	series	falling second term	0.5	
+two-terms	terms-plus-0.5	series	rising second term	0.5	
+two-terms	terms-minus-1	series	falling second term	1	
+two-terms	terms-plus-1	series	rising second term	1	
+pole-domain	poledomain-0.1-I	series	known	0.1	
+pole-domain	poledomain-0.2-I	series	known	0.2	
+pole-domain	poledomain-0.3-I	series	known	0.3	
+pole-domain	poledomain-0.4-I	series	known	0.4	
+pole-domain	poledomain-0.1-R	series	unknown	0.1	
+pole-domain	poledomain-0.2-R	series	unknown	0.2	
+pole-domain	poledomain-0.3-R	series	unknown	0.3	
+pole-domain	poledomain-0.4-R	series	unknown	0.4	
+drawn-poles	drawnpole-1	series	drawn	1	
+drawn-poles	drawnpole-2	series	drawn	2	
+drawn-poles	drawnpole-3	series	drawn	3	
+drawn-poles	drawnpole-4	series	drawn	4	
+drawn-poles	drawnpole-5	series	drawn	5	
+drawn-poles	drawnpole-6	series	drawn	6	
+drawn-poles	drawnpole-7	series	drawn	7	
+drawn-poles	drawnpole-8	series	drawn	8	
+drawn-poles	drawnpole-9	series	drawn	9	
+drawn-poles	drawnpole-10	series	drawn	10	
+drawn-poles	drawnpole-11	series	drawn	11	
+drawn-poles	drawnpole-12	series	drawn	12	
