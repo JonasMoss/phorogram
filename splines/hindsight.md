@@ -1,6 +1,6 @@
 # Choosing the knots after seeing the data
 
-*Written by an AI agent. Another AI agent refereed the proofs, apart from that of Theorem 1 (a), which is in Lean, and its objections are worked in, but it has not reread the repairs. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
+*Written by an AI agent. Another AI agent refereed the proofs, apart from those of Theorem 1 (a) and Proposition 3, which are in Lean, and its objections are worked in, but it has not reread the repairs. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
 
 ## The answer
 
@@ -18,7 +18,7 @@ How much better is that than the [best knots fixed before the data](knots.md)?
 | [Theorem 1 (b)](#1-the-rate-does-not-change) | At a singular point too they have the same order | Paper |
 | [Theorem 2](#2-the-limit) | The limit $C^*J_s$ | Paper |
 | [The constants](#2-the-limit) | The factors above | Simulation |
-| [Proposition 3](#continuous-pieces-can-copy-separate-ones) | Smooth splines are at least as good as separate pieces | Paper |
+| [Proposition 3](#continuous-pieces-can-copy-separate-ones) | Smooth splines are at least as good as separate pieces | Lean |
 | [Theorem 4](#3-how-many-knots) | The order of the number of knots | Paper |
 | [Section 4](#4-a-fixed-list-of-allowed-knots) | A fixed list of allowed knots | Simulation |
 
@@ -99,12 +99,17 @@ $\frac{\mu^2}{2880}T$. The histogram constant exceeds $0.11826$ ([`sharpC_betwee
 
 ### Continuous pieces can copy separate ones
 
-> **Proposition 3** (**Paper**). *For every sample and $f$, the infimum of the loss over smooth splines of order $s$ with $s(K-1)$ knots is at most the loss of any $K$ separate pieces of order $s$.*
+> **Proposition 3** (**Lean**, [`smooth_copies`](../oracle/lean/SplineRule/Copy.lean)). *Let $s\ge1$ and $f\in L^2$, and take any sample in $[0,1)$. Given separate pieces of order $s$ with $K-1$ cuts in $(0,1)$ and any $\varepsilon>0$, some smooth spline of order $s$ with at most $s(K-1)$ knots has a loss less than $\varepsilon$ above theirs.*
+>
+> *So at every sample the oracle for smooth splines is at least as good as the one for separate pieces* ([`smooth_best_le`](../oracle/lean/SplineRule/Copy.lean)).
 
-*Proof.* Replace each cut $c$ by $s$ knots close to $c$. The functions $(x-t)_+^{s-1}$ for these knots span the same space as their divided differences in $t$. As the knots tend to $c$, the divided differences tend to multiples of $(x-c)_+^{j}$, $j=0,\dots,s-1$, in $L^2$ and at every point except $c$. So a basis of the smooth space tends
-to a basis of the space of separate pieces. If $c$ is not an observation, all sums over the sample converge too, and so do the fits and the losses. If $c$ is an observation, move it a little to the side where the observation does not belong. $\square$
+*Proof.* Replace each cut $z$ by the knots $z-j\eta$, $j=0,\dots,s-1$. Let $A$ be the matrix with entries $j^k$, $j,k<s$. It is invertible. Put
+$$D_k(x)=\eta^{-k}\sum_{j<s}(A^{-1})_{kj}\,(x-z+j\eta)_+^{s-1}.$$
+Here $t_+^{s-1}$ is $t^{s-1}$ for $t\ge0$ and 0 for $t<0$, also for $s=1$. These $s$ functions span the same space as the $s$ truncated powers. By the binomial theorem $D_k(x)=\binom{s-1}k(x-z)^{s-1-k}$ exactly for $x\ge z$. To the left, $D_k$ is zero up to $z-(s-1)\eta$, and bounded in between.
+So as $\eta\to0$, a basis of the smooth space tends to a basis of the space of separate pieces, at every point and boundedly. Then the Gram matrices and the sums over the sample converge, and with them the fits and the losses ([`cluster_tendsto`](../oracle/lean/SplineRule/Copy.lean)).
+The knots come from the left because an observation at a cut belongs to the cell on its right. $\square$
 
-So smoothness does not restrict an oracle that has enough knots. It only adds cheaper kinds of knots. In particular $C^*$ for smooth splines is at most $C^*$ for separate pieces. The best smooth spline for a sample need not exist, because two knots may want to merge.
+So smoothness does not restrict an oracle that has enough knots. It only adds cheaper kinds of knots. In particular $C^*$ for smooth splines is at most $C^*$ for separate pieces (**Paper**). The best smooth spline for a sample need not exist, because two knots may want to merge.
 
 ## 3. How many knots
 
@@ -301,7 +306,7 @@ $C\epsilon^{\min(a,0)}\frac mn$. Take $m=\epsilon^\gamma n^{1/(2s+1)}$ with $\ga
 * **Hindsight helps strictly.** That $C^*$ is smaller than the constant before the data is **Simulation** here. For histograms it follows from constants in Lean.
 * **The exact best number of knots**, and whether a finite number per natural length reaches $C^*$.
 * **The excess for a list of allowed knots**: the exponents $\frac12$ and $\frac32$.
-* **Lean.** For $s\ge2$ only Theorem 1 (a) is done. Next would be Proposition 3, and the explicit bound for separate lines, which needs only the histogram constant.
+* **Lean.** For $s\ge2$ only Theorem 1 (a) and Proposition 3 are done. Next would be the explicit bound for separate lines, which needs only the histogram constant.
 
 ## Earlier work
 

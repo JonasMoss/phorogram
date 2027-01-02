@@ -5,6 +5,7 @@ import SplineRule.OneStepMean
 import SplineRule.CapNeeded
 import SplineRule.Lower
 import SplineRule.Upper
+import SplineRule.Copy
 
 /-! # Spline rules that use a pilot
 
@@ -25,5 +26,7 @@ Proposition 6 and Theorem 1.
   `s`, the oracle's mean loss and that of the best fixed knots have the exact order n^(-2s/(2s+1)). The lower bound,
   `oracle_lower`, is proved in Walk, Window, WindowMean and Lower. The upper bound, `equal_upper`, is in Upper.
 * So the corrected pilot beats the oracle's spline, `oneStep_beats`.
+* Proposition 3 of hindsight.md, `smooth_copies`, `smooth_best_le`: smooth splines can copy separate pieces, with `s`
+  knots for each cut, so their oracle is at least as good at every sample.
 
 `FitSpace.exists_represents` is behind the existence of all fits and projections. -/
