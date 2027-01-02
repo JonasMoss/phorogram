@@ -1,6 +1,6 @@
 # All rules on the same samples
 
-*Plan for F1, draft of 2 January 2027, by an AI agent. Waiting for approval. No rule has been run on the [benchmark](../benchmark/README.md), version 1.0.1. When the study is done, its results replace this text.*
+*Plan for F1 of 2 January 2027, by an AI agent. Approved on 2 January 2027. Step 1 (rules and checks) is in progress. No rule has been run on the [benchmark](../benchmark/README.md), version 1.0.1. When the study is done, its results replace this text.*
 
 ## The question
 
