@@ -1,0 +1,567 @@
+id	sobolev	sobolev_R	H2	shape	logconcave
+mix-hand-1	0.2	0.2	False	2 modes	False
+mix-hand-2	0.15	0.15	False	2 modes	False
+mix-hand-3	0.35	0.35	False	2 modes	False
+mix-hand-4	0.15	0.15	False	2 modes	False
+mix-hand-5	1.5	0.5	False	monotone	False
+mix-hand-6	0.5	0.5	False	monotone	False
+mix-6	0.85	0.5	False	7 modes	False
+mix-11	0.4	0.4	False	6 modes	False
+mix-14	0.3	0.3	False	3 modes	False
+mix-24	0.5	0.5	False	2 modes	False
+mix-318	0.1	0.1	False	unimodal	False
+mix-837	0.7	0.5	False	2 modes	False
+mix-47	0.5	0.5	False	unimodal	False
+mix-35	0.2	0.2	False	2 modes	False
+mix-873	0.4	0.4	False	2 modes	False
+mix-3	0.5	0.5	False	26 modes	False
+mix-173	0.5	0.5	False	26 modes	False
+mix-454	0.95	0.5	False	unimodal	False
+mix-18	0.5	0.5	False	2 modes	False
+mix-80	2.5	2.5	True	3 modes	False
+mix-646	2.5	0.5	True	3 modes	False
+mix-39	1.5	1.5	False	2 modes	False
+mix-264	0.7	0.5	False	26 modes	False
+mix-775	1.5	1.5	False	13 modes	False
+mix-1034	2.5	0.5	True	22 modes	False
+mix-8	0.5	0.5	False	6 modes	False
+mix-117	0.3	0.3	False	13 modes	False
+mix-221	0.2	0.2	False	2 modes	False
+mix-326	0.2	0.2	False	2 modes	False
+mix-472	0.4	0.4	False	unimodal	False
+mix-492	0.95	0.95	False	5 modes	False
+mix-501	0.7	0.7	False	2 modes	False
+mix-139	2.5	0.5	True	unimodal	False
+mix-50	0.5	0.5	False	2 modes	False
+mix-142	0.4	0.4	False	7 modes	False
+mix-236	0.5	0.5	False	13 modes	False
+mix-288	0.1	0.1	False	26 modes	False
+mix-257	0.85	0.85	False	unimodal	False
+mix-277	0.5	0.5	False	3 modes	False
+mix-291	0.4	0.4	False	unimodal	False
+mix-523	0.95	0.5	False	3 modes	False
+mix-571	0.85	0.85	False	2 modes	False
+mix-648	0.35	0.35	False	14 modes	False
+mix-70	0.5	0.5	False	unimodal	False
+mix-138	0.5	0.5	False	7 modes	False
+mix-183	0.5	0.5	False	21 modes	False
+mix-188	0.2	0.2	False	13 modes	False
+mix-216	0.95	0.95	False	2 modes	False
+mix-437	0.85	0.5	False	14 modes	False
+mix-440	0.95	0.5	False	3 modes	False
+mix-491	0.85	0.5	False	12 modes	False
+mix-757	1.5	1.5	False	unimodal	False
+mix-27	2.5	0.5	True	6 modes	False
+mix-48	0.5	0.5	False	2 modes	False
+mix-53	1.5	1.5	False	3 modes	False
+mix-73	0.5	0.5	False	26 modes	False
+mix-88	0.5	0.5	False	24 modes	False
+mix-97	0.5	0.5	False	4 modes	False
+mix-129	0.5	0.5	False	26 modes	False
+mix-152	0.5	0.5	False	unimodal	False
+mix-156	0.5	0.5	False	unimodal	False
+mix-172	0.5	0.5	False	2 modes	False
+mix-185	0.85	0.5	False	2 modes	False
+mix-322	0.7	0.5	False	3 modes	False
+mix-538	0.2	0.2	False	2 modes	False
+mix-1285	2.5	0.5	True	2 modes	False
+mix-1016	0.85	0.5	False	2 modes	False
+domain-wave-r0-I	inf	inf	True	unimodal	True
+domain-wave-r0.125-I	inf	0.5	True	2 modes	False
+domain-wave-r0.25-I	inf	0.5	True	2 modes	False
+domain-wave-r0.5-I	inf	0.5	True	2 modes	False
+domain-wave-r1-I	inf	0.5	True	2 modes	False
+domain-wave-r1.3-I	inf	0.5	True	2 modes	False
+domain-wave-r0-R	inf	inf	True	unimodal	True
+domain-wave-r0.125-R	0.5	0.5	False	2 modes	False
+domain-wave-r0.25-R	0.5	0.5	False	2 modes	False
+domain-wave-r0.5-R	0.5	0.5	False	2 modes	False
+domain-wave-r1-R	0.5	0.5	False	2 modes	False
+domain-wave-r1.3-R	0.5	0.5	False	2 modes	False
+domain-fold-r0.001-H	inf	0.5	True	unimodal	False
+domain-fold-r0.125-H	inf	0.5	True	unimodal	False
+domain-fold-r0.25-H	inf	0.5	True	unimodal	False
+domain-fold-r0.5-H	inf	0.5	True	unimodal	False
+domain-fold-r1-H	inf	0.5	True	unimodal	False
+domain-fold-r1.3-H	inf	0.5	True	monotone	True
+domain-fold-r0.001-R	0.5	0.5	False	unimodal	False
+domain-fold-r0.125-R	0.5	0.5	False	unimodal	False
+domain-fold-r0.25-R	0.5	0.5	False	unimodal	False
+domain-fold-r0.5-R	0.5	0.5	False	unimodal	False
+domain-fold-r1-R	0.5	0.5	False	unimodal	False
+domain-fold-r1.3-R	0.5	0.5	False	monotone	True
+round-u0.4	1.5	0.5	False	2 modes	False
+round-u0.55	1.5	0.5	False	5 modes	False
+round-u0.75	1.5	0.5	False	5 modes	False
+round-u1	1.5	0.5	False	5 modes	False
+sharp-u0.43	1.5	0.5	False	2 modes	False
+sharp-u0.55	1.5	0.5	False	2 modes	False
+sharp-u0.75	1.5	0.5	False	4 modes	False
+sharp-u1	1.5	0.5	False	4 modes	False
+sharp-u1.25	1.5	0.5	False	4 modes	False
+spike-rho0.45	1.5	0.5	False	4 modes	False
+spike-rho0.6	1.5	0.5	False	4 modes	False
+spike-rho0.8	1.5	0.5	False	4 modes	False
+spike-rho1.25	1.5	0.5	False	4 modes	False
+spike-rho1.6	1.5	0.5	False	4 modes	False
+exp-rho0.45	inf	0.5	True	monotone	True
+exp-rho0.55	inf	0.5	True	monotone	True
+exp-rho0.7	inf	0.5	True	monotone	True
+exp-rho0.85	inf	0.5	True	monotone	True
+cusp-S0.55	1.05	0.5	False	2 modes	False
+cusp-S0.75	1.25	0.5	False	2 modes	False
+zero-S0.75	1.25	0.5	False	monotone	True
+triangle	inf	0.5	True	monotone	True
+bump-F1.5	2.5	0.5	True	2 modes	False
+bump-F2.5	2.5	0.5	True	2 modes	False
+bump-F5	2.5	0.5	True	2 modes	False
+bump-F10	2.5	0.5	True	2 modes	False
+bump-F20	2.5	0.5	True	2 modes	False
+bump-F30	2.5	0.5	True	2 modes	False
+step-F1.5	inf	0.5	True	monotone	False
+step-F2.5	inf	0.5	True	monotone	False
+step-F5	inf	0.5	True	monotone	False
+step-F10	inf	0.5	True	monotone	False
+step-F20	inf	0.5	True	monotone	False
+few-cuts-rises-0.25	inf	0.5	True	monotone	False
+few-cuts-rises-0.5	inf	0.5	True	monotone	False
+few-cuts-rises-1	inf	0.5	True	monotone	False
+few-cuts-rises-2	inf	0.5	True	monotone	False
+few-cuts-rises-4	inf	0.5	True	monotone	False
+few-cuts-rises-tie	inf	0.5	True	monotone	False
+few-cuts-bumps-0.25	2.5	0.5	True	2 modes	False
+few-cuts-bumps-0.5	2.5	0.5	True	2 modes	False
+few-cuts-bumps-1	2.5	0.5	True	2 modes	False
+few-cuts-bumps-2	2.5	0.5	True	2 modes	False
+few-cuts-bumps-4	2.5	0.5	True	2 modes	False
+few-cuts-bumps-tie	2.5	0.5	True	2 modes	False
+few-cuts-level	inf	0.5	True	monotone	False
+few-cuts-corner	1.5	0.5	False	monotone	False
+first-cut-bump-r0.05	2.5	0.5	True	unimodal	False
+first-cut-bump-r0.1	2.5	0.5	True	unimodal	False
+first-cut-bump-r0.2	2.5	0.5	True	unimodal	False
+first-cut-bump-r0.4	2.5	0.5	True	unimodal	False
+first-cut-bump-r0.6	2.5	0.5	True	unimodal	False
+first-cut-bump-r0.8	2.5	0.5	True	unimodal	False
+first-cut-ripple-r0.06	1.5	0.5	False	2 modes	False
+first-cut-ripple-r0.1	1.5	0.5	False	2 modes	False
+first-cut-ripple-r0.2	1.5	0.5	False	2 modes	False
+first-cut-ripple-r0.35	1.5	0.5	False	2 modes	False
+first-cut-ripple-r0.5	1.5	0.5	False	2 modes	False
+first-cut-valley	1.5	0.5	False	2 modes	False
+flat-rise-q0.05	1.5	0.5	False	monotone	False
+flat-rise-q0.25	1.5	0.5	False	monotone	False
+flat-rise-q0.5	1.5	0.5	False	monotone	False
+flat-rise-q0.75	1.5	0.5	False	monotone	False
+flat-rise-q0.9	1.5	0.5	False	monotone	False
+flat-rise-q0.97	1.5	0.5	False	monotone	False
+flat-mesas-q0.05	1.5	0.5	False	2 modes	False
+flat-mesas-q0.25	1.5	0.5	False	2 modes	False
+flat-mesas-q0.5	1.5	0.5	False	2 modes	False
+flat-mesas-q0.75	1.5	0.5	False	2 modes	False
+flat-mesas-q0.9	1.5	0.5	False	2 modes	False
+flat-mesas-q0.97	1.5	0.5	False	2 modes	False
+flat-tilted-q0.5	1.5	0.5	False	monotone	False
+flat-tilted-q0.75	1.5	0.5	False	monotone	False
+flat-tilted-q0.9	1.5	0.5	False	monotone	False
+flat-blocks-2	0.5	0.5	False	monotone	False
+flat-blocks-4	0.5	0.5	False	2 modes	False
+flat-blocks-8	0.5	0.5	False	4 modes	False
+flat-blocks-16	0.5	0.5	False	8 modes	False
+flat-blocks-32	0.5	0.5	False	16 modes	False
+flat-stairs-4	0.5	0.5	False	monotone	False
+flat-stairs-8	0.5	0.5	False	monotone	False
+flat-stairs-16	0.5	0.5	False	monotone	False
+flat-stairs-32	0.5	0.5	False	monotone	False
+ripple-w1	3.5	0.5	True	3 modes	False
+ripple-w1.8	3.5	0.5	True	3 modes	False
+ripple-w3.2	3.5	0.5	True	3 modes	False
+ripple-w5.6	3.5	0.5	True	3 modes	False
+ripple-w10	3.5	0.5	True	monotone	False
+train-w1	3.5	0.5	True	5 modes	False
+train-w1.4	3.5	0.5	True	5 modes	False
+train-w2	3.5	0.5	True	3 modes	False
+train-w2.8	3.5	0.5	True	3 modes	False
+train-w4	3.5	0.5	True	3 modes	False
+jumps-line-1	0.5	0.5	False	2 modes	False
+jumps-flat-1	0.5	0.5	False	monotone	False
+jumps-line-2	0.5	0.5	False	2 modes	False
+jumps-flat-2	0.5	0.5	False	2 modes	False
+jumps-line-4	0.5	0.5	False	3 modes	False
+jumps-flat-4	0.5	0.5	False	3 modes	False
+jumps-line-8	0.5	0.5	False	5 modes	False
+jumps-flat-8	0.5	0.5	False	5 modes	False
+jumps-line-16	0.5	0.5	False	9 modes	False
+jumps-flat-16	0.5	0.5	False	9 modes	False
+jump-size-2	0.5	0.5	False	2 modes	False
+jump-size-3.5	0.5	0.5	False	2 modes	False
+jump-size-6	0.5	0.5	False	2 modes	False
+jump-size-10.5	0.5	0.5	False	2 modes	False
+jumps-none	inf	0.5	True	monotone	True
+jump-and-cusp	0.5	0.5	False	3 modes	False
+modes-equal-2	2.5	0.5	True	2 modes	False
+modes-equal-3	2.5	0.5	True	3 modes	False
+modes-equal-5	2.5	0.5	True	5 modes	False
+modes-equal-8	2.5	0.5	True	8 modes	False
+modes-equal-13	2.5	0.5	True	13 modes	False
+modes-equal-21	2.5	0.5	True	21 modes	False
+modes-widths-2	2.5	0.5	True	2 modes	False
+modes-widths-3	2.5	0.5	True	3 modes	False
+modes-widths-5	2.5	0.5	True	5 modes	False
+modes-widths-8	2.5	0.5	True	8 modes	False
+modes-widths-13	2.5	0.5	True	13 modes	False
+modes-masses-2	2.5	0.5	True	2 modes	False
+modes-masses-3	2.5	0.5	True	3 modes	False
+modes-masses-5	2.5	0.5	True	5 modes	False
+modes-masses-8	2.5	0.5	True	8 modes	False
+modes-masses-13	2.5	0.5	True	13 modes	False
+modes-floor-0	2.5	2.5	True	3 modes	False
+modes-floor-0.05	2.5	0.5	True	3 modes	False
+modes-floor-0.2	2.5	0.5	True	3 modes	False
+modes-floor-0.5	2.5	0.5	True	3 modes	False
+modes-floor-0.8	2.5	0.5	True	3 modes	False
+modes-R-2	inf	inf	True	2 modes	False
+modes-R-3	inf	inf	True	3 modes	False
+modes-R-5	inf	inf	True	5 modes	False
+modes-R-8	inf	inf	True	8 modes	False
+modes-H-2	inf	39.5	True	2 modes	False
+modes-H-3	inf	39.5	True	3 modes	False
+modes-H-5	inf	39.5	True	5 modes	False
+like-share	inf	1.5	True	unimodal	True
+like-turnout	inf	7.5	True	unimodal	False
+like-opinion	inf	1.5	True	3 modes	False
+like-pvalues	0.2	0.2	False	monotone	False
+like-pvalues-few	0.3	0.3	False	monotone	False
+like-bathtub	0.3	0.3	False	2 modes	False
+like-scores	3	2.5	True	2 modes	False
+like-threshold	0.5	0.5	False	unimodal	False
+like-commute	inf	0.5	True	3 modes	False
+like-night	inf	0.5	True	3 modes	False
+like-season	inf	0.5	True	3 modes	False
+like-ages	inf	0.5	True	3 modes	False
+like-grey	inf	0.5	True	3 modes	False
+like-saturated	inf	0.5	True	2 modes	False
+like-gc	inf	0.5	True	unimodal	False
+like-traffic	inf	0.5	True	2 modes	False
+like-income	inf	0.5	True	2 modes	False
+like-income-two	inf	inf	True	unimodal	False
+like-minimum-wage	0.5	0.5	False	unimodal	False
+like-waiting	177.2778	80.5	True	2 modes	False
+like-reaction	0.5	0.5	False	2 modes	False
+like-gaps	0.3	0.3	False	monotone	False
+like-rain	0.15	0.15	False	monotone	False
+like-lifetime	0.3	0.3	False	3 modes	False
+like-claims	2	2	False	2 modes	False
+like-weight	50.0679	50.0679	True	unimodal	False
+like-price	2.5	2.5	True	6 modes	False
+like-files	inf	inf	True	3 modes	False
+like-city	inf	0.5	True	monotone	False
+like-distance	5.26	3.5	True	3 modes	False
+like-height	inf	inf	True	unimodal	True
+like-returns	inf	inf	True	unimodal	False
+like-returns-mixed	inf	inf	True	unimodal	False
+like-outliers	inf	inf	True	unimodal	False
+like-log-wealth	inf	inf	True	2 modes	False
+like-late	4.5	4.5	True	unimodal	False
+like-marker	inf	inf	True	2 modes	False
+like-genes	inf	inf	True	3 modes	False
+like-galaxies	inf	inf	True	4 modes	False
+like-temperature	inf	inf	True	3 modes	False
+like-arrival	1.5	1.5	False	unimodal	False
+like-forecast	1.8	1.8	False	unimodal	False
+drawn-I-2-1	inf	0.5	True	2 modes	False
+drawn-I-2-2	inf	0.5	True	2 modes	False
+drawn-I-2-3	inf	0.5	True	2 modes	False
+drawn-I-4-1	inf	0.5	True	3 modes	False
+drawn-I-4-2	inf	0.5	True	3 modes	False
+drawn-I-4-3	inf	0.5	True	3 modes	False
+drawn-I-7-1	inf	0.5	True	4 modes	False
+drawn-I-7-2	inf	0.5	True	5 modes	False
+drawn-I-7-3	inf	0.5	True	4 modes	False
+drawn-I-12-1	inf	0.5	True	5 modes	False
+drawn-I-12-2	inf	0.5	True	4 modes	False
+drawn-I-12-3	inf	0.5	True	6 modes	False
+drawn-H-2-1	133.1496	133.1496	True	2 modes	False
+drawn-H-2-2	6.2465	6.2465	True	2 modes	False
+drawn-H-4-1	9.905827	9.905827	True	2 modes	False
+drawn-H-4-2	5.376951	5.376951	True	3 modes	False
+drawn-H-7-1	26.34636	26.34636	True	5 modes	False
+drawn-H-7-2	34.93084	34.93084	True	4 modes	False
+drawn-H-12-1	14.01247	14.01247	True	6 modes	False
+drawn-H-12-2	30.62302	30.62302	True	10 modes	False
+drawn-R-2-1	inf	inf	True	2 modes	False
+drawn-R-2-2	inf	inf	True	2 modes	False
+drawn-R-4-1	inf	inf	True	3 modes	False
+drawn-R-4-2	inf	inf	True	2 modes	False
+drawn-R-7-1	inf	inf	True	5 modes	False
+drawn-R-7-2	inf	inf	True	4 modes	False
+drawn-R-12-1	inf	inf	True	6 modes	False
+drawn-R-12-2	inf	inf	True	5 modes	False
+ramp-s0.3	inf	0.5	True	monotone	True
+curved-s0.3	inf	0.5	True	monotone	False
+ramp-s0.6	inf	0.5	True	monotone	True
+curved-s0.6	inf	0.5	True	monotone	False
+ramp-s1.2	inf	0.5	True	monotone	True
+curved-s1.2	inf	0.5	True	monotone	False
+ramp-s2.4	inf	0.5	True	monotone	True
+curved-s2.4	inf	0.5	True	monotone	False
+ramp-s4.8	inf	0.5	True	monotone	True
+curved-s4.8	inf	0.5	True	monotone	False
+ramp-s9.6	inf	0.5	True	monotone	True
+curved-s9.6	inf	0.5	True	monotone	False
+ramp-s18	inf	0.5	True	monotone	True
+curved-s18	inf	0.5	True	monotone	True
+square	inf	0.5	True	monotone	True
+uniform	inf	0.5	True	uniform	True
+place-line-half	0.5	0.5	False	2 modes	False
+place-flat-half	0.5	0.5	False	monotone	False
+place-line-near3	0.5	0.5	False	2 modes	False
+place-flat-near3	0.5	0.5	False	monotone	False
+place-line-near5	0.5	0.5	False	2 modes	False
+place-flat-near5	0.5	0.5	False	monotone	False
+place-line-third	0.5	0.5	False	2 modes	False
+place-flat-third	0.5	0.5	False	monotone	False
+place-pole-half	0.2	0.2	False	2 modes	False
+place-pole-left2	0.2	0.2	False	2 modes	False
+place-pole-left4	0.2	0.2	False	2 modes	False
+place-pole-left6	0.2	0.2	False	2 modes	False
+place-pole-right4	0.2	0.2	False	2 modes	False
+place-pole-third	0.2	0.2	False	2 modes	False
+place-pole-root	0.2	0.2	False	2 modes	False
+pole-end-0.05	0.45	0.45	False	monotone	False
+pole-end-0.1	0.4	0.4	False	monotone	False
+pole-end-0.15	0.35	0.35	False	monotone	False
+pole-end-0.2	0.3	0.3	False	monotone	False
+pole-end-0.25	0.25	0.25	False	monotone	False
+pole-end-0.3	0.2	0.2	False	monotone	False
+pole-end-0.35	0.15	0.15	False	monotone	False
+pole-end-0.4	0.1	0.1	False	monotone	False
+pole-end-0.45	0.05	0.05	False	monotone	False
+pole-one-0.05	0.45	0.45	False	2 modes	False
+pole-two-0.05	0.45	0.45	False	2 modes	False
+pole-one-0.15	0.35	0.35	False	2 modes	False
+pole-two-0.15	0.35	0.35	False	2 modes	False
+pole-one-0.2	0.3	0.3	False	2 modes	False
+pole-two-0.2	0.3	0.3	False	2 modes	False
+pole-one-0.25	0.25	0.25	False	2 modes	False
+pole-two-0.25	0.25	0.25	False	2 modes	False
+pole-one-0.35	0.15	0.15	False	2 modes	False
+pole-two-0.35	0.15	0.15	False	2 modes	False
+pole-one-0.45	0.05	0.05	False	2 modes	False
+pole-two-0.45	0.05	0.05	False	2 modes	False
+poles-2	0.3	0.3	False	3 modes	False
+poles-3	0.3	0.3	False	4 modes	False
+poles-5	0.3	0.3	False	6 modes	False
+poles-8	0.3	0.3	False	9 modes	False
+poles-mixed-2	0.15	0.15	False	3 modes	False
+poles-mixed-3	0.2	0.2	False	4 modes	False
+poles-mixed-5	0.1	0.1	False	6 modes	False
+poles-ends-0.1	0.4	0.4	False	2 modes	False
+poles-ends-0.2	0.3	0.3	False	2 modes	False
+poles-ends-0.3	0.2	0.2	False	2 modes	False
+poles-ends-0.4	0.1	0.1	False	2 modes	False
+poles-near-0.3	0.3	0.3	False	3 modes	False
+poles-near-0.1	0.3	0.3	False	3 modes	False
+poles-near-0.03	0.3	0.3	False	3 modes	False
+poles-near-0.01	0.3	0.3	False	3 modes	False
+poles-R-1	0.25	0.25	False	unimodal	False
+poles-R-2	0.25	0.25	False	2 modes	False
+poles-R-4	0.25	0.25	False	4 modes	False
+poles-H-1	0.25	0.25	False	monotone	False
+poles-H-2	0.25	0.25	False	2 modes	False
+poles-H-4	0.25	0.25	False	4 modes	False
+tent	1.5	0.5	False	2 modes	False
+spike-4	1.25	0.5	False	2 modes	False
+spike-2	1	0.5	False	2 modes	False
+spike-1.5	0.8333333	0.5	False	2 modes	False
+spike-1.25	0.7	0.5	False	2 modes	False
+spike-1.1	0.5909091	0.5	False	2 modes	False
+zero-inf	1.1	1.1	False	2 modes	False
+zero-5	0.9	0.9	False	2 modes	False
+zero-2	0.75	0.75	False	2 modes	False
+zero-1.5	0.6666667	0.6666667	False	2 modes	False
+zero-1.2	0.5833333	0.5833333	False	2 modes	False
+saw	0.5	0.5	False	2 modes	False
+zigzag-0.9	0.6944444	0.5	False	inf modes	False
+zigzag-0.8	0.625	0.5	False	inf modes	False
+zigzag-0.7	0.5357143	0.5	False	inf modes	False
+stationary-inflection-2	2.5	0.5	True	monotone	False
+stationary-inflection-4	2.5	0.5	True	monotone	False
+stationary-inflection-8	2.5	0.5	True	monotone	False
+stationary-peak-2	2.5	0.5	True	unimodal	True
+stationary-peak-4	2.5	0.5	True	unimodal	True
+stationary-peak-8	2.5	0.5	True	unimodal	True
+stationary-tent	1.5	0.5	False	unimodal	True
+tails-H-lighter	inf	0.5	True	monotone	False
+tails-H-exponential	inf	0.5	True	monotone	False
+tails-H-a1	inf	0.5	True	monotone	False
+tails-H-a0.25	inf	0.5	True	monotone	False
+tails-H-p4	inf	0.5	True	monotone	False
+tails-H-p2	inf	0.5	True	monotone	False
+tails-H-p1.5	inf	0.5	True	monotone	False
+tails-H-p1.25	inf	0.5	True	monotone	False
+tails-R-lighter	inf	inf	True	unimodal	False
+tails-R-exponential	1.5	1.5	False	unimodal	False
+tails-R-a1	inf	inf	True	unimodal	False
+tails-R-a0.25	inf	inf	True	unimodal	False
+tails-R-p4	1.5	1.5	False	unimodal	False
+tails-R-p2	1.5	1.5	False	unimodal	False
+tails-R-p1.5	1.5	1.5	False	unimodal	False
+tails-R-p1.25	1.5	1.5	False	unimodal	False
+tails-cauchy	inf	inf	True	unimodal	False
+tails-gamma0.7	0.2	0.2	False	monotone	False
+tails-log1.25	inf	0.5	True	monotone	False
+trap-pair-n2-up	inf	0.5	True	monotone	True
+trap-pair-n2-down	inf	0.5	True	monotone	True
+trap-pair-n2.5-up	inf	0.5	True	monotone	True
+trap-pair-n2.5-down	inf	0.5	True	monotone	True
+trap-pair-n3-up	inf	0.5	True	monotone	True
+trap-pair-n3-down	inf	0.5	True	monotone	True
+trap-pair-n3.5-up	inf	0.5	True	monotone	True
+trap-pair-n3.5-down	inf	0.5	True	monotone	True
+trap-pair-n4-up	inf	0.5	True	monotone	True
+trap-pair-n4-down	inf	0.5	True	monotone	True
+trap-pair-n4.5-up	inf	0.5	True	monotone	True
+trap-pair-n4.5-down	inf	0.5	True	monotone	True
+trap-pair-n5-up	inf	0.5	True	monotone	True
+trap-pair-n5-down	inf	0.5	True	monotone	True
+trap-pair-n5.5-up	inf	0.5	True	monotone	True
+trap-pair-n5.5-down	inf	0.5	True	monotone	True
+trap-pair-n6-up	inf	0.5	True	monotone	True
+trap-pair-n6-down	inf	0.5	True	monotone	True
+trap-waves-n2-up	1.5	0.5	False	4 modes	False
+trap-waves-n2-down	1.5	0.5	False	5 modes	False
+trap-waves-n2.5-up	1.5	0.5	False	7 modes	False
+trap-waves-n2.5-down	1.5	0.5	False	8 modes	False
+trap-waves-n3-up	1.5	0.5	False	10 modes	False
+trap-waves-n3-down	1.5	0.5	False	10 modes	False
+trap-waves-n3.5-up	1.5	0.5	False	16 modes	False
+trap-waves-n3.5-down	1.5	0.5	False	16 modes	False
+trap-waves-n4-up	1.5	0.5	False	22 modes	False
+trap-waves-n4-down	1.5	0.5	False	23 modes	False
+trap-waves-n4.5-up	1.5	0.5	False	32 modes	False
+trap-waves-n4.5-down	1.5	0.5	False	33 modes	False
+trap-waves-n5-up	1.5	0.5	False	46 modes	False
+trap-waves-n5-down	1.5	0.5	False	46 modes	False
+trap-waves-n5.5-up	1.5	0.5	False	68 modes	False
+trap-waves-n5.5-down	1.5	0.5	False	69 modes	False
+trap-waves-n6-up	1.5	0.5	False	100 modes	False
+trap-waves-n6-down	1.5	0.5	False	100 modes	False
+trap-stairs-n3-0	1.5	0.5	False	monotone	False
+trap-stairs-n3-1	1.5	0.5	False	monotone	False
+trap-stairs-n3-2	1.5	0.5	False	monotone	False
+trap-stairs-n3-3	1.5	0.5	False	monotone	False
+trap-stairs-n3-4	1.5	0.5	False	monotone	False
+trap-stairs-n4-0	1.5	0.5	False	monotone	False
+trap-stairs-n4-1	1.5	0.5	False	monotone	False
+trap-stairs-n4-2	1.5	0.5	False	monotone	False
+trap-stairs-n4-3	1.5	0.5	False	monotone	False
+trap-stairs-n4-4	1.5	0.5	False	monotone	False
+trap-stairs-n5-0	1.5	0.5	False	monotone	False
+trap-stairs-n5-1	1.5	0.5	False	monotone	False
+trap-stairs-n5-2	1.5	0.5	False	monotone	False
+trap-stairs-n5-3	1.5	0.5	False	monotone	False
+trap-stairs-n5-4	1.5	0.5	False	monotone	False
+trap-stairs-n6-0	1.5	0.5	False	monotone	False
+trap-stairs-n6-1	1.5	0.5	False	monotone	False
+trap-stairs-n6-2	1.5	0.5	False	monotone	False
+trap-stairs-n6-3	1.5	0.5	False	monotone	False
+trap-stairs-n6-4	1.5	0.5	False	monotone	False
+updown-t0	inf	0.5	True	monotone	True
+updown-t1	1.5	0.5	False	unimodal	True
+updown-t2	1.5	0.5	False	2 modes	False
+updown-t4	1.5	0.5	False	3 modes	False
+updown-t8	1.5	0.5	False	5 modes	False
+updown-t16	1.5	0.5	False	9 modes	False
+updown-t32	1.5	0.5	False	17 modes	False
+wave-t2	inf	0.5	True	2 modes	False
+wave-t4	inf	0.5	True	3 modes	False
+wave-t8	inf	0.5	True	5 modes	False
+wave-t16	inf	0.5	True	9 modes	False
+wave-t32	inf	0.5	True	17 modes	False
+wave-t64	inf	0.5	True	33 modes	False
+endless-2	1.25	0.5	False	inf modes	False
+endless-3	1.5	0.5	False	inf modes	False
+unb-normal	inf	inf	True	unimodal	True
+unb-expo	inf	0.5	True	monotone	True
+unb-peak-F1.5	inf	inf	True	2 modes	False
+unb-drop-F1.5	inf	0.5	True	monotone	False
+unb-peak-F2	inf	inf	True	2 modes	False
+unb-drop-F2	inf	0.5	True	monotone	False
+unb-peak-F3	inf	inf	True	2 modes	False
+unb-drop-F3	inf	0.5	True	monotone	False
+unb-peak-F5	inf	inf	True	2 modes	False
+unb-drop-F5	inf	0.5	True	monotone	False
+unb-peak-F8	inf	inf	True	2 modes	False
+unb-drop-F8	inf	0.5	True	monotone	False
+unb-lognormal-F3	inf	inf	True	unimodal	False
+unb-lognormal-F8	inf	inf	True	unimodal	False
+unb-square	2.5	0.5	True	monotone	True
+unb-modes-2	inf	inf	True	2 modes	False
+unb-modes-4	inf	inf	True	4 modes	False
+unb-modes-8	inf	inf	True	8 modes	False
+unb-modes-16	inf	inf	True	16 modes	False
+unb-ripples-2	inf	0.5	True	2 modes	False
+unb-ripples-4	inf	0.5	True	4 modes	False
+unb-ripples-8	inf	0.5	True	8 modes	False
+unb-ripples-16	inf	0.5	True	16 modes	False
+unb-mesa-q0.25	inf	0.5	True	unimodal	True
+unb-mesa-q0.5	inf	0.5	True	unimodal	True
+unb-mesa-q0.75	inf	0.5	True	unimodal	True
+unb-mesa-q0.9	inf	0.5	True	unimodal	True
+unb-mesa-q0.97	inf	0.5	True	unimodal	True
+unb-roof-q0.5	1.5	1.5	False	unimodal	True
+unb-roof-q0.9	1.5	1.5	False	unimodal	True
+unb-comb-2	0.5	0.5	False	unimodal	False
+unb-comb-4	0.5	0.5	False	3 modes	False
+unb-comb-8	0.5	0.5	False	5 modes	False
+unb-comb-16	0.5	0.5	False	9 modes	False
+unb-steps-1	0.5	0.5	False	monotone	False
+unb-steps-3	0.5	0.5	False	2 modes	False
+unb-steps-9	0.5	0.5	False	5 modes	False
+unb-peaked-1	1.5	1.5	False	unimodal	True
+unb-peaked-4	inf	inf	True	unimodal	True
+unb-peaked-8	inf	inf	True	unimodal	True
+unb-terrace-1	1.5	0.5	False	2 modes	False
+unb-terrace-2	1.5	0.5	False	2 modes	False
+unb-terrace-4	1.5	0.5	False	2 modes	False
+unb-terrace-8	1.5	0.5	False	2 modes	False
+waves-step-2	inf	0.5	True	2 modes	False
+waves-step-4	inf	0.5	True	4 modes	False
+waves-step-8	inf	0.5	True	8 modes	False
+waves-step-16	inf	0.5	True	16 modes	False
+waves-step-32	inf	0.5	True	32 modes	False
+waves-shift-2	inf	0.5	True	3 modes	False
+waves-shift-4	inf	0.5	True	5 modes	False
+waves-shift-8	inf	0.5	True	9 modes	False
+waves-shift-16	inf	0.5	True	17 modes	False
+waves-shift-32	inf	0.5	True	33 modes	False
+waves-odd-2	inf	0.5	True	3 modes	False
+waves-odd-4	inf	0.5	True	5 modes	False
+waves-odd-8	inf	0.5	True	9 modes	False
+waves-odd-16	inf	0.5	True	17 modes	False
+waves-odd-32	inf	0.5	True	33 modes	False
+waves-step-3	inf	0.5	True	3 modes	False
+waves-step-5	inf	0.5	True	5 modes	False
+waves-step-11	inf	0.5	True	11 modes	False
+waves-step-23	inf	0.5	True	23 modes	False
+waves-uneven-4	2.5	0.5	True	4 modes	False
+waves-uneven-8	2.5	0.5	True	8 modes	False
+waves-uneven-16	2.5	0.5	True	16 modes	False
+waves-uneven-32	2.5	0.5	True	32 modes	False
+waves-chirp-4	2.5	0.5	True	4 modes	False
+waves-chirp-8	2.5	0.5	True	8 modes	False
+waves-chirp-16	2.5	0.5	True	16 modes	False
+waves-chirp-32	2.5	0.5	True	32 modes	False
+waves-fading-4	2.5	0.5	True	4 modes	False
+waves-fading-8	2.5	0.5	True	8 modes	False
+waves-fading-16	2.5	0.5	True	16 modes	False
+waves-tilted-4	inf	0.5	True	5 modes	False
+waves-tilted-8	inf	0.5	True	9 modes	False
+waves-tilted-16	inf	0.5	True	17 modes	False
+waves-H-4	2.5	0.5	True	5 modes	False
+waves-H-8	2.5	0.5	True	9 modes	False
+waves-H-16	2.5	0.5	True	17 modes	False
+waves-R-4	2.5	2.5	True	5 modes	False
+waves-R-8	2.5	2.5	True	8 modes	False
+waves-R-16	2.5	2.5	True	16 modes	False

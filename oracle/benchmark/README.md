@@ -64,6 +64,7 @@ for r in select('poles', series='end'):        # the rows, with id and value of 
 | [`members.tsv`](members.tsv) | one row for each density and problem |
 | [`numbers.tsv`](numbers.tsv), [`curves.tsv`](curves.tsv) | the numbers and curves of the next section |
 | [`coverage.tsv`](coverage.tsv) | the theorems against the densities |
+| [`classes.tsv`](classes.tsv) | [Sobolev order and shape](#classes-for-other-estimators) of each density, by [`classes.py`](classes.py). Added after the freeze and not in the hash |
 | [`vectors.tsv`](vectors.tsv) | $f$, $f'$ and the distribution function at some places, to check an implementation in another language |
 | [`gallery.html`](gallery.html) | a picture of each density |
 | [`bench.py`](bench.py) | the functions above. `python3 bench.py` checks that the files are those of the frozen version |
@@ -122,6 +123,27 @@ Let $\theta=(f'^2/f)^{1/3}$, so the natural length is $\ell=\theta^{-1}n^{-1/3}$
 If $x$ is rescaled by $\sigma$, then $J$ becomes $J/\sigma$, and $F$, $\Theta$, $q$, $u$, $\rho$ and $B$ stay. If $f\notin H^1$, then $u$ and $\rho$ are empty and $F=\infty$, and if $J$ is $0$ or $\infty$, $F$ is empty.
 
 The tables also have $\min f$, the number of turns, the jumps with their places and heights, the share of the bias of one bin that the best cut and the best two cuts remove, the places of the rough points (`rational` if the denominator is at most $64$), the values at the two ends, the largest order $\beta$ of a pole, and the tail: a power $a$ for $x^{-1-a}$, `["log", p]` for $x^{-1}\log^{-p}x$, `between` for log-normal, `exponential`, or `lighter`. *Tame* means, roughly, given by one of the usual formulas on finitely many pieces ([definition](../entries/best-partition.md#setting)).
+
+### Classes for other estimators
+
+Histograms cannot use more smoothness than $H^1$. Kernels, splines, series and [forests](../../forest/README.md) can. So [`classes.tsv`](classes.tsv) has the **Sobolev order** $s^*$: $f\in H^s$ if and only if $s<s^*$.
+
+If $f$ is like $|x-x_0|^e$ at its worst point, up to a smooth function, then $s^*=e+\frac12$, and a jump of the $k$th derivative counts as $e=k$. An end of the domain counts only if $e$ is not a whole number.
+
+| $s^*$ | Worst point | On its domain | Zero outside |
+|:--|:--|--:|--:|
+| below $\frac12$ | pole | 75 | 75 |
+| $\frac12$ | jump | 75 | 342 |
+| up to $1$ | sharp cusp or zero, endless zigzag | 27 | 9 |
+| up to $2$: in $H^1$, not in $H^2$ | corner | 71 | 18 |
+| above $2$: in $H^2$ | jump of $f''$ or later | 93 | 23 |
+| $\infty$ | none | 169 | 43 |
+
+* **Two columns.** `sobolev` is for the declared domain. `sobolev_R` is for $f$ on $\mathbb R$, zero outside the domain. That is what an estimator sees that is not told the domain, such as a kernel estimate without a correction at the ends. The counts leave out `trap`.
+* **Other columns.** `H2`, whether $s^*>2$. `shape`: uniform, monotone, unimodal or the number of modes, for estimators that use the shape. `logconcave`: whether $\log f$ is concave, which allows a jump to zero at an end. It is judged numerically, and right for the 47 densities made of one formula where the answer is known.
+* **$s^*$ and $p^*$ say different things.** $s^*$ is set by the worst point, and it limits estimators with the same smoothness everywhere. $p^*$ is for bins that adapt to the place. One jump gives $s^*=\frac12$, and free bins do not notice it.
+* **$s^*$ is about the smallest scales.** `round-u0.4` has $s^*=\frac32$ from a faint corner under a sharp peak. At the steps $2^{-9}$ to $2^{-13}$ it still looks like $2.5$ or more.
+* **Checks.** $s^*>1$ agrees with `H1`, $s^*\ge\frac32$ with `S`, and $\frac12-s^*$ with the order of the pole, for all 566 densities. For 54 densities on $[0,1]$, one for each order and first part, the slopes of the $L^2$ norm of fourth differences of $f$ were compared with $s^*$ (`python3 classes.py check`). All approach it, slowly for `round-u0.4` and the narrowest ripple. For the five endless zigzags $s^*$ is a calculation by hand without this check.
 
 ### Curves
 
