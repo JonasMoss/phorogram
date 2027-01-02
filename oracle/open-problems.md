@@ -372,15 +372,25 @@ The last column is computed, not simulated. Edges lie at observations or on a gr
 
 ### A. The next term
 
-The natural sample size is not $n$ but the number of natural lengths, $\Lambda=n^{1/3}\Theta$. For $f=\frac12+x$ it is only 10 at $n=1000$. The limit is a mean over many natural lengths. So one expects corrections of relative order $\frac1\Lambda$, which is $n^{-1/3}$. There are at least three (**Conjecture**):
+The natural sample size is not $n$ but the number of natural lengths, $\Lambda=n^{1/3}\Theta$. For $f=\frac12+x$ it is only 10 at $n=1000$. The limit is a mean over many natural lengths. So one expects corrections of relative order $\frac1\Lambda$, which is $n^{-1/3}$. There is now a formula (**Conjecture**, [note](explore/second-order.md#2-the-next-term-of-the-oracle)). For smooth $f$ with finitely many critical points $c$ inside $(0,1)$, all with $f''(c)\ne0$,
+$$
+D(f)=\underbrace{e\,[f(0)+f(1)]}_{\text{ends}}-\underbrace{\int f^2}_{\text{known mass}}+\underbrace{d\int|f'|}_{\text{whole observations}}+\underbrace{q\sum_cf(c)}_{\text{critical points}},\qquad e\approx0.265,\ d\approx0.06,\ q\approx-0.05 .
+$$
 
-* *The ends.* The bins at $0$ and $1$ cannot reach across. This changes the cost by a fixed amount at each end.
-* *The total mass is known.* All counts add up to $n$, so the noise is a Brownian bridge and not a Brownian motion. For $k$ equal bins fixed before the data this is simple:
-$$\mathbb EL=\int(f-\bar f_k)^2+\frac kn-\frac1n\int\bar f_k^2,$$
-  where $\bar f_k$ has the averages of $f$ on the bins. So it gives exactly $-n^{-1/3}\int\bar f_k^2$ in the scaled loss.
-* *Counts are not normal.* A natural length holds about $n^{2/3}$ observations. The skewness of such a count is of order $n^{-1/3}$, and a minimum over partitions can feel it.
+* *The ends.* A bin cannot reach across $0$ or $1$. That costs a fixed amount, and counts $\frac{f(x)}n$ at the end $x$.
+* *The total mass is known.* All counts add up to $n$, so the noise is a Brownian bridge and not a Brownian motion. Every histogram gains $\frac1n\int f^2$ from this, to first order (**Paper**, [Proposition 5](explore/second-order.md#1-what-is-proved), for Gaussian noise). For equal bins this is the only term.
+* *Counts are whole numbers.* The best edges sit where the noise has extremes, and a path with jumps has slightly smaller ones than Brownian motion.
+* *Critical points.* Where $f'(c)=0$ the natural length is long, and a zone around $c$ does not follow the formula $(f|f'|)^{2/3}$.
 
-For equal bins nothing else of this order is left if $f$ is smooth, up to the rounding of $k$. For $\frac12+x$ this is $D=-\int f^2=-1.08$, which agrees with the last column. For free bins we have no formula for $D(f)$. The ends should give a fixed number times $f(0)+f(1)$, since a natural length at $x$ counts $\frac{f(x)}n$. The other two are harder, since the best partition depends on the noise.
+The skewness of the counts and the curvature of $f$ drop out, by symmetry. The constants come from simulations of the single effects. The formula then agrees with samples, where nothing was fitted:
+
+| $f$ | Formula | Samples (**Simulation**) |
+|:--|--:|--:|
+| $\frac12+x$ | $-0.49$ | $-0.46\pm0.03$ |
+| $3x^2$ | $-0.82$ | $-0.80\pm0.06$ |
+| $1+\frac12\sin2\pi x$ | $-0.58$ | $-0.55\pm0.04$ |
+
+The two small constants $d$ and $q$ are poorly known, and the table would not notice if their terms had another form.
 
 **Equal bins: there the next term is known.** Let someone with the density and the sample choose the best number $m$ of equal bins. Write $R=\int f'^2$. If $f$ has two bounded derivatives and is not constant, then
 $$
@@ -390,7 +400,15 @@ $$
 
 *Why is that term larger than $n^{-1/3}$?* With equal bins there is one choice for the whole interval. The noise of the loss is of relative order $n^{-1/6}$, as in C. Choosing the best of many grids moves the mean by this much, times $\sqrt{\log n}$. With free bins a choice is made in each natural length. There the gain from noise is of first order, and is already in $C$. What is left is the sum over many stretches, whose noise averages out in the mean. So for free bins we expect the smaller order $n^{-1/3}$ (**Conjecture**).
 
-*A question for rules.* Is there a share for free bins too? A rule with the limit $CJ$ has its own next term. For a pilot it comes from the error of the pilot, and is probably of a larger order than $n^{-1/3}$. So the second order would rank the rules that are equal at first order, as it does for equal bins.
+**Rules from the sample.** Is there a share for free bins too? It seems not, but something simpler holds (**Conjecture**, tested by simulation, [note](explore/second-order.md#3-the-excess-of-a-pilot)). Let a rule take the histogram closest to a pilot $g$ whose slope error changes slowly. Then its excess over the oracle is, on the scale $n^{2/3}$, about
+$$
+\chi\int_0^1f^{2/3}|f'|^{-4/3}\,\mathbb E(g'-f')^2\,dx,\qquad\chi\approx2.6,
+$$
+if $f'\ne0$ throughout. Only the error of the *slope* counts, and it counts squared. In relative terms the loss is $1+12\,\bar\eta^2$ times that of the oracle, where $\bar\eta^2$ is the mean squared relative error of the slope. So 10 percent error in the slope costs about 12 percent.
+
+For $f$ with two derivatives, and $f'\ne0$, a good pilot then has an excess of order $n^{-2/5}$. This is less than $n^{-1/3}$. So good pilots share the term $D(f)$ with the oracle, and the excess ranks them. This turns the second order for rules into a known kind of problem: how well can one estimate $f'$?
+
+What is proved (**Paper**): only the slope error within bins matters, and there is no linear term in the local model ([Propositions 1 and 2](explore/second-order.md#1-what-is-proved)). Also, a pilot with less than half the true slope fails completely (Proposition 3).
 
 ### B. A bound with a constant
 
@@ -414,4 +432,7 @@ Perhaps the limit of each rule is far away, but their order is right much earlie
 
 ### What to ask
 
-We would put the problem as A: **does the expansion hold, and what is $D(f)$?** A first step is the local model, a line plus Brownian motion on $[0,T]$, where only the ends are left. There the least cost is $CT+O(1)$. Does the $O(1)$ converge?
+There are two targets:
+
+1. **For rules, the better one.** Let $f$ and $|f'|$ be bounded below, and let $f$ have smoothness above $\frac74$. Is there a rule from the sample with $\mathbb EL-\mathbb EL_*=o(\frac1n)$? It would agree with the oracle even beyond the next term. One needs only an upper bound, quadratic in the slope error, and not the expansion. The first step is the local model: the excess of a pilot with slope $1+\eta$ should be at most $K\eta^2$ per unit of length.
+2. **For the oracle.** Does the expansion in A hold, with this $D(f)$? This is harder. The very short bins stand in the way, as in B.
