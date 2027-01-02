@@ -56,7 +56,7 @@ What is missing, and in which order to do it, is in the [Lean queue](oracle/lean
 
 ## State as open
 
-These are easy to state and look hard. [Section 8 of the survey](oracle/survey.md#eight-open-problems) has eight: O1, O4, O5, O6, O10, O12 from here, and Z1, Z2 from *Freeze*.
+These are easy to state and look hard. [Section 9 of the survey](oracle/survey.md#nine-open-problems) has nine: O1, O4, O5, O6, O10, O12 from here, Z1, Z2 from *Freeze*, and one on the [pruned tree at poles](oracle/entries/roughness.md#open).
 
 | | Question | What is known | Entry |
 |---|---|---|---|

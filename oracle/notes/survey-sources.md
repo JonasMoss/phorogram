@@ -1,6 +1,6 @@
 # Sources for the survey
 
-*Citations of other people's results for the [survey](../survey.md), in the order of its eight sections. Written by an AI agent on 1 January 2027. No human has read this.*
+*Citations of other people's results for the [survey](../survey.md), in the order of its sections. Section 8 here is for sections 8 and 9 there. Written by an AI agent on 1 January 2027. No human has read this.*
 
 ## The answer
 
