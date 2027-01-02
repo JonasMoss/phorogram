@@ -1,7 +1,8 @@
 """What a pole does to bandwidths. By an AI agent. No human has read this.
 
 Least mean loss for f=(1-b)x^-b on [0,1], reflected at both ends, for kernels of order 2 (uniform) and 4 (from two uniforms), with one bandwidth or with the best bandwidth at each x, for n up to 1e12. f is known, so there is no simulation.
-Expected by scaling: one bandwidth has the exponent (1-2b)/(2-2b) for both orders. Local bandwidths of order r have min(2r/(2r+1), (1-2b)/(1-b)), so the order stops to matter for b >= 1/(2r+2)."""
+Expected by scaling: one bandwidth has the exponent (1-2b)/(2-2b) for both orders. Local bandwidths of order r have min(2r/(2r+1), (1-2b)/(1-b)), with a log at b = 1/(2r+2), and the order stops to matter above that.
+This needs h(x) <= c x. Without such a limit, as here, some larger bandwidths have no bias at all where f is convex, and the best bandwidths use them. So the local columns fit the expected exponents only for b >= 1/4."""
 import numpy as np
 def run(b):
     F=lambda x: np.sign(x)*np.abs(x)**(1-b)
