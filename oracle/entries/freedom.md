@@ -180,7 +180,7 @@ For small samples it is [not free](attainment.md#2-one-pilot-for-many-partition-
 
 ## Open
 
-* How fast does the cost of $q$ fractions fall, between $q^{-2}$ and $q^{-1/2}$? The simulations suggest $q^{-1}$. Which $q$ fractions are best?
+* How fast does the cost of $q$ fractions fall, between $q^{-2}$ and $q^{-1/2}$? On paper it is at least of order $q^{-5/3-s}$ for every $s>0$ (Paper, [Corollary 3](../explore/few-cuts.md#proved-statements), refereed by an AI agent). The simulations suggest $q^{-1}$. Which $q$ fractions are best?
 * Does any balanced fixed tree reach the lower bound $0.68586$? That 50 percent is the best single fraction is also only read off the numbers.
 * Is the best shifted halving grid better than a fixed one in the limit?
 * The gain of trees with few nats, for a general set of fractions.
