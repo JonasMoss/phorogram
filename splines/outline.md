@@ -1,6 +1,6 @@
 # Outline: how many knots does a spline need, and where?
 
-*Draft outline by an AI agent, 2 January 2027. No human has read it, and only the proofs in [knots](knots.md) and [hindsight](hindsight.md) have been refereed, by other agents.
+*Draft outline by an AI agent, 2 January 2027. No human has read it, and only the proofs in [knots](knots.md), [hindsight](hindsight.md) and [learning](learning.md) have been refereed, by other agents.
 It proposes what should replace the plan in the [README](README.md). Evidence is in [explore](explore/README.md).*
 
 ## The chapter in short
@@ -35,20 +35,9 @@ Whether a finite number of knots per natural length reaches the limit exactly is
 
 ## 5. Learning the knots from the sample
 
-*Purpose: say honestly when it is worth doing.*
+Written: [learning the knots](learning.md). A rule that sees only the sample can match the oracle for each density in $H^s$, also with a jump, a kink or a weak pole. It stays close to a pilot, which needs to know $f^{(s)}$ and nothing else. For separate pieces this cannot be avoided, and whoever knows $f^{(s)}$ can beat the spline.
 
-* **Smooth density: circular.** Matching hindsight takes a pilot with loss of smaller order than the spline's. Then one should use the pilot. Even a pilot that only estimates $f^{(s)}$ consistently can be turned into
-  something better than every spline of order $s$. The exception is when few knots are wanted for their own sake.
-* **Kinks, jumps, poles: not circular.** Pilots with equal knots lose the rate too, unless a knot happens to fall on the singular point. So a rule must adapt to the place.
-* **Candidate rule.** The pruned tree for histograms, with a line in each leaf. The loss still adds over leaves. Gluing the lines comes afterwards.
-* **Price per knot if the knots are fitted.** For broken pieces the histogram argument suggests a jump in the loss by a factor $2s+1$ at the critical price. For continuous lines the guess is a factor 9.
-* **The old rule as a negative result.** In the archived study its uneven knots beat equal knots of the same number in 22 of 96 settings. Its pilot has 2 to 4 base cells and cannot see where the knots belong.
-
-| | |
-|:--|:--|
-| Status | Circularity **Paper**, a short argument, not refereed. Prices **Conjecture**. Study **Simulation** |
-| Borrow | The sample used twice ([attainment](https://github.com/JonasMoss/phorogram/blob/main/oracle/entries/attainment.md)), and the pruned tree from the entry on rough densities |
-| Missing | The rule, its rate at poles and kinks, and one fresh paired study with such densities |
+* **Left out there:** the old rule in the archived study. Its uneven knots beat equal knots of the same number in 22 of 96 settings. Its pilot has 2 to 4 base cells and cannot see where the knots belong.
 
 ## 6. Open questions and earlier work
 
@@ -74,9 +63,9 @@ Whether a finite number of knots per natural length reaches the limit exactly is
 3. Lean: the [explicit bound](hindsight.md#2-the-limit) for separate lines. It follows from the histogram bound by one inequality.
 4. Done: [section 4](hindsight.md), with the limit for separate pieces and for continuous lines.
 5. Try the finite number of knots for broken lines. Stop if the chain argument does not close.
-6. Section 5: try the tree with lines on poles and kinks before proving anything.
+6. Done: [section 5](learning.md), with proofs, and a simulation with a kink and a jump but no pole.
 
 ## To decide
 
-1. **Is the claim in section 5 acceptable as the chapter's message?** It says that learned knots are not worth it for smooth densities, which reverses the present README.
-2. **Should steps 5 and 6 be done at all?** They are new research, and the project is meant to be consolidating.
+1. **Is the claim in section 5 acceptable as the chapter's message?** It says that for smooth densities learned knots are only worth it if few pieces are wanted for their own sake, which reverses the present README.
+2. **Should step 5 be done at all?** It is new research, and the project is meant to be consolidating.

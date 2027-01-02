@@ -23,7 +23,7 @@ How much better is that than the [best knots fixed before the data](knots.md)?
 
 For $s=1$ most of this is in **Lean**, see [the best partition](https://github.com/JonasMoss/phorogram/blob/main/oracle/entries/oracle-loss.md).
 
-This is a benchmark and not an estimator, since it uses $f$. When a rule can come close is in the [outline](outline.md#5-learning-the-knots-from-the-sample).
+This is a benchmark and not an estimator, since it uses $f$. A rule that sees only the sample can match it in the limit, see [learning the knots](learning.md).
 
 ## Setting
 
