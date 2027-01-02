@@ -19,8 +19,6 @@ The papers that mattered most for what we may call new have been read in their r
 | Paper | Link | Why |
 |:--|:--|:--|
 | Yao and Au (1989), Sankhyā A 51, 370–381 | none | Limit laws at true jumps. No DOI found |
-| Gray (2011), *Entropy and Information Theory*, 2nd edition, section 11.5, *Subadditive fidelity criteria* | [doi](https://doi.org/10.1007/978-1-4419-7970-4) | May contain "lists do as well as descriptions" for the local model |
-| Seung, Sompolinsky and Tishby (1992), *Statistical mechanics of learning from examples* | [doi](https://doi.org/10.1103/PhysRevA.45.6056) | May have the ratio of training to true error for other exponents |
 | Kim and Van Ryzin (1975), *Uniform consistency of a histogram density estimator and modal estimation* | [doi](https://doi.org/10.1080/03610917508548363) | Data-based histograms |
 
 ## For the tree theorem
@@ -29,10 +27,6 @@ For the [novelty check](../oracle/reviews/novelty-sample-tree.md). Each could ho
 
 | Paper | Link | Why |
 |:--|:--|:--|
-| Donoho (1993), *Unconditional bases are optimal bases for data compression and for statistical estimation* | [doi](https://doi.org/10.1006/acha.1993.1008) | Solid classes. Only the abstract was read |
-| Donoho (1996), *Unconditional bases and bit-level compression* | [doi](https://doi.org/10.1006/acha.1996.0032) | Cost of addresses in bits |
-| Donoho and Johnstone (1994), *Minimax risk over $\ell_p$-balls for $\ell_q$-error* | [doi](https://doi.org/10.1007/BF01199026) | First source of the logarithm at $p=\frac23$ |
-| Donoho, Liu and MacGibbon (1990), *Minimax risk over hyperrectangles, and implications* | [doi](https://doi.org/10.1214/aos/1176347758) | Bounds over symmetric solid classes |
 | Johnstone, *Gaussian estimation: sequence and wavelet models* | none | Ideal risk over solid classes. The author's site could not be reached |
 
 ## Exploration: rough densities

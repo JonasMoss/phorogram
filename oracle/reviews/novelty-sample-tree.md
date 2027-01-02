@@ -28,10 +28,21 @@
 1. **[Akakpo (2012)](https://arxiv.org/abs/1102.3108)**, Theorem 3 and Proposition 5, pp. 16–17. With degree $0$ the estimate is one dyadic histogram that does not know $M$. For bounded $f$ its loss is at most $C\min_m\{\lVert f-f_m\rVert^2+C_M|m|/n\}$ over dyadic partitions with bins of length at least about $\frac{\log n}n$. *Our step, checked by another AI agent:* cut $I$ if $B_I^2>\tau$ and $I$ is longer than that. With $\tau=\frac Mn$ the count in our own [proof](../simplify/view-approximation.md#payoff-2-the-pruned-tree-needs-no-logarithm-for-bounded-classes) gives $n^{-2/3}$ for $p>\frac23$. With $\tau=\frac{M\log n}n$ it gives $(\log n/n)^{2/3}$ at $\frac23$. There the squared bias must be summed as $\sum B_I^2\le\tau^{2/3}\sum B_I^{2/3}\le\tau^{2/3}v$, and not as $\tau$ times the number of bins. Theorem 4 there, p. 18, stops at $\alpha<1$ for histograms. With linear pieces it covers $\alpha=1$ for $p>\frac67$.
 2. **[Sart (2026)](https://hal.science/hal-05497989)**, PDF p. 24. For bounded $f$ and smoothness $1$ in $L^p$: $n^{-2/3}$ for $p>\frac23$, and $\log n\,(\log n/n)^{2/3}$ at $\frac23$. One wavelet rule, not a histogram.
 3. **[Xu, Ghosh and Tan (2026)](https://arxiv.org/abs/2603.05340)**, Theorem 6.1, p. 12. Least squares over all trees in regression, $\alpha=1$ and $p>\frac23$ included: $(\log n/n)^{2/3}$. *Difference:* a logarithm.
-4. **Birgé and Massart (2001)**, Proposition 5. The logarithm at $\frac23$ in white noise: one Haar level with $N=\sqrt n$ and $\sum|b_I|^{2/3}\le cv$ lies in the class (our step) and has risk of order $(\log n/n)^{2/3}$. The asymptotic form is due to Donoho and Johnstone (1994), not opened.
+4. **Birgé and Massart (2001)**, Proposition 5. The logarithm at $\frac23$ in white noise: one Haar level with $N=\sqrt n$ and $\sum|b_I|^{2/3}\le cv$ lies in the class (our step) and has risk of order $(\log n/n)^{2/3}$. The asymptotic form is due to Donoho and Johnstone (1994), Theorem 3.
 
 *Sentence:* "The rates are classical or follow from known results. That one dyadic histogram has them for all $p\ge\frac23$ follows from Akakpo's inequality (2012) and a count of the cuts. We have not found it stated."
 
 ## Search and limits
 
-Some 60 queries in Semantic Scholar, arXiv and the web, and citing papers by title. OpenAlex refused access midway, so papers citing Birgé and Massart were not screened. Not opened: Donoho (1993, 1996), Donoho and Johnstone (1994, $\ell_p$ balls), Johnstone's book. A general theorem in these could have been missed. More in [the notes](../../literature/trees-and-hindsight.md#minimax-risk-and-trees).
+Some 60 queries in Semantic Scholar, arXiv and the web, and citing papers by title. OpenAlex refused access midway, so papers citing Birgé and Massart were not screened. Not opened: Johnstone's book.
+
+## Read afterwards
+
+*Another AI agent read these on the same day, in the parts named.*
+
+* **[Donoho (1993)](https://doi.org/10.1006/acha.1993.1008)**, sections 1 to 9. Condition (i) alone. If the noise is not random but only bounded by $\delta$ in each coordinate, then the minimax error is $\sup_\Theta\sum_i\min(\theta_i^2,\delta^2)$ up to a factor four, see (20), p. 108. With random noise a threshold rule has this up to a factor $\log\frac1\epsilon$ (Theorem 11, p. 109). *Difference:* A says what the risk is between these bounds, for classes with (ii). So addresses cost something only if the noise is random.
+* **[Donoho, Liu and MacGibbon (1990)](https://doi.org/10.1214/aos/1176347758)**, pp. 1418–1425. Over a box $|\theta_i|\le\tau_i$ the minimax risk is at least $\frac1{2.22}\sum\min(\tau_i^2,\sigma^2)$ (Theorem 2 and Proposition 3). That is step 1 of our lower bound, with a better constant.
+* **[Donoho (1996)](https://doi.org/10.1006/acha.1996.0032)**, all. For solid classes the number of bits has the same exponent as the number of terms (Theorem 2, p. 390). Addresses cost a logarithm, and the paper ignores it on purpose.
+* **[Donoho and Johnstone (1994)](https://doi.org/10.1007/BF01199026)**, pp. 277–279. Theorem 3: over the ball of $\ell_p$ in $n$ dimensions, $0<p<2$, the minimax risk is $\sim(2\sigma^2\log n\sigma^p)^{1-p/2}$, if $n\sigma^p\to\infty$ and $\sigma^2\log n\sigma^p\to0$. With $p=\frac23$ and $\sigma^2=\frac1n$ on one Haar level of about $\sqrt n$ places this is the order $(\frac{\log n}n)^{2/3}$.
+
+The verdicts stand. More in [the notes](../../literature/trees-and-hindsight.md#minimax-risk-and-trees).

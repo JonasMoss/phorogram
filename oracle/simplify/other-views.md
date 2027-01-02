@@ -120,7 +120,7 @@ $D(\nu)$ and $D_{\rm list}(\nu)$ are defined in the [entry](../entries/freedom.m
    * Fix the best value of $Z=(Z_j)$. Each word now names one partition, and by Kraft's inequality there are at most $2^B$ words of at most $B$ bits. These are the list.
 4. Couple back to the sample, and let the errors tend to zero. At $\nu=0$ nothing changes, since the definitions allow $\varepsilon n^{1/3}$ nats. $\square$
 
-*Earlier work.* For independent blocks this is Shannon's theorem, and step 3 is the remark of Li and El Gamal on p. 6. What we add is the cut into blocks. An older version of step 3 used random coding, as in Kostina and Verdú ([2012](https://arxiv.org/abs/1102.3944)), Theorem 1. See the [literature check](../reviews/novelty-views.md#1-lists-and-descriptions).
+*Earlier work.* For stationary sources with a subadditive distortion the statement is Theorem 12.4 of Gray's book ([2011](https://doi.org/10.1007/978-1-4419-7970-4), p. 319), after Mackenthun and Pursley. For independent blocks it is Shannon's theorem, and step 3 is the remark of Li and El Gamal on p. 6. What we add is the cut into blocks. An older version of step 3 used random coding, as in Kostina and Verdú ([2012](https://arxiv.org/abs/1102.3944)), Theorem 1. See the [literature check](../reviews/novelty-views.md#1-lists-and-descriptions).
 
 ### A rate in Theorem 3.1
 
