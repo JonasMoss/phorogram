@@ -1,0 +1,246 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mathpazo}
+\usepackage[scaled=.94]{helvet}
+\usepackage[margin=23mm,top=24mm,bottom=23mm]{geometry}
+\usepackage{xcolor,microtype}
+\pagestyle{empty}
+\definecolor{ink}{HTML}{172B3B}
+\definecolor{teal}{HTML}{006F69}
+\definecolor{night}{HTML}{102D49}
+\definecolor{mist}{HTML}{ECF6F4}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 0.6pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{14pt}
+\linespread{1.055}
+\newcommand{\titleline}[1]{\par{\color{night}\fontsize{22}{25}\selectfont\bfseries #1\par}\vspace{1mm}}
+\newcommand{\head}[1]{\par\vspace{3mm}{\fontsize{12.5}{14}\selectfont\color{teal}\sffamily\bfseries #1\par}\nopagebreak}
+\newcommand{\lab}[1]{{\bfseries\color{night}#1}}
+\newcommand{\result}[1]{\par\vspace{2pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\vspace{1pt}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\e}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ts}{t^*}
+\newcommand{\btheta}{\theta}
+\begin{document}
+\newcommand{\law}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\hhat}{\hat h_j}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\bp}{\beta_{j-1}}
+\titleline{One density, every law on $[1,2]$}
+A single density can make the split error have many different distributions at different sample sizes. We will construct it twice. Pages 4 and 5 use a finite number of candidate distances at each stage. Pages 6 and 7 give the construction via Ornstein--Uhlenbeck excursions from the earlier multiscale note. The same countable selection argument works for both.
+\head{The precise claim}
+For i.i.d.\ data on $[0,1]$, fit a two-bin histogram by empirical squared $L^2$ contrast. Let $\hat t_n$ denote the split, $s=1/2$, and use natural logarithms. Define
+\[
+ Y_n=\frac{-\log|\hat t_n-s|}{\log\log n}.
+\]
+Set $Y_n=0$ on an exact hit. The probability of an exact hit tends to zero along the sample sizes used below.
+\result{\lab{Theorem.} There exist a strictly positive $C^\infty$ density $f$ and an increasing deterministic sequence $(n_j)$ such that the unique population optimum is $s$, the loss increases strictly with $|t-s|$ near $s$, and
+\[
+ \Big\{\nu:\ \law_f(Y_{n_{j_\ell}})\Rightarrow\nu
+        \text{ for some }j_\ell\uparrow\infty\Big\}=\pp([1,2]).
+\]
+The exponent formed using the norm of the fitted bin-height error has the same limits on the same subsequences. The fitting rule and sufficient accuracy are specified on page 2.}
+The order is $\exists f,\ \exists(n_j),\ \forall\nu,\ \exists(j_\ell)$. Only the final choice of subsequence depends on the requested law. This is convergence in distribution over repeated samples. It makes no claim about the path of estimates in one nested data set. The normalization describes errors on the scale $(\log n)^{-x}$, since $|\hat t_n-s|=(\log n)^{-Y_n}$ away from an exact hit.
+\head{Why a countable list suffices}
+Let $\nu_1,\nu_2,\ldots$ be any countable weakly dense family of laws on $[1,2]$. Arrange repeated requests for them in the order
+\[
+ \nu_1\quad|\quad\nu_1,\nu_2\quad|\quad\nu_1,\nu_2,\nu_3\quad|\quad\cdots.
+\]
+Assign each request to a sufficiently late, previously unused stage. Fill skipped stages with a simple default. Each fixed request now recurs infinitely often. The only convergence we need to prove is that along the stages assigned to a \emph{fixed} $\nu_i$, the laws of $Y_{n_j}$ tend to $\nu_i$.
+
+For an arbitrary target $\nu$, let $d$ be a metric for weak convergence, for example the bounded Lipschitz metric. Choose $\nu_{i_\ell}$ with $d(\nu_{i_\ell},\nu)<1/\ell$. For each $\ell$, take an occurrence $j_\ell>j_{\ell-1}$ of that request so late that $d(\law_f(Y_{n_{j_\ell}}),\nu_{i_\ell})<1/\ell$. The triangle inequality gives $2/\ell$. This avoids any uniform limit argument over the entire family of laws. Page 3 ensures there are no other limits along the designated sample sizes.
+
+\lab{For example,} the same $f$ admits a subsequence for a point mass at $1$, another for a uniform distribution, and another for a translated Cantor distribution. Each uses the same statistic and normalization. The intervals on which we shape the loss, and the deterministic indices selecting them, are fixed before sampling.
+\newpage
+\titleline{How to construct a histogram loss}
+For $0<t<1$, the fitted population heights are $a(t)=(F(t)/t,(1-F(t))/(1-t))$. Profiling the bin heights reduces the squared-error problem to maximizing
+\[
+ M(t)=\frac{F(t)^2}{t}+\frac{(1-F(t))^2}{1-t}
+     =1+\frac{(F(t)-t)^2}{t(1-t)} .
+\]
+Replace $F$ by $F_n$ for the empirical score $M_n$. Use a measurable fit within $1/n$ of the supremum in score. One may fit on $[1/4,3/4]$, or on $[\delta_n,1-\delta_n]$ with $\delta_n\downarrow0$, $\sqrt n\,\delta_n\to\infty$. The empirical CDF bound gives uniform consistency on either search region, using the uniform height bound $O_p(n^{-1/2}/\delta_n)$ in the second case.
+\head{Begin with the desired loss}
+Let $u=|t-s|$. Choose a smooth nonincreasing cutoff $0\le\chi\le1$ equal to one up to $1/8$ and zero from $1/4$ onward. We construct a function $\ell$ on $[0,1/2]$ with $0\le\ell<1$, strictly increasing near zero, positive for $u>0$ and flat at zero, meaning that its value and all derivatives there vanish. Put
+\[
+ F(t)=t-c\sqrt{t(1-t)}\,\chi(u)\sqrt{1-\ell(u)}.
+\]
+The subtracted term divided by $c$ is smooth through the center by flatness and vanishes near the endpoints. Its derivative is bounded. Choose $c\in(0,1)$ small enough that $f=F'$ is everywhere positive. This fixes one smooth density, with $f(s)=1$. Its unique optimal split is $s$ since
+\[
+ M(s)-M(s+h)=c^2\big[1-\chi(|h|)^2(1-\ell(|h|))\big]
+             =c^2\ell(|h|)\quad (|h|\le1/8).
+\]
+\head{The local sampling noise}
+For each designated sample size $n=n_j$, write
+$V_j(h)=\sqrt n\,[M_n(s+h)-M_n(s)]/(4c)$ and $\gamma_j=c\sqrt n/4$. We can couple to a standard two-sided Brownian motion $W_j$ so that on $|h|\le1/8$,
+\[
+ V_j(h)=W_j(h)-\gamma_j\ell(|h|)+E_j(h),\qquad
+ |E_j(h)|\le C_j\big(|h|^{3/4}+n^{-1/2}\log n\big),\qquad C_j=O_p(1). \tag{1}
+\]
+Indeed the fixed-sample Koml\'os--Major--Tusn\'ady coupling approximates $\sqrt n(F_n-F)$ by $B_j(F(t))$ for a Brownian bridge $B_j$, with uniform error $O_p(n^{-1/2}\log n)$. Expand the square in $M_n$. Its linear coefficient $2(F(t)-t)/(t(1-t))$ equals $-4c$ at $s$ and varies by $O(|h|)$. The scaled quadratic remainder is uniformly $O_p(n^{-1/2})$ in the interior.
+
+Write $B_j(v)=A_j(v)-vA_j(1)$ with $A_j$ standard Brownian motion. The bridge correction costs $O_p(|h|)$ in increments. Since $F(s+h)=F(s)+h+O(h^2)$, the $3/8$-H\"older bound on $A_j$ gives an error at most a tight random constant times $|h|^{3/4}$. Take $W_j(h)=-[A_j(F(s)+h)-A_j(F(s))]$ locally, choosing $c$ small enough for these time arguments. This proves (1). No assumption about dependence of the couplings across sample sizes is used.
+
+\lab{Accuracy needed below.} The error bound in (1) suffices directly on the chosen intervals. The proof uses neither a general argmax coupling nor a deterministic convergence rate for the split.
+
+{\small\lab{Reference for the empirical CDF.} J. Koml\'os, P. Major and G. Tusn\'ady (1975), \emph{An approximation of partial sums of independent RV's, and the sample DF. I}, Z. Wahrscheinlichkeitstheorie verw. Gebiete 32, 111-131.}
+\newpage
+\titleline{Keeping the stages separate}
+Choose the following distances and amplitudes once for all stages,
+\[
+ L_j=4^{j+1},\qquad r_j=e^{-L_j},\qquad
+ r_{j+1}=r_j^4,\qquad \beta_j=e^{-1/r_j},\qquad j\ge1.
+\]
+Use $\beta_0=e^{-4}$. Stage $j$ is built between $r_j^2$ and $r_j$ with smooth joins near its ends. Writing $r=r_j$, the point $u=r^x$ has exponent $x$. The exponents $1$ through $2$ therefore fit in this one interval. The next stage ends at $r^4$, well below the current one.
+
+Both constructions use $w_j=1$ or $w_j\to\infty$ with $w_j^2=O(\log L_j)$ and
+\[
+ n_j=\left\lfloor\left(\frac{4w_j}{c\beta_j}\right)^2\right\rfloor,\quad
+ \gamma_j=\frac{w_j}{\beta_j}\big(1+O(\beta_j^2/w_j^2)\big),\quad
+ \log\log n_j=L_j+\log 2+o(1).
+\]
+Only after the loss has been constructed do we choose $c$, and then the entire sample-size sequence is fixed. It increases strictly. In particular $n_j^{-1/2}\log n_j$ is smaller than every fixed power of $r$. The numbers are extremely large. This is an existence result.
+\head{Two bounds that protect each stage}
+Each construction gives a locally increasing $\ell$ satisfying, for all large $j$,
+\[
+ \ell(2r)\ge\sqrt{2r}\,\bp^2,\qquad
+ \ell(r^2)\le 2\beta_j^2 .
+\]
+For $|h|\ge2r$ the normalized cost is therefore at least $\gamma_j\sqrt{2r}\,\bp^2\to\infty$ locally, since $\bp=e^{-r^{-1/4}}$. The interior stochastic score error is uniformly $O_p(1)$ after normalization. Consistency handles points outside that neighborhood. Thus $|\hhat|<2r$ with probability tending to one, where $\hhat=\hat t_{n_j}-s$.
+
+Inside $|h|\le r^2$ the normalized cost is $o(r)$. By (1), the maximum gain there divided by $r$ converges to $\max_{[-1,1]} W$, strictly positive almost surely. Inside $|h|\le r^{2+\epsilon}$ the supremum gain is only $o_p(r)$ by Brownian scaling and (1). The allowed optimization error is $O(n_j^{-1/2})=o(r)$ in these units. Hence, for every fixed $\epsilon>0$,
+\[
+ \prob\{r^{2+\epsilon}<|\hhat|<2r\}\to1.
+\]
+This proves tightness and confines all weak limits to $[1,2]$. The exponent $-\log|\hhat|/L_j$ differs by $o_p(1)$ from $Y_{n_j}$.
+\head{The heights require no extra construction}
+At $s$, $a(s)=(1-c,1+c)$ and $a'(s)=(2c,2c)$. Direct height noise near $s$ is uniformly $O_p(n_j^{-1/2})=o_p(|\hhat|)$ by the preceding bounds. Differentiability gives
+\[
+ \frac{\|\hat a_{n_j}-a(s)\|_2}{|\hhat|}\ \xrightarrow{p}\ 2\sqrt 2\,c .
+\]
+Taking logarithms and dividing by $\log\log n_j$ shows that the two exponents differ by $o_p(1)$. Their joint limit along a selected subsequence is $(Y,Y)$ for $Y\sim\nu$.
+\newpage
+\titleline{A shorter proof using finite laws}
+For this construction set $w_j=1$. Take the countable family of finitely supported laws with rational locations in $[1,2]$ and positive rational weights. These are weakly dense by rounding both the locations and the masses. Use the repeating schedule on page 1.
+\head{Design one stage}
+For one request write $\nu=\sum_{i=1}^m p_i\,\delta_{x_i}$ with $1\le x_1<\cdots<x_m\le2$. At a stage $j$ write $r=r_j$ and define
+\[
+ R_i=r^{x_i},\qquad q_i=\frac{p_i}{p_i+\cdots+p_m},\qquad
+ b_i=\Phi^{-1}\left(\frac{1+\sqrt{1-q_i}}2\right).
+\]
+Here $\Phi$ is the standard normal CDF. If $H$ is the maximum of a standard two-sided Brownian motion on $[-1,1]$, reflection on each independent half gives
+$\prob(H\le b)=(2\Phi(b)-1)^2$ for $b\ge0$. Hence $\prob(H>b_i)=q_i$. In particular $b_m=0$. The first successful independent test has the requested distribution because
+\[
+ \prob\{\text{first success is }i\}=q_i\prod_{k<i}(1-q_k)=p_i .
+\]
+\result{\lab{Example.} To get masses $(1/2,1/3,1/6)$ at exponents $(1,3/2,2)$, use
+\[
+ \begin{array}{c|c|c|c}
+ \text{distance}&\text{chance of reaching it}&
+       \text{conditional success}&\text{threshold}\\ \hline
+ r & 1 & 1/2 & 1.052\\
+ r^{3/2} & 1/2 & 2/3 & 0.802\\
+ r^2 & 1/6 & 1 & 0
+ \end{array}
+\]
+The values in the last column are rounded. A second success probability of $2/3$ produces unconditional mass $(1/2)(2/3)=1/3$.}
+\head{Build those thresholds into the loss}
+At distance $R_i$, give the loss function $\ell$ an approximately constant level
+\[
+ d_i=\beta_j b_i\sqrt{R_i}+\beta_j^2 .
+\]
+The normalized cost divided by $\sqrt{R_i}$ is then $b_i+o(1)$. The last level is exactly $\beta_j^2$, independent of the target. This fixes the boundary condition for the next stage.
+
+For every fixed request, take a sufficiently late occurrence index $j$ that $2R_{i+1}<R_i$, $d_1>\cdots>d_m$, and $d_1<\bp^2$. This is possible because $R_{i+1}/R_i\to0$, all thresholds except the last are positive, $\beta_j/r_j\to0$ and $\beta_j/\bp^2\to0$. The conditions involving pairs are vacuous for $m=1$. Use the one-point law $\delta_1$ at any unused indices. Across stages $2r_{j+1}<r_j^2$. Consequently all radii and all levels decrease strictly in the resulting single list.
+
+\lab{Why the first success matters.} A positive gain at distance $r$ has scale $\sqrt r$. A gain at distance $r^{3/2}$ has scale $r^{3/4}$, smaller by a factor $r^{1/4}$. A later region can therefore win only when earlier gains are negative or extremely close to zero. The latter event has vanishing probability. The argument applies along repetitions of one fixed request, keeping its number of levels and probabilities fixed.
+\newpage
+\titleline{Gluing the levels and proving the law}
+\head{One smooth function for the entire list}
+Relabel all stage entries consecutively as $(\rho_k,D_k)$, starting at $k=1$, and let $D_0=\beta_0^2$. Take a fixed smooth nondecreasing step $Q$ equal to zero up to one, strictly between zero and one on $(1,2)$, and equal to one thereafter. For $u>0$ put
+\[
+ \boxed{\ell(u)=e^{-1/u^2}+
+       \sum_{k\ge1}(D_{k-1}-D_k)\,Q(u/\rho_k)},\qquad \ell(0)=0.
+\]
+On $[2\rho_{k+1},\rho_k]$ the sum telescopes to $D_k$. The first term makes the loss strictly increasing. Everywhere $\ell(u)\le e^{-4}+D_0<1$ for $u\le1/2$. On a stage $j$ transition only one summand varies. For fixed derivative order $a\ge1$ the derivative of the step sum is bounded by $C_a\bp^2 r_j^{-2a}$, since $\rho_k\ge r_j^2$ there. It vanishes between transitions. This bound decays faster than every power of $r_j$, and the sum itself tends to zero. Extending at zero gives a smooth flat function. In particular the height of the steps can be tiny even if their standardized statistical effects are large.
+
+At $2r_j$ the sum equals $\bp^2$. At $r_j^2$ it equals $\beta_j^2$. The added term is negligible there, so page 3 applies. On $u\le2r_j$ even its normalized value divided by the smallest noise scale $r_j$ tends to zero, since $e^{-1/(4r_j^2)}/(\beta_j r_j)\to0$.
+\head{Why the tests become independent}
+Fix one request and follow its infinitely many assigned indices. Partition $|h|\le2R_1$ into regions $2R_{i+1}<|h|\le2R_i$ for $i<m$ and $|h|\le2R_m$ for the last one. Points beyond $2R_1$ cannot win with high probability since their local cost is at least $\gamma_j\bp^2\to\infty$.
+
+For each $i$, in coordinates $h=R_i v$, divide the score $V_j$ by $\sqrt{R_i}$. The error in (1) vanishes uniformly on $|v|\le2$. The rescaled Brownian paths converge jointly to independent two-sided motions $W_i$. Each already has Brownian law and cross-covariances on fixed windows are $O(\sqrt{R_{i+1}/R_i})$ for neighboring scales, with even smaller bounds for more separated pairs. For instance, on the same side and for $k>i$ the covariance at fixed $v,w$ is
+\[
+ \frac{\min(R_i|v|,R_k|w|)}{\sqrt{R_i R_k}}
+ \ \le\ |w|\sqrt{R_k/R_i}\to0.
+\]
+Each marginal path law is fixed, hence the finite collection is tight. Gaussian finite-dimensional convergence gives the asserted joint path convergence.
+
+Within region $i$ the normalized cost is $b_i+o(1)$ for $|v|\le1$. The central hole shrinks to zero. For $1+\epsilon\le|v|\le2$ the cost diverges, since the previous level divided by $\beta_j\sqrt{R_i}$ tends to infinity. On $1<|v|<1+\epsilon$ it is at least $b_i+o(1)$. By Brownian continuity and then $\epsilon\downarrow0$, the normalized regional suprema converge jointly to $H_i-b_i$ with $H_i=\max_{[-1,1]} W_i$. Each maximizing location in these units converges to the almost surely unique Brownian maximizer, which is nonzero almost surely.
+
+There are no ties with zero, and the last gain is positive almost surely. In original units a positive gain of size $\sqrt{R_i}$ dominates every later gain. The fitting tolerance is $o(\sqrt{R_m})$ in $V_j$ units. Hence the first positive region wins in the limit. On selection of $i$, $\log(|\hhat|/R_i)=O_p(1)$ conditionally. Indeed the location in units of $R_i$ converges to the Brownian maximizing-location law conditioned on $H_i>b_i$, with zero probability at the origin. Since $-\log R_i/L_j=x_i$, the exponent tends to $x_i$. Pages 1 and 3 complete the proof.
+\newpage
+\titleline{The original construction with a varying hazard}
+The second proof recovers the smooth profile construction directly. It uses the common setup on pages 1 to 3 with a different $\ell$. It gives a continuous range of exponents within a single recurring profile.
+\head{Which profiles suffice?}
+For a smooth positive $g$ on $[0,1]$ constant near each endpoint define a law $\nu_g$ on $[1,2]$ by
+\[
+ \prob_{\nu_g}\{Y>1+x\}=\exp\left(-\int_0^x g(y)\,\dd y\right),\qquad 0\le x<1.
+\]
+The remaining probability $\exp(-\int_0^1 g)$ is at $2$. For $g=1$ this is $1+\min(E,1)$ with $E$ exponential of rate one.
+
+These laws are weakly dense. First approximate any law on $[1,2]$, translated to $[0,1]$, by a smooth positive density $p$ of mass $1-a$ plus an atom of small mass $a>0$ at $1$. This follows by approximating atoms by smooth bumps, adding a small uniform component and rescaling. Its hazard $g=p/(1-\int_0^x p)$ is smooth, bounded and positive. Flatten $g$ on short intervals at the endpoints. The change in $L^1$ is arbitrarily small, and so is the uniform change in the survival function. Choose a countable dense family of these profiles and repeat each infinitely often as on page 1.
+\head{Building the profile into the loss}
+Take $w_j=z_j$, the larger solution of $L_j z_j\varphi(z_j)=1$, where $\varphi$ is the standard normal density. Then $z_j\to\infty$ and $z_j^2\sim2\log L_j$. On $2r_j^2\le u\le r_j$, define
+\[
+ \ell(u)=\sqrt u\,A(u),\qquad A(u)=\beta_j C_j(u),\qquad
+ C_j(u)=1-\frac{\log g_j(x)}{z_j^2},\qquad x=\frac{\log(r_j/u)}{L_j}.
+\]
+Here $g_j$ is the assigned profile. An unused stage has $g_j=1$. Place the $m$th request late enough that $3/4\le C_j\le5/4$, the bracket is constant near both ends of the interval, $|\dd C_j/\dd\log u|\le1/8$ and its log-coordinate derivatives through order $m$ are bounded by one. These conditions hold eventually for each fixed request since differentiation brings down a factor $1/L_j$. Thus $\dd(\sqrt u C_j)/\dd\log u\ge\sqrt u/4$.
+
+On $[r_j^2,2r_j^2]$ join $A$ smoothly and monotonically upward from $\beta_j^2$. On $[r_j,2r_j]$ join it upward to $\bp^2$. Use the rescaled step on page 5. Set $A=\beta_j^2$ on $[2r_{j+1},r_j^2]$ and $A=\beta_0^2$ beyond $2r_1$. For each fixed derivative order $a$, the bounds on $[r_j^2,2r_j]$ are $O_a((\bp^2+\beta_j)r_j^{-2a})$ for all large $j$. Thus $A$ is smooth and flat at zero, as is $\sqrt u A(u)$ by the product rule. This $\ell$ is strictly increasing and satisfies both bounds on page 3.
+
+The standardized loss on the prescribed interval is therefore
+\[
+ \boxed{\frac{\gamma_j\ell(u)}{\sqrt u}
+   =z_j-\frac{\log g_j(x)}{z_j}+o(z_j^{-2}).}
+\]
+This is where the choice of amplitude and the sample-size formula meet.
+\newpage
+\titleline{Turning a threshold into a distribution}
+\head{The rare crossing calculation}
+For $u=r_j e^{-v}$, write $X_\pm(v)=W_j(\pm u)/\sqrt u$. The processes are independent stationary Ornstein--Uhlenbeck motions with covariance $e^{-|v-w|/2}$. For one such process and $z,L\to\infty$ with $Lz\varphi(z)\to b>0$,
+\[
+ \prob\{\sup_{0\le v\le xL} X(v)<z\}\ \longrightarrow\ \exp(-bx/2).
+\]
+Indeed, after the first visit to zero consider independent cycles from $0$ to $1$ and back. The scale function $S(y)=\int_0^y e^{w^2/2}\,\dd w$ gives probability $S(1)/S(z)$ of a hit in each cycle. The mean cycle duration is $2\sqrt{2\pi}\,S(1)$. To see it, solve $m''-y m'=-2$ for each mean hitting time and add the two expressions,
+\[
+ 2\int_0^1 e^{w^2/2}
+ \left(\int_{-\infty}^w e^{-v^2/2}\,\dd v+\int_w^\infty e^{-v^2/2}\,\dd v\right)\dd w .
+\]
+Since $S(z)\sim e^{z^2/2}/z$, the hit probability per cycle divided by its mean duration is asymptotic to $z\varphi(z)/2$. The initial segment has bounded maximum almost surely. By the law of large numbers, sandwich the number of cycles by deterministic counts within a relative $\epsilon$ of $xL$ divided by the mean duration, allowing one extra cycle. The probabilities of no hit over these deterministic counts give the claim as $\epsilon\downarrow0$.
+
+\head{The varying threshold}
+Along the indices of one fixed profile $g$, abbreviate $L=L_j$, $z=z_j$ and put $b_L(y)=z-\log g(y)/z$. For constant $g=a$, $L b_L\varphi(b_L)\to a$. The two independent sides therefore give survival $e^{-ax}$. The conclusion is unchanged by adding or subtracting $O(z^{-2})$ in the threshold.
+
+For a fixed step profile separate its finitely many blocks by gaps of length $\sqrt L$. Crossing in these gaps has vanishing probability by comparison with intervals of length $\epsilon L$ at the lowest threshold. The blocks are asymptotically independent since the transition $N(e^{-t/2}y,1-e^{-t})$ tends to stationarity in total variation averaged over stationary $y$. Multiplying the block probabilities, then sandwiching continuous $g$ between step profiles, gives survival $\exp(-\int_0^x g)$ up to time $xL$.
+\head{Why this locates the maximizing split}
+Fix $0<x<1$ and set $R=r_j e^{-xL}$. On $2r_j^2\le |h|\le2r_j$, the error in (1) divided by $\sqrt{|h|}$ is uniformly $o_p(z^{-2})$. On $[r_j,2r_j]$ in absolute distance the threshold exceeds $z/2$ over a bounded log interval. With page 3 this excludes all larger distances with high probability.
+
+For $|\hhat|\ge R$, comparison to $h=0$ requires a crossing of $b_L(v/L)-2z^{-2}$ by time $xL$, up to a vanishing probability. Conversely, a crossing of $b_L(v/L)+2z^{-2}$ before $(x-\epsilon)L$ gives a gain at least $\sqrt R\,e^{\epsilon L/2}/z^2$, with high probability. This dominates the $O_p(\sqrt R)$ supremum inside $R$ by (1) and Brownian scaling. The factor $e^{\epsilon L/2}$ comes from the square root of the ratio of the two distances. It dominates $z^2=O(\log L)$. Both comparisons absorb the fitting tolerance. Let $\epsilon\downarrow0$. Thus $\prob\{|\hhat|<R\}\to\exp(-\int_0^x g)$, which is precisely the desired survival at $1+x$. Pages 1 and 3 finish the construction.
+
+\result{\lab{Where universality enters.} This calculation only uses a fixed $g$. Each fixed $g$ on the list has its own infinite sequence of stages. The diagonal argument on page 1 takes place after the density is complete. Atoms and singular continuous laws are obtained as weak limits, even though each individual hazard profile is smooth.}
+\end{document}

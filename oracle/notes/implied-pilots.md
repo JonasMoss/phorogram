@@ -1,7 +1,7 @@
 # Implied pilots, and how good a pilot has to be
 
 *By an AI agent. An AI referee read sections 1 to 4 of the first version and found no false statement, but gaps, which are repaired here. The shorter proof of Theorem 1, the general form of Theorem 2, and Theorem 3 with its proof
-come from a second agent and were checked by the author of this note only. None is in Lean. Section 5 is a heuristic, checked by [simulation](../sim/pilot_quality/README.md) and by a referee. Section 6 is a
+come from a second agent and were checked by the author of this note only. None is in Lean, except the example in section 1 ([`distance_difference`](../lean/AttainmentExample.lean), for ten observations). Section 5 is a heuristic, checked by [simulation](../sim/pilot_quality/README.md) and by a referee. Section 6 is a
 [simulation study](../sim/pilot_tuning/README.md).*
 
 **Status: parked.** No main theorem and no choice of pilot depends on this note. Two remarks from it are in the [risk paper](../note/histograms.tex): a constant added to the pilot does not matter, and with bounded bins a consistent slope is enough.

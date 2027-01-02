@@ -22,6 +22,13 @@ On $[0,1]$, for any prescribed $a_n\to\infty$, the rule can also ensure
 that every member has at most $a_n n^{1/3}$ bins for all sufficiently
 large $n$. On the line no moment condition is required.
 
+**Status on $[0,1]$.** Lean, [`many_sharp_fits`](../lean/ManyFits/Final.lean), for every grid with $G/n^{1/3}\to\infty$ and
+$G=o(n^{2/3})$. The bin budget follows, because a partition on the grid has at most $G$ bins. There the first fit uses the cross-validated spline.
+A rule from grid counts alone is Lean too, [`many_count_fits`](../lean/CountFits/Final.lean), under the same conditions on $G$. The line is Paper. The Lean proof is [simpler](#the-shorter-proof) than the one below. No human has read this.
+
+The number of functions means little without the grid. If the grid may be much finer than $1/(n^2p_n)$, any $p_n$ is possible: put
+one more cut at any of $p_n$ neighbouring grid points with no observations between them (Paper, only this sketch).
+
 ## Theorem 2. The cost of arbitrary refinement
 
 Use the common grid below. Start from any fixed finite number of sharp
@@ -85,9 +92,25 @@ so the log cardinality is at least $t_n\log n/24\ge\log p_n$.
 This counts distinct functions, without claiming a lower bound on their
 pairwise distances.
 
+## The shorter proof
+
+This is the proof in Lean of Theorem 1 on $[0,1]$. It needs no bound for all grid intervals at once and no isolated pairs of cells.
+
+Start with one sharp fit on the grid. Choose a few short windows whose total length tends to zero. In them replace the bins by equal bins of length about $n^{-1/3}$, and halve any of these.
+
+* The windows have vanishing bias, and each bin costs noise $O_f(1/n)$.
+* Cutting the first fit at the ends of the windows costs little, by fourth moments of the counts.
+* A halved bin changes the function unless both halves hold the same number of observations, which is rare.
+
+The step from one fit to the family holds for every rule on the grid with a limit of the scaled risk ([`worst_risk`](../lean/ManyFits/Main.lean), [`many_different`](../lean/ManyFits/Final.lean)).
+
+**From the counts alone.** The first fit then uses the cross-validated [linear spline](../entries/attainment.md#2-one-pilot-for-many-partition-classes), after both arguments of its kernel are averaged over the grid cells. For $f\in H^1[0,1]$ the averaging changes the mean square error by $O_f(m^{-2})=o(n^{-2/3})$, where $m$ is the number of cells, and it does not increase the variance bound. So cross-validation over the levels $1,2,4,\dots\le n^{1/3}$ works as before.
+
+## Status of the paper proofs
+
 **Status.** The [AI referee](../reviews/full-sample-007.md) checked the
 full-sample pilot and supplied the refinement and counting arguments.
-The combined budget and cardinality statement and the converse are
+The converse, and the combined budget and cardinality statement outside the Lean theorem above, are
 working deductions. The [large pilot list](large-pilot-class.md) bound
-and [penalized selection](choosing-sharp-histograms.md) are optional
+and [penalized selection](full-sample-counts.md#two-corollaries) are optional
 extensions and are not prerequisites for either result.

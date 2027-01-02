@@ -1,0 +1,409 @@
+# Terminal bridge calculations for middle-half CART
+
+See the [long-root reduction](../../../notes/cart-gate.md) and [contact law](../../../notes/cart-contact.md). [bounds.py](bounds.py) uses rational arithmetic for the constants in the reduction. [pilot.cpp](pilot.cpp) is an exploratory simulation. Its results do **not** prove the uniform conditional expectation bound.
+
+## Recorded results
+
+[pilot.csv](pilot.csv) has 47 rows and 98,304 draws counting all runs. Each draw averages the score over the entire terminal tree on its mesh. The equal-bin target is 3 and the sufficient test uses 3.001. The smallest recorded eight-cut mean is 3.1228040 at length 33 with two consecutive ancestors. The same state on the finer mesh gave 3.1761409. Selected results are below.
+
+| Length | State | Knots, space, CART mesh per unit | Paths | Eight-cut mean | Standard error |
+|---:|---:|---|---:|---:|---:|
+| 33 | 9 | 4, 16, 256 | 2048 | 3.1228040 | 0.0129159 |
+| 33 | 9 | 8, 32, 1024 | 4096 | 3.1761409 | 0.0091307 |
+| 33 | 12 | 4, 16, 256 | 2048 | 3.1458545 | 0.0130675 |
+| 33 | 12 | 8, 32, 1024 | 2048 | 3.1909771 | 0.0131822 |
+| 48 | 3 | 4, 16, 256 | 2048 | 3.1424394 | 0.0104227 |
+| 48 | 3 | 4, 16, 1024 | 2048 | 3.1850140 | 0.0110647 |
+| 48 | 3 | 8, 32, 256 | 2048 | 3.1557025 | 0.0106474 |
+| 48 | 3 | 8, 32, 1024 | 2048 | 3.1735101 | 0.0108710 |
+
+`price` uses all the budget payments until the forced stop at 0.67. `optimum` uses the full minimum recursion until that same forced stop. `eight` drops any unfinished subtree at depth eight. `loss` is the paired difference of optimum and price, clipped to zero for tiny negative roundoff. The program checks the three scores' ordering at each node. Across these rows the largest mean loss was below 0.000020. The largest difference of printed means between `price` and `eight` was below 0.000014. This small prefix loss in the experiment motivates the shorter test. It gives no worst-case estimate. `mid_sq` is the squared midpoint ordinate, with exact free-bridge mean $s/4$.
+
+Standard errors are across paths within a row. The same length and state reuse the seed across resolutions. Mesh effects are visible and have no certified sign. The rows are selected diagnostics, including extra runs at the lowest observed mean. There is no simultaneous inference over the state space.
+
+## States
+
+The state number and terminal length $s$ determine both walls in [the contact test](../../../notes/cart-contact.md#1-state-and-score). Put the latest cut at the left. Use $l=2(s+d)$ there.
+
+* 0 is a free bridge control.
+* 1 through 8 test a larger family, including lengths or slopes that need not be realizable. State 1 has only a right wall with $(l',d',z',\beta')=(4s,2,1,-0.1)$. State 2 has only a left wall with $d=0$. For states 3 through 8 the displacement pairs are $(2,2),(-2,-2),(-5,-5),(-8,-8),(-1,-1),(4,-2)$ respectively. For 2 through 8 take $z=1$, $\beta=-0.1$ at each active wall, except $\beta=0.5$ in state 7. The right length when present is $4s$.
+* 9 through 12 use the length and slope identities of two consecutive ancestors. State 9 has $d=\max(2,49-s)$ and $d'=2$. State 10 uses $(0,2)$ and 11 uses $(-2,-2)$. Use $z=z'=1$ in all three. State 12 is like 9 with both noises set to $-1$. Take $l'=2(l+d')$ and the slopes in Section 1 of the contact test. These are probes of the conditional means, with no weighting by the frequency of such ancestors.
+
+## Sampling method
+
+Approximate the walls by chords between knots spaced $1/\mathrm{rate}$ apart. All window ends are at knots. On a segment of duration $q$ below a straight ceiling multiply the Gaussian transition density by $1-\exp(-2ab/q)$, where $a,b$ are the two endpoint gaps. At a contact take the inward derivative, giving $2b/q$ or $2a/q$. Use ordinary Gaussian transitions on free segments. The program tabulates normalized forward masses on a grid spaced $1/\mathrm{space}$ apart and samples the knot ordinates backwards. The lower edge is at least $5\sqrt s$ below the lesser of zero and the minimum ceiling. The upper edge is at least $5\sqrt s$ before imposing walls. The Gaussian step cutoff is 12 standard deviations rounded out to the next grid step.
+
+Between knots use ordinary bridges on free segments. Under a line, sample the gap as a three-dimensional Bessel bridge via the terminal direction law in [the entrance calculation](../../../notes/cart-contact.md#3-deriving-the-entrance-weight). For $2ab/q>36$ round the transfer factor to one and for $2ab/q\ge60$ use a free bridge in interpolation. The contact segments always use the radial interpolation. Search the absolute middle-half contrast on the resulting mesh, retaining the leftmost mesh winner. Polygon approximation, quadrature and finite ranges, interpolation shortcuts, search discretization, random inputs and floating-point errors are all unpriced.
+
+## Reproduction
+
+From this directory on Linux with GCC and libstdc++ run
+
+```sh
+python3 bounds.py
+g++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic -ffp-contract=off pilot.cpp -o /tmp/gate
+/tmp/gate --check
+tail -n +2 pilot.csv | cut -d, -f1-6 | tr ',' ' ' | xargs -n 6 /tmp/gate > /tmp/gate.rows
+tail -n +2 pilot.csv | diff - /tmp/gate.rows
+```
+
+The six arguments are length, state, knots per unit, ordinate grid steps per unit, CART cells per unit and draw count. `--check` uses a free bridge and a bridge below a flat ceiling with contacts at both ends. In the latter case the gap is a Brownian excursion. At an off-knot midpoint of a bridge of length 5 the two expected second moments are 1.25 and 3.75. The fixed-seed checks gave 1.24358 and 3.73744 for 32,768 draws each.
+
+## Reproducing the uniform lower sums
+
+The [signed-tree calculation](../../../notes/cart-signed.md) uses only standard Python integer arithmetic. Run with assertions enabled.
+
+```sh
+python3 -B strip.py
+python3 -B signed.py --trace /tmp/cart-table
+```
+
+The optional trace contains integer caps and means for the separate mesh diagnostic. The second script takes about a minute here. It prints lower bounds in millionths with the minimizing length cell. The full-pruning line is `(602808, 815)`. The eighth update gives `(295324, 18432)` and 463418 at length 33. These use $3.63<L$. The length denominator is rounded up to the right cell edge. All updates round cost down in units of $1/(16n^3 U)$ with $n=192$ and $U=12\cdot96^2$.
+
+For the [joint extrema calculation](../../../notes/cart-wedge.md) and the [midpoint improvement](../../../notes/cart-midpoint.md), run from this directory
+
+```sh
+python3 -B wedge.py
+python3 -B midpoint.py
+```
+
+Each script recomputes its inputs. The second gives 474757 millionths uniformly at eight levels, 634929 at length 33 and 680291 for states 9 and 12 at that length. The full-pruning minimum from length 24 is 773007 millionths before applying the linear bound with an offset. These are deterministic lower sums in the Brownian model, subject to the probability arguments in the notes.
+
+Run `python3 -B layers.py` in the same directory for the [coupled thresholds](../../../notes/cart-layers.md). This replaces the small-length estimates and retains the large-node calculation. Its output is 583672 millionths uniformly and 750995 at length 33. The full bound with offset gives 922889 millionths.
+
+For the [two-sided barrier](../../../notes/cart-barrier.md) run `python3 -B barrier.py`. It recomputes the coupled layers, then uses the midpoint value at large lengths. The resulting minima are 605637 millionths at eight levels and 946460 in the full table with offset 0.250.
+
+The [child-dependent thresholds](../../../notes/cart-shape.md) use the finer grid of 256 layers. Run `python3 -B shape.py` to reproduce the current bounds from scratch. The uniform eight-cut minimum is 658939 millionths. The full table gives 973074 millionths from 24 before the offset and 1001666 after adding 0.259 in raw units.
+
+For the [constraint on the longer child](../../../notes/cart-parent.md), run the following in this directory
+
+```sh
+python3 -B parent.py --eight
+python3 -B parent.py --probes
+python3 -B check_parent.py
+```
+
+The first run uses the straight upper line and computes both full pruning and the eight-cut score. It gives 1021464 millionths in the full table with offset 0.259, 683603 uniformly at eight cuts and 842027 at length 33. The second run adds four tests within the search window and gives the same full minimum. Both use integer lower sums. The last script checks slope rounding and compares the collar and probe integrals with separate floating-point calculations using NumPy and SciPy. The numerical diagnostics are separate from the proof inputs.
+
+For the [signed noise ranges and both eligible children](../../../notes/cart-ranges.md), run
+
+```sh
+python3 -B ranges.py --steps 16
+python3 -B ranges.py --eight
+python3 -B check_ranges.py --steps 16
+python3 -B check_ranges.py
+```
+
+The first command uses 16 steps per unit of winning noise. Its full minimum with offset is 1042030 millionths. The second uses the default eight steps per unit, with full minimum 1041844 and eight-cut bounds of 710751 uniformly and 871210 at length 33. Add `--long-only` to the second command to drop the shorter child's constraint. The two checks independently test the wall rounding and compare the radii with direct enumeration on synthetic child tables. All four commands use the standard library.
+
+### Strip arithmetic
+
+[strip.py](strip.py) handles $Y=2B$ for a unit Brownian bridge on its middle half. This is the law of a duration-four bridge on $[1,3]$. For an interval $[c,d]$ of width $w$, conditioning on the two end values of the middle segment and using the Dirichlet heat kernel gives
+$$
+ J(c,d)=\sqrt{8/\pi}\ w\sum_{k\ge1}e^{-(k\pi/w)^2}
+   \left[\int_0^1 e^{-(c+wt)^2/2}\sin(k\pi t)\,dt\right]^2 .
+$$
+Indeed the two exterior transitions have variance 1. The killed middle transition has time 2 and eigenfunctions $\sqrt{2/w}\sin(k\pi(x-c)/w)$. Divide by the duration-four return density. Parseval gives a tail after $\lfloor1.5w\rfloor$ of at most $\sqrt 2\,e^{-2.25\pi^2}$. Clipping both ends to $[-6,6]$ costs at most $2e^{-18}$ by reflection on the whole bridge. Each allowance is below $1/P$ for $P=10^7$, using $e>2.718$ and $\pi>3.14$. Use $J(-6,w)$ as a lower bound for $F(w)$.
+
+Heights are in $1/M$ units with $M=1024$. Use $N=64$ equal panels in the composite Simpson rule on $[0,1]$. The Gaussian table contains lower approximations to $e^{-j^2/D}$ for $D=2(MN)^2$. For the starting multiplier $e^{-1/D}$ use the alternating series through degree three, rounding each of the last three terms down with its sign. Repeated multiplication uses successive odd powers and rounds down at scale $S=10^{36}$. Expanding the product for row $j$ uses $j^2$ copies of the starting multiplier and at most $j^2+j$ rounded multiplications, all with factors in $[0,1]$. Before the last conversion the error is at most
+$$
+ j^2(1/(24D^4)+5/S)+j/S <1/P .
+$$
+After conversion allow $2/P$. For the sine table reduce to $[0,\pi/2]$, take $\pi$ in $[3.141592653589,3.141592653590]$, and use the alternating expansion through degree 17. The error before flooring is at most $2^{19}/19!+10^{-12}<1/P$. Allow another $2/P$ including conversion. Simpson weights are nonnegative and sum to one after scaling, so $5/P$ covers both tables and division of the weighted sum.
+
+The absolute fourth derivative of the integrand in brackets is at most
+$$
+ 3 w^4+8w^3 k\pi+6w^2(k\pi)^2+4w(k\pi)^3+(k\pi)^4.
+$$
+The Gaussian derivative bounds $1,1,1,2,3$ follow by writing the Gaussian as a characteristic function and bounding the absolute moments up to order four. Use $\pi<22/7$ and divide by $180N^4$ for the quadrature allowance. For the spectral factor use $(1-x/m)^m\le e^{-x}\le (1+x/m)^{-m}$ for $0\le x\le m$, $m=2^{28}$, with outward rounding at each squaring. The resulting enclosures of $J$, in units of $1/P$, include
+
+| Interval | Lower | Upper |
+|---|---:|---:|
+| $[-6,0]$ | 1081541 | 1081936 |
+| $[-1,1]$ | 916968 | 916977 |
+| $[-2,1]$ | 3772624 | 3772665 |
+| $[-3,3]$ | 9785387 | 9785970 |
+| $[-6,6]$ | 9992053 | 10000000 |
+
+As a check on the normalization, reflection at zero makes $F(0)$ the difference of the negative-negative and negative-positive quadrant probabilities of the bridge at times 1 and 3. The correlation is $1/3$, so the difference is $\arcsin(1/3)/\pi$. The script checks the first enclosure against the power series for this value, allowing for truncation at $-6$.
+
+## Where the uniform bound loses credit
+
+[signed.csv](signed.csv) reuses paths from the contact pilot to compare the terms of the [signed calculation](../../../notes/cart-signed.md). The first six columns specify the run as in `pilot.csv`. All score columns are spatial means averaged across paths. The comparison starts with the actual eight-cut score. The remaining columns follow only the signed maximizers, with the same eight-level limit. They omit the cell straddling 0.67 and use the exact mesh bias at shorter forced tips.
+
+| Column | Payment |
+|---|---|
+| `eight` | Original eight-cut score, identical paths to the corresponding pilot row |
+| `signed` | Full gain cap $C=G$ in (1), retaining the actual winning noise |
+| `one_side` | Use only the signed maximum $m$ and squared noise $n$ there, paying $\min(G,n,G+(a+\lvert m\rvert)^2-b)$ |
+| `height` | Use the height of the competing peak as in $q_h$ |
+| `two_tests` | Use just the two tests in (4) |
+| `cap` | Integer table cap and the compensation $\min(0,G-C)$ below 6, ordinary signed charge above |
+| `small_uniform` | Replace capped $Q$ below 6 by its table credit, keeping the compensation |
+| `uniform` | Also replace each charge at lengths at least 6 by its uniform credit |
+
+The two replacements by expectations are diagnostics. There is no pathwise ordering for those columns. `uniform` still uses the realized split locations, while the deterministic lower sum minimizes over them.
+
+At length 33 in state 9 on the coarser mesh, the ordinary score was 3.1228 and `signed` gave 3.1159. The height and two-test versions retained 3.1156 and 3.1113. Using the signed maximum alone gave only 2.2008. The cap and compensation reduced the signed score to 2.9203. Replacing the small-node payments with their uniform credits reduced it to 1.4117. Replacing the large-node payments as well left 0.7316. These differences identify where more accurate integration is likely to matter. They include selection effects at this particular state and resolution and have no rigorous error allowances.
+
+Build `/tmp/gate` as above and generate `/tmp/cart-table` with `signed.py --trace`. Then reproduce the rows with
+
+```sh
+tail -n +2 signed.csv | cut -d, -f1-6 | tr ',' ' ' |
+  while read -r s id rate space mesh reps; do
+    /tmp/gate "$s" "$id" "$rate" "$space" "$mesh" "$reps" /tmp/cart-table
+  done > /tmp/signed.rows
+tail -n +2 signed.csv | diff - /tmp/signed.rows
+```
+
+## How many ancestor walls matter?
+
+[The proposal](../../../notes/cart-walls.md) uses the signed tree to depth eight. [walls.csv](walls.csv) compares three scores on each path with the actual eight-cut budget payment. The first score uses the two tests of the signed calculation, with early payment for nonpositive signed maxima. It pays the exact mesh bias at lengths up to 0.67, including the part of the cutoff cell omitted in `signed.csv`. The next two columns of scores discard the whole remaining contribution of a child if the walls touching its endpoints, alone or with one extra wall, cannot represent all incoming constraints. The forced tip needs no wall information. The program checks the ordering on every draw. The final two means and their standard errors use within-path differences from the first signed score.
+
+Reproduce the rows using the compiler command above and run
+
+```sh
+tail -n +2 walls.csv | cut -d, -f1-6 | tr ',' ' ' |
+  while read -r s id rate space mesh reps; do
+    /tmp/gate "$s" "$id" "$rate" "$space" "$mesh" "$reps" --walls
+  done > /tmp/walls.rows
+tail -n +2 walls.csv | diff - /tmp/walls.rows
+```
+
+The domination check compares ceilings at every interior mesh site. It uses the analytic initial walls while the sampler approximates their law by polygonal walls and grid quadrature. It does not test continuous dominance between sites. Rows share seeds with the original pilot and use the same approximate sampler. These differences are diagnostics, with no certified approximation or uniformity over incoming states.
+
+## Integrating the final two cuts
+
+[The calculation](../../../notes/cart-integral.md) uses four [incoming states](wall_states.md)
+from the length-33 pilot. Run these commands here with assertions enabled.
+The direct rejection check uses NumPy. The small integer calculation uses
+standard Python and tests path 69 on four cells.
+
+```sh
+python3 -B check_integral.py
+python3 -B draw_walls.py --draws 1000000 > /tmp/wall-draws.csv
+python3 -B check_integral.py --draws /tmp/wall-draws.csv
+python3 -B enclose_four.py
+python3 -B enclose_four.py .001
+```
+
+To regenerate [integral.csv](integral.csv), first try a single grid and
+then the full table. The two-level calculation at 16 cells takes several
+minutes. Floating-point results can depend on the platform.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -Werror -pedantic -ffp-contract=off integral.cpp -o /tmp/integral
+/tmp/integral wall_states.csv 4 12 32
+python3 -B check_integral.py --generate /tmp/integral > /tmp/wall-integral.csv
+python3 -B check_integral.py --table /tmp/wall-integral.csv --draws /tmp/wall-draws.csv
+```
+
+The arguments after the file are the number of grid cells, quadrature
+orders for height and space, then optional wall padding, a single state
+name and the number of subdivisions for dominance tests. The latter
+defaults to the probability grid and must be a multiple of its size.
+`D` and `loose` are the tight and loose survival masses. The two errors
+check mass recovery at the root and in the children, relative to the
+incoming mass. The next four fields give conditional means under the
+tight constraints for one cut, two cuts with three walls, two cuts with
+full history and the removed payment. With padding, the three-wall
+calculation discards whenever the separate witnesses are possible.
+The low and high columns evaluate the corresponding conditional mean
+bounds before accounting for numerical errors.
+
+See [the integer arithmetic](enclose_four.md) and [the continuous
+monitoring diagnostic](wall_contact.md). To reproduce the missed discard,
+flat-wall checks, and polygonal approximations, run
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 -B wall_contact.py
+OPENBLAS_NUM_THREADS=1 python3 -B contact_bounds.py
+```
+
+## Continuous stopping probability
+
+[The error argument](../../../notes/cart-contact-sign.md) and
+[enclosures](contact_sign.csv) cover the four restored contact states and
+the comparison with 16-cell monitoring. The generator uses standard Python
+and a C++17 compiler with unsigned 128-bit integers. Run from here with
+assertions enabled. A quick test of the narrowest time interval uses path
+1346 at nominal resolution 64. The full table uses 128.
+
+```sh
+g++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic contact_sum.cpp -o /tmp/contact_sum
+python3 -B certify_contact.py /tmp/contact_sum --path 1346 --n 64
+python3 -B certify_contact.py /tmp/contact_sum > /tmp/contact_sign.csv
+diff -u contact_sign.csv /tmp/contact_sign.csv
+```
+
+After the name, nominal resolution and actual polygon segment count,
+all endpoints are outward rounded **in trillionths**. The first two pairs
+are unnormalized contact masses for the inherited walls and after adding
+the zero-height ceiling. The next pairs are the conditional probabilities
+of a positive signed maximum under continuous and 16-cell monitoring.
+The last pair bounds the stopping contribution to the conditional mean
+in raw cost units. Each run checks both flat-wall identities, the narrow
+strip bound and separation from the grid results.
+
+## Positive winners
+
+[The two-cut argument](../../../notes/cart-positive.md) uses the same
+[restored contacts](../../../notes/cart-contact-sign.md) and the bounds
+in [contact_sign.csv](contact_sign.csv). Run from this directory with
+assertions enabled. The first computation takes several minutes. The
+remaining steps use the saved CSV files as inputs.
+
+```sh
+g++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic contact_sum.cpp -o /tmp/contact_sum
+python3 -B winner.py /tmp/contact_sum > /tmp/winner.csv
+diff -u winner.csv /tmp/winner.csv
+python3 -B positive.py --joint > /tmp/joint.csv
+diff -u joint.csv /tmp/joint.csv
+python3 -B positive.py > /tmp/positive.csv
+diff -u positive.csv /tmp/positive.csv
+python3 -B contact_family.py /tmp/contact_sum > /tmp/contact_family.csv
+diff -u contact_family.csv /tmp/contact_family.csv
+```
+
+* [winner.csv](winner.csv) contains directed integer quadrature sums in
+  units of $2^{-54}$ before the analytic allowance. The subtracted term
+  rounds up, all others round down. Thresholds are in thousandths.
+  Use e.g. `--path 1346` with `winner.py` for one example.
+* [joint.csv](joint.csv) groups results by path and height band, open at
+  the lower endpoint and closed at the upper endpoint, in thousandths.
+  Probabilities are in trillionths of the incoming law. Each side column
+  includes the height restriction. Indices 0 through 3 use increasing
+  distances from the nearer endpoint, given by sorting $5\ell/16$,
+  $6\ell/16$, $7\ell/16$ and $\min(0.67,\ell-0.67)$. A central test
+  certifies winners farther from both endpoints than its distance.
+  An edge test certifies winners nearer to an endpoint.
+* [positive.csv](positive.csv) gives the incoming height cap, strip
+  exponent, exception probability and child loss allowance, then joint
+  left and right probabilities with a positive winner, positive split
+  and forced tip contributions, and bounds for one and two cuts. All
+  numerical bounds use trillionths except the exponent (`rate`) in
+  millionths. Costs are raw. The last four fields report the full-history
+  lower bound, maximum discard loss, three-wall lower bound and bias cap.
+* [contact_family.csv](contact_family.csv) gives lower common and upper
+  enclosing contact masses and lower bounds on the full-history two-cut
+  mean and its increase over one cut. All four bounds use trillionths.
+
+## Full-history subtrees
+
+[The first-exception argument](../../../notes/cart-subtree.md) uses the
+contact mass lower bounds in contact_sign.csv and the local allowances
+in positive.csv. Run with assertions enabled.
+
+~~~sh
+python3 -B subtree.py > /tmp/subtree.csv
+diff -u subtree.csv /tmp/subtree.csv
+~~~
+
+In [subtree.csv](subtree.csv) the last four columns are in trillionths.
+They give upper losses as fractions of initial bias at depths 0–1 and
+at later depths, the lower retained fraction, and the lower raw score.
+The cut count starts afresh at each example and keeps every wall.
+
+## Checking the competing peak
+
+[The separate payment proposal](../../../notes/cart-witness.md) uses
+the same pilot as the three-wall comparison. Reproduce the nine paired
+runs in [witness.csv](witness.csv) with the following commands.
+
+~~~sh
+g++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic -ffp-contract=off pilot.cpp -o /tmp/gate
+/tmp/gate --check
+tail -n +2 witness.csv | cut -d, -f1-6 | tr ',' ' ' |
+  while read -r s id rate space mesh reps; do
+    /tmp/gate "$s" "$id" "$rate" "$space" "$mesh" "$reps" --witness
+  done > /tmp/witness.rows
+tail -n +2 witness.csv | diff - /tmp/witness.rows
+~~~
+
+Each mean has its path-level standard error in the next column. All
+scores include forced tips within their horizons. The first three give
+the three-wall score, the floor alone, and the ideal payment only on a
+full-mesh crossing. The grid columns combine the floor and a witness on
+a grid of 128 or 512 subintervals of the whole node. The two_cuts column
+keeps the full peak tests and allows at most two cuts from the first
+node of length at most 2.25. The separate columns use that shorter
+horizon, a price independent of location, and the indicated witness grid.
+The two losses compare grid128 and two_cuts individually to three on the
+same draw. The extra25 column measures the part of three minus floor from
+nodes of lengths at least 2 and strictly below 5.
+
+## Witness payments under continuous upper walls
+
+[The four-node calculation](../../../notes/cart-witness-bounds.md) uses
+[mid_states.csv](mid_states.csv). The pilot export follows the same
+[coordinate conventions](wall_states.md) as the last-cut examples.
+Here --mid-states exports every surviving node clear of the initial
+walls with length in [2,5), at any remaining positive depth. The rows
+were selected for geometry. Reproduce them with the pilot built above.
+
+~~~sh
+/tmp/gate 33 9 4 16 256 260 --mid-states |
+  grep -E '^(name|d4_p8_i830_1726|d5_p93_i2144_3296|d3_p114_i3216_3856|d5_p260_i456_1356),' |
+  diff -u mid_states.csv -
+~~~
+
+Run the integer sums with assertions enabled. Each command accepts
+--path 8, 93, 114 or 260 for a single row. The generator checks a
+midpoint cutoff under a flat contact law against the analytic excursion
+mass and tests an empty interval.
+
+~~~sh
+g++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic contact_sum.cpp -o /tmp/contact_mid
+python3 -B witness_mass.py /tmp/contact_mid --workers 4 > /tmp/masses.csv
+diff -u witness_mass.csv /tmp/masses.csv
+python3 -B witness_mass.py /tmp/contact_mid --workers 4 --locations > /tmp/locations.csv
+diff -u witness_locations.csv /tmp/locations.csv
+python3 -B -m unittest -v test_witness_price.py
+python3 -B witness_bound.py > /tmp/payments.csv
+diff -u witness_bound.csv /tmp/payments.csv
+~~~
+
+* [witness_mass.csv](witness_mass.csv) gives directed sums in units of
+  $2^{-54}$ before the analytic allowance. Upper=1 rounds up. Incoming
+  is the outer polygon and base is the inner polygon. Numeric height
+  and witness thresholds are thousandths. A blank witness field omits
+  the lower tests.
+* [witness_locations.csv](witness_locations.csv) uses the lower endpoint
+  of a positive band in the height field. Center and edge labels specify
+  the relaxed region, with distance indices in sixteenths of the length.
+* [witness_bound.csv](witness_bound.csv) uses trillionths after the path
+  and exact length. It gives inner lower and incoming upper masses, then
+  lower bounds on the retained fraction, witness probability, floor,
+  score using only heights, score with location tests, and gain over
+  the actual floor. Costs are local and unnormalized by length.
+
+## Propagating the four contact examples
+
+[Passing payments to both children](../../../notes/cart-propagation.md) uses the
+two witness input tables above. Run in this directory with assertions enabled.
+
+~~~sh
+python3 -B -m unittest test_propagate.py test_witness_price.py
+python3 -B pass_children.py | diff -u pass_children.csv -
+~~~
+
+In [pass_children.csv](pass_children.csv) entries after path and remaining
+cuts are trillionths. The two visit columns enclose the probability that a
+uniform point reaches an immediate signed child of length at least 2.
+The remaining columns give raw lower bounds for the local payment, the
+two children with one cut each, the children through the remaining depth
+using neither line, the new cut alone or both endpoint lines, then the
+local payment plus that last child bound. The score keeps the full signed
+history and pays bias at length at most 0.67 before the depth check.
+
+For the [one-root full-pruning calculation](../../../notes/cart-propagation.md#8-one-long-root)
+run the following separately. It rebuilds the 82-range table with the
+additional two-extrema estimate for each incoming slope in lengths
+$[2.5,4.25)$. It uses no witness CSVs or short cutoff.
+
+~~~sh
+python3 -B propagate_long.py
+~~~
+
+The three minima in millionths and their cell indices are
+(973821, 799), (1034388, 6335) and (1059033, 13823).

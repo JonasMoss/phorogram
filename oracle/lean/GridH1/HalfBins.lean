@@ -41,7 +41,18 @@ theorem walk_meas (hτ : Monotone d.τ) (dir : Bool) (o q k : ℕ) (v : ℝ)
       (reward_meas hτ dir o v y U)
       (g := fun x => walk d dir o q k v i (y+d.Q) (U+x)) (fun x => ih _ _ hy')).1
 
-theorem walk_mean (hd : d.Good c₁ c₂) (dir : Bool) (o q k : ℕ) (v : ℝ)
+/-- A single bin needs the reward estimate only at its own height. -/
+structure Walker.GoodAt (d : Walker) (c₁ c₂ v : ℝ) : Prop where
+  clock : Clock d.τ d.n d.G c₁ c₂
+  qpos : 0 < d.Q
+  one : 1 ≤ d.c
+  mean : ∀ (dir : Bool) (o y z U : ℕ), y+d.Q ≤ z → Inside d.G dir o z →
+    ∫⁻ w, d.reward dir o v y U w ∂poissonSample uniformTime d.n ≤ 1
+
+theorem Walker.Good.atHeight (hd : d.Good c₁ c₂) (v : ℝ) : d.GoodAt c₁ c₂ v :=
+  ⟨hd.clock,hd.qpos,hd.one,fun dir o y z U => hd.mean dir o y z U v⟩
+
+theorem walk_mean_at {v : ℝ} (hd : d.GoodAt c₁ c₂ v) (dir : Bool) (o q k : ℕ)
     (hf : Inside d.G dir o q) (Y : ℕ) (hYq : Y ≤ q)
     (ω : ℝ≥0∞) (hω : ∀ x : ℕ,
       (poissonSample uniformTime d.n) {w | countIn (dirCell d.τ dir o Y q) w = x} ≤ ω)
@@ -74,8 +85,16 @@ theorem walk_mean (hd : d.Good c₁ c₂) (dir : Bool) (o q k : ℕ) (v : ℝ)
       (g := fun x => walk d dir o q k v i (y+d.Q) (U+x))
       (fun x => walk_meas hd.clock.mono dir o q k v i _ _ (by omega))).2
       ω fun x => ih _ _ hy').trans ?_
-    calc _ ≤ 1*ω := mul_le_mul_left (hd.mean dir o y q U v hy2 hf) _
+    calc _ ≤ 1*ω := mul_le_mul_left (hd.mean dir o y q U hy2 hf) _
       _ = ω := one_mul _
+
+theorem walk_mean (hd : d.Good c₁ c₂) (dir : Bool) (o q k : ℕ) (v : ℝ)
+    (hf : Inside d.G dir o q) (Y : ℕ) (hYq : Y ≤ q)
+    (ω : ℝ≥0∞) (hω : ∀ x : ℕ,
+      (poissonSample uniformTime d.n) {w | countIn (dirCell d.τ dir o Y q) w = x} ≤ ω)
+    (i y U : ℕ) (hy : y+i*d.Q = Y) :
+    ∫⁻ w, walk d dir o q k v i y U w ∂poissonSample uniformTime d.n ≤ ω := by
+  exact walk_mean_at (hd.atHeight v) dir o q k hf Y hYq ω hω i y U hy
 
 /-- Half of a bin of q cells with total count k, blocks at distances φ+Q, φ+2Q, … -/
 def halfBin (d : Walker) (φ : ℕ) (dir : Bool) (o q k : ℕ) (w : Batch) : ℝ≥0∞ :=
@@ -106,13 +125,13 @@ theorem halfBin_meas (hτ : Monotone d.τ) (φ : ℕ) (dir : Bool) (o q k : ℕ)
     exact region_count (dirCell_meas _ _ _ _ _) (dirCell_meas _ _ _ _ _) Subset.rfl
       (measurableSet_singleton k)
 
-theorem halfBin_mean : ∃ C : ℝ, 1 ≤ C ∧ ∀ {d : Walker} {c₁ c₂ : ℝ}, d.Good c₁ c₂ →
+theorem halfBin_mean_at : ∃ C : ℝ, 1 ≤ C ∧ ∀ {d : Walker} {c₁ c₂ : ℝ},
     ∀ (φ : ℕ) (dir : Bool) (o q k : ℕ),
-    0 < q → Inside d.G dir o q →
+    d.GoodAt c₁ c₂ ((k:ℝ)/q) → 0 < q → Inside d.G dir o q →
     ∫⁻ w, halfBin d φ dir o q k w ∂poissonSample uniformTime d.n ≤
       min 1 (ENNReal.ofReal (C/(√c₁*(√((d.n:ℝ)/d.G)*√(q:ℝ))))) := by
   obtain ⟨C,hC,hatom⟩ := dirCell_atom
-  refine ⟨2*C,by linarith,fun {d c₁ c₂} hd φ dir o q k hq hf => ?_⟩
+  refine ⟨2*C,by linarith,fun {d c₁ c₂} φ dir o q k hd hq hf => ?_⟩
   have hn' : (0:ℝ) < d.n := by exact_mod_cast hd.clock.npos
   have hG' : (0:ℝ) < d.G := by exact_mod_cast hd.clock.gpos
   have hq' : (0:ℝ) < q := by exact_mod_cast hq
@@ -146,7 +165,7 @@ theorem halfBin_mean : ∃ C : ℝ, 1 ≤ C ∧ ∀ {d : Walker} {c₁ c₂ : �
       (dirCell_subset hd.clock.mono (by omega) le_rfl)
       measurable_const (g := fun x => walk d dir o q k ((k:ℝ)/q) ((q/2-(φ+d.Q))/d.Q) (φ+d.Q) x)
       (fun x => walk_meas hd.clock.mono dir o q k _ _ _ _ (by omega))).2 ω fun x =>
-        walk_mean hd dir o q k _ hf (φ+d.Q+(q/2-(φ+d.Q))/d.Q*d.Q) (by omega) ω (key _ hs) _ _ _ rfl
+        walk_mean_at hd dir o q k hf (φ+d.Q+(q/2-(φ+d.Q))/d.Q*d.Q) (by omega) ω (key _ hs) _ _ _ rfl
     simpa only [one_mul,lintegral_one,measure_univ] using h1
   · have hm : MeasurableSet {w | countIn (dirCell d.τ dir o 0 q) w = k} :=
       measurable_countIn (dirCell_meas _ _ _ _ _) (measurableSet_singleton _)
@@ -155,6 +174,14 @@ theorem halfBin_mean : ∃ C : ℝ, 1 ≤ C ∧ ∀ {d : Walker} {c₁ c₂ : �
       ext w; simp [indicator]
     rw [e,lintegral_indicator_const hm,one_mul]
     exact key 0 (by omega) k
+
+theorem halfBin_mean : ∃ C : ℝ, 1 ≤ C ∧ ∀ {d : Walker} {c₁ c₂ : ℝ}, d.Good c₁ c₂ →
+    ∀ (φ : ℕ) (dir : Bool) (o q k : ℕ),
+    0 < q → Inside d.G dir o q →
+    ∫⁻ w, halfBin d φ dir o q k w ∂poissonSample uniformTime d.n ≤
+      min 1 (ENNReal.ofReal (C/(√c₁*(√((d.n:ℝ)/d.G)*√(q:ℝ))))) := by
+  obtain ⟨C,hC,h⟩ := halfBin_mean_at
+  exact ⟨C,hC,fun {_ _ _} hd φ dir o q k => h φ dir o q k (hd.atHeight _)⟩
 
 /-- Along a bin without profitable splits every reward is collected. -/
 theorem walk_value (hτ : Monotone d.τ) {dir : Bool} {o q k : ℕ} {v : ℝ} {w : Batch}

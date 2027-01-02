@@ -1,5 +1,6 @@
 module
 public import Patterns.Tree
+public import Patterns.Finite
 public import HaarRisk.TreeBias
 import Mathlib.Tactic
 
@@ -15,16 +16,6 @@ namespace OracleCount.Patterns
 open HaarRisk AlmostSure SharpRisk
 
 variable {ι : Type*} {S : ι → Pattern} {η a b d l r : ℝ}
-
-/-- All pieces of all patterns have length at least η. -/
-structure Fine (S : ι → Pattern) (η : ℝ) : Prop where
-  pos : 0 < η
-  le : ∀ i j, η ≤ (S i).p j
-
-theorem exists_fine [Finite ι] [Nonempty ι] (S : ι → Pattern) : ∃ η, η ≤ 1 ∧ Fine S η := by
-  have : Nonempty (Σ i, Fin (S i).k) := ⟨⟨Classical.arbitrary ι,⟨0,(S _).kpos⟩⟩⟩
-  obtain ⟨⟨i,j⟩,h⟩ := Finite.exists_min (fun x : Σ i, Fin (S i).k => (S x.1).p x.2)
-  exact ⟨(S i).p j,((S i).p_lt j).le,(S i).pos j,fun i' j' => h ⟨i',j'⟩⟩
 
 /-- The cost of a tree, up to a common factor. -/
 def cost (f B : ℝ → ℝ) (m : ℝ) (T : PTree S) (l r : ℝ) := T.fold (treeCost f B m) l r
@@ -215,16 +206,6 @@ theorem Fine.refine (h : Fine S η) (i : ι) (hb : 0 < b) (hab : a ≤ η*b) (hl
 
 /-! ### Finitely many wide trees -/
 
-def level (S : ι → Pattern) : ℕ → Set (PTree S)
-  | 0 => {.leaf}
-  | n+1 => insert .leaf (⋃ i, PTree.node i '' Set.univ.pi fun _ => level S n)
-
-theorem level_finite [Finite ι] (n : ℕ) : (level S n).Finite := by
-  induction n with
-  | zero => exact finite_singleton _
-  | succ n ih =>
-    exact (finite_iUnion fun i => (Set.Finite.pi fun _ => ih).image _).insert _
-
 theorem wide_le {T : PTree S} (hlr : l < r) (h : T.Wide a l r) : a ≤ r-l := by
   obtain ⟨e,he,_⟩ := (T.part hlr).covers l ⟨le_rfl,hlr⟩
   have := (T.part hlr).proper e he
@@ -261,16 +242,5 @@ theorem wide_finite [Finite ι] (S : ι → Pattern) (ha : 0 < a) (hlr : l < r) 
   obtain ⟨n,hn⟩ := exists_nat_gt ((r-l)/a)
   exact (level_finite n).subset fun T hT => wide_level n T hlr hT
     (by have := (div_lt_iff₀ ha).mp hn; linarith)
-
-instance [Finite ι] : Countable (PTree S) := by
-  refine (Set.countable_univ_iff.mp ((countable_iUnion fun k : ℕ =>
-    (wide_finite S (by positivity : 0 < 1/((k:ℝ)+1)) zero_lt_one).countable).mono fun T _ => ?_))
-  have hw : ∀ᶠ k : ℕ in Filter.atTop, ∀ e ∈ T.bins 0 1, 1/((k:ℝ)+1) ≤ e.2-e.1 := by
-    rw [Filter.eventually_all_finset]
-    intro e he
-    exact tendsto_one_div_add_atTop_nhds_zero_nat.eventually_le_const
-      (sub_pos.mpr (T.proper he).2.1)
-  obtain ⟨k,hk⟩ := hw.exists
-  exact mem_iUnion.mpr ⟨k,hk⟩
 
 end OracleCount.Patterns

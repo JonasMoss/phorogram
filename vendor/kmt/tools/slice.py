@@ -1,6 +1,6 @@
 """Cut the import closure of a theorem to the declarations it uses.
 
-slice.py FORMAL_PAPERS TAUCETI used.tsv OUT
+slice.py FORMAL_PAPERS TAUCETI used.tsv OUT [ADDITIONAL_MODULE ...]
 
 used.tsv comes from Used.lean. A module without a used declaration is dropped,
 and its imports are passed on to the modules that import it. Module docstrings
@@ -82,7 +82,7 @@ def isdecl(c):
         if t.startswith('--'): t=t[t.find('\n')+1:] if '\n' in t else ''
         if t==t0: break
     return bool(DECL.match(t)),t
-closure=[];st=['PaperLib.Probability.Concentration.TusnadyDyadicCoupling'];seen=set()
+closure=[];st=['PaperLib.Probability.Concentration.TusnadyDyadicCoupling']+sys.argv[5:];seen=set()
 data={}
 while st:
     m=st.pop()

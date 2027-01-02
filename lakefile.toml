@@ -1,5 +1,6 @@
 name = "Phorograms"
 defaultTargets = ["Phorograms"]
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
@@ -79,6 +80,10 @@ srcDir = "oracle/lean"
 
 [[lean_lib]]
 name = "GridFine"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "GridMiddle"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
@@ -210,6 +215,10 @@ name = "Information"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "AllowedBins"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "HaarRisk"
 srcDir = "oracle/lean"
 
@@ -273,6 +282,18 @@ name = "TameBins"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "VarLower"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "VarRough"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "RegularSecond"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "CantorBins"
 srcDir = "oracle/lean"
 
@@ -301,6 +322,42 @@ name = "JumpRisk"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "RoughRisk"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "ClassRisk"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PrunedTree"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "FlatPrice"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "FloorTame"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "SquareRisk"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "TameRisk"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PoleRisk"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "TameRate"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "GridPilot"
 srcDir = "oracle/lean"
 
@@ -319,3 +376,307 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "PilotLower"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "TwoNormal"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Penalised"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "WidthPower"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "WidthLog"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "ManyFits"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PseudoRegular"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "HistogramAIC"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "FixedBin"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "FactorFour"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "CutLaw"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "AttainmentExample"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "BinNumber"
+srcDir = "oracle/lean"
+globs = ["BinNumber.+"]
+
+[[lean_lib]]
+name = "CountCurve"
+srcDir = "oracle/lean"
+globs = ["CountCurve.+"]
+
+[[lean_lib]]
+name = "Greedy"
+srcDir = "oracle/lean"
+globs = ["Greedy.+"]
+
+[[lean_lib]]
+name = "LinearStudy"
+srcDir = "oracle/lean"
+globs = ["LinearStudy.+"]
+
+[[lean_lib]]
+name = "LinearTime"
+srcDir = "oracle/lean"
+globs = ["LinearTime.+"]
+
+[[lean_lib]]
+name = "ClosePair"
+srcDir = "oracle/lean"
+globs = ["ClosePair.+"]
+
+[[lean_lib]]
+name = "PricedTree"
+srcDir = "oracle/lean"
+globs = ["PricedTree.+"]
+
+[[lean_lib]]
+name = "OneFraction"
+srcDir = "oracle/lean"
+globs = ["OneFraction.+"]
+
+[[lean_lib]]
+name = "BrownianC"
+srcDir = "oracle/lean"
+globs = ["BrownianC.+"]
+
+[[lean_lib]]
+name = "BrownianRange"
+srcDir = "oracle/lean"
+globs = ["BrownianRange.+"]
+
+[[lean_lib]]
+name = "SmallConstant"
+srcDir = "oracle/lean"
+globs = ["SmallConstant.+"]
+
+[[lean_lib]]
+name = "RandomCuts"
+srcDir = "oracle/lean"
+globs = ["RandomCuts.+"]
+
+[[lean_lib]]
+name = "OneBin"
+srcDir = "oracle/lean"
+globs = ["OneBin.+"]
+
+[[lean_lib]]
+name = "WindowCuts"
+srcDir = "oracle/lean"
+globs = ["WindowCuts.+"]
+
+[[lean_lib]]
+name = "NearZero"
+srcDir = "oracle/lean"
+globs = ["NearZero", "NearZero.+"]
+
+[[lean_lib]]
+name = "CountFits"
+srcDir = "oracle/lean"
+globs = ["CountFits", "CountFits.+"]
+
+[[lean_lib]]
+name = "BestWidth"
+srcDir = "oracle/lean"
+globs = ["BestWidth", "BestWidth.+"]
+
+[[lean_lib]]
+name = "DropCuts"
+srcDir = "oracle/lean"
+globs = ["DropCuts.+"]
+
+[[lean_lib]]
+name = "BestCount"
+srcDir = "oracle/lean"
+globs = ["BestCount.+"]
+
+[[lean_lib]]
+name = "PriceSides"
+srcDir = "oracle/lean"
+globs = ["PriceSides.+"]
+
+[[lean_lib]]
+name = "RmgGap"
+srcDir = "oracle/lean"
+globs = ["RmgGap.+"]
+
+[[lean_lib]]
+name = "ShortBins"
+srcDir = "oracle/lean"
+globs = ["ShortBins.+"]
+
+[[lean_lib]]
+name = "DeepCut"
+srcDir = "oracle/lean"
+globs = ["DeepCut.+"]
+
+[[lean_lib]]
+name = "MiddleCut"
+srcDir = "oracle/lean"
+globs = ["MiddleCut.+"]
+
+[[lean_lib]]
+name = "NoFloor"
+srcDir = "oracle/lean"
+globs = ["NoFloor.+"]
+
+[[lean_lib]]
+name = "TautRange"
+srcDir = "oracle/lean"
+globs = ["TautRange.+"]
+
+[[lean_lib]]
+name = "MenuSharp"
+srcDir = "oracle/lean"
+globs = ["MenuSharp.+"]
+
+[[lean_lib]]
+name = "StringTree"
+srcDir = "oracle/lean"
+globs = ["StringTree.+"]
+
+[[lean_lib]]
+name = "StringLines"
+srcDir = "oracle/lean"
+globs = ["StringLines.+"]
+
+[[lean_lib]]
+name = "WeakTrend"
+srcDir = "oracle/lean"
+globs = ["WeakTrend.+"]
+
+[[lean_lib]]
+name = "EdgePlaces"
+srcDir = "oracle/lean"
+globs = ["EdgePlaces.+"]
+
+[[lean_lib]]
+name = "FixedPlaces"
+srcDir = "oracle/lean"
+globs = ["FixedPlaces.+"]
+
+[[lean_lib]]
+name = "OneFormula"
+srcDir = "oracle/lean"
+globs = ["OneFormula.+"]
+
+[[lean_lib]]
+name = "SmallClaims"
+srcDir = "oracle/lean"
+globs = ["SmallClaims.+"]
+
+[[lean_lib]]
+name = "BiasShare"
+srcDir = "oracle/lean"
+globs = ["BiasShare.+"]
+
+[[lean_lib]]
+name = "LossWeight"
+srcDir = "oracle/lean"
+globs = ["LossWeight.+"]
+
+[[lean_lib]]
+name = "StringShare"
+srcDir = "oracle/lean"
+globs = ["StringShare.+"]
+
+[[lean_lib]]
+name = "StringBins"
+srcDir = "oracle/lean"
+globs = ["StringBins.+"]
+
+[[lean_lib]]
+name = "StringEnds"
+srcDir = "oracle/lean"
+globs = ["StringEnds.+"]
+
+[[lean_lib]]
+name = "StringLine"
+srcDir = "oracle/lean"
+globs = ["StringLine.+"]
+
+[[lean_lib]]
+name = "MenuOrder"
+srcDir = "oracle/lean"
+globs = ["MenuOrder.+"]
+
+[[lean_lib]]
+name = "ScanCount"
+srcDir = "oracle/lean"
+globs = ["ScanCount.+"]
+
+[[lean_lib]]
+name = "HoldOut"
+srcDir = "oracle/lean"
+globs = ["HoldOut.+"]
+
+[[lean_lib]]
+name = "PilotJump"
+srcDir = "oracle/lean"
+globs = ["PilotJump.+"]
+
+[[lean_lib]]
+name = "LogNeeded"
+srcDir = "oracle/lean"
+globs = ["LogNeeded.+"]
+
+[[lean_lib]]
+name = "RuleFails"
+srcDir = "oracle/lean"
+globs = ["RuleFails.+"]
+
+[[lean_lib]]
+name = "LocalMinimax"
+srcDir = "oracle/lean"
+globs = ["LocalMinimax.+"]
+
+[[lean_lib]]
+name = "SecondSample"
+srcDir = "oracle/lean"
+globs = ["SecondSample.+"]
+
+[[lean_lib]]
+name = "Survey"
+srcDir = "oracle/lean"
+globs = ["Survey.+"]
+
+[[lean_lib]]
+name = "NumberPrice"
+srcDir = "oracle/lean"
+globs = ["NumberPrice.+"]
+
+[[lean_lib]]
+name = "FixedLink"
+srcDir = "oracle/lean"
+globs = ["FixedLink.+"]
+
+[[lean_lib]]
+name = "SampleTree"
+srcDir = "oracle/lean"
+globs = ["SampleTree.+"]

@@ -8,7 +8,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 /-!
 # The theorems on densities with finitely many pieces, as statements
 
-Nothing is proved here. These are the goals of `oracle/notes/tame-lean-plan.md`. `D` is any closed
+Nothing is proved here. All of these goals are proved, see `oracle/COUNT-LEAN.md`. `D` is any closed
 interval that contains the support: a bounded interval, a half-line or the line.
 -/
 

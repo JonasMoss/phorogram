@@ -259,7 +259,7 @@ With the kinks $P_mdF_n$ itself has a loss of order $n^{-3/4}$, only a factor $n
 
 ## 8. Blockwise trends in place of the cosines
 
-*Simulation only. No theorem covers this rule.* Replace $P_m$ in (1) by the projection $\Pi_k$ on functions that are affine on each of $k$ equal blocks, as in the [rule with a bin budget](intrinsic-budget.md), and let the block edges be bin edges. The number $k$ minimizes the unbiased estimate of the risk of $\Pi_kdF_n$, and $\Lambda=4n^{1/3}/(2k)$. There is no bound on the bins.
+*Simulation only. No theorem covers this rule.* Replace $P_m$ in (1) by the projection $\Pi_k$ on functions that are affine on each of $k$ equal blocks, as in the [rule with a bin budget](../INTRINSIC-LEAN.md#pilot-free-budget-theorem), and let the block edges be bin edges. The number $k$ minimizes the unbiased estimate of the risk of $\Pi_kdF_n$, and $\Lambda=4n^{1/3}/(2k)$. There is no bound on the bins.
 
 **The minimizer on a grid can be computed exactly.** The blocks separate. In one block the criterion is $A-Z^2$, where $A$ and $Z$ are sums over the bins ($Z$ is the scaled slope of the histogram). For fixed $s$, $A-2sZ$ is minimized by a shortest path, and the minimum of $A-Z^2$ is among the minimizers for real $s$. Bounds on the convex hull leave about 12 shortest paths per block. The program agreed with the enumeration of all partitions in 302 small problems. Code: [blocks.c](../sim/penalized/blocks.c), [blocks.R](../sim/penalized/blocks.R), [blocks.csv](../sim/penalized/blocks.csv).
 

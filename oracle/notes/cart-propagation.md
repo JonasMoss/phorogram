@@ -1,0 +1,196 @@
+# Passing signed CART payments to both children
+
+*Brownian model, computer-assisted paper argument awaiting review. The four conditional bounds below carry no weights for reaching the starting nodes.*
+
+## 1. What the four examples give
+
+Start at each [restored contact state](cart-witness-bounds.md) with the remaining cut count in its exported name. Use the [two-test score](cart-walls.md#2-stop-at-a-nonpositive-signed-maximum) with a stop at a nonpositive signed maximum. Retain the full history below the starting state, with no rule discarding a child when more than three constraints matter. Stop first at lengths at most 0.67 and pay the bias, then at depth zero with payment zero. These conventions matter for comparing with a forced-stop budget. A bound for perfect pruning without a short cutoff would need the [short-loss correction](cart-gate.md) or a separate calculation.
+
+The entries are lower bounds in raw cost units, rounded down. The four middle columns give **the sum of the two child contributions**. One cut allows one further split in each child and uses both available lines. The other three use all remaining cuts. They vary the information used at the first child search, from neither endpoint line to the new cut alone to both ends. Subsequent searches use the new cut when available. All comparisons keep the actual inherited upper constraints in the path law.
+
+| Path | Length | Cuts | Local | One cut | Neither | New cut | Both ends | Local + both |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 3.5 | 4 | 1.292314 | 0.451812 | 0.490570 | 0.575739 | 0.641723 | 1.934038 |
+| 93 | 4.5 | 5 | 0.347512 | 0.558115 | 0.748639 | 0.884705 | 1.041104 | 1.388617 |
+| 114 | 2.5 | 3 | 1.034259 | 0.112060 | 0.123968 | 0.136433 | 0.140704 | 1.174963 |
+| 260 | 3.515625 | 5 | 0.625687 | 0.402395 | 0.525068 | 0.602745 | 0.645173 | 1.270861 |
+
+A uniform point in the parent reaches an **immediate** child of length in $[2,5)$ with probability in $[0.220970,0.657786]$, $[0.573072,0.921604]$, $\{0\}$ and $[0.270677,0.691572]$ respectively. The signed branch must continue. These one-step bounds are conditional on starting at the specified parent. At length 2.5 even the longest possible child is shorter than 2.
+
+## 2. Two endpoint lines
+
+For a node of length $k$ write $Y$ for twice its chord residual divided by $\sqrt k$, in time $u\in[0,4]$. Inward from either end we may have $Y\le Hu$ on $[0,1]$. Let $A=k^{3/2}/4$. Take a parent of length $\ell$, child fraction $p=k/\ell$, and positive signed winning height $m_p$.
+
+**New cut.** For $p\ge1/3$ and $x=u/4\le1/4$, the parent searches $p(1-x)$. Set $r=\sqrt{1-p}$, $R=\sqrt{(1-x)(1-p+px)}$. Subtract the child's chord from the parent comparison as in the [one-line calculation](cart-parent.md#1-geometry-at-the-common-endpoint). This time retain the full signed height,
+$$
+ Y(u)\le 2m_p(R-(1-x)r)-4Ax(1-x).
+$$
+Since $R^2-(1-x)^2r^2=x(1-x)$, the difference in parentheses is at most $x/(2r)$. Thus we may take
+$$
+ H_{\rm cut}=m_p/(4r)-3A/4.
+$$
+Omit this line if the fraction or height information is insufficient.
+
+**Old endpoint.** Measure distance from the other end of this child. Write $U$ for its restored upper contact wall in parent noise coordinates. It is convex with $U(0)=0$ and is checked to be active throughout the quarter in question. At the cut, the parent noise is $P=m_p\sqrt{k(1-p)}-k(\ell-k)/2$. Subtract $uP/4$ from the upper chord $uU(k/4)$ and rescale. This gives
+$$
+ H_{\rm old}=2U(k/4)/\sqrt k+(\ell-k)\sqrt k/4-m_p r/2.
+$$
+On a fraction interval take the larger of the two endpoint upper bounds for $U(k/4)$ by convexity. Use the lower height for the old line and the upper height for the new one. Round each slope up to a stored value, using no line above the table.
+
+## 3. Comparison under two constraints
+
+The search occupies $[1,3]$. Under a free duration-four bridge put $W=\max Y$, $S=-\min Y$ on the search. For a nonnegative bounded **decreasing** function of the search path, a lower bound on its selected expectation comes from weighting the free bridge by
+$$
+ (H-Y(1))_+(K-Y(3))_+,
+$$
+then dividing by the mean weight. Replace an absent factor by 1. The same comparison holds with an extra cap $W\le w$ imposed on both laws, when it has positive selected mass.
+
+Indeed give each available line slack $\eta>0$. Under the lines and cap the bridge is associated by [the upper-test argument](cart-signed.md#2-an-upper-restriction-and-an-increasing-event). Adding the remaining upper constraints can only increase the expectation. Given the search endpoints, the two exterior bridges are independent. Reflection gives the left passage probability $1-\exp[-2\eta(\eta+H-Y(1))_+]$ and the analogous right factor. Divide each by $2\eta$ and let the slack decrease to zero, using domination by $1+|H|+|Y(1)|$ and its counterpart. The denominator is positive for any finite slopes and cap.
+
+At a selected address use the [deterministic interior core](cart-signed.md#3-why-this-applies-at-a-selected-node). Conditional on the exterior, the winners along the address, positive continuation decisions, cells and incoming lines are fixed on acceptance. The omitted ancestor tests are upper restrictions. The starting contact law also has the ordinary bridge kernel restricted by its upper walls between any two interior pins, by the entrance construction. At fixed slack impose the redundant parts of the lines inside the core. Multiply the comparison by the mass of acceptance including any cap, counting zero for zero mass. As the core expands the rescaled pins tend to zero. The free comparisons converge by bridge coupling and absence of atoms at fixed extrema and slack lines. Pass to the limit on realized addresses by bounded convergence, then remove the slack. Ties of the signed and negative peaks have probability zero by [interior regression](cart-witness-bounds.md#2-contact-laws-and-ties) on a core covering the search.
+
+The replacement is integrated over accepted addresses. In particular the child error (score minus assigned lower bound) enters with coefficient one whenever the signed parent continues. The comparison with the parent's negative peak **never** determines whether to include that error. No independence of selected siblings is needed. Summing the expected errors over addresses justifies replacing children by their table values before bounding the remaining local expression.
+
+## 4. A decreasing lower payment
+
+Write $h=\sqrt{u(4-u)}/2\in[\gamma,1]$, $\gamma=\sqrt{3/4}$, $D=Ah+Y/h$, $m=\max D$, $v=-\min D$, $b=k^3/12$, $\tau=\sqrt b/4=A/\sqrt{12}$. On a stop $m\le0$ pay $b$ if $v>\tau$, otherwise $9b/16$. When $m>0$ descend and pay locally $\min(G,z^2)$ on agreement $v<m$, $G$ on $v>\max(m,\tau)$, and zero otherwise, with $G=A^2h_*^2$ and $z=Y_*/h_*$ at the signed winner.
+
+Use length cells $[i/N,(i+1)/N)$, $N=64$, with $48N^3$ cost units per one. Let $b_i=4i^3$ and $g_i=\lfloor9i^3/4\rfloor$ in those units. At $i<42$ pay $b_i$ even at depth zero. Other cells at depth zero pay zero. The straddling cell 42 may use the ordinary calculation since its result is at most $b_i$.
+
+For a shorter child in cell $j=\lfloor i/4\rfloor,\ldots,\lfloor i/2\rfloor$, the other child is in $i-j$ or $i-j-1$. The gain is at least $\max(g_i,12ij(i-j))$ by monotonicity up to half the parent length. Take $B_0$ to be the minimum sum of the two unrestricted child values at one less depth. It is at most $g_i$ (checked). Hence even the smaller stop pays $B_0$.
+
+Round the signal up to $A_+$ in sixteenths. Use upper endpoints $w$ in eighths, starting at $-\lceil8A_+\rceil/8$ with an unbounded first band and ending at 2. On $W\le w$ an upper bound on $m$ is
+$$
+ C(w)=\begin{cases}
+ A_++w & w\le0,\\
+ \max(A_++w,0.867A_++w/0.866)&w>0 .
+ \end{cases}
+$$
+For positive $w$ use convexity in $h$ and round the last two terms separately upwards in sixteenths. For $C(w)\le0$ set $B_1(w)=b_i$. Otherwise take the minimum of $b_i$ and all child sums plus the lower gain, now using each eligible new cut line with $m_p\le C(w)$. For child cell $j'$ require $3j'\ge i+1$ and use $1-p\ge(i-j'-1)/i$. Rounding the two slope terms separately outwards then taking the next larger stored slope is safe. Allowing relaxation of either line ensures monotonicity in the slopes.
+
+Round the following thresholds upwards in eighths,
+$$
+ s_0=1.289 A_+,\qquad s(w)=A_++\max(0.289 A_+,C(w)).
+$$
+In addition to $B_0$, use the following **one** bonus on the band ending at $w$, converting squared heights to cost units downwards.
+
+* For $S>s(w)$ take $B_1(w)-B_0$. Indeed $v\ge S-A_+>\max(m,\tau)$, so the score pays the full stop or gain.
+* For $s_0<S\le s(w)$ and $w<0$ take $\min(B_1(w)-B_0,g_i,w^2)$. Here $v>\tau$. On agreement $z\le w$, and on a switch or stop the full payment applies.
+* Use zero otherwise, including $W>2$.
+
+The whole bonus decreases when the path rises. The thresholds increase, $S$ decreases, both payment levels decrease and the smaller never exceeds the larger. Thus §3 applies to their sum across bands. Applying it separately to the indicator of an individual band would be unjustified.
+
+For any positive grid cap $w$ one may instead use the conditional bonus under $W\le w$. Outside, $m>\gamma A+w>\tau$. On agreement $z>w-0.134A_+$, and a switch pays the gain. Hence take the smaller of the conditional bonus and $\min(g_i,(w-0.134A_+)_+^2)$, then maximize over caps and the unconditional calculation.
+
+## 5. Enclosing the weighted probabilities
+
+Write $f_H(y)=(H-y)_+$ or 1 if absent. For $a<b$ let $J(a,b)$ be the strip mass with endpoint factors $f_H(y)e^{-y^2/2}$ and $f_K(z)e^{-z^2/2}$ joined by the duration-two killed heat kernel on $(a,b)$. For width $l=b-a$ this is
+$$
+ J(a,b)=\frac2l\sum_{n\ge1}e^{-(n\pi/l)^2}I_H(n)I_K(n),\qquad
+ I_H(n)=\int_a^b f_H(y)e^{-y^2/2}\sin(n\pi(y-a)/l)\,dy.
+$$
+Only after the comparison, restrict the numerator to the strip $(-8,8)$. For a band ending at $w$ let $\Delta$ subtract the previous upper endpoint, starting at $-8$. The two disjoint event masses use $\Delta J(-8,w)-\Delta J(-s(w),w)$ and $\Delta J(-s(w),w)-\Delta J(-s_0,w)$ respectively. Use opposite directed endpoints and clip lower bounds at zero. Divide the summed bonus by an upper bound on $J(-8,8)$ plus $10^{-10}$, or the partial sum through a cap by the corresponding upper bound with right endpoint at that cap and the same allowance.
+
+The omitted mass is bounded by $\sqrt{\pi/2}\,E[(3+M)^2 1_{M>8}]$ with $M=\sup_{[0,4]}|Y|$. The factor is the unweighted integral over the whole line. By reflection $\Pr(M>t)\le2e^{-t^2/2}$. Integration gives a bound below $4(121+2.75)e^{-32}<10^{-10}$.
+
+[The kernel implementation](../sim/cart/gate/collar_pair.py) allows $10^{-8}$ absolute error per strip. Here are the estimates in unscaled units.
+
+* Retain $n\le2l$. By Parseval and Cauchy-Schwarz the discarded series is bounded by $16\cdot121e^{-4\pi^2}<2\cdot10^{-14}$.
+* Split into panels of width $1/8$, including every slope kink. On each panel continue the active polynomial factor analytically. On circles of radius $1/2$ around the real panel the integrand is bounded by $12e^{1/8}e^\pi<1000$. Cauchy's estimate and the 16-point Gauss remainder give total error at most $16\cdot1000(1/4)^{32}/(33\binom{32}{16}^2)<10^{-16}$.
+* Use $Q=10^{18}$. The [isolated nodes and weights](../sim/cart/gate/certify_contact.py) have node uncertainty $2^{-160}$ before rescaling. After conversion, abscissas and weights are within $2/Q$. Repeated squaring brackets $e^{-x}$ between $(1-x/2^{90})^{2^{90}}$ and $(1+x/2^{90})^{-2^{90}}$ to within $2/Q$ at the supplied argument. Replacing $\pi$ by its lower decimal changes a retained exponent by at most $8\pi\,10^{-20}$. Sine uses first-quadrant reduction and Taylor through degree 25. The remainder is below $2^{27}/27!<1/Q$. The recurrence at scale $10^6 Q$ has error below one unit per division and propagation factor at most $4/6$, giving sine error below $3/Q$ including final rounding and the angle error.
+* At each node the exponential error including abscissa motion is below $20/Q$ and the phase errors below $4/Q$. Products of weight and exponential have error at most $24/Q$. Multiplying by sine or cosine gives at most $29/Q$, and including the first moment at most $240/Q$. Sum over 16 nodes, round the moments, rotate by the panel phase, then combine as $H$ times the zeroth moment minus the first. With $|H|\le3$ these operations cost less than $50000/Q$ per panel before the width factor. Even without that factor the 128 panels and final division give integral error below $10^{-11}$. Since $|I_H|\le11\sqrt{2\pi}<33$ and the retained prefactors sum to at most 4, the resulting strip error is below $4(2\cdot34\cdot10^{-11}+34^2\cdot4/Q)+2\cdot10^{-14}+1/Q<10^{-8}$.
+
+## 6. Using the four starting laws
+
+Assign the child estimates from the **actual** exterior signed height, cut location and inherited lines, using the smallest eligible stored upper slopes. For example the child's assigned value is bounded below by the one computed with $C(w)$ whenever $W\le w$ at the parent. Only this pointwise lower estimate uses the maximum band. The child state itself must never be chosen from the parent's $W$, witness event, or passage under a polygon.
+
+Now use the [height and location ranks](cart-witness-bounds.md#4-pricing-and-transfer). On a positive height band split each possible shorter fraction interval into bins of width $1/256$. Try both orientations and every length cell intersecting the resulting interval for each child. Minimize after adding the two contributions at the same fraction bin and orientation. Use zero children on the nonpositive band. For visits use the sum of fractions of the eligible children, bounded by the bin endpoints and clipped at 1. When both children are certainly eligible the sum is 1.
+
+Fill optional rank masses in increasing order of lower costs, or decreasing order for an upper probability. For a lower bound multiply by the retained fraction $d=D_{P,-}/D_{U,+}$ of the inner polygon. For an upper probability $u$ use $du+1-d$. This restriction of mass is applied to nonnegative assigned values **after** the child replacement. Add the [previous local lower bound](cart-witness-bounds.md#1-result) separately. The sum in the output uses the local bound already rounded down to trillionths.
+
+## 7. Verification
+
+[CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the two chord inequalities, monotonicity of the combined step, the payment implication given the crossing and agreement bounds, the escape noise inequality and cap averaging. The selected bridge law, limiting arguments, error estimates and numerical tables are outside Lean.
+
+From the [gate directory](../sim/cart/gate) run
+
+~~~sh
+python3 -B -m unittest test_propagate.py test_witness_price.py
+python3 -B witness_bound.py | diff -u witness_bound.csv -
+python3 -B pass_children.py | diff -u pass_children.csv -
+~~~
+
+The first checks include the free zero-cap probability, a comparison with the one-endpoint reflection calculation and the two-zero-slope Gaussian moment. The last two commands reuse the saved directed sums. See the [gate instructions](../sim/cart/gate/README.md) to regenerate those inputs.
+
+## 8. One long root
+
+**Draft bound.** For perfect pruning of middle-half CART in the Brownian model, including the common root noise, the calculation gives
+$$
+ LC(R)>1.0590\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.0590,
+ \qquad L=2\sqrt[3]6 .
+$$
+The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs.
+
+Use the [82 signed noise ranges](cart-ranges.md) and their existing 192 cells per length unit. In $[2.5,4.25)$ compare each incoming state with a second complete estimate. For this estimate keep the available first-quarter line of the incoming state (or no line) and use §§3–5. The slope grid contains all twelve slopes exactly. Take $B_0$ to be the minimum unrestricted child sum and $B_1$ the minimum unrestricted sum plus the corresponding gain, minimizing over pairs as in [the shape calculation](cart-shape.md). On bands where $C(w)\le0$ raise $B_1$ to the lower bias. The code checks $B_0\le g_i$ and $B_1\le b_i$ in the units of the original table. This version needs no new outgoing state. Its two child entries use the updated unrestricted values for smaller lengths.
+
+For this alternative alone, stop the signed branch on $m\le0$. At a negative winner the true squared winning noise is at least $(\gamma A+v)^2$. Hence even if the oracle stops, it pays at least $9b/16$, and pays $b$ when $v>\tau$. At $m>0$ the two-test payment with the two signed descendants is covered by the [pruning inequality](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees). This remains valid with the full optimum as the child cost. In the older calculation keep the original payment and continuation rule.
+
+For each state use the greater of the complete estimates, allowing any weaker line. This choice is exterior before searching the current node. The choice of whether to reach another signed address then uses only exterior ancestor data and upper comparisons as in §3. Thus summing the child errors is valid also for a mixture of these policies. Adding the two payment estimates on the same node would double count. The calculation passes only **one** line between nodes in this table. The four selected starting laws play no role in the recursion.
+
+[The full recursion](../sim/cart/gate/propagate_long.py) gives the following minima in millionths, using 3.63 as a lower bound on $L$.
+
+| Minimum over table starting at | Raw offset before normalization | Earlier ranges | With the alternative | Minimizing cell with the alternative |
+|---:|---:|---:|---:|---:|
+| 3 | 0 | 956029 | 973821 | 799 |
+| 24 | 0 | 1016480 | 1034388 | 6335 |
+| 24 | 0.259 | 1042030 | 1059033 | 13823 |
+
+Use the [large-node extension](cart-shape.md#3-full-pruning) above 96. Each split there pays at least 0.259 in expectation, cancelling one of the two child offsets, and both child lengths are at least 24. Thus for $R\ge24$ the expected cost per length excluding common noise satisfies $LC_0(R)\ge1.0590-0.259L/R$. Restoring common noise adds $L/R$. On $[3,24]$ we have $0.9738+3.63/24>1.0590$ and below 3 the common noise alone suffices.
+
+[Ranges.restore_peaks](../lean/HaarRisk/CartRanges.lean) checks the last implication given the unshifted and extended table bounds. The analytic and computational assumptions of the earlier ranges calculation still apply. Run from the repository root with the project's Lean environment.
+
+~~~sh
+python3 -B oracle/sim/cart/gate/propagate_long.py
+lake build HaarRisk.CartRanges HaarRisk.CartWallStep
+lake env lean oracle/lean/CartCheck.lean
+~~~
+
+## 9. Two lines in the 82-range calculation
+
+Passing both endpoint constraints through the signed ranges was meant to raise the lower bound in §8. A [trial](#verification-still-needed) gives no gain. The [paired calculation](../sim/cart/gate/paired_ranges.py) stops with an error, see [below](#verification-still-needed). The last recorded full-pruning result is still the one-line calculation. No human has read this extension.
+
+For each length cell in $[2.5,7)$ store a symmetric table $V_i(H,K)$ with the twelve slopes from [the ranges calculation](cart-ranges.md) and $+\infty$ at each end. Outside those cells use the original recursion. The child state is determined by the exterior signed split and its noise, before testing the negative peak. Neither the peak event nor the choice to use the two-extrema estimate determines a child slope. There is no forced stop at 0.67.
+
+Measure $u$ from the child's old endpoint. Its parent time is $pu$, with $p$ the child fraction. An incoming line there gives $Y_{\rm parent}(pu)\le Hpu$. The parent ordinate at the cut is $2\sqrt{p(1-p)}z$. Subtract $u/4$ times that ordinate and divide by $\sqrt p$. The old endpoint therefore permits the slope
+$$
+ H_{\rm old}=\sqrt p\,H-\sqrt{1-p}\,z/2 .
+$$
+On each signed interval use its **lower** endpoint here and its **upper** endpoint in [the new cut bound](cart-ranges.md#1-a-signed-bound-on-either-child). Bound both square roots separately, rounding each term upwards according to its sign. Omit the old line on the left tail and the new line on the right tail. The old line remains available even when the new cut does not cover a quarter of the child.
+
+For a shorter cell $j$, retain the same signed interval in the two children. Add the shorter value to the smaller of the two possible longer-cell values. Compare the two assignments of $H,K$ to short and long, then minimize over $j$ in each displacement group. Bounds on each line may be relaxed separately. The parent layer comparison uses only the stronger incoming line. The alternative in $[2.5,4.25)$ uses both factors in §3 and the unrestricted child floors from §8. Take the maximum of complete estimates, including either single-line calculation, and allow either line to be weakened. Check that this table is symmetric and nonincreasing in each slope. The free and one-line margins feed the existing recursion at larger lengths.
+
+**Why the floor changes.** The old and new slopes move in opposite directions with $z$. Child sums can therefore be nonmonotone across the 82 intervals. Retain the original unrestricted sum-plus-gain cap $T$ from [§2 of the ranges argument](cart-ranges.md#2-a-common-floor-before-testing-the-layers). With $k_{d,I}$ the grouped child sum and $l_I=\inf_{z\in I}|z|$, use
+$$
+ b=\min\bigl(T,\ \min_{d,I\subseteq(-\infty,0]} k_{d,I},\
+                 \min_{d,I\subseteq(0,\infty)}(k_{d,I}+l_I^2)\bigr).
+$$
+This checks every nonpositive interval without credit for noise, as needed on a small switch. On agreement cap the extra payment at $T-b$. For the radii, a feasible outer bin reaches at least its inner edge and hence covers all earlier bins of the same sign. The existing threshold comparison uses that ordering by distance, independently of the ordering of child costs.
+
+### Verification still needed
+
+**The run stops at length cell 998** with `assert pos == sorted(pos)` in `price_regions` of [ranges.py](../sim/cart/gate/ranges.py). That code needs the largest positive radius to be nondecreasing over the layers. With one line this follows from the ordering of child costs. With two lines a range further out can have a higher child cost, so its radius can be smaller when it becomes possible. Replacing the radii by their running maximum looks like a safe fix, since a larger radius only weakens the bound, but nobody has proved this.
+
+**Trial with the running maximum: no gain.** In a scratch copy with that fix the run finishes in four minutes. The second line improves 66,270 table entries, but the three minima are the same as with one line, 973821, 1034388 and 1059033, in the same cells 799, 6335 and 13823. So two lines do not raise the bound of 1.0590. (**Computer-assisted**, assuming the fix is safe. The fix is not in the repository.) To reproduce it, put `pos = list(accumulate(pos,max))` right after the call to `radii` in `price_regions`.
+
+The 14 unit tests pass, the one-line minima agree with §8, and the restored Lean modules and data checks pass.
+
+From the repository root, with NumPy installed, run the following with assertions enabled.
+
+~~~sh
+(cd oracle/sim/cart/gate && python3 -B -m unittest test_witness_price test_propagate test_paired_ranges)
+python3 -B oracle/sim/cart/gate/propagate_long.py
+python3 -B oracle/sim/cart/gate/paired_ranges.py
+python3 oracle/check_entries.py
+~~~
+
+Check the three one-line minima against §8 first. Record both the count of strict two-line gains at fixed child values and the three paired minima with their cell indices. A local improvement alone says nothing about the minimum over starting lengths. The [location adjustment](../sim/cart/paired/README.md#location-check) is excluded from this run.

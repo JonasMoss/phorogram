@@ -248,7 +248,7 @@ The same proof works for $1+g$, where $g$ has period $\frac1n$, mean zero and $|
 
 *Proof.* In each bin $f$ takes its mean value at some place. By balance the means are equal on both sides of a free cut. So $f$ has equal values at the two places next to it, and there is a turning point between them. These intervals are disjoint for different free cuts. $\square$
 
-*Two different histograms can still tie.* For generic $f$ they do not. By [cantor-densities.md](cantor-densities.md), Lemma 2, for $f_\theta=f+\sum\theta_i\varphi_i$ and almost every $\theta$ the optimal histogram is almost surely unique for all $n$. Choose the $\varphi_i$ so that $f_\theta$ has as many turning points as $f$. Then $m^+-m^-\le r$ for all $n$.
+*Two different histograms can still tie.* For generic $f$ they do not. By [cantor-lean.md](cantor-lean.md#5-generic-uniqueness), Lemma 2, for $f_\theta=f+\sum\theta_i\varphi_i$ and almost every $\theta$ the optimal histogram is almost surely unique for all $n$. Choose the $\varphi_i$ so that $f_\theta$ has as many turning points as $f$. Then $m^+-m^-\le r$ for all $n$.
 
 **One fixed $f$ without such a condition.**
 

@@ -13,7 +13,7 @@ import Mathlib.Tactic
 `tail_ups`: for a flat density on [0,1] and `k = T^3` observations, the occupied bins of every
 partition are at most `V + A k loss` with `A = C T √β` and `E V ≤ C T^2/√β`. This is
 `SharpCount.flat_window` on all of [0,1], with the energy from `loss_energy` and the lower bound
-1/2 (Lemma 3 of contents-critical.md, Step 1).
+1/2 (Lemma H3 of contents-proof.md, Step 1).
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter

@@ -6,7 +6,7 @@ On the root mean integrated squared error scale, cross-validation comes
 within $C\sqrt{m/n}$ of a judge who knows the true density and picks the
 best of the $m$ pilots separately on every sample.
 
-The [shifted-wave experiment](handoff-pilot-menus.md) motivates the question.
+The [shifted-wave experiment](../sim/linear_time/README.md#comparison-of-pilots) motivates the question.
 Shifting a density by a sixteenth of the interval reversed the performance
 of two pilot families. We would like to let the data choose between them.
 The same observations are used to score the pilots, choose the partition

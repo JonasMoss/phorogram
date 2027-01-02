@@ -16,15 +16,15 @@ in `oracle/notes/wip/no-uniform-ball.lean`.
    tube is needed on J only.
 3. **Zeros of f₀** do no harm. The product laws are compared with the law of the base density. The ratios
    are between 1/2 and 2.
-4. The rest is the proof for Lipschitz classes: `Bump`, `Signs`, `Ratio` and most lemmas of `Family` and
-   `Repair` are used without change.
+4. The rest is the proof for Lipschitz classes: `Bump`, `Signs`, `Ratio` and most lemmas of `Family`, and
+   `Site` and `Repair`, are used without change.
 
 ## Files
 
 | File | Content | Lines |
 |---|---|---|
 | `BallTube.lean` | the largest count error on [0,1] in mean, the tube on an interval | 218 |
-| `BallRepair.lean` | the window with bounds lo and hi, one more knot | 360 |
+| `BallRepair.lean` | one more knot | 85 |
 | `BallFamily.lean` | a change of a density, the family over a base that is linear on J, windows | 371 |
 | `BallLaw.lean` | product laws relative to the base, common mass of the two signs | 193 |
 | `BallAverage.lean` | the average, `flat_bad`: the lower bound for one base density | 349 |
@@ -33,7 +33,7 @@ in `oracle/notes/wip/no-uniform-ball.lean`.
 
 ## State
 
-Finished, no sorry, 2038 lines (first estimate 1550). Constants: y from `exists_tube_on`, D = 400y+5,
+Finished, no sorry, 1763 lines (first estimate 1550). Constants: y from `exists_tube_on`, D = 400y+5,
 b = 1/(1+24y^3), l = (n b^2)^(-1/3). For one base density with a linear piece of length 4r the excess is
 c₁ r/(∫f₁'² + 1) with an absolute c₁ (`flat_bad`). The pieces have r = u/m with u depending on f₀ and
 m of order 1/min(δ²,1).

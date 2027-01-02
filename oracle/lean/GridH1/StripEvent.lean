@@ -53,14 +53,17 @@ theorem cheap_event (hD : Dens f g) {c₀ : ℝ} (hc₀ : 0 < c₀) {δ : ℝ} (
     exact lt_of_mul_lt_mul_left ((h1.trans hl).trans_lt hX) hn'.le
 
 set_option maxHeartbeats 400000 in
-theorem strip_spot (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
-    ∃ (a lo hi A B : ℝ) (O : Set ℝ) (c D : ℝ), a ≠ 0 ∧ 0 < A ∧ B < 1 ∧ 1 ≤ hi ∧
+theorem strip_spot_full (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
+    ∃ (a lo hi A B : ℝ) (O : Set ℝ) (c D β η₀ α : ℝ), 0 < β ∧ 0 < α ∧ Calm g a A B O ∧
+      a ≠ 0 ∧ 0 < A ∧ B < 1 ∧ 1 ≤ hi ∧
       Spot f lo hi A B ∧ 0 < c ∧ 1 ≤ D ∧ ∀ δ' > 0, ∀ᶠ n : ℕ in atTop,
       ∀ G : ℕ, D*(n:ℝ)^(1/3:ℝ) ≤ G → ∃ E : Set (Fin n → ℝ), MeasurableSet E ∧
       (iidLaw (densLaw f) n).real Eᶜ ≤ δ' ∧ ∀ X ∈ E, ∀ P, GridFit f X G P →
         (∀ l r e Q : ℕ, ((l:ℝ)/G, (r:ℝ)/G) ∈ P → SpotAt A B O G e → 2 ≤ Q → l+Q ≤ e → e+Q ≤ r →
           (A ≤ (l:ℝ)/G ∧ (r:ℝ)/G ≤ B) ∧ NearSlope g a ((l:ℝ)/G) ((r:ℝ)/G)) ∧
-        ∀ b : ℝ, D ≤ b → b ≤ (n:ℝ)^(1/3:ℝ) → c*b*((n:ℝ)^(1/3:ℝ))^2 ≤
+        ∀ b : ℝ, D ≤ b → b ≤ (n:ℝ)^(1/3:ℝ) →
+          RobustSupply f X P G A B lo η₀ β (α*((n:ℝ)^(1/3:ℝ))^2) O ∧
+          c*b*((n:ℝ)^(1/3:ℝ))^2 ≤
           ((Finset.univ.filter fun i : Fin n => SpotAt A B O G ⌊X i*G⌋₊ ∧
             |drift X P (X i)| ≤ b).card:ℝ) := by
   obtain ⟨a, lo, hi, ha, hlo, hhi1, hspot⟩ := inner_spot hD hne
@@ -107,7 +110,8 @@ theorem strip_spot (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
   have hDhi : hi ≤ D := (le_max_left _ _).trans (le_max_right _ _)
   have hDρ : 4/ρ ≤ D := (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
   have hDκ : 2/κ ≤ D := (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
-  refine ⟨a, lo, hi, A, B, O, q*σ/(128*W)*(κ/2)*β*√d, D, ha, hA0, hB1, hhi1, sp,
+  refine ⟨a, lo, hi, A, B, O, q*σ/(128*W)*(κ/2)*β*√d, D, β, η/2, q*σ/(128*W)*β*√d,
+    hβ, by have := sqrt_pos.mpr hd; positivity, hcalm, ha, hA0, hB1, hhi1, sp,
     by have := sqrt_pos.mpr hd; positivity, by linarith, fun δ' hδ' => ?_⟩
   have ht : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)) atTop atTop :=
     (tendsto_rpow_atTop (by norm_num : (0:ℝ) < 1/3)).comp tendsto_natCast_atTop_atTop
@@ -206,15 +210,40 @@ theorem strip_spot (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
         rw [huS] at g2
         exact ⟨g1, g2, g3, g4, g5⟩) hdis hP hloss hκ (min_le_left _ _) (min_le_right _ _)
       (by rw [div_le_iff₀ hκ] at hDκ; nlinarith) hbT
-  refine le_trans ?_ hcount
   have h5 : q*σ/(128*W)*T ≤ (s.card:ℝ) := by
     refine le_trans ?_ hcard
     have := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ q/(128*W))
     refine (le_of_eq_of_le (by ring) this).trans_eq ?_
     field_simp; norm_num
+  constructor
+  · obtain ⟨U,hU,hu⟩ := hcount.1
+    refine ⟨U,le_trans ?_ hU,hu⟩
+    refine le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_right h5
+      (by positivity : 0 ≤ β*T*√d))
+  refine le_trans ?_ hcount.2
   have hb0 : 0 < b := by linarith
   have h6 : 0 ≤ (κ*b/2)*(β*T*√d) := by positivity
   refine le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_right h5 h6)
+
+theorem strip_spot (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
+    ∃ (a lo hi A B : ℝ) (O : Set ℝ) (c D : ℝ), a ≠ 0 ∧ 0 < A ∧ B < 1 ∧ 1 ≤ hi ∧
+      Spot f lo hi A B ∧ 0 < c ∧ 1 ≤ D ∧ ∀ δ' > 0, ∀ᶠ n : ℕ in atTop,
+      ∀ G : ℕ, D*(n:ℝ)^(1/3:ℝ) ≤ G → ∃ E : Set (Fin n → ℝ), MeasurableSet E ∧
+      (iidLaw (densLaw f) n).real Eᶜ ≤ δ' ∧ ∀ X ∈ E, ∀ P, GridFit f X G P →
+        (∀ l r e Q : ℕ, ((l:ℝ)/G, (r:ℝ)/G) ∈ P → SpotAt A B O G e → 2 ≤ Q → l+Q ≤ e → e+Q ≤ r →
+          (A ≤ (l:ℝ)/G ∧ (r:ℝ)/G ≤ B) ∧ NearSlope g a ((l:ℝ)/G) ((r:ℝ)/G)) ∧
+        ∀ b : ℝ, D ≤ b → b ≤ (n:ℝ)^(1/3:ℝ) → c*b*((n:ℝ)^(1/3:ℝ))^2 ≤
+          ((Finset.univ.filter fun i : Fin n => SpotAt A B O G ⌊X i*G⌋₊ ∧
+            |drift X P (X i)| ≤ b).card:ℝ) := by
+  obtain ⟨a,lo,hi,A,B,O,c,D,_,_,_,_,_,_,ha,hA,hB,hhi,sp,hc,hD1,h⟩ :=
+    strip_spot_full hD hne
+  refine ⟨a,lo,hi,A,B,O,c,D,ha,hA,hB,hhi,sp,hc,hD1,fun δ hδ => ?_⟩
+  filter_upwards [h δ hδ] with n hn
+  intro G hG
+  obtain ⟨E,hm,hp,hX⟩ := hn G hG
+  exact ⟨E,hm,hp,fun X hx P hP =>
+    ⟨(hX X hx P hP).1,fun b hb ht => ((hX X hx P hP).2 b hb ht).2⟩⟩
+
 
 theorem strip_event (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
     ∃ (a : ℝ) (p : ℕ → ℕ → Prop) (c D : ℝ), a ≠ 0 ∧ 0 < c ∧ 1 ≤ D ∧ ∀ δ' > 0, ∀ᶠ n : ℕ in atTop,

@@ -6,7 +6,7 @@ public import H1Counts.Public
 
 A pilot is a function computed from the sample. A histogram is then fitted to the pilot, with
 the empirical masses of the same sample. See `oracle/notes/general-pilots.md` for the
-mathematics and `oracle/notes/general-pilots-lean.md` for the plan.
+mathematics.
 
 * `PilotNear g X B τ`: the partition B is within τ of the best histogram for g.
 * `PilotRisk f q`: condition (R), n^{2/3} E‖q_n - f‖² → 0.

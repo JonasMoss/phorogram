@@ -63,7 +63,7 @@ For every entry a longer interval or more quadrature nodes changes the value by 
 
 ## 3. Halving only: the risk oscillates
 
-A periodic factor of this kind is known for the minimax Bayes risk of dyadic wavelet methods over Besov balls (Donoho and Johnstone 1998, as quoted by Cai 2012, see [split-literature-trees.md](split-literature-trees.md), section B). Here the density is fixed, and the factor is shown not to be constant.
+A periodic factor of this kind is known for the minimax risk over Besov balls, by dyadic wavelets (Donoho and Johnstone 1998, Theorem 1, see [split-literature-trees.md](split-literature-trees.md), section B). Here the density is fixed, and the factor is shown not to be constant.
 
 For $S=\{\frac12\}$ the group is $\log2\cdot\mathbb Z$, and $P=P_S$ is continuous with period $\log2$. The computation gives
 $$P(x)\approx0.72175+0.00204\cos\bigl(2\pi(\log_2h-\log_27.25)\bigr),\qquad h=e^x,$$
@@ -83,6 +83,10 @@ $$\sqrt{\tfrac2\pi}\,(\sqrt t-\sqrt s)\,e^{-t/2}\le F(t)-F(s)\le\sqrt{\tfrac2\pi
 The kernel of Lean runs the recursion on lists of natural numbers in about 8 seconds. No compiled code is trusted.
 
 **Corollary 4 (no limit).** Let $f(x)=\alpha+cx$ be a density on $[0,1]$ with $c\ne0$. For the oracle that may only halve, $n^{2/3}\,\mathbb EL_n^*$ has no limit (`linear_no_limit`). It approaches a nonconstant function of $\log n$ with period $3\log2$: the risk pattern repeats when $n$ grows by a factor of 8.
+
+[Corollary 5b for equal splits](split-patterns.md#4-one-pattern-no-simulation-needed)
+extends this conclusion to every $k\ge2$ and gives two sequences of
+sample sizes with different limiting risks.
 
 *Proof.* Write $\beta=\alpha+c$. By (1) the scaled risk is $R(\frac13\log n)+o(1)$ with
 $$R(\theta)=|c|^{2/3}\int_0^1f^{2/3}\,P\bigl(\theta+\tfrac13\log\tfrac{c^2}f\bigr)dx .$$

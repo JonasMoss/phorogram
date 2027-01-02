@@ -222,7 +222,7 @@ lake build BudgetPilot
 lake env lean oracle/lean/BudgetPilotCheck.lean
 ```
 
-The pilot-free construction has its own [budget argument](notes/intrinsic-budget.md).
+The construction without a pilot is in the next section.
 
 ## Pilot-free budget theorem
 

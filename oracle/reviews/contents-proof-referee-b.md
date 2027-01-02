@@ -2,7 +2,7 @@
 
 # Referee report B on `contents-proof.md`: sections 3 to 7
 
-This agent did not write the note. Scope: sections 3 to 7 of [contents-proof.md](../notes/contents-proof.md). Sections 0 to 2 were read for context, also in the version with the repairs of [report A](contents-proof-referee-a.md). Sections 3 to 7 are the same in both versions.
+This agent did not write the note. Scope: sections 3 to 7 of [contents-proof.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-proof.md). Sections 0 to 2 were read for context, also in the version with the repairs of [report A](contents-proof-referee-a.md). Sections 3 to 7 are the same in both versions.
 
 ## Verdict
 
@@ -70,7 +70,7 @@ Then no event depends on the outside of its stretch in a way that matters, and i
 | limit of the shares, index $>\frac32$, or $I(f)<\infty$ | in Lean (`count_law`, `count_law_of_index`) |
 | limit of the shares, index $\frac32$ and $I(f)=\infty$ | **missing** |
 
-Both missing items need $\rho_k(\lambda)/\rho_*(\lambda)\to$ Borel as $\lambda\to\infty$ and a lower bound of order $\lambda^{-1/3}$ for $\rho_*$. This is part F of [contents-lean.md](contents-lean.md), as planned there. So this is not an error of the note, whose title is honest.
+Both missing items need $\rho_k(\lambda)/\rho_*(\lambda)\to$ Borel as $\lambda\to\infty$ and a lower bound of order $\lambda^{-1/3}$ for $\rho_*$. This is part F of [contents-lean.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/contents-lean.md), as planned there. So this is not an error of the note, whose title is honest.
 
 *Repair.* One sentence in section 0, and a separate Lean goal, for example: there is $\pi:\mathbb R\to\mathbb N\to\mathbb R$ with $\pi_1$ sparse, `HasSum`, `ContinuousOn` on `Ico 1 (3/2)`, and the last clause of `ContentsLaw` for all $f$ with `index f < 3/2`, with $\pi$ at `(index f).toReal`.
 

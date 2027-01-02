@@ -13,7 +13,7 @@ $$K_{\tau_n}\ \ge\ c\,\min\{(n/\tau_n)^{1/5},\,n^{2/3}\}\ \text{ and, if }\tau_n
 * *(U) Upper bound, $\inf f>0$.* There are $C$ and $M_0$, depending on $f$ only, such that, if $\tau_n\ge M_0n^{-7/3}$, with high probability
 $$K_{\tau_n}\ \le\ C\,(n/\tau_n)^{1/5}.$$
 
-So the conjecture in [next-plan.md](next-plan.md) is true as stated, and the range is slightly larger: a large multiple of $n^{-7/3}$ is enough, $\tau_n\gg n^{-7/3}$ is not needed. The derivative $f'$ need not be bounded.
+The range includes $\tau_n=M_0n^{-7/3}$: a large multiple of $n^{-7/3}$ is enough, $\tau_n\gg n^{-7/3}$ is not needed. The derivative $f'$ need not be bounded.
 
 **The condition in (U).** It cannot be dropped. Suppose $Q=\int|f'|^{2/3}f^{-1/6}=\infty$. Such densities exist (`exists_budgetQ_top`). Then there is a sequence with $\tau_nn^{2/3}\to0$ and $K_{\tau_n}(\tau_n/n)^{1/5}\to\infty$ in probability. Indeed, for $\tau=\delta n^{-2/3}$ the limit of $K_\tau(\tau/n)^{1/5}$ in probability is $\delta^{1/5}G^{-1}(O+\delta)$ by `needed_whp`, and this tends to infinity as $\delta\to0$ by `needL_slow`. 
 
@@ -264,7 +264,7 @@ For every $f\in H^1$ that is not uniform, with the upper bound in the second row
 | at most of order $n^{-7/3}$ | order $n^{2/3}$ | (L), and the upper bound for the count of near minimizers |
 | $M_0n^{-7/3}\le\tau\ll n^{-2/3}$ | order $(n/\tau)^{1/5}$ | this note |
 | $\delta n^{-2/3}$ | $\sim T\,G^{-1}(O+\delta)$ | `needed_whp` |
-| $n^{-2/3}\ll\tau\ll1$ | $\sim(I^3/12\tau)^{1/2}$ | task A in next-plan.md |
+| $n^{-2/3}\ll\tau\ll1$ | $\sim(I^3/12\tau)^{1/2}$ | [few bins](bin-budget.md#11-fewer-than-n13-bins), `few_knots` |
 
 ## 7. Lean
 
@@ -290,26 +290,6 @@ The Lean proof differs from section 4 in five points.
 * Instead of one interval $S$ there are finitely many intervals where $f>0$, and one of them has its share of the up-crossings.
 * The good windows come from finitely many pieces on which $f'$ is close to a constant in $L^1$, and from the maximal function, not from Lebesgue's theorem.
 * The window length need not be dyadic.
-
-**Library results from before (L).** The last column says where the note uses them. The Lean proof of (L) does not use all of them.
-
-| Name | What it says | Use |
-|---|---|---|
-| `ups_piece` | one interval with $l<r$ and $f>0$ on $[l,r]$, all $B$ with excess $eT$ | Lemma 2 |
-| `unit_shift` | energy one, all $\lvert b\rvert\le\beta$ at once | Lemma 2 |
-| `grid_sum` | every density in $H^1$, any $[t_0,t_1]$, remainder with mean $C(1+L)wT^2$ | Lemma 2 |
-| `level_cell` | every density, $f(X_i)>0$ | Lemma 2 |
-| `level_sum` in `Budget/SmallTube.lean` | the linear density only, on $[0,1]$ | the proof carries over, the theorem does not |
-| `rare_envelope`, `rare_window` | any set, $\beta<\frac16$, $\varepsilon^2\le\mu\le1$ | Lemma 5 |
-| `near_time_le`, `wide_tube_le` | reduction to compensated sums | Lemma 1(b) |
-| `good_cells_in`, `rare_leaves_at` | every density. The second is for events of probability at least $1-2e^{-21s}$ | Lemma 7 for indicators only |
-| `nodes_split_le` | (5.2), for cells that contain knots | (U) |
-| `curve_cells_all` | Lemma 8(a) for zeros of the gap, one constant for all depths, `PosDens`, a bound in mean only | (U) |
-| `visited_in` | Lemma 8(b) for zeros, exponent $\frac18$, `PosDens`, a bound in mean only | (U) |
-| `thin_out` | any increasing cell ends, $2V+1$ bins | (U) |
-| `needed_whp`, `needL_slow`, `exists_budgetQ_top` | the scale $\delta n^{-2/3}$ | the condition in (U) |
-
-`PosDens` means $f\ge\text{const}>0$ on $[0,1]$. This is no loss for (U). It would be one for (L), but the proof of (L) does not use these two theorems.
 
 **(U) is proved in Lean** with a constant that depends on the allowed probability of failure, for every density in $H^1$ with $f>0$ on $[0,1]$. The final theorem has both bounds. It is `needed_small_order` in `oracle/lean/Tolerance/Order.lean`, for $f$ not uniform:
 

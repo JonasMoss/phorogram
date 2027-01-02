@@ -2,7 +2,7 @@
 
 See [the information threshold theorem](information-theorem.md) for the main statement, proof dependencies and open questions.
 
-See [Lean verification and remaining steps](haar-risk-lean.md) for the geometry lower bound and the adaptive Gaussian comparison. See [fixed Haar](wavelet-oracle.md), [translated trees](translated-haar.md) and [issue 8](https://github.com/JonasMoss/phorogram/issues/8). All results are pointwise for iid data X from a fixed density $f\in H^1[0,1]$. Put $m=n^{1/3}$, $A=f'^2$, $J=\int (Af^2)^{1/3}$, $K=3/(2\sqrt[3]6)$, $Z\sim N(0,1)$. Information is measured in nats. Multiply bits by $\log 2$. All selections are measurable.
+See [Lean verification and remaining steps](haar-risk-lean.md) for the geometry lower bound and the adaptive Gaussian comparison. See [fixed and translated Haar trees](translated-haar.md) and [issue 8](https://github.com/JonasMoss/phorogram/issues/8). All results are pointwise for iid data X from a fixed density $f\in H^1[0,1]$. Put $m=n^{1/3}$, $A=f'^2$, $J=\int (Af^2)^{1/3}$, $K=3/(2\sqrt[3]6)$, $Z\sim N(0,1)$. Information is measured in nats. Multiply bits by $\log 2$. All selections are measurable.
 
 ## Three results
 
@@ -87,9 +87,9 @@ $$
 
 Indeed cap $t_*$ below by $1/B$ and above by $R>1$. The integrand is
 $f/t+(1/12-q/4)At^2+E\min(At^2 q/4,fZ_1^2/t,fZ_2^2/t)$.
-Raising t increases it by at most the increase of $At^2/12$. Lowering t to R costs at most $2f/R$ above the original value. Where $A=0$ take R and where $f=0$ take $1/B$ (the derivative vanishes almost everywhere on the zero set). Approximate this bounded schedule by rational dyadic step functions using dominated convergence and then let R grow. A fixed B with $\int A/(12B^2)<0.004J$ suffices for strict separation. Thus a single preassigned B works across any class with a known bound on $\int A/J$ and $J>0$. If B grows slowly the bound becomes $C_2J$ for every fixed density, with code bound $O(Bm)$, not necessarily $O(m)$.
+Raising t increases it by at most the increase of $At^2/12$. Lowering t to R costs at most $2f/R$ above the original value. Where $A=0$ take R and where $f=0$ take $1/B$ (the derivative vanishes almost everywhere on the zero set). Approximate this bounded schedule by rational dyadic step functions using dominated convergence and then let R grow. A fixed B with $\int A/(12B^2)<0.004J$ suffices for strict separation. Thus a single preassigned B works across any class with a known bound on $\int A/J$ and $J>0$. If $B=B_n\to\infty$ the bound becomes $C_2J$ for every fixed density. For this, fix one enumeration of all positive rational dyadic step schedules, the same for all $B$. At stage $n$ use those among the first $\lfloor\log(n+2)\rfloor$ with $t\ge1/B_n$ and at most $n^{1/3}$ step cells. Every schedule then enters eventually. This holds with code bound $O(Bm)$, not necessarily $O(m)$.
 
-The general estimator's guarantee uses the stated pilot condition. The true-target menu comparison needs no pilot assumption. For the linear density a fixed companded design using quantiles of the normalized intensity $1/t_*$ has bounded positive continuous local widths and achieves $C_2J$ directly by the same limit. The experiment uses that design, not the general schedule search.
+The general estimator's guarantee uses the stated pilot condition. The true-target menu comparison needs no pilot assumption. For the linear density $f(x)=\frac12+x$ a fixed companded design using quantiles of the normalized intensity $1/t_*$ has bounded positive continuous local widths and achieves $C_2J$ directly by the same limit. The experiment uses that design, not the general schedule search.
 
 ## Reproduction
 

@@ -34,7 +34,9 @@ Units: n b^2 l^3 = 1, where l is the unit of length. Losses are multiples of 1/n
 | `Bump.lean` | the bump, its primitive, norms and integrals | 237 |
 | `Family.lean` | the densities with signs, bounds, Lipschitz constant, primitives | 295 |
 | `Tube.lean` | the tube around a point with probability at least 1/2 | 319 |
-| `Repair.lean` | the change of a partition in one window | 590 |
+| `Pieces.lean` | new bins between two knots, one or two equal bins on a piece | 253 |
+| `Site.lean` | the loss of the new bins in one window inside [lo,hi] | 288 |
+| `Repair.lean` | the change of a partition in one window, on [lo,hi] and on [0,1] | 131 |
 | `Event.lean` | the event at a bump, common mass of the two signs, oracle upper bound | 318 |
 | `Main.lean` | the average, `no_uniform_lipschitz`, `no_uniform_mean` | 285 |
 

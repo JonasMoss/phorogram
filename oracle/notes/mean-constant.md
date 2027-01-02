@@ -6,7 +6,8 @@ more generally, for piecewise $C^1$ densities with $\inf f>0$ and $f'\ne0$ almos
 **Status.** Written proof. Two separate referee passes by other agents have checked it
 ([A](../reviews/mean-referee-a.md): sections 1, 2, 3, 7, [B](../reviews/mean-referee-b.md): sections 4, 5, 6). Both found it correct after
 small repairs. The repairs are made below, and both referees reread them
-and found them correct. The argument is not formalized.
+and found them correct.
+**What Lean has.** The limit $m/n^{2/3}\to\kappa I(f)$, almost surely and for all partitions within $o(n^{-7/3})$ of the infimum, for every density in $H^1[0,1]$: [`oracle_count_ae`](../lean/AlmostSure/FinalMain.lean), and in mean ([`oracle_sharp_count_mean`](../lean/SharpCount/SharpMean.lean)), by the proof in [sharp-count-lean.md](sharp-count-lean.md). *Not in Lean:* densities in $\mathcal F$ with jumps, the grids in part 1, part 2, and the description of $\kappa$ by the ground state on $\mathbb R$.
 It uses the tube lemma and the leaf sums of the [bin-count draft](../note/count-growth.tex) ([audit](../note/count-audit.tex)).
 Section 8 lists what is quoted, what is sketched and what is open.
 

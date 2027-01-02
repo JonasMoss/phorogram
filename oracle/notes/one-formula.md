@@ -100,7 +100,7 @@ $$2n\int_V^\infty\psi\,du\le2n\psi(V)V^{5/4}\int_V^\infty u^{-5/4}du=16\Lambda V
 $$\Big|nf\rho_k(\lambda)\theta^{1/3}-\kappa p_kn^{2/3}(f|f'|)^{1/3}1_{\lambda\ge1}\Big|\le\epsilon\,n^{2/3}(f|f'|)^{1/3}1_{\lambda\ge1}+(1+\kappa p_k)\,nf\theta^{1/3}1_{\lambda<\Lambda}.$$
 Integrate and use (b).
 
-*(d) $m/A_n\to\kappa$.* Take $\eta>0$. By the lemma on rows of cells ([contents-critical.md](contents-critical.md), section 5; `row_goal`) there are $\Lambda\ge2$ and $a$ such that at each heavy end the number of bins with last observation in $a<u<V'$ is $\kappa W_e(1+O(\eta))$ in mean, where $W_e=n^{2/3}\int_a^{V'}(\cdots)$ is the integral of the rate over this range, and $V'$ is $V_{e,\Lambda}$ rounded up to a multiple of $\frac12\log2$ after $a$. Beyond $V'$ there are at most $n\int_{V'}^\infty\psi\le4\Lambda V'$ observations in mean, so at most as many bins. Outside of the arms $Cn^{2/3}$ bins are met in mean. By (a) both are $o(A_n)$. Finally $|A_n-\sum_eW_e|=o(A_n)$: outside of the arms by Lemma 2, for $u>V'$ since the integrand of $A_n$ is at most $nf\theta^{1/3}$, as in (b), and for $u<V'$ since the places with $\lambda<1$ lie in the last cell, which has a bounded weight. Markov's inequality gives the claim. $\square$
+*(d) $m/A_n\to\kappa$.* Take $\eta>0$. By the lemma on rows of cells (Lemma H5 of [contents-proof.md](contents-proof.md); `row_goal`) there are $\Lambda\ge2$ and $a$ such that at each heavy end the number of bins with last observation in $a<u<V'$ is $\kappa W_e(1+O(\eta))$ in mean, where $W_e=n^{2/3}\int_a^{V'}(\cdots)$ is the integral of the rate over this range, and $V'$ is $V_{e,\Lambda}$ rounded up to a multiple of $\frac12\log2$ after $a$. Beyond $V'$ there are at most $n\int_{V'}^\infty\psi\le4\Lambda V'$ observations in mean, so at most as many bins. Outside of the arms $Cn^{2/3}$ bins are met in mean. By (a) both are $o(A_n)$. Finally $|A_n-\sum_eW_e|=o(A_n)$: outside of the arms by Lemma 2, for $u>V'$ since the integrand of $A_n$ is at most $nf\theta^{1/3}$, as in (b), and for $u<V'$ since the places with $\lambda<1$ lie in the last cell, which has a bounded weight. Markov's inequality gives the claim. $\square$
 
 **Index 1.** Let $A_n=n\,\mathbb P(\lambda_n(X)\le1)$, that is $n\cdot$`farMass f n`, and $w_k=c_k$. The sparse law (`sparse_law`) contains $m/A_n\to c_0$ and the limit of the shares. It remains to find $N_k$. The leading ends are those with $p_e=1$, and there is at least one. Let $n\psi_e(v_e(n))=1$ and $B_e(n)=n\int_{v_e(n)}^\infty\psi_e\,du$.
 
@@ -135,7 +135,7 @@ By the proof, the theorem contains:
 | index $p\in(1,3/2)$ | $\frac1p\int_0^\infty\rho_0(s)s^{-1/p}ds\cdot\sum_ea_e(n)$, with $n\psi_e(a_e(n))=1$ |
 | index 1 | $\frac{\sqrt e}2\,n\,\mathbb P(n\,d(X)f(X)\le1)$ |
 
-The second line is new as a formula in $x$. Any other constant in place of 1 in $\{n\,df\ge1\}$ gives the same first order, by (a) and (b) of section 5. The line agrees with the Proposition in section 7 of [contents-critical.md](contents-critical.md), and the third with Theorem 3 of [contents-tame.md](contents-tame.md).
+The second line is new as a formula in $x$. Any other constant in place of 1 in $\{n\,df\ge1\}$ gives the same first order, by (a) and (b) of section 5. The line agrees with Lemma H6 of [contents-proof.md](contents-proof.md), and the third with Theorem 3 of [contents-tame.md](contents-tame.md).
 
 **Explicit orders.** Let $f(x)=(s-1)/(x\log^sx)$ on $[e,\infty)$, with $s>1$. Then $\psi(u)=(s-1)u^{-s}$ for $u>1$, there is one live end, and the index is $s$.
 
@@ -180,7 +180,22 @@ The statement is not empty: `profile_goal` gives a profile, and the densities of
 
 ## 8. What is open
 
-- Almost sure versions and convergence of the mean of $m/N_0(n)$. The deterministic part of this note does not change.
+- Convergence of the mean of $m/N_0(n)$. The almost sure version is proved, see [tame-almost-sure.md](tame-almost-sure.md).
 - The size of the error. The formula contains lower orders (the shift by $\log c$, the factor $\theta^{1/3}$), but nothing is proved about them.
 - Values of $\rho_0$ and of the constants for $1<p<3/2$, other than by simulation.
 - `TotalLowCount.lean` repeats a part of the proofs of `tails_goal` and `law_of_window`. If those two statements kept the ends and the levels, the file would become short.
+
+## 9. The best histogram is unique for every $\lambda$
+
+This is Lemma A and Proposition B, which the existence and the continuity of the profile use. Lean: `chain_goal`.
+
+Let $g(x)=\lambda/x$. A bin $[a,b)$ with $c$ observations has the height $H=\frac c{b-a}$ and the energies $E_r=H^2-2H\bar g+2Hg(b)$ and $E_l=E_r+2H(g(a)-g(b))$. An inner knot is *stationary* if the energies on both sides agree. For $b=1$ and fixed $c$, $E_r$ increases strictly in $a\in(0,1)$ from $-\infty$ to $\infty$. So $E_r=e$ gives $a=a_c(e)$, an analytic function.
+
+For a list $\mathbf c=(c_1,\dots,c_r)$ start at 1 with the energy $e$, build stationary bins to the left, and let $G_{\mathbf c}(e)$ be the left end. By scaling, a chain with right end $b$ and energy $E$ has the left end $b\,G_{\mathbf c}(b^2E)$. With $a=a_{c_r}(e)$ and $\mathbf c'=(c_1,\dots,c_{r-1})$
+$$G_{\mathbf c}(e)=a\,G_{\mathbf c'}(e'),\qquad e'=a^2e+2\lambda c_r\,a .$$
+
+**Lemma A.** If $G_{\mathbf c}=G_{\mathbf c^*}$ on a set with a limit point, then $\mathbf c=\mathbf c^*$. *Proof.* Both are analytic, so they agree on $\mathbb R$. Let $e\to-\infty$. Then $a\to0$ and $\log\frac1a\sim\frac{|e|}{2\lambda c_r}$, so $e'\to0$, and $\log G_{\mathbf c'}(e')$ stays bounded. So the last counts agree, hence $a$ and $e'$ are the same functions for both lists. Use induction. $\square$
+
+**Proposition B.** Let $\lambda>0$. Almost surely, for any two observations $x_i<x_j$ with prescribed sides, all best histograms on $[x_i,x_j]$ have the same list of counts. *Proof.* Almost surely all knots with a force are common. Cut there. So let two best histograms with different lists have stationary knots only. As functions of $x_j$ their losses have the slopes $-E_r$. If these differ, the least loss has a concave kink, which happens for countably many $x_j$ only. If they agree, $x_i/x_j=G_{\mathbf c}(x_j^2E)=G_{\mathbf c^*}(x_j^2E)$, and by Lemma A this is in a countable set. $\square$
+
+So the best list is strictly better than the others and does not change if $\lambda$ changes a little. Hence $\rho_k$ is continuous at every $\lambda$.

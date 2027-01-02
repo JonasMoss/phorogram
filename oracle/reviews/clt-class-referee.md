@@ -1,6 +1,6 @@
 # Referee report on section 4 of clt-class-lean.md (a smooth maximum)
 
-Subject: the design (b) in [clt-class-lean.md](../notes/clt-class-lean.md), sections 4.1 to 4.5. I compared it with the Lean files in `lean/CountClt`. I ran no Lean build. Names in code font are existing Lean names unless I say "new".
+Subject: the design (b) in [clt-class-lean.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/clt-class-lean.md), sections 4.1 to 4.5. I compared it with the Lean files in `lean/CountClt`. I ran no Lean build. Names in code font are existing Lean names unless I say "new".
 
 ## Verdict
 
@@ -200,7 +200,7 @@ As written, 4.4 would need `SideCuts f` and `PointDefect f`, and these are false
 
 # Second reading
 
-Subject: section 4 of [clt-class-lean.md](../notes/clt-class-lean.md) as committed in `a96394a`, read as a full proof. For Lemma 5 I checked only the statement, as asked. I ran no Lean build.
+Subject: section 4 of [clt-class-lean.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/clt-class-lean.md) as committed in `a96394a`, read as a full proof. For Lemma 5 I checked only the statement, as asked. I ran no Lean build.
 
 ## Verdict
 

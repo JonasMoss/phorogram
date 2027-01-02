@@ -1,6 +1,12 @@
 # What can greedy splitting miss inside a bin?
 
-**Status.** Paper proofs, not in Lean or independently refereed. This strengthens the [stopping-boundary lemma](greedy-cancellation.md). The experiments below use finite grids. The first three sections are deterministic, including for data-dependent targets and menus of cuts.
+**Status.** Paper proofs, [AI-refereed](../reviews/greedy-starts-referee.md), except for the uniformity in section 4. No human has read this. For finite samples, the main claims of sections 1 to 3 are also proved in Lean:
+
+* the factor two, [`gain_le_two_mul`](../lean/Greedy/StuckLinear.lean), and that it is sharp, [`two_is_sharp`](../lean/Greedy/StuckFactor.lean),
+* the stopping rule for monotone targets, [`stuck_of_monotone`](../lean/Greedy/StuckTheorem.lean), and for any menu of cuts, [`stuck_general`](../lean/Greedy/StuckTheorem.lean),
+* the example with a peak, [`peak_example`](../lean/Greedy/StuckPeak.lean).
+
+Not in Lean: the statement for Brownian paths, the cases of equality, infinite trees, the certificate, and section 4. This strengthens the [stopping-boundary lemma](greedy-cancellation.md). The experiments below use finite grids. The first three sections are deterministic, including for data-dependent targets and menus of cuts.
 
 ## 1. A sharp guarantee for a linear target
 
@@ -43,12 +49,11 @@ $$
 $$
 The coefficients of the single gains sum to $2-(d_1+d_m)/l\le2$ for $m\ge2$. This proves the claim. For zero slope $G=-E(R)\le0$. The argument also works for consistent one-sided allocations of observations at the cuts.
 
-**Sharpness.** Take $l=1$, $g=1/2+t$, $q=t(1-t)/2$, $R=(q-\delta)_+$ for small positive $\delta$. Every single gain is at most $\delta$, since $(q^2-R^2)/(2q)\le\delta$. Along finer subdivisions the gain tends to
+**Sharpness.** Take $l=1$, $g=\frac12+t$, $q=t(1-t)/2$ and a small $s>0$. Let $R(t)=(1-2s)t/2$ on $[0,s]$, $R=q-s^2/2$ on $[s,1-s]$, and $R(t)=R(1-t)$ on $[1-s,1]$. Then $R$ is continuous and $0\le q-R\le s^2/2$. A single gain is $(q-R)(q+R)/(2q)\le q-R\le s^2/2$. Along finer subdivisions the gain tends to
 $$
-\int_{q\le\delta}q'^2=2\int_0^{a}(1/2-t)^2\,dt\sim 2\delta,
-\qquad q(a)=\delta,\quad a<1/2.
+\int_0^1(q'^2-R'^2)=2\int_0^s\bigl[(\tfrac12-t)^2-(\tfrac12-s)^2\bigr]dt=s^2-\tfrac43s^3 ,
 $$
-Indeed the energy of linear interpolation tends to the derivative energy. This residual is feasible: the data measure has density $g+R'$, equal to 1 in the middle and $g$ outside. To get empirical examples first fix $\delta$ and a sufficiently fine finite witnessing partition, then approximate this measure by equally weighted quantiles. Its empirical CDF converges uniformly. The single gains converge uniformly on compact interior intervals, while near either endpoint the maximum possible gain is at most $t(1-t)/4$. Finally let $\delta\downarrow0$. One can also approximate each fixed witness by a Brownian bridge with positive probability by full support. Sharpness is a worst-case claim.
+since the energy of linear interpolation tends to the derivative energy. The ratio is at least $2-\frac83s$. This residual is feasible: the data measure has density $g+R'$, which is $1-s+t$ on $[0,s]$, 1 in the middle and $t+s$ on $[1-s,1]$. To get empirical examples first fix $s$ and a sufficiently fine finite witnessing partition, then approximate this measure by equally weighted quantiles. Its empirical CDF converges uniformly. The single gains converge uniformly on compact interior intervals, while near either endpoint the maximum possible gain is at most $t(1-t)/4$. Finally let $s\downarrow0$. One can also approximate each fixed witness by a Brownian bridge with positive probability by full support. Sharpness is a worst-case claim.
 
 **Practical certificate.** If each current bin has an affine target, the most that can be gained by keeping all current cuts is between $\sum_I D_*(I)$ and $2\sum_I D_*(I)$. In particular a small positive numerical tolerance in the splitting test admits a quantitative check. This certificate says nothing about how much one could gain by removing old cuts.
 

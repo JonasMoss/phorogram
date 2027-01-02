@@ -1,0 +1,14 @@
+Global null: some fixed pair has limiting lower risk below 0.83.
+Require the published 60-triangle run to clear its 99% threshold at 0.83
+and ALL four new meshes at that same fixed physical target. Use q=1, T=128,
+h=1/64, K=14, nodes and shifts in global-*.in. Small uses relaxed edges.
+Scale small 19, outer 3.8, belt 4.1, high 5.8. Tail 0.00001,
+numerical allowance 0.0005. At each parameter use the same block factors as
+tessellation with exact upper target rounding. May stop a mesh when all
+its faces pass 100, using the log-chord bound on the simplex or a subdivision
+of it. Independent streams with no restarts. No substitutions on failures.
+
+Additional independent checks extending coverage to the elementary merge
+and width cutoffs, to avoid requiring the stronger analytic exclusions.
+Same target 0.83 and rejection rule with tip (relaxed) scale 21, top and
+right scale 7.2. Require every group for this extended coverage statement.

@@ -4,7 +4,7 @@ import Greedy.Refit
 /-! # Transfer to the sample law, in the original risk units -/
 
 open Filter MeasureTheory OracleCount OracleCount.GeneralPilot GreedyLimits
-  GreedyCoverage GreedySufficiency GreedyGeometry GreedyEmpirical
+  GreedyCoverage GreedySufficiency GreedyRisk GreedyGeometry GreedyEmpirical
 open scoped Topology
 noncomputable section
 namespace GreedyBridge
@@ -42,11 +42,9 @@ structure Admissible (f : ℝ → ℝ) (L : Loss) : Prop where
   int : ∀ᶠ n in atTop, Integrable (L n) (sampleLaw f n)
   lower : ∀ᶠ n in atTop, ∀ᵐ X ∂sampleLaw f n, oracleLoss f X ≤ L n X
 
-
-theorem recovery (hf : H1Density f) (laws : Laws f g C) (hs : Small js) (hd : Diverse js)
-    (ht : Regular (sampleLaw f) js F)
-    (hg : Grids (sampleLaw f) F (scaled L) (scaledGrid g))
-    (ha : Admissible f L) :
+/-- The comparison with every fixed grid, at the level of the bounds for the sites, gives both limits. -/
+theorem conclude (hf : H1Density f) (laws : Laws f g C)
+    (hc : SiteConditions (sampleLaw f) (scaled L) (scaledGrid g)) (ha : Admissible f L) :
     Conclusion f L C := by
   have hp := sampleLaw_prob hf
   obtain ⟨_,_,hi⟩ := oracle_risk hf
@@ -67,13 +65,21 @@ theorem recovery (hf : H1Density f) (laws : Laws f g C) (hs : Small js) (hd : Di
     unfold scaled risk free
     rw [integral_const_mul]
     exact mul_le_mul_of_nonneg_left (integral_mono_ae (hi n hn).1 h1 h2) (by positivity)
-  obtain ⟨hlim,he⟩ := sufficient hs hd ht hg hi' hb laws.oracle hfine hlo
+  obtain ⟨hlim,he⟩ := sharp laws.oracle hfine hlo (comparison hi' hb hc)
   refine ⟨?_,he.congr' ?_⟩
   · simp only [scaled,integral_const_mul] at hlim
     exact hlim
   · filter_upwards [eventually_gt_atTop 0,ha.int] with n hn h1
     unfold risk scaled free
     rw [integral_const_mul,integral_sub h1 (hi n hn).1,mul_sub]
+
+theorem recovery (hf : H1Density f) (laws : Laws f g C) (hs : Small js) (hd : Diverse js)
+    (ht : Regular (sampleLaw f) js F)
+    (hg : Grids (sampleLaw f) F (scaled L) (scaledGrid g))
+    (ha : Admissible f L) :
+    Conclusion f L C :=
+  have := sampleLaw_prob hf
+  conclude hf laws (conditions hs hd ht hg) ha
 
 /-- Once integrability and the oracle lower bound hold, no tail or
 moment condition appears in the inputs about the rounded grid sites. -/

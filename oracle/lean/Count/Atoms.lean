@@ -45,7 +45,7 @@ private theorem atom_central {n : ℕ} (hn : 0 < n) :
     exact mul_le_mul_of_nonneg_right (le_mul_of_one_le_left (by positivity) hlo) measureReal_nonneg
 
 /-- For a fixed positive count, the likelihood peaks at its own rate. -/
-private theorem atom_peak (r : ℝ≥0) {k : ℕ} (hk : 0 < k) :
+theorem atom_peak (r : ℝ≥0) {k : ℕ} (hk : 0 < k) :
     (poissonMeasure r).real {k} ≤ (poissonMeasure (k:ℝ≥0)).real {k} := by
   rw [poissonMeasure_real_singleton, poissonMeasure_real_singleton, NNReal.coe_natCast]
   apply div_le_div_of_nonneg_right _ (by positivity)

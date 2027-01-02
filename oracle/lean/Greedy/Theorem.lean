@@ -7,6 +7,7 @@ import SharpRisk.GridRisk
 The general comparison in Greedy.Many is specialized to the project's
 grid loss, unrestricted oracle loss, sample law and sharp constant.
 The representation and admissibility hypotheses are explicit.
+For splitting with the true density they are removed in Greedy/PoolAny.lean (`greedy_starts`).
 -/
 
 open Filter MeasureTheory OracleCount OracleCount.GeneralPilot OracleCount.SharpRisk

@@ -118,12 +118,11 @@ theorem modelPrice_int (hD : Dens f g) (hT : 0 < T) (hk : 0 < k) (hμ : 0 ≤ μ
   rwa [sq_abs] at this
 
 /-- The integral of the priced value for all large T and k. -/
-theorem price_large : ∃ κ > 0, ∃ c > 0, ∀ {f g : ℝ → ℝ}, Dens f g → ∀ {τ ς : ℝ}, 0 < τ → 0 < ς →
+theorem price_large {κ c : ℝ} (hκ : 0 < κ) (hc : 0 < c) (H : ModelGain κ c)
+    {f g : ℝ → ℝ} (hD : Dens f g) {τ ς : ℝ} (hτ : 0 < τ) (hς : 0 < ς) :
     ∃ q : ℕ, 0 < q ∧ ∀ T k : ℕ, q ≤ T → q ≤ k →
       sharpC * (∫ x, freeF f g x ∂unitVol) + c * (∫ x, gainF κ τ f g x ∂unitVol) - ς ≤
         (∫ x in (0:ℝ)..1, modelPrice T k (τ^3) |g x| (f x)) / T := by
-  obtain ⟨κ, hκ, c, hc, H⟩ := modelPrice_gain
-  refine ⟨κ, hκ, c, hc, fun {f g} hD {τ ς} hτ hς => ?_⟩
   by_contra! hcon
   choose T k hT hk hbad using fun q : ℕ => hcon (q+1) q.succ_pos
   have hT0 (q : ℕ) : 0 < T q := by have := hT q; omega

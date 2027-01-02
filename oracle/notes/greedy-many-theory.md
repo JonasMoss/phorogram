@@ -1,6 +1,6 @@
 # The free oracle constant from a growing collection of greedy starts
 
-**Paper proof, pending independent review.** The construction uses only cuts made by greedy splitting. It discards every forced starting boundary. A slowly growing number of starts suffices, and the total work can be limited to sorting order. No assertion about constancy of the risk of any *individual* greedy tree is needed.
+**Paper proof, [AI-refereed](../reviews/greedy-starts-referee.md), except the running time and the remarks on bin budgets.** For $g=f$ and complete trees, the two limits in the box below are **Lean** ([`greedy_starts`](../lean/Greedy/PoolAny.lean), [what it says](../entries/greedy.md#4-several-starts-together)). Lean does not cover the fitted line without extra hypotheses, the truncated trees, the running time or the converse. The construction uses only cuts made by greedy splitting. It discards every forced starting boundary. A slowly growing number of starts suffices, and the total work can be limited to sorting order. No assertion about constancy of the risk of any *individual* greedy tree is needed.
 
 The ingredients from the main project are the sharp free and fine-grid risk theorems on the unit interval, discussed in [grid-general.md](grid-general.md) and [any-knots.md](any-knots.md). Their fine-set theorem requires uniform control of the largest gap. Here some gaps near special rational locations may remain large, so we prove an averaged version.
 
@@ -156,6 +156,17 @@ $$
 Indeed the band intersected with the parent has true probability at most its physical width times $\sup f$, and its centered count is bounded by $T O_0$. The expected bound is $O(T^2/\sqrt a)$ since $a\le T$. There are $O(T/a)$ groups, giving $O(n)$ after summing scales. The exceptional event $c<b/2$ costs at most $O(n\log n)$ times an exponentially small probability. Binary searches add $O(T\log n)$ per start. This proves $O(n\log n)$ expected total work for $K_n\le\log(en)$.
 
 **Optional worst-case cap.** Always complete the first truncated tree. For the $i$th additional start, allow at most $n\log(en)/i^2$ operations, dropping its candidates on overrun. This gives $O(n\log n)$ worst-case time. By the expected cost bound and Markov's inequality the probability of dropping any of the first fixed $k$ starts tends to zero. This is enough in Section 2 because $k$ was fixed until after the sample limit. The first tree’s distance envelope is unchanged. Thus the capped refit has the same oracle coefficient.
+
+## In Lean
+
+[`greedy_starts`](../lean/Greedy/PoolAny.lean) has no hypotheses on the trees and allows lists without 1. It is for $f(x)=1+b(x-\frac12)$, $0<b\le2$, and for splitting with $f$ known. Check with `python3 oracle/lean/Greedy/check-sufficiency.py` from the root of the repository (`GREEDY_JOBS=1` for a serial build). The parts are:
+
+* **Midpoints fill the gaps.** Let the starts be at most $B$, and let the number of distinct odd parts tend to infinity. For each start $j$ take the unique $m=2^aj$ in $(B/2,B]$. A partition with gaps $\ell_s$ that contains all midpoints $(i+\frac12)/m$ has $B^2\sum_s\ell_s^3\to0$ ([`GreedyNominal.cubic_limit`](../lean/Greedy/Continuum.lean)). [Finite version](../lean/Greedy/NominalStarts.lean): with at least $Q^3$ different odd parts, a grid of at least $B$ cells and tolerance $1/D$ of a cell, the missed fraction is at most $3D^2/Q$. This replaces the Fourier argument of section 2.
+* **Actual cuts.** A nominal parent of length $l\ge512$ is cut within $64l^{-1/4}$ of its nominal midpoint, except with probability at most the exceptional probability plus $2C/l^q$, under a bound on moments of order $4q$ ([Displacement](../lean/Greedy/Displacement.lean)). One witness for each site is chosen before seeing the sample ([Coverage](../lean/Greedy/Coverage.lean)).
+* **Counts.** A Poisson envelope up to the 32nd moment ([Window32](../lean/Greedy/Window32.lean)).
+* **From the sample to the conditions.** The files `Pool*.lean` build the trees and the pool from the sample. A choice among equally good cuts may be nonmeasurable, so the errors and the loss are replaced by least measurable majorants ([PoolEnvelope](../lean/Greedy/PoolEnvelope.lean)). For lists without 1 an exponential moment of the differences between the counts of the two halves bounds the chance that many neighbouring bins all stay whole ([PoolWhole](../lean/Greedy/PoolWhole.lean)). The proof above compares with a Poisson sample here.
+
+*For the fitted line* the theorems [`sharp_fitted`](../lean/Greedy/Fitted.lean) and [`sharp_histogram`](../lean/Greedy/Histogram.lean) are **Lean, conditional**. They cover $f(x)=1+b(x-\frac12)$, $0<b\le2$, with lists that contain 1. The hypotheses `Fitted`, [`Representation`](../lean/Greedy/Many.lean) and [`Admissible`](../lean/Greedy/Bridge.lean) are not proved for trees built from a sample.
 
 ## Interpretation and limits
 

@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # The end of a critical arm
 
-`nearEnd : NearEnd`, Lemma 1 of `oracle/notes/gap-critical-lean.md`. In the coordinate `t` let
+`nearEnd : NearEnd`, Lemma E1 of `oracle/notes/gap-lean.md`. In the coordinate `t` let
 `ψ(t) = t f(t)`. As `f` is integrable, `ψ` is not at least `c > 0` near the end. This excludes the wrong
 signs of `ψ''` and `ψ'` and gives `ψ → 0`. At a pole with `ψ'' ≥ 0`, `t² f' = t ψ' - ψ` would increase, so
 `f' ≤ -c / t²` and `ψ ≥ c / 2` near 0.
@@ -245,7 +245,7 @@ theorem Pre.pole (h : Pre .pole g R) (hs : (∀ x ∈ zone R .pole, 0 ≤ deriv 
   filter_upwards [Ioo_mem_nhdsGT ha.1] with t ht
   exact mono_of (fun x hx => h'.d1 hx) h1 ⟨ht.1, ht.2.trans ha.2⟩ ha ht.2.le
 
-/-- **Lemma 1** in the coordinate `t`. -/
+/-- **Lemma E1** in the coordinate `t`. -/
 theorem of_pre (h : Pre k g R) (hord : Tendsto (fun x => x * |deriv g x| / g x) (tipFilter k) (𝓝 1))
     (hs : (∀ᶠ x in tipFilter k, 0 ≤ deriv (deriv (psi g)) x) ∨
       ∀ᶠ x in tipFilter k, deriv (deriv (psi g)) x ≤ 0)
@@ -325,7 +325,7 @@ open Near
 
 theorem near_eq (e : End) : near e = tipFilter (kind e) := by cases e <;> rfl
 
-/-- **Lemma 1.** The end of a critical arm with an analytic density. -/
+/-- **Lemma E1.** The end of a critical arm with an analytic density. -/
 theorem nearEnd : NearEnd := by
   intro f D hf hD e he hc ha hs hl
   set g : ℝ → ℝ := fun t => f (pt t e) with hgd

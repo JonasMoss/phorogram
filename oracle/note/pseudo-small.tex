@@ -1,0 +1,266 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb,mathpazo,microtype,booktabs,graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks,allcolors=MidnightBlue]{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\hs}{\mathrm{HS}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\setlength{\emergencystretch}{2em}\raggedbottom
+\begin{document}
+\begin{center}
+{\small\color{MidnightBlue} RESEARCH DRAFT \quad / \quad UNREFEREED}\\[9pt]
+{\LARGE\bfseries What is the first change of width worth?}\\[6pt]
+{\large A small-budget expansion for pseudo-regular histograms}
+\end{center}
+
+A run is a consecutive string of bins of equal width. Given a long interval, even a single run offers many nearly optimal choices for the number of bins. Most of their sampling noise is shared. Removing this common noise leaves a maximum over about the three-quarter power of the interval length. This determines both the logarithm and its coefficient.
+
+\section{Statement}
+
+Let $W$ be standard Brownian motion and $P$ a finite interval partition of $[0,H]$ with positive lengths. Write $r(P)$ for one plus the number of changes of width and
+\[
+ D(P)=\sum_{I\in P}\left\{\frac{|I|^3}{12}+\frac{W(I)^2}{|I|}\right\},
+ \qquad U(t)=\inf_{H>0}\frac1H\E\inf_P\{D(P)+tr(P)\}.
+\]
+Here $W(I)$ is the increment. The outer infimum equals the limit at infinity by concatenation. Write $v=6^{-1/3}$ for the optimal number of bins per unit length and $K=3v/2$ for the corresponding deterministic cost per length.
+
+\begin{thm}
+For a single run on a fixed interval, and then for arbitrary priced runs,
+\begin{align}
+ KH-\E\inf_{r(P)=1}D(P)&\sim\sqrt{v H\log H},\qquad H\to\infty,\label{one}\\
+ K-U(t)&\sim \frac{v\log t}{2t},\qquad t\to\infty.\label{price}
+\end{align}
+For a fixed nonconstant density $f\in H^1[0,1]$, set $w=(f|f'|)^{2/3}$, $J=\int w$, $B_f=\int fw$. The curve
+\[
+ G_f(\rho)=\sup_{t\ge0}\left\{\int_{\{f>0\}}w(x)U(t/f(x))\,dx-\rho t\right\}
+\]
+satisfies
+\begin{equation}
+ \boxed{\displaystyle KJ-G_f(\rho)\sim
+ \sqrt{v B_f\,\rho\log(1/\rho)}}\qquad(\rho\downarrow0).\label{result}
+\end{equation}
+\end{thm}
+
+The companion draft \texttt{oracle/notes/pseudo-regular.md} proposes $G_f$ as the limiting expected samplewise oracle loss multiplied by $n^{2/3}$ at $\lfloor\rho n^{1/3}\rfloor$ runs. That interpretation uses the separate sample-to-Brownian argument there. Here we prove the expansion directly for the displayed function. The order of limits matters. We do not claim a joint expansion for arbitrary $\rho=\rho_n$.
+
+\section{Gains from choosing just the count}
+
+Write $P_m$ for the orthogonal projection on the $m$ equal cells of $[0,H]$. In white noise notation put $Q(A)=Z^\top A Z-\operatorname{tr} A$ for a finite-rank symmetric operator, using standard Gaussian coordinates on its range. Extend by $L^2$ continuity to symmetric Hilbert--Schmidt kernels. Then $\E Q(A)Q(B)=2\langle A,B\rangle_{\hs}$. For $m$ cells the cost equals
+\[
+ H g(m/H)+Q(P_m),\qquad g(q)=q+\frac1{12q^2}.
+\]
+The strictly convex function $g$ is minimized at $v$. Take all integers $m$ within $H^{3/4}/\log H$ of $vH$. Their deterministic excess is $O(\sqrt H/\log^2 H)$, and the log of their number $N$ is $(3/4+o(1))\log H$.
+
+For $m<k$ in this set,
+\[
+ \operatorname{tr}(P_mP_k)
+ =m-\frac{m}{k}\sum_{j=1}^{m-1}2\{jk/m\}(1-\{jk/m\})
+ =m-\frac{m^2-\gcd(m,k)^2}{3k}.
+\]
+Indeed each fine cell crossing a coarse boundary loses the displayed fraction of its overlap contribution. The fractions in braces are fractional parts, equally spaced with multiplicity $\gcd(m,k)$ when $j=0$ is included. Since $\gcd(m,k)\le k-m$, the trace is $(2v/3+o(1))H$ uniformly for distinct indices.
+
+\paragraph{Gaussian comparison for the maximum.}
+Let $X_i=Q(A_i)$ for $A_i=-P_i/\sqrt H$ on the common finite refinement, and $Y$ be independent Gaussian with the same covariance as $X$. Then
+\[
+ \left|\E\max_i X_i-\E\max_i Y_i\right|=o(\sqrt{\log H}).
+\]
+Here are details to control the growing number of coordinates. For smooth $F$ with bounded derivatives, integration by parts once gives
+\[
+ \E X_i F(X)=\sum_j\E[\Gamma_{ij}\partial_j F(X)],
+ \qquad \Gamma_{ij}=2 Z^\top A_i A_j Z .
+\]
+Its expectation is the covariance. For any symmetric kernel $A$,
+\begin{equation}
+ \PP\{|Q(A)|>2\norm{A}_{\hs}\sqrt u+2\norm{A}_{\op}u\}\le 2e^{-u}.
+ \label{tail}
+\end{equation}
+Diagonalize and use $\log \E e^{s Q(A)}\le s^2\norm{A}_{\hs}^2/(1-2|s|\norm{A}_{\op})$ for $2|s|\norm{A}_{\op}<1$, then optimize the exponential bound for each sign. The symmetrized products in $\Gamma$ have operator norm $O(H^{-1})$ and Hilbert--Schmidt norm $O(H^{-1/2})$. Thus $\E\max_{ij}|\Gamma_{ij}-\E\Gamma_{ij}|=O(\sqrt{\log H/H})$.
+
+Interpolate $\sqrt s X+\sqrt{1-s}Y$ in the expected smooth maximum $\beta^{-1}\log\sum e^{\beta x_i}$. By the two integration by parts identities the derivative is half the expected contraction of the covariance error with the Hessian. Its absolute value is bounded by $\beta\E\max|\Gamma-\E\Gamma|$ since the Hessian has entrywise absolute sum at most $2\beta$. Take $\beta=\log H$ and use the approximation error $\log N/\beta$.
+
+The Gaussian squared increment distances are $(4v/3+o(1))$ uniformly off the diagonal. By the Gaussian maximum comparison inequality (Sudakov--Fernique), the expected maximum is squeezed between those of independent normals of variances $2v/3\pm o(1)$. Equivalently apply the same smooth interpolation to two Gaussian vectors, using the zero row sums and nonpositive off-diagonal entries of the Hessian. Since the mean maximum of $N$ independent standard normals is asymptotic to $\sqrt{2\log N}$ by the normal tail bounds, we get a saving of at least
+\[
+ (1-o(1))\sqrt H\sqrt{(4v/3)\log N}
+ =(1-o(1))\sqrt{vH\log H}.
+\]
+This proves the gain direction of \eqref{one}. Using this one run with $H=2t^2/(v\log t)$ and subtracting $t$ gives the gain direction of \eqref{price}.
+
+
+\section{Removing the common noise}
+
+Work on two-sided white noise, extending the original noise independently as needed. For an interval $I$ of length $l$ let $P_{I,m}$ be the projection on $m$ equal bins, extended by zero outside $I$. Write $q=m/l$. Define the symmetric kernel
+\[
+ B_I(x,y)=1_{\{\max(x,y)\in I\}}\,v(1-v|x-y|)_+ .
+\]
+Use half-open intervals. The variable $Q(B_I)$ is additive over adjacent intervals, even though its kernel reaches outside $I$. This choice removes common noise without paying an endpoint error for every run. It has a continuous version in the endpoints by \eqref{tail} and the increment norm formula below. Additivity then holds simultaneously by continuity.
+
+The operator norm is at most one by the row integral bound. Direct integration gives
+\[
+ \norm{B_I}_{\hs}^2=2vl/3,\qquad
+ \langle P_{I,m},B_I\rangle_{\hs}
+ =m q\int_0^{1/q}\int_0^{1/q}v(1-v|x-y|)_+\,dx\,dy.
+\]
+At $q=v$ this inner product is $2vl/3$. Consequently
+\begin{equation}
+ \norm{P_{I,m}-B_I}_{\hs}^2=(v/3+o(1))l
+ \qquad(q\to v), \label{res}
+\end{equation}
+uniformly in location and length. The operator norm of the difference is at most two. Put
+\[
+ R(I,m)=Q(B_I-P_{I,m})-l(g(q)-K).
+\]
+The actual saving relative to $Kl$ is $R(I,m)-Q(B_I)$. Only the sum of the latter common terms over the entire domain will matter.
+
+\begin{lem}[Local search]\label{scan}
+Fix $x$. For $L\ge2$ let $Z_L$ be the supremum of
+$[R(I,m)]_+/\sqrt{l\log l}$ over all $I\ni x$ of length $L\le l\le2L$ and integers $m\ge1$. Then
+\[
+ \sup_{L\ge2}\E Z_L^4<\infty,\qquad
+ \E[Z_L-\sqrt v]_+\longrightarrow0.
+\]
+All bounds are independent of $x$.
+\end{lem}
+
+\begin{proof}
+Translate $x$ to zero. We detail the covering argument since rounding every start to a fine absolute mesh in the leading bound would charge for too many choices.
+
+\paragraph{Discarding unlikely spacings.}
+For $D\ge1$ consider $D\le m<2D$, $L\le l\le2L$. For any fixed $p\ge1$,
+\begin{equation}
+ \left\|\sup_{I,m}|Q(B_I-P_{I,m})|\right\|_{L^p}
+ \le C_p\sqrt{(D+L)\log(e+D)}. \label{rough}
+\end{equation}
+Indeed the covariance metric here is controlled by the Hilbert--Schmidt norm. For the same $m$, moving both endpoints by at most $\delta L/D$, $0<\delta\le1$, changes the squared Hilbert--Schmidt distance from zero to at most $C(D+L)\delta$. To verify the bound for the projection, all cell endpoints move by at most that amount. The matched normalized cell indicators have inner products at least $1-C\delta$. In the trace of the product of the two projections retain just these squared overlaps. For $B$ the squared norm of the difference is $2v/3$ times the length of the symmetric difference. Use endpoint boxes of this size at $\delta=2^{-j}$ and one actual representative per occupied box and count, at most $C D^3 2^{2j}$ in total at level $j$.
+
+For clarity, \eqref{tail} and integration give the $L^p$ norm of a maximum of $N$ absolute quadratic forms bounded by
+\[
+ C_p\{h\sqrt{\log(2N)}+b\log(2N)\}
+\]
+for respective norm bounds $h,b$. For successive representatives take $h=C\sqrt{(D+L)2^{-j}}$, $b\le\min(4,h)$, allowing a fixed factor in the indexing. Summing the first terms gives a bound of $C_p(\sqrt{(D+L)\log(e+D)})$. The second terms are bounded in sum by $C_p(\log^2(e+D+L))$, absorbed by the first bound. Apply the same maximum bound at level zero. Continuity for each fixed $m$ follows from the Brownian increment formula and continuity of the additive process. This proves \eqref{rough}.
+
+For $m<cL$ or $m>CL$ with suitably chosen constants, the deterministic gap $l(g(q)-K)$ is at least $c'(L+m)$. On dyadic $D$ use \eqref{rough} with $p=16$ and
+$\E(Y-a)_+^4\le \E|Y|^{16}/a^{12}$ for $a>0$. Summing these fourth moments over the bands gives $o(1)$ for the fourth moment of the positive excess outside this range as $L\to\infty$. Inside the range only a bounded number of dyadic bands occur, giving the uniform fourth moment after normalization. Moreover, by strict quadratic growth near $v$, if
+\[
+ |q-v|>L^{-1/4}\log L
+\]
+inside that range, the gap is at least $c\sqrt L\log^2 L$. Thus these terms have vanishing probability of a positive excess by \eqref{rough}.
+
+\paragraph{Sharp cover near the optimum.}
+Set $\delta=(\log L)^{-4}$ for large $L$. Describe a run by its two endpoints, its frequency $q$, and its phase at zero, that is, the fractional part of $-q\inf I$. Group the endpoints into boxes of width $\delta L$, the frequency into boxes of width $\delta/L$, and the phase into arcs of length at most $\delta$. The number of occupied boxes in the remaining range is bounded by
+\[
+ C\delta^{-3}\big(1+L^{3/4}\log L/\delta\big)=L^{3/4+o(1)}.
+\]
+Keep one actual run per box. Although two such nearby runs can have different counts, in their common interior the lattices match up to $C\delta$ in position. Indeed the phases can be lifted to differ by $O(\delta)$ at zero, and their difference in cycles changes by $O(\delta)$ over $[-2L,2L]$. At most $C(1+L\delta)$ cells at the ends go unmatched. The same squared overlap calculation now gives a squared distance at most $C(1+L\delta)$ for the difference of the residual kernels.
+
+There is no need to chain the phase parametrization to arbitrarily fine scales. First snap to a much finer endpoint cover with the same count, using the construction of \eqref{rough} at $D\asymp L$ starting at $2^{-j}\asymp L^{-3}$. Keep representatives within the near-optimal class. The omitted finer increments have total $L^1$ norm $o(\sqrt{L\log L})$ by the geometric estimates above. There are polynomially many fine representatives. Compare each to its coarse phase representative by \eqref{tail}. The expected maximum discrepancy is
+$O(\sqrt{(1+L\delta)\log L}+\log L)=o(\sqrt{L\log L})$.
+Lengths change relatively by $O(\delta)$ in the coarse step.
+
+Finally apply \eqref{tail} at the coarse representatives using \eqref{res} and $u=(3/4+\epsilon)\log L$. The total failure probability tends to zero. Ignoring the nonnegative gap, the resulting bound after normalization is
+$2\sqrt{(v/3)(3/4+\epsilon)}+o(1)$.
+Let $\epsilon$ decrease to zero and use the uniform fourth moment. This proves the lemma.
+\end{proof}
+
+\section{Putting selected intervals together}
+
+The lemma completes \eqref{one} by taking $L=H$ and using $\E Q(B_{[0,H]})=0$. To handle many runs put
+\[
+ L_*=\frac{2t^2}{v\log t},\qquad d_t=\frac{v\log t}{2t}=\frac{t}{L_*}.
+\]
+At a fixed point $x$ define
+\[
+ E_t(x)=\sup_{I\ni x,\,m\ge1}
+ \pos{\frac{R(I,m)-t}{l}-d_t}.
+\]
+We claim $\E E_t(x)=o(d_t)$ uniformly in $x$. For $l\in[L,2L]$, $L\ge2$, the contribution is bounded by
+\[
+ \sup_{L\le l\le2L}\pos{Z_L\sqrt{\log l/l}-t/l-d_t}.
+\]
+Use bands $L=2^jL_*$. For fixed $j$ and $s=l/L_*$, dividing by $d_t$ gives a positive part with limiting upper envelope
+\[
+ \pos{2/\sqrt s-1/s-1}=0
+\]
+uniformly on that band, in expected excess by Lemma~\ref{scan}. For $j\ge0$ the normalized expectation is bounded by $C\sqrt{1+j}\,2^{-j/2}$. For $j<0$ and $L\ge2$, the expression after division is bounded by
+$[C2^{-j/2}Z_L-2^{-j-1}]_+$. Its expectation is at most $C2^j$ by the fourth moment. These bounds allow summation.
+
+For the remaining lengths below four use $R(I,m)\le Kl+Q(B_I)$ since actual cost is nonnegative. On each band $L\le l\le2L$, $L\le4$, the fourth moment of $\sup_{I\ni x}|Q(B_I)|$ is at most $CL^2$. Indeed the additive process is a continuous martingale in the upper endpoint, given by integrating twice the past triangularly weighted white noise against the current increment. Equivalently use dyadic chaining of the endpoints with $\norm{B_I-B_J}_{\hs}^2=(2v/3)|I\triangle J|$ and \eqref{tail}. For large $t$ each such band's expected excess is bounded by $CL/t^3$ by the fourth moment. This proves the claim.
+
+For any partition add the bounds over its runs, distributing the excess over their lengths. The common variable sums exactly to $Q(B_{[0,H]})$. Therefore
+\[
+ KH-\inf_P\{D(P)+tr(P)\}
+ \le H d_t+\int_0^H E_t(x)\,dx-Q(B_{[0,H]}).
+\]
+The suprema can be taken over countable dense parameters by continuity, using limiting intervals at endpoints. Take expectations and divide by $H$ to finish \eqref{price}. In particular choosing run boundaries from the same path has no additional first-order benefit over concatenating long fixed blocks with a freely chosen count in each.
+
+\paragraph{Transfer to the density.}
+Since $f$ is bounded and $b|\log b|$ is bounded for $0<b\le\norm f_\infty$, \eqref{price} gives
+\[
+ A(t)=\int_{\{f>0\}}w(K-U(t/f))\sim\frac{vB_f}{2}\frac{\log t}{t}.
+\]
+Here $B_f>0$ by nonconstancy. The desired saving is $\inf_{t\ge0}\{A(t)+\rho t\}$. Bounded $t$ are excluded asymptotically by positivity and monotonicity of $A$. Sandwich for large $t$ by replacing $vB_f/2$ by $(1\pm\epsilon)vB_f/2$. Minimizing $c(\log t)/t+\rho t$ on a sufficiently large half-line gives $\rho t^2=c(\log t-1)$ and $\log t\sim\frac12\log(1/\rho)$. Sending $\epsilon$ to zero gives \eqref{result}.
+
+
+\section{Finite checks and fitted histograms}
+
+\paragraph{One run.}
+We simulated the union of the knots of all equal grids with bin counts from $\lfloor vH-H^{3/4}\rfloor$ to $\lfloor vH+H^{3/4}\rfloor$. All grids within a replicate use the same Brownian path. The ratio is the mean saving relative to $KH$ divided by $\sqrt{vH\log H}$. It is still well below one at these lengths. The last column checks the empirical variance of the difference of the two extreme noise costs against the exact trace calculation in Section 2.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$H$ & Replicates & Ratio & Monte Carlo SE & Variance ratio\\
+\midrule
+32&4000&.588&.009&1.024\\
+128&2000&.681&.011&1.009\\
+512&800&.729&.016&.983\\
+2048&300&.790&.023&.991\\
+8192&80&.727&.042&1.085\\
+\bottomrule
+\end{tabular}
+\end{center}
+This is a finite count window. These data check the implementation and illustrate the size of finite-length effects. They cannot establish an asymptotic equivalent.
+
+\paragraph{Density experiments.}
+We used $T=n^{1/3}=16,32$ and budget $T/2$ runs. The elementary grid has $4T$ cells, grouped into blocks of 32. A new run is charged at each block boundary. Within a block the dynamic program can choose any number of equal bins per run subject to grid divisibility. A global allocation step shares the budget between blocks. The regular comparator uses the integer count minimizing exact expected integrated squared error for the known density. All fitted heights use the full sample.
+
+The five densities on $[0,1]$ are $3x^2$, a truncated normal with mean parameter $.5$ and scale $.16$, and three mixtures. Each normal is individually conditioned on $[0,1]$. The twins have weights $.45,.45$, locations $.27,.71$ and scale $.085$. The spike has weight $.15$, location $.417$ and scale $.014$. The shoulder has weights $.56,.28$, locations $.31,.43$ and scales $.19,.037$. Residual mass in each mixture is uniform.
+
+The original fit estimates an affine target in each block with slope $4(N_R-N_L)/(nh^2)$, where $h$ is the block width. A spike contained mostly inside a half can produce a very large estimated slope. Conversely a symmetric bump can be nearly invisible to the contrast. In the first experiment the scaled loss for the spike at the larger sample size was 295.69 against 8.61 for regular bins and 6.92 for the oracle on the same grid. This motivated an exploratory second experiment with a cosine pilot and fresh seeds.
+
+\paragraph{Cosine pilot.}
+Use $16T$ midpoint cells, compute empirical means $\hat a_j$ of $\sqrt2\cos(\pi j x)$ on the snapped sample, and set the constant coefficient to one. Among $0\le k<4T$ minimize
+\[
+ \sum_{j=1}^k \left(2\frac{1+\hat a_{2j}/\sqrt2-\hat a_j^2}{n-1}
+                         -\hat a_j^2\right).
+\]
+For each fixed cutoff this estimates squared risk up to a common term on the discrete grid, by the double-angle identity. Average the fitted series onto the elementary grid. Choose the admissible histogram closest in squared norm to this target. Only the target changes between the affine and cosine fits. We have no oracle-efficiency theorem for the cosine pilot.
+
+\newpage\subsection*{The paired comparison}
+\begin{center}
+\includegraphics[width=.99\linewidth]{../sim/pseudo_regular/comparison.pdf}
+\end{center}
+\noindent
+The left column plots the densities on common axes. Positive values on the right favour the cosine fit. Points show the mean paired saving divided by the exact regular risk. Bars give pointwise normal intervals of $1.96$ Monte Carlo standard errors, with 160 replicates at the smaller size and 120 at the larger size.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+$n=32768$ & Regular & Affine & Cosine & Grid oracle & Paired SE\\
+\midrule
+Quadratic&1.802&1.140&1.316&1.098&.026\\
+Bell&2.629&3.537&1.754&1.699&.031\\
+Twins&3.636&6.089&2.682&2.647&.038\\
+Spike&8.607&295.695&8.153&6.890&.059\\
+Shoulder&4.982&108.585&3.373&3.159&.046\\
+\bottomrule
+\end{tabular}
+\end{center}
+Entries are sample mean losses multiplied by $T^2$. The last column concerns cosine minus regular. The grid oracle minimizes the true loss with empirical heights and the same grid and run constraint as the two fitted methods. At $n=4096$ the cosine fit lost on the spike by $0.251\pm0.073$ (one standard error). Even on the larger sample the affine fit wins on the quadratic. The chosen examples and pilot are exploratory. The experiments use $\rho=1/2$, outside the intended small-budget approximation. Code, seeds and paired summaries are in \texttt{oracle/sim/pseudo\_regular}.
+\end{document}

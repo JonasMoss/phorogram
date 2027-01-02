@@ -181,9 +181,11 @@ def fineCharged (d : WalkData) (ok : ℝ → Prop) (X : Fin n → ℝ) (G m : �
     halfCharged d dir (if dir then g i else g (i+1)) (g (i+1)-g i) (binHeight X G g i)
       (sampleTimes n X) else 0
 
-theorem fine_charged_bound (c Λ : ℝ) (hc : 1 < c) (hΛ : 1 ≤ Λ) : ∃ A : ℝ, 0 < A ∧
+/-- Bound the charged sites on grids of up to n² cells. The grid size enters
+the logarithmic envelope through the number of initial states. -/
+theorem fine_charged_bound_sq (c Λ : ℝ) (hc : 1 < c) (hΛ : 1 ≤ Λ) : ∃ A : ℝ, 0 < A ∧
     ∀ (d : WalkData) (ok : ℝ → Prop), FineGood d ok →
-    d.c = ENNReal.ofReal c → d.h ≤ (d.n:ℝ)/d.G^2*(d.Q:ℝ)^2 → d.G ≤ d.n → ∀ K : ℕ, d.G ≤ d.Q*2^K →
+    d.c = ENNReal.ofReal c → d.h ≤ (d.n:ℝ)/d.G^2*(d.Q:ℝ)^2 → d.G ≤ d.n^2 → ∀ K : ℕ, d.G ≤ d.Q*2^K →
     28*(√((d.n:ℝ)/d.G)/d.G)*(√(d.Q:ℝ)*d.Q*d.Q) ≤ Λ →
     ∃ Z : (Fin d.n → ℝ) → ℝ, Integrable Z (iidLaw linearLaw d.n) ∧ (∀ X, 0 ≤ Z X) ∧
       ∫ X, Z X ∂iidLaw linearLaw d.n ≤ A*d.Q*(1+log d.n) ∧
@@ -213,16 +215,20 @@ theorem fine_charged_bound (c Λ : ℝ) (hc : 1 < c) (hΛ : 1 ≤ Λ) : ∃ A : 
     obtain ⟨Z,h1,h2,h3,h4⟩ := henv d.n hd.npos _ M (chainTotal_measurable hbd) hM
       ((chainTotal_mean hbd fun Q _ _ => hω _ _).trans (by unfold M; rw [ENNReal.ofReal_natCast]))
     refine ⟨Z,h1,h2,h3.trans ?_,h4⟩
-    have h5 : D*√(d.n:ℝ)*M ≤ 4*D*(d.n:ℝ)^3 := by
+    have h5 : D*√(d.n:ℝ)*M ≤ 4*D*(d.n:ℝ)^4 := by
       have h6 : √(d.n:ℝ) ≤ d.n := by
         rw [sqrt_le_left (by positivity)]; nlinarith
-      have h7 : M ≤ 4*(d.n:ℝ)^2 := by
-        have : (d.G:ℝ) ≤ d.n := by exact_mod_cast hGn
-        unfold M; push_cast; nlinarith
-      calc _ ≤ D*d.n*(4*(d.n:ℝ)^2) := by gcongr
+      have h7 : M ≤ 4*(d.n:ℝ)^3 := by
+        have : (d.G:ℝ) ≤ (d.n:ℝ)^2 := by exact_mod_cast hGn
+        unfold M
+        push_cast
+        have hG : (d.G:ℝ)+1 ≤ 2*(d.n:ℝ)^2 := by nlinarith
+        calc _ ≤ (2*(d.n:ℝ)^2)*(2*d.n) := by gcongr; linarith
+          _ = _ := by ring
+      calc _ ≤ D*d.n*(4*(d.n:ℝ)^3) := by gcongr
         _ = _ := by ring
     have h8 := log_le_log (by positivity) h5
-    have h9 : log (4*D*(d.n:ℝ)^3) = log (4*D)+3*log d.n := by
+    have h9 : log (4*D*(d.n:ℝ)^4) = log (4*D)+4*log d.n := by
       rw [log_mul (by positivity) (by positivity),log_pow]; norm_num
     have h10 := log_nonneg hn1
     rw [h9] at h8
@@ -333,5 +339,21 @@ theorem fine_charged_bound (c Λ : ℝ) (hc : 1 < c) (hΛ : 1 ≤ Λ) : ∃ A : 
     change _ ≤ (∑ φ ∈ Finset.range d.Q, (Z φ true X + Z φ false X))/log c + E/log c*d.Q*(m+S)
     rw [e,le_div_iff₀ hlc]
     linarith
+
+/-- The original grid range, for callers with G ≤ n. -/
+theorem fine_charged_bound (c Λ : ℝ) (hc : 1 < c) (hΛ : 1 ≤ Λ) : ∃ A : ℝ, 0 < A ∧
+    ∀ (d : WalkData) (ok : ℝ → Prop), FineGood d ok →
+    d.c = ENNReal.ofReal c → d.h ≤ (d.n:ℝ)/d.G^2*(d.Q:ℝ)^2 → d.G ≤ d.n → ∀ K : ℕ, d.G ≤ d.Q*2^K →
+    28*(√((d.n:ℝ)/d.G)/d.G)*(√(d.Q:ℝ)*d.Q*d.Q) ≤ Λ →
+    ∃ Z : (Fin d.n → ℝ) → ℝ, Integrable Z (iidLaw linearLaw d.n) ∧ (∀ X, 0 ≤ Z X) ∧
+      ∫ X, Z X ∂iidLaw linearLaw d.n ≤ A*d.Q*(1+log d.n) ∧
+      ∀ᵐ X ∂iidLaw linearLaw d.n, ∀ B, GridMinimizer X d.G B → Strict X B → ∀ m g,
+          GridSeq B d.G m g → ∀ dir,
+        (fineCharged d ok X d.G m g dir:ℝ) ≤ Z X +
+          A*d.Q*(m + (∑ j ∈ Finset.range (m-1), lvl d.Q K (g j) (g (j+2)) : ℕ)) := by
+  obtain ⟨A,hA,h⟩ := fine_charged_bound_sq c Λ hc hΛ
+  refine ⟨A,hA,?_⟩
+  intro d ok hd hdc hh hGn
+  exact h d ok hd hdc hh (hGn.trans (Nat.le_self_pow (by decide) d.n))
 
 end OracleCount.GridFine

@@ -14,7 +14,7 @@ import Mathlib.Tactic
 
 /-! # The lower bound for the variance for densities with critical points
 
-Lemma 8 of `oracle/notes/clt-class-lean.md`. [0,1] is cut into J short pieces with nodes outside of
+Lemma C8 of `oracle/notes/clt-lean.md`. [0,1] is cut into J short pieces with nodes outside of
 the set Z of critical points (`exists_nodes`). The defects at the nodes are small
 (`KinkedAt.small`). The mean count on [0,1) has the order n^{2/3} (`Bumpy.mean_lower`). At most |Z|
 pieces meet Z, and their mean count is a small part of the whole. So one piece without critical

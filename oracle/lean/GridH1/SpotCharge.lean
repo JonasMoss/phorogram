@@ -16,10 +16,31 @@ namespace OracleCount.GridH1
 open SharpRisk
 variable {f g : ℝ → ℝ} {c₁ c₂ : ℝ} {a₀ b₀ : ℕ}
 
+theorem chain_log_sq {n G : ℕ} {D : ℝ} (hD : 1 ≤ D) (hn : 0 < n) (hGn : G ≤ n^2) :
+    1 + log (D*√n*((G+1)*(n+1) : ℕ)) ≤ (4+log (4*D))*(1+log n) := by
+  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have h5 : D*√(n:ℝ)*((G+1)*(n+1) : ℕ) ≤ 4*D*(n:ℝ)^4 := by
+    have h6 : √(n:ℝ) ≤ n := by
+      rw [sqrt_le_left (by positivity)]; nlinarith
+    have h7 : (((G+1)*(n+1) : ℕ):ℝ) ≤ 4*(n:ℝ)^3 := by
+      have : (G:ℝ) ≤ (n:ℝ)^2 := by exact_mod_cast hGn
+      push_cast
+      calc _ ≤ (2*(n:ℝ)^2)*(2*n) := by gcongr <;> nlinarith
+        _ = _ := by ring
+    calc _ ≤ D*n*(4*(n:ℝ)^3) := by gcongr
+      _ = _ := by ring
+  have h8 := log_le_log (by positivity) h5
+  have h9 : log (4*D*(n:ℝ)^4) = log (4*D)+4*log n := by
+    rw [log_mul (by positivity) (by positivity), log_pow]; norm_num
+  have h10 := log_nonneg hn'
+  have h11 : 0 ≤ log (4*D) := log_nonneg (by linarith)
+  rw [h9] at h8
+  nlinarith [mul_nonneg h11 h10]
+
 /-- The sum over the chains of one phase: a variable of logarithmic mean. -/
 theorem spot_envelope (c₁ c₂ : ℝ) (hc₁ : 0 < c₁) (hc₂ : c₁ ≤ c₂) :
     ∃ κ A : ℝ, 0 < κ ∧ κ ≤ 1 ∧ 0 < A ∧ ∀ {f g : ℝ → ℝ}, Dens f g → ∀ d : Walker, d.Good c₁ c₂ →
-    ∀ a₀ b₀ : ℕ, b₀ < d.G → 0 < a₀ → Agrees f d.G d.τ a₀ b₀ → d.G ≤ d.n → ∀ K : ℕ,
+    ∀ a₀ b₀ : ℕ, b₀ < d.G → 0 < a₀ → Agrees f d.G d.τ a₀ b₀ → d.G ≤ d.n^2 → ∀ K : ℕ,
     32*((d.G:ℝ)*(d.n+1)) ≤ 16^K → ∀ (N : ℕ → ℕ → Prop) (φ : ℕ) (dir : Bool),
     ∃ Z : (Fin d.n → ℝ) → ℝ, Integrable Z (iidLaw (densLaw f) d.n) ∧ (∀ X, 0 ≤ Z X) ∧
       ∫ X, Z X ∂iidLaw (densLaw f) d.n ≤ A*(1+log d.n) ∧
@@ -74,7 +95,7 @@ theorem spot_envelope (c₁ c₂ : ℝ) (hc₁ : 0 < c₁) (hc₂ : c₁ ≤ c�
     (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (by positivity))
     ((chainTotal_mean_le hd.clock.mono hbd fun Q _ _ => by
       rw [ite_eq_right (by simp only; omega)]).trans (by rw [ENNReal.ofReal_natCast])) hf
-  exact ⟨Z, h1, h2, h3.trans (chain_log hD hn hGn), h4⟩
+  exact ⟨Z, h1, h2, h3.trans (chain_log_sq hD hn hGn), h4⟩
 
 /-- Consecutive knots of a minimizer in the cells from a₀ to b₀. -/
 structure Segment (f : ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) (G a₀ b₀ r : ℕ) (k : ℕ → ℕ) : Prop where
@@ -132,9 +153,9 @@ theorem spot_phase {d : Walker} (hd : d.Good c₁ c₂) (hb₀ : b₀ < d.G) (ha
   nlinarith
 
 /-- **The number of rewarded points in the interval**, for all minimizers at once. -/
-theorem spot_rewarded (c c₁ c₂ : ℝ) (hc : 1 < c) (hc₁ : 0 < c₁) (hc₂ : c₁ ≤ c₂) :
+theorem spot_rewarded_sq (c c₁ c₂ : ℝ) (hc : 1 < c) (hc₁ : 0 < c₁) (hc₂ : c₁ ≤ c₂) :
     ∃ A : ℝ, 0 < A ∧ ∀ {f g : ℝ → ℝ}, Dens f g → ∀ d : Walker, d.Good c₁ c₂ →
-    ∀ a₀ b₀ : ℕ, b₀ < d.G → 0 < a₀ → Agrees f d.G d.τ a₀ b₀ → d.G ≤ d.n → ∀ K : ℕ,
+    ∀ a₀ b₀ : ℕ, b₀ < d.G → 0 < a₀ → Agrees f d.G d.τ a₀ b₀ → d.G ≤ d.n^2 → ∀ K : ℕ,
     32*((d.G:ℝ)*(d.n+1)) ≤ 16^K → d.c = ENNReal.ofReal c → ∀ N : ℕ → ℕ → Prop,
     ∃ Z : (Fin d.n → ℝ) → ℝ, Integrable Z (iidLaw (densLaw f) d.n) ∧ (∀ X, 0 ≤ Z X) ∧
       ∫ X, Z X ∂iidLaw (densLaw f) d.n ≤ A*d.Q*(1+log d.n) ∧
@@ -158,7 +179,7 @@ theorem spot_rewarded (c c₁ c₂ : ℝ) (hc : 1 < c) (hc₁ : 0 < c₁) (hc₂
     have h1 : (1:ℝ) ≤ (d.G:ℝ)+1 := by linarith [Nat.cast_nonneg (α := ℝ) d.G]
     nlinarith)
   have hw1 : w ≤ (4+log (4*2))*(1+log d.n) := by
-    refine le_trans ?_ (chain_log (D := 2) (by norm_num) hd.clock.npos hGn)
+    refine le_trans ?_ (chain_log_sq (D := 2) (by norm_num) hd.clock.npos hGn)
     have h2 : 1 ≤ √(d.n:ℝ) := one_le_sqrt.mpr hn1
     have h3 : w ≤ log (2*√(d.n:ℝ)*((d.G+1)*(d.n+1) : ℕ)) := by
       refine log_le_log (by positivity) ?_
@@ -217,5 +238,19 @@ theorem spot_rewarded (c c₁ c₂ : ℝ) (hc : 1 < c) (hc₁ : 0 < c₁) (hc₂
       E/log c*d.Q*(r+S)
     rw [e, le_div_iff₀ hlc]
     linarith
+
+theorem spot_rewarded (c c₁ c₂ : ℝ) (hc : 1 < c) (hc₁ : 0 < c₁) (hc₂ : c₁ ≤ c₂) :
+    ∃ A : ℝ, 0 < A ∧ ∀ {f g : ℝ → ℝ}, Dens f g → ∀ d : Walker, d.Good c₁ c₂ →
+    ∀ a₀ b₀ : ℕ, b₀ < d.G → 0 < a₀ → Agrees f d.G d.τ a₀ b₀ → d.G ≤ d.n → ∀ K : ℕ,
+    32*((d.G:ℝ)*(d.n+1)) ≤ 16^K → d.c = ENNReal.ofReal c → ∀ N : ℕ → ℕ → Prop,
+    ∃ Z : (Fin d.n → ℝ) → ℝ, Integrable Z (iidLaw (densLaw f) d.n) ∧ (∀ X, 0 ≤ Z X) ∧
+      ∫ X, Z X ∂iidLaw (densLaw f) d.n ≤ A*d.Q*(1+log d.n) ∧
+      ∀ᵐ X ∂iidLaw (densLaw f) d.n, ∀ r k, Segment f X d.G a₀ b₀ r k →
+        (∀ i < r, N (k i) (k (i+1)) → SafeBin d X (k i) (k (i+1))) → ∀ dir,
+        (rewarded d N X (times f X) r k dir:ℝ) ≤ Z X + A*d.Q*
+          (r + (∑ j ∈ Finset.range (r-1), locLev f g 1 d.n d.G K (k j) (k (j+2)) : ℕ)) := by
+  obtain ⟨A,hA,h⟩ := spot_rewarded_sq c c₁ c₂ hc hc₁ hc₂
+  exact ⟨A,hA,fun hf d hd u v hv hu hτ hn =>
+    h hf d hd u v hv hu hτ (hn.trans (Nat.le_self_pow (by decide) _))⟩
 
 end OracleCount.GridH1

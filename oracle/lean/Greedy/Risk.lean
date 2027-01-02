@@ -62,7 +62,8 @@ def SiteConditions (μ : ∀ n, Measure (Ω n))
     ∀ p : Params, p.c = c → p.Δ = Δ → p.r < 1 →
     ∃ (M : ℝ) (xs : ∀ n, Ω n → List Site),
       (∀ᶠ n in atTop, Moments (μ n) n p (xs n) A M ∧
-        ∀ᵐ x ∂μ n, Majorizes n p (xs n x) (result n x) (bench n (cells n k) x)) ∧
+        ∀ᵐ x ∂μ n, result n x ≤ factor p * bench n (cells n k) x +
+          2 * total n (xs n x) (charge p)) ∧
       Tendsto (fun n => ∫ x, total n (xs n x) (far p) ∂μ n) atTop (𝓝 0)
 
 /-- The loss of the best subsequence in the pool can be compared with

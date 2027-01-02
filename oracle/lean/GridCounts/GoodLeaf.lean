@@ -77,13 +77,16 @@ theorem before_close {w : Batch} (hw : Function.Injective w.2) (x : ℝ) :
 def QuietCell (n : ℕ) (T : ℝ) (w : Batch) (N k : ℕ) : Prop :=
   ∀ x ∈ Icc (left N k) (right N k), |batchZ n T w (T*x) - batchZ n T w (T*left N k)| ≤ 21*√(T*width N)
 
-theorem leaf_good {w : Batch} {a b T K : ℝ} {v : ℝ → ℝ} {N : ℕ} {S : Finset ℕ}
+/-- A hit within one standard deviation suffices. The one-sided correction
+from the left count to the right count costs one jump across the pair. -/
+theorem leaf_good_near {w : Batch} {a b T K : ℝ} {v : ℝ → ℝ} {N : ℕ} {S : Finset ℕ}
     (hw : Function.Injective w.2) (hb : 0 < b) (hT : 0 < T) (hn : (w.1:ℝ) = T^3)
     (hN : 1 ≤ (w.1:ℝ)*width N) (hwb : width N ≤ b) (hu : HasEnergyOn v a (a+b) 1) (hK : 1 ≤ K)
     (htube : ∀ u, HasEnergyOn u 0 1 1 → ∀ r ∈ Icc (1/√((w.1:ℝ)*b)) 1,
       volume.real (timeTubeSet (preState (1/√((w.1:ℝ)*b)) (windowJumps a b w)) u r) ≤ K*r)
     (hS : ∀ k ∈ S, a ≤ left N k ∧ right N k ≤ a+b ∧ QuietCell w.1 T w N k ∧
-      ∃ y ∈ Ioc (left N k) (right N k), √(w.1:ℝ)*v y = before w y - (w.1:ℝ)*y) :
+      ∃ y ∈ Ioc (left N k) (right N k),
+        |before w y - (w.1:ℝ)*y - √(w.1:ℝ)*v y| ≤ √((w.1:ℝ)*width N)) :
     (S.card:ℝ)*√(width N/b) ≤ 45*K := by
   have hW := width_pos N
   have hn0 : (0:ℝ) < w.1 := by rw [hn]; positivity
@@ -139,16 +142,20 @@ theorem leaf_good {w : Batch} {a b T K : ℝ} {v : ℝ → ℝ} {N : ℕ} {S : F
       unfold batchZ
       rw [e,← add_div]
       constructor <;> apply div_le_div_of_nonneg_right _ hT.le <;> linarith [hc.1,hc.2]
-    have hA : |(before w x - (w.1:ℝ)*x)/T - (before w y - (w.1:ℝ)*y)/T| ≤ 44*√(T*width N) := by
+    have hA : |(before w x - (w.1:ℝ)*x)/T - (before w y - (w.1:ℝ)*y)/T| ≤ 43*√(T*width N) := by
       have h3 := hzx x
       have h4 := hzx y
       have h5 := sqrt_nonneg (T*width N)
       rw [abs_le] at hz ⊢
       constructor <;> linarith [h3.1,h3.2,h4.1,h4.2,hz.1,hz.2]
+    have err : |(before w y - (w.1:ℝ)*y - √(w.1:ℝ)*v y)/T| ≤ √(T*width N) := by
+      rw [abs_div,abs_of_pos hT,div_le_iff₀ hT,mul_comm _ T]
+      rwa [show √((w.1:ℝ)*width N) = T*√(T*width N) by
+        rw [hn,show T^3*width N = T^2*(T*width N) by ring,sqrt_mul (sq_nonneg _),sqrt_sq hT.le]] at hky
     have e : before w x - (w.1:ℝ)*x - √(w.1:ℝ)*v x =
-        T*((before w x - (w.1:ℝ)*x)/T - (before w y - (w.1:ℝ)*y)/T - √T*(v x - v y)) := by
-      have : before w y - (w.1:ℝ)*y = T*√T*v y := by rw [← hky,hsT]
-      rw [this,hsT]
+        T*((before w x - (w.1:ℝ)*x)/T - (before w y - (w.1:ℝ)*y)/T - √T*(v x - v y)
+          + (before w y - (w.1:ℝ)*y - √(w.1:ℝ)*v y)/T) := by
+      rw [hsT]
       field_simp
       ring
     rw [e,hsb,abs_div,abs_mul,abs_of_pos hT,abs_of_pos (by positivity : 0 < T*√(T*b)),
@@ -162,8 +169,8 @@ theorem leaf_good {w : Batch} {a b T K : ℝ} {v : ℝ → ℝ} {N : ℕ} {S : F
     have h6 : |√T*(v x - v y)| ≤ √(T*width N) := by
       rw [abs_mul,abs_of_nonneg (sqrt_nonneg _),sqrt_mul hT.le]
       exact mul_le_mul_of_nonneg_left hv (sqrt_nonneg _)
-    rw [abs_le] at hA h6 ⊢
-    constructor <;> linarith [hA.1,hA.2,h6.1,h6.2]
+    rw [abs_le] at hA h6 err ⊢
+    constructor <;> linarith [hA.1,hA.2,h6.1,h6.2,err.1,err.2]
   have hvol : volume.real (⋃ k ∈ S, I k) = (S.card:ℝ)*(width N/b) := by
     rw [measureReal_biUnion_finset]
     · rw [Finset.sum_congr rfl (g := fun _ => width N/b),Finset.sum_const,nsmul_eq_mul]
@@ -207,5 +214,18 @@ theorem leaf_good {w : Batch} {a b T K : ℝ} {v : ℝ → ℝ} {N : ℕ} {S : F
       _ ≤ K*R := h7
       _ = _ := by unfold R; ring
   exact le_of_mul_le_mul_right h8 hsρ
+
+theorem leaf_good {w : Batch} {a b T K : ℝ} {v : ℝ → ℝ} {N : ℕ} {S : Finset ℕ}
+    (hw : Function.Injective w.2) (hb : 0 < b) (hT : 0 < T) (hn : (w.1:ℝ) = T^3)
+    (hN : 1 ≤ (w.1:ℝ)*width N) (hwb : width N ≤ b) (hu : HasEnergyOn v a (a+b) 1) (hK : 1 ≤ K)
+    (htube : ∀ u, HasEnergyOn u 0 1 1 → ∀ r ∈ Icc (1/√((w.1:ℝ)*b)) 1,
+      volume.real (timeTubeSet (preState (1/√((w.1:ℝ)*b)) (windowJumps a b w)) u r) ≤ K*r)
+    (hS : ∀ k ∈ S, a ≤ left N k ∧ right N k ≤ a+b ∧ QuietCell w.1 T w N k ∧
+      ∃ y ∈ Ioc (left N k) (right N k), √(w.1:ℝ)*v y = before w y - (w.1:ℝ)*y) :
+    (S.card:ℝ)*√(width N/b) ≤ 45*K := by
+  apply leaf_good_near hw hb hT hn hN hwb hu hK htube
+  intro k hk
+  obtain ⟨l,r,q,y,hy,hit⟩ := hS k hk
+  exact ⟨l,r,q,y,hy,by rw [← hit,sub_self,abs_zero]; exact sqrt_nonneg _⟩
 
 end OracleCount

@@ -1,0 +1,313 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mathpazo}
+\usepackage[scaled=.94]{helvet}
+\usepackage[margin=23mm,top=24mm,bottom=23mm]{geometry}
+\usepackage{xcolor,microtype}
+\pagestyle{empty}
+\definecolor{ink}{HTML}{172B3B}
+\definecolor{teal}{HTML}{006F69}
+\definecolor{night}{HTML}{102D49}
+\definecolor{mist}{HTML}{ECF6F4}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 0.6pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{14pt}
+\linespread{1.055}
+\newcommand{\titleline}[1]{\par{\color{night}\fontsize{23}{26}\selectfont\bfseries #1\par}\vspace{1mm}}
+\newcommand{\head}[1]{\par\vspace{3mm}{\fontsize{12.5}{14}\selectfont\color{teal}\sffamily\bfseries #1\par}\nopagebreak}
+\newcommand{\lab}[1]{{\bfseries\color{night}#1}}
+\newcommand{\result}[1]{\par\vspace{2pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\vspace{1pt}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\e}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ts}{t^*}
+\newcommand{\btheta}{\theta}
+\begin{document}
+\newcommand{\gap}{\Delta}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\hh}{\hat t_n}
+\newcommand{\sym}{\sigma_s}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\B}{\mathcal B}
+\titleline{One Brownian motion across all scales}
+Consider the best split of a two-bin histogram under squared $L^2$ loss or forward KL divergence. A single Brownian optimization gives a relative approximation to the split error even when it has no deterministic two-sided rate. The deterministic input is the loss on \emph{both sides} of the optimum.
+\head{Model and notation}
+Let $X_1,\ldots,X_n$ be i.i.d.\ from a nonconstant density $f\in H^1(0,1)$, with CDF $F$. For $0<t<1$ set
+\[
+ a(t)=\left(\frac{F(t)}{t},\frac{1-F(t)}{1-t}\right),\qquad
+ M(t)=t\phi(a_1(t))+(1-t)\phi(a_2(t)),
+\]
+where $\phi(x)=x^2$ or $x\log x$ with $\phi(0)=0$. Set $\cT=\argmax M$, $\gap(t)=\max M-M(t)$ and $D(t)=\phi'(a_1(t))-\phi'(a_2(t))$ near $\cT$. Use continuous endpoint values for $M$.
+
+Replace $F$ by the empirical CDF $F_n$ to get $M_n$. Take a measurable split $\hh$ within $1/n$ of the supremum in score on $[\delta_n,1-\delta_n]$, where $\delta_n\downarrow0$ and $\sqrt n\,\delta_n\to\infty$. Write $\hat a_n$ for its empirical heights. These are convenient sufficient fitting conditions.
+\result{\lab{Theorem 1.} Suppose first that $\cT=\{s\}$. Let $\sym=|D(s)|\sqrt{f(s)}$ and take any sufficiently small fixed $\eta>0$. For each $n$ the data can be coupled to a standard two-sided Brownian motion $W_n$. Define
+\[
+ H_n=\argmax_{|h|\le\eta}
+ \left\{W_n(h)-\frac{\sqrt n}{\sym}\gap(s+h)\right\}.
+\]
+Then $H_n\ne0$ almost surely, and
+\[
+ \boxed{\frac{\hh-s}{H_n}\ \xrightarrow{p}\ 1,\qquad
+ \frac{\hat a_n-a(s)}{H_n}\ \xrightarrow{p}\ a'(s).}
+\]
+No power law, doubling bound, monotonicity or second derivative is assumed.}
+\head{What kind of limit is this?}
+The comparison law depends on $n$. The coupling gives the correct sign with probability tending to one and an $o_p(1)$ error in log distance. It also transfers every tight deterministic rescaling of $H_n$ to the data. It does not assert that a single fixed rescaled law must exist. The coupling may change with $n$.
+
+If $\gap(s+h)=\omega(|h|)$ locally for a nondecreasing margin, the scalar function $\omega$ and the noise coefficient suffice. In general $\omega(r)=\min_{\dist(t,\cT)\ge r}\gap(t)$ discards relevant information, even with a unique optimum and a smooth density. Page 5 gives two examples with identical margins and different limits for the absolute error.
+
+\lab{Other cases.} Page 2 covers arbitrary optimal sets. Page 3 treats finitely many optima locally. Page 4 explains how to obtain fixed limit laws. Pages 6 and 7 construct a continuous range of error exponents. Page 8 gives a uniform CDF comparison and extends the bridge coupling to fixed $k$. Pages 9 and 10 show how a single smooth density can realize every law on $[1,2]$ as a subsequential limit of the log error divided by $-\log\log n$.
+\newpage
+\titleline{A bridge approximation for any optimal set}
+At each optimum both widths and heights are positive and the heights differ. A constant histogram can be improved for nonconstant $f$ by strict convexity. A zero bin next to height $b>0$ could expand by $h$, taking $O(h^{3/2})$ mass by the Sobolev bound and gaining $[b\phi'(b)-\phi(b)]h+o(h)>0$. Differentiation gives $M'(s)=D(s)(f(s)-m(s))$, where $m$ is the arithmetic or logarithmic mean of the two heights. Hence $f(s)>0$.
+
+Choose a compact neighborhood $K$ of $\cT$ in $(0,1)$ with $f, |D|, a_1, a_2$ bounded below by positive constants on a slightly larger open set. The fit is consistent for $\cT$ by the uniform empirical CDF bound and the width restriction. In particular $\hh\in K$ with probability tending to one.
+\result{\lab{Theorem 2.} Under a coupling with a standard Brownian bridge $B_n$, put
+\[
+ X_n(t)=D(t)B_n(F(t))-\sqrt n\,\gap(t),\qquad T_n=\argmax_{t\in K}X_n(t).
+\]
+The maximizer is almost surely unique. With $v(t)=(1/t,-1/(1-t))$ and $q_n=(\log n)^3/n$,
+\[
+ |\hh-T_n|=O_p(q_n),\qquad
+ \hat a_n=a(T_n)+n^{-1/2}v(T_n)B_n(F(T_n))+O_p(q_n).
+\]
+These are absolute errors. No restriction on the cardinality of $\cT$ is needed.}
+\head{From scores to locations}
+The fixed-sample Koml\'os--Major--Tusn\'ady approximation for the uniform empirical CDF gives
+$\|\sqrt n(F_n-F)-B_n\circ F\|_\infty=O_p(\log n/\sqrt n)$ by the quantile transform. Taylor expansion in $F_n(t)$ on $K$ gives the same error for $\sqrt n(M_n-\max M)-X_n$.
+
+Here is a near-tie bound uniform over deterministic continuous drifts. Cover $K$ by grid cells $I$ of length $r$, with $I^+$ their open enlargements by $r$ on each side. For a fixed cell choose a piecewise linear tent $\chi$ equal to one on $I$ and zero off $I^+$. On the CDF axis set $g(F(t))=\chi(t)/D(t)$ there and extend by zero. Since $f$ stays positive and $D$ is $C^1$ locally, $g(0)=g(1)=0$ and $\|g'\|_2\le C/\sqrt r$.
+
+Project the bridge onto $g$ in its Cameron-Martin space. Concretely, for $B_n(u)=A(u)-uA(1)$ with $A$ Brownian, use $Z=\int g'\,\dd A/\|g'\|_2$. The bridge is the sum of an independent residual and $Zg/\|g'\|_2$. Given that residual, the difference $Y_I$ of the maxima on $K\cap I$ and $K\setminus I^+$ is a constant plus $Z/\|g'\|_2$. Ignore empty comparisons.
+
+If the maximizer is in $I$ and an $\epsilon$-maximizer is outside $I^+$, then $0\le Y_I\le\epsilon$. Ties have probability zero, which also proves uniqueness by taking countably many finer grids. The events $Y_I\ge0$ require a maximizer in $I^+$ almost surely, so their probabilities sum to a bounded constant by overlap. The normal tail bound below gives
+\[
+ \prob\{\text{some $\epsilon$-maximizer is farther than $3r$ from $T_n$}\}
+ \le C\epsilon\sqrt{\log(1/r)/r}. \tag{1}
+\]
+Indeed, conditionally $Y_I\ge0$ means $Z\ge z$ for some threshold $z$. If $z\le\sqrt{2\log(1/r)}$, the normal density on $[z,\infty)$ is at most $C\sqrt{\log(1/r)}\,\prob(Z\ge z)$ by Mills' bound. Otherwise it is at most $Cr$. Multiply by $\epsilon\|g'\|_2$, average and sum over $O(1/r)$ cells.
+
+Take $\epsilon=C_0\log n/\sqrt n$ and $r=A_0 q_n$ in (1). First choose $C_0$ to control the score error and then $A_0$ large. This gives the split bound. The height bound follows by the empirical CDF coupling and the bridge modulus $O_p(\sqrt{r\log(1/r)})$ on intervals of length $O(r)$.
+\newpage
+\titleline{Why the correct scale is selected}
+\head{Replace the bridge locally by Brownian motion}
+Use the Brownian motion $A$ representing the bridge on page 2, adding an independent normal endpoint if needed. On the two sides of $F(s)$ take its signed increments at time differences $f(s)h$ and multiply by $\operatorname{sign}(D(s))/\sqrt{f(s)}$. This gives a standard two-sided $W_n(h)$ for $|h|\le\eta$. The Sobolev inequality and absolute continuity of the integral of $|f'|^2$ give
+\[
+ f(s+h)-f(s)=o(\sqrt{|h|}),\qquad
+ F(s+h)-F(s)-f(s)h=o(|h|^{3/2}),\qquad
+ \gap(s+h)=o(|h|^{3/2}).
+\]
+The last relation follows by integrating $M'$ and using smooth dependence of the mean $m$ on the heights. The Brownian $5/12$-H\"older seminorm is tight on a fixed interval. The time change therefore costs $O_p(r^{5/8})$ simultaneously over $|h|\le r\le\eta$. Changes of $D$ and the linear bridge correction cost $O_p(r)$. Thus, with $Y_n(h)=W_n(h)-\sqrt n\,\gap(s+h)/\sym$,
+\[
+ \sup_{|h|\le r}\left|
+ \frac{\sqrt n}{\sym}\{M_n(s+h)-M_n(s)\}-Y_n(h)\right|
+ \le C_n\left(\frac{\log n}{\sqrt n}+r^{5/8}\right),\qquad C_n=O_p(1). \tag{2}
+\]
+Both maximizers approach zero in displacement by the population gap away from zero. Brownian oscillations imply $H_n\ne0$ almost surely. Also $\sqrt n |H_n|\to\infty$ in probability. At $h=n^{-1/2}u$, $n^{1/4}Y_n(h)$ tends on each fixed compact set to undrifted Brownian motion. Its maximum on a fixed interval is eventually exceeded as the interval expands. Comparing two such intervals proves escape from every fixed bounded set of $u$.
+\head{Near ties at different distances}
+On $[-r,r]$, the probability that two points within $e$ of the maximum of $Y_n$ are separated by $\epsilon r$ or more is at most $C_\epsilon e/\sqrt r$. Cover by finitely many intervals of length $\epsilon r/4$. For any possible pair of separated intervals the difference of their maxima includes the independent Brownian increment across the gap, of variance at least $\epsilon r/2$. Condition on all increments outside the gap and use the normal density bound. The same reasoning gives uniqueness.
+
+Let $R=\max(|\hh-s|,|H_n|)$. On $r/2<R\le r$ both candidates are within twice (2) plus the normalized fitting error of the local maximum of $Y_n$. Restrict $C_n$ to a high-probability bound. Summing the preceding estimate over dyadic $r$ between $n^{-1/2}$ and a small constant $r_0$ costs at most
+\[
+ C_\epsilon'\left(n^{-1/4}\log n+r_0^{1/8}\right).
+\]
+The omitted extreme scales have vanishing probability. Let $r_0\downarrow0$. The difference of displacements is $o_p(R)$, proving the signed ratio in Theorem 1. Direct empirical height errors are $O_p(n^{-1/2})=o_p(|H_n|)$, proving the other assertion.
+\head{Finitely many optima}
+Use disjoint neighborhoods and apply the proof in each. The winning center maximizes $D(s)B_n(F(s))$ over the optima with probability tending to one, by consistency and equicontinuity. Distinct centers give Gaussian differences of positive variance. The Brownian increments on shrinking neighborhoods are asymptotically independent of that comparison. One can delete those neighborhoods from the stochastic integrals for the center scores at vanishing $L^2$ cost.
+\newpage
+\titleline{Limit laws from any number of scales}
+Fix a unique optimum $s$. At a candidate scale $r_n\downarrow0$ the normalized cost is
+\[
+ Q_n(u)=\frac{\sqrt n}{\sym\sqrt{r_n}}\gap(s+r_nu),
+ \qquad Q_n(u)=+\infty \text{ if } |r_nu|>\eta .
+\]
+Suppose $Q_n$ converges to $Q$ in the following sense, called epigraph convergence.
+For every $u_n\to u$, $\liminf Q_n(u_n)\ge Q(u)$. For every $u$ there exists $u_n\to u$ with $\limsup Q_n(u_n)\le Q(u)$. Thus very steep barriers and isolated low-cost points are allowed. Such limits exist along subsequences by compactness of closed epigraphs locally, since the costs are nonnegative and vanish at zero.
+\result{\lab{One scale.} If $(\hh-s)/r_n$ is tight, then
+\[
+ \frac{\hh-s}{r_n}\ \Rightarrow\ \argmax_{u\in\R}\{W(u)-Q(u)\}.
+\]
+The maximizer exists almost surely under the stated tightness and is almost surely unique. It may equal zero with positive probability.}
+By Theorem 1 and Brownian scaling it suffices to study the maximizer of $W-Q_n$. In any joint subsequential limit of the path and its tight maximizer, use a representation with almost sure convergence of paths on compact sets and of locations. The lower-bound property for costs at the maximizing locations and comparison to the approximating sequence for each fixed competitor show that the limiting location maximizes $W-Q$. Disjoint rational intervals and the independent increment between them preclude two distinct finite maximizers, even for lower semicontinuous $Q$.
+\head{Separated scales and the first nonzero maximizer}
+Let $r_{1,n},r_{2,n},\ldots$ be a finite or countable decreasing list, each tending to zero, with $r_{i+1,n}/r_{i,n}\to0$ for each $i$. For an infinite list require $r_{i,n}\to0$ as $i\to\infty$ at fixed $n$. Assume that the corresponding costs converge as above to $Q_i$. Require that the list covers the error in probability,
+\[
+ \lim_{m\to\infty}\lim_{A\to\infty}\liminf_n\prob\left\{\exists i\le m:\ r_{i,n}/A\le|\hh-s|\le A r_{i,n}\right\}=1,
+\]
+stopping at the last index for a finite list. Let $J_n$ be the nearest scale on the log axis, breaking ties arbitrarily and assigning the first index on an exact zero.
+\result{Draw independent two-sided Brownian motions $W_i$. Stop at the first $J$ with $\sup_u(W_J(u)-Q_J(u))>0$. Then $J<\infty$ almost surely and
+\[
+ (J_n,(\hh-s)/r_{J_n,n})\ \Rightarrow\
+ \left(J,\argmax_u\{W_J(u)-Q_J(u)\}\right).
+\]}
+Indeed the rescaled paths $W_n(r_{i,n}u)/\sqrt{r_{i,n}}$ converge jointly on compacts to independent motions, since cross-covariances vanish by scale separation. Coverage gives tightness of the index and of the normalized displacement away from zero and infinity. Theorem 1 allows the same displacement to be replaced by $H_n$. In any joint limit with index $j$, its location in units of every earlier scale tends to zero. The one-scale comparison on that event shows zero maximizes all earlier scores, and the nonzero limiting location maximizes score $j$. Uniqueness proves the rule. This argument also proves attainment at the selected index.
+\newpage
+\titleline{How to read the limiting cost}
+\head{Three familiar laws from the same theorem}
+If $\gap(s+h)\sim c|h|^\alpha$, for $c>0$ and $\alpha>3/2$, set
+$r_n=(\sym^2/(nc^2))^{1/(2\alpha-1)}$. Then $Q_n$ tends to $|u|^\alpha$ on compact sets. Tightness follows from the lower bound by a constant multiple of $|u|^\alpha$ out to $\eta/r_n$ for small $\eta$, since Brownian motion grows more slowly at infinity. This gives the usual Chernoff law for $\alpha=2$.
+
+If the limiting cost is zero on $[-1,1]$ and infinite outside, the argmax is arcsine on $[-1,1]$. Indeed subtracting $W(-1)$ produces an ordinary Brownian motion on an interval of length two. If the cost is a constant $b>0$ on $0<|u|\le1$, zero at $0$, and infinite outside, the limiting location is
+\[
+ U\ind\{H>b\},\qquad
+ H=\max_{|u|\le1}W(u),\qquad U=\argmax_{|u|\le1} W(u).
+\]
+The probability of a zero at this scale is $[2\Phi(b)-1]^2$ by reflection and independence of the halves, with $\Phi$ the standard normal CDF. In a list of covered scales as on page 4, write $p_i=\prob\{W_i(u)\le Q_i(u)\ \forall u\}$. The probability of stopping at scale $j$ is $(1-p_j)\prod_{i<j}p_i$. Its location uses the maximizing law conditioned on a positive gain.
+\head{Why even the absolute error needs information from both sides}
+Take squared $L^2$ loss and $s=1/2$. With $h=t-s$, set
+\[
+ F(t)=t-c\sqrt{t(1-t)}\,\chi(|h|)\sqrt{1-\ell(h)} ,
+\]
+where $\chi$ decreases smoothly from one near zero to zero before $1/4$. Take $c>0$ small. In each example below $\ell(0)=0$, all derivatives at zero vanish, and the density is smooth and strictly positive. The identity $M(t)=1+(F(t)-t)^2/[t(1-t)]$ yields a unique optimum $s$, $\sym=4c$ and
+\[
+ \gap(s+h)=c^2\big[1-\chi(|h|)^2(1-\ell(h))\big].
+\]
+Choose $\ell_A(h)=e^{-1/h^2}$ for $h\ne0$. For $\ell_B$, keep the same function on the right and use $e^{-1/|h|}$ on the left. Both costs increase with distance on each side. The right side is always at least as favorable as the left, so both scalar margins $\omega$ agree \emph{at every radius}.
+
+Set $r_n=\sqrt{2/\log n}$. The cost beyond $2r_n$ dominates the uniform $O_p(n^{-1/2})$ score error on a fixed neighborhood of $s$, proving tightness. The normalized costs converge to zero inside the indicated intervals and to infinity strictly outside them, using interior recovery sequences at the endpoints and the constant zero sequence at $u=0$. Their epigraph limits give
+\[
+ \begin{array}{c|c|c}
+ & \text{allowed limiting interval} &
+ \displaystyle\lim_n\prob\{|\hh-s|\le x r_n\},\quad 0<x<1\\ \hline
+ A & [-1,1] & (2/\pi)\arcsin x\\[2pt]
+ B & [0,1] & (2/\pi)\arcsin\sqrt{x}
+ \end{array}
+\]
+Thus even with the same unique optimum and the same noise coefficient, a scalar lower envelope can hide an entire side of the limiting search region.
+\newpage
+\titleline{A continuous range of exponents}
+A list of separated scales need not cover the error. Theorem 1 still applies. It is useful to parameterize distance by its negative logarithm $v=-\log|h|$. Set
+\[
+ X_{\pm}(v)=e^{v/2}W_n(\pm e^{-v}).
+\]
+These are independent stationary Ornstein--Uhlenbeck processes with covariance $e^{-|v-w|/2}$. In the coordinates $(\pm,v)$ the exact Brownian comparison score is
+\[
+ e^{-v/2}\left[X_\pm(v)-\frac{\sqrt n}{\sym}e^{v/2}\gap(s\pm e^{-v})\right].
+\]
+The factor outside the brackets gives earlier positive gains more weight. This makes the time of the first sufficiently high excursion relevant.
+\head{A smooth symmetric construction}
+Use the CDF on page 5 with $\chi=1$ through radius $1/8$. Set $r_1=1/8$, $r_{j+1}=r_j^2$, $L_j=\log(1/r_j)$ and $b_j=\exp(-1/r_j)$. Take a smooth nondecreasing step $q$, zero for arguments at most one and one from two onward. Define
+\[
+ A(r)=\sum_{j\ge2}(b_{j-1}-b_j)q(r/r_j),\qquad
+ \ell(h)=\sqrt{|h|}\,A(|h|).
+\]
+The function $A$ is smooth and flat at zero, since for every integer $m\ge0$ the series of $m$th derivatives is dominated by $C_m\sum_{j\ge2}b_{j-1}r_j^{-m}<\infty$. Multiplication by the square root preserves smoothness and flatness here. The density is therefore $C^\infty$ and positive for small $c$. There is a unique optimum and the margin is symmetric and nondecreasing.
+
+The step sum telescopes to $b_j$ on $2r_{j+1}\le r\le r_j$. Throughout this interval the population cost is $c^2 b_j\sqrt r$, so the standardized cost is \emph{constant in log distance}.
+\result{\lab{Theorem 3.} Fix $\lambda>0$. Let $\varphi$ be the standard normal density, choose $z_j\to\infty$ with $L_j z_j\varphi(z_j)\to\lambda$, and set
+\[
+ n_j=\left\lfloor\left(\frac{\sym z_j}{c^2 b_j}\right)^2\right\rfloor.
+\]
+Then, with $E$ exponential of rate $\lambda$,
+\[
+ \boxed{\frac{\log|\hat t_{n_j}-s|}{\log r_j}\ \Rightarrow\ 1+\min(E,1).}
+\]
+The limit has density $\lambda e^{-\lambda(x-1)}$ on $1<x<2$ and an atom of size $e^{-\lambda}$ at $2$. An exact zero error can be assigned any exponent since its probability vanishes.}
+For any fixed multiplicative band $[a_n/C,Ca_n]$, the corresponding exponent interval shrinks to length $2\log C/L_j$. Even a finite union of such bands can capture at most the atom in the limit, by subsequence compactness of their centers in the extended line. Hence no countable list meets the coverage requirement of page 4. The same exponent law holds for the norm of the height error by Theorem 1, since $a'(s)=(2c,2c)$.
+\newpage
+\titleline{Proof of the exponential law}
+\head{High excursions on the log axis}
+For a stationary process $X$ with the covariance on page 6, $\dd X=-X\,\dd v/2+\dd B$. If $L,z\to\infty$ and $Lz\varphi(z)\to\lambda$, then for $x>0$
+\[
+ \prob\{\sup_{0\le v\le xL}X(v)<z\}\ \longrightarrow\ \exp(-\lambda x/2). \tag{3}
+\]
+To see this, after the first visit to zero take independent cycles from zero to one and back to zero. Write $S(y)=\int_0^y e^{w^2/2}\,\dd w$. The chance of reaching $z>1$ during a cycle is $p_z=S(1)/S(z)$ by the diffusion scale function. Its mean duration is
+\[
+ \mu=2\int_0^1 e^{w^2/2}
+ \left(\int_{-\infty}^{w} e^{-u^2/2}\,\dd u+\int_w^\infty e^{-u^2/2}\,\dd u\right)\dd w
+ =2\sqrt{2\pi}\,S(1).
+\]
+The two integrals are the expected passage times obtained by solving $m''-w m'=-2$ on the respective half-lines with zero value at the target and the natural boundary condition at infinity. Thus $p_z/\mu\sim z\varphi(z)/2$. The initial segment has finite length and bounded maximum almost surely. The law of large numbers sandwiches the number of cycles by $(1\pm\epsilon)xL/\mu$ up to rounding with high probability. Use the no-hit probabilities $(1-p_z)^m$ for these deterministic cycle counts, allowing one extra cycle, then let $\epsilon\downarrow0$. This proves (3) without assuming independence of a cycle's duration and its maximum.
+\head{From a high excursion to the winning location}
+Use Theorem 1 and put $H=H_{n_j}$, $L=L_j$, $r=r_j$ and $z=\sqrt{n_j}c^2 b_j/\sym$. Rounding changes $z_j$ by $o(z_j^{-2})$, so (3) holds at both $z$ and $z+z^{-2}$. On $2r^2\le|h|\le r$ the Brownian score is $\sqrt{|h|}(X_\pm(-\log |h|)-z)$. Points beyond $r$ have no positive gain with high probability. On $[r,2r]$ in absolute distance the threshold is at least $z$ over a bounded log interval. Farther out it costs at least $z\sqrt{2r}\,b_{j-1}/b_j\to\infty$ in Brownian units, taking $\eta\le1/8$.
+
+Fix $0<x<1$ and $R=r e^{-xL}$. For $|H|\ge R$ there must, up to a vanishing exception, be a crossing of $z$ by either process in a log interval of length $xL$. Conversely, a crossing of $z+z^{-2}$ in its first $(x-\epsilon)L$ units gives gain at least $\sqrt R\,e^{\epsilon L/2}/z^2$. This beats the $O_p(\sqrt R)$ supremum inside $R$, since $z^2=O(\log L)$. Apply (3) to both independent sides and let $\epsilon\downarrow0$. This yields $\prob\{|H|\ge R\}\to1-e^{-\lambda x}$.
+
+Finally, inside $r^2$ the cost divided by $r$ is bounded by $zb_{j+1}/b_j\to0$. The maximum there divided by $r$ tends in law to a strictly positive Brownian maximum. Inside $r^{2+\epsilon}$ it is $o_p(r)$ before division. This excludes exponents above $2+\epsilon$ and completes the proof.
+\par\smallskip
+{\small\lab{Background.} The bridge coupling uses the classical KMT empirical-process approximation. See J. Koml\'os, P. Major and G. Tusn\'ady (1975), \emph{An approximation of partial sums of independent RV's, and the sample DF. I}, Z. Wahrscheinlichkeitstheorie verw. Gebiete 32, 111-131. The conclusions here are derivations for this model.}
+\newpage
+\titleline{A distributional guarantee at every scale}
+The bridge comparison on page 2 keeps the exact coefficients and CDF time change. It also gives a uniform approximation to probabilities, even when $\cT$ contains an interval.
+\result{\lab{Corollary.} For the empirical and bridge splits in Theorem 2,
+\[
+ \sup_{x\in\R}\left|\prob\{\hh\le x\}-\prob\{T_n\le x\}\right|\longrightarrow0 .
+\]
+This bound survives any common deterministic centering and positive rescaling. Thus either rescaled sequence has a given weak limit if and only if the other does.}
+\head{Why small absolute error suffices here}
+For every $e_n=o(n^{-1/2})$ with $e_n>0$, we claim $\sup_x\prob(|T_n-x|\le e_n)\to0$. If this failed, we could take a subsequence and deterministic $x_n\to x\in\cT$ violating it, since $T_n$ is consistent for $\cT$. On $|u|\le1$ examine
+\[
+ n^{1/4}\big[X_n(x_n+u/\sqrt n)-X_n(x_n)\big].
+\]
+The random part tends to $\sigma_x W(u)$ by the local bridge calculation on page 3. The deterministic part is $n^{1/4}M'(x_n)u+o(1)$ uniformly, using the uniform bound $M'(t+h)-M'(t)=o(|h|^{1/2})$ near $\cT$. If the slope stays bounded, take a further converging subsequence. Brownian motion with finite linear drift has probability zero of maximizing at zero. If the slope tends to either infinity in magnitude, pass to a fixed sign and divide by its magnitude. A nonconstant linear function also has no maximum at zero. The event that the window has a maximizer within $\sqrt n e_n$ of zero therefore has vanishing probability in either case. This proves the claim. Use Theorem 2 with $q_n\ll e_n\ll n^{-1/2}$ to obtain the corollary.
+\head{Extension of the bridge coupling to fixed $k$}
+For ordered interior splits $t_1,\ldots,t_{k-1}$, put $t_0=0$, $t_k=1$, $a_i=(F(t_i)-F(t_{i-1}))/(t_i-t_{i-1})$, and $M=\sum_i(t_i-t_{i-1})\phi(a_i)$. Replace the bridge term on page 2 by
+\[
+ G_n(t)=\sum_{j=1}^{k-1}D_j(t)B_n(F(t_j)),\qquad
+ D_j(t)=\phi'(a_j)-\phi'(a_{j+1}).
+\]
+The same absolute $O_p(q_n)$ split bound holds in maximum norm with fixed $k$. The height correction in bin $i$ is $n^{-1/2}[B_n(F(t_i))-B_n(F(t_{i-1}))]/(t_i-t_{i-1})$ at the bridge optimizer. To see this, a collapsed bin or equal neighboring heights would free a bin to improve the fit by strict convexity. The other arguments on page 2 give uniform positive lower bounds on widths, heights, $|D_j|$ and split densities near all optima.
+
+For each one-dimensional grid cell $I$ meeting these possible split locations, compare fits with a split in $I$ of a specified coefficient sign against fits with no split in $I^+$. Project onto the signed tent $g(F(x))=\pm\chi(x)$. Only one split can be in $I^+$ for small $r$. The first supremum increases in $Z$ with slope bounded below by $c\sqrt r$, while the second is constant. The normal tail argument on page 2 applies unchanged. Winning cells overlap at most $O(k)$ times. If two ordered partitions are farther than $3r$ apart, some split of the first is farther than $2r$ from every split of the second, by spacing and ordering. This proves (1) and the coupling. The multiscale selection theorem on page 4 was stated only for two bins.
+\newpage
+\titleline{Prescribing the exponent distribution}
+The constant excursion rate in Theorem 3 can vary with log distance. This yields a stronger conclusion. Keep the symmetric two-bin squared-loss model on page 5.
+\result{\lab{Theorem 4.} There is a single strictly positive $C^\infty$ density with unique optimal split $s=1/2$ and strictly increasing loss in $|h|$ near zero with the following property. There are sample sizes $n_j\uparrow\infty$ such that the subsequential limits of
+\[
+ Y_j=\frac{-\log|\hat t_{n_j}-s|}{\log\log n_j}
+\]
+are exactly all probability laws on $[1,2]$. In particular, any prescribed law on that interval is possible. The same holds for the exponent of the height error norm.}
+\head{A time-dependent threshold}
+First fix a smooth positive function $g$ on $[0,1]$ that is constant near each endpoint. Let $z\to\infty$ solve $Lz\varphi(z)=1$ on the large root, where $L\to\infty$. On a log interval of length $L$ use the threshold
+\[
+ b_L(x)=z-\frac{\log g(x)}{z},\qquad 0\le x\le1 .
+\]
+For two independent stationary processes as on page 6, the probability that neither exceeds $b_L(v/L)$ for $0\le v\le xL$ tends to
+\[
+ \exp\left(-\int_0^x g(y)\,\dd y\right). \tag{4}
+\]
+The conclusion is unchanged under a uniform $O(z^{-2})$ shift of the threshold.
+
+For constant $g=a$, $L b_L\varphi(b_L)\to a$, so (4) follows from (3). For a fixed step profile, separate its finitely many blocks by deleting gaps of length $\sqrt L$. The chance of a hit in a deleted gap tends to zero by bounding its length by $\epsilon L$, applying (3) at the smallest threshold, and letting $\epsilon\downarrow0$. The remaining blocks are asymptotically independent. Indeed an Ornstein--Uhlenbeck process started at $y$ has transition law $N(e^{-t/2}y,1-e^{-t})$ after time $t$. Its total variation distance to stationarity tends to zero averaged over stationary $y$. The Markov property gives the claim for the pair and any fixed number of blocks. Multiply their survival probabilities and sandwich a continuous $g$ between lower and upper step profiles to obtain (4).
+\head{From a threshold to a law}
+Write $r=e^{-L}$. Suppose the standardized cost $\sqrt n\,\gap(s+h)/(\sym\sqrt{|h|})$ on $2r^2\le |h|\le r$ equals $b_L(x)+O(z^{-2})$, with $x=\log(r/|h|)/L$. As on page 7, an excursion above this threshold by $z^{-2}$ before time $(x-\epsilon)L$ beats all gains after time $xL$. With the exterior and interior controls on page 10, (4) therefore gives a limiting exponent $Y(g)$ supported on $[1,2]$ with
+\[
+ \prob\{Y(g)>1+x\}=\exp\left(-\int_0^x g(y)\,\dd y\right),\quad 0<x<1 .
+\]
+The remaining mass is at $2$. This is a statement about a fixed profile as $L$ grows. The next page makes the choice of profiles and the density simultaneous.
+\newpage
+\titleline{Putting every profile in one density}
+\head{Choose the target laws}
+The laws $Y(g)$ on page 9 are weakly dense among probability measures on $[1,2]$. Translate to $[0,1]$. Approximate a target by a smooth strictly positive density $p$ of mass $1-a$ and a small atom $a>0$ at $1$, using smoothing and an arbitrarily small uniform component. Its hazard $g(x)=p(x)/(1-\int_0^x p)$ is smooth, positive and bounded. Flatten it on arbitrarily short intervals at the endpoints. The $L^1$ change can be arbitrarily small and hence so can the change in survival probabilities by (4). Choose a list of profiles whose laws are dense in every tail, for instance by repeating a countable dense collection.
+\head{Choose the widths and the amplitudes}
+Fix $L_j=4^{j+1}$, $r_j=e^{-L_j}$, $L_jz_j\varphi(z_j)=1$ on the large root, and $\beta_j=\exp(-1/r_j)$. Place the $m$th listed profile at a sufficiently late index $j=j(m)$, with $j(m)$ strictly increasing, and put $g_j=1$ at unused indices. Write $g_j$ for the assigned profile. In $\ell(h)=\sqrt{|h|}\,A(|h|)$ prescribe
+\[
+ A(u)=\beta_j\left[1-\frac{\log g_j(\log(r_j/u)/L_j)}{z_j^2}\right]
+ \quad(2r_j^2\le u\le r_j),\qquad
+ n_j=\left\lfloor\left(\frac{\sym z_j}{c^2\beta_j}\right)^2\right\rfloor .
+\]
+For each listed profile take $j(m)$ large enough that the bracket lies in $[3/4,5/4]$, is constant near both ends, and has derivative with respect to $\log u$ smaller than $1/8$ in absolute value. Then $\sqrt u\,A(u)$ increases strictly. Its standardized cost agrees with the threshold on page 9 up to a rounding error $o(z_j^{-2})$.
+
+On $[r_j^2,2r_j^2]$ join upward from $\beta_j^2$ and on $[r_j,2r_j]$ join upward to $\beta_{j-1}^2$, using fixed rescaled monotone smooth steps flat at both ends. Set $A=\beta_j^2$ on $[2r_{j+1},r_j^2]$, take $\beta_0=e^{-4}$ and extend constantly past $2r_1$. The pieces match. The cost is strictly increasing near zero. For each fixed $m$ the derivatives of $A$ on $[r_j^2,2r_j]$ are bounded in order $m$ by $C_m(\beta_{j-1}^2+\beta_j)r_j^{-2m}$ for all large $j$. For this bound use a derivative order $m$ fixed independently of the list. At the $i$th listed profile choose $j(i)$ late enough to bound all derivatives of the bracket in $\log u$ of orders $1$ through $i$ by one. Since $\beta_{j-1}=\exp(-r_j^{-1/4})$, the bound decays faster than any power of $r_j$. This proves smooth flatness at zero, also after multiplication by $\sqrt u$. Choose $c>0$ small after constructing $A$.
+\head{Control the other scales and diagonalize}
+On $[r_j,2r_j]$ the threshold exceeds $z_j/2$, and beyond $2r_j$ the absolute cost in Brownian units is at least $(1+o(1))z_j\sqrt{2r_j}\,\beta_{j-1}^2/\beta_j\to\infty$. Inside $r_j^2$, the absolute cost divided by $r_j$ is at most $(1+o(1))z_j\beta_j\to0$. These bounds give the two tail controls on page 7 independently of the other profiles.
+
+For listed profile $m$, take $j=j(m)$ so late that the CDF of $-\log|H_{n_j}|/L_j$ differs from that of $Y(g_j)$ by at most $1/m$ at $1+i/m$, $1\le i<m$. This is possible by the crossing bounds on pages 7 and 9, with rounding errors uniform for $0<c\le1$. The tail controls exclude mass escaping $[1,2]$ at all indices, including unused ones. Monotonicity of CDFs and the shrinking grid give vanishing L\'evy distance at the listed indices.
+
+Finally, $\log n_j=2/r_j+2\log z_j+O(1)$, so $\log\log n_j=L_j+\log2+o(1)$. This gives the same weak limits with the announced normalization. Theorem 1 transfers them to the actual split and the height error norm, proving Theorem 4.
+\end{document}

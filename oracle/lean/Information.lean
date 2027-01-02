@@ -5,6 +5,7 @@ public import Information.Diagonal
 public import Information.Midpoint
 public import Information.SmallRateLower
 public import Information.SharpRate
+public import Information.SampleFactor
 
 /-! # How much information must an empirical histogram use?
 
@@ -15,6 +16,8 @@ public import Information.SharpRate
 * large_budget supplies a sharp grid for any diverging normalized budget.
 * small_rate gives a gain of order √r at small rates r, with one bit per block.
 * lower_rate shows that no description gains more than order √r, and exact_rate combines the two.
+* fixed_tendsto gives the limit for the best partition fixed before the data, and sample_factor
+  the number of observations that hindsight is worth.
 * classical_midpoint gives a separate Gaussian illustration.
 
 See oracle/notes/information-lean.md for exact conventions and dependencies. -/

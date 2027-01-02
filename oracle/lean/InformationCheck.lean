@@ -28,3 +28,11 @@ open OracleCount.Information
 #print axioms sharp_lower
 #print axioms sharp_upper
 #print axioms sharp_rate
+#print fixedRisk
+#print sampleNeeded
+#check @fixed_tendsto
+#check @sample_factor
+#print axioms fixed_tendsto
+#print axioms fixed_ratio
+#print axioms sample_factor
+#print axioms sample_factor_linear

@@ -21,6 +21,8 @@ public import HaarRisk.Reconstruction
 public import HaarRisk.Separation
 public import HaarRisk.Occupancy
 public import HaarRisk.Gap
+public import HaarRisk.TranslatedHaar
+public import HaarRisk.Knot
 
 /-! # Information in interval-tree geometry
 

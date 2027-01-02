@@ -1,6 +1,6 @@
 # Referee report on phi-law-finite.md
 
-Read: [phi-law-finite.md](../notes/phi-law-finite.md) completely (commit 8b44185), [mesh-upper.md](../notes/wip/mesh-upper.md) completely, and in Lean `SharpCount/Pinning`, parts of `SharpCount/Pins`, `ShiftCost`, `Shift`, `Chains`, `Block`, and the statements in `ScoreWeight/Main`. I looked for errors and rederived the steps by hand. Small programs tested some inequalities (section 7). I built nothing in Lean.
+Read: [phi-law-finite.md](https://github.com/JonasMoss/phorogram/blob/cfc6952c/oracle/notes/phi-law-finite.md) completely (commit 8b44185), [mesh-upper.md](../notes/wip/mesh-upper.md) completely, and in Lean `SharpCount/Pinning`, parts of `SharpCount/Pins`, `ShiftCost`, `Shift`, `Chains`, `Block`, and the statements in `ScoreWeight/Main`. I looked for errors and rederived the steps by hand. Small programs tested some inequalities (section 7). I built nothing in Lean.
 
 ## 1. Verdict
 
@@ -272,7 +272,7 @@ Then 9.5(a) and (b), row 12 and the error $K_1\sigma'A^2$ in 9.8 hold as written
 
 ## Third reading
 
-**Are stages 1 to 4 ready for Lean? Yes.** I found no false statement in [phi-law-stages.lean](../notes/wip/phi-law-stages.lean). `flat_clusters_rare` says exactly Lemma 9, and the statements of stages 1 to 3 are enough for section 7. Three small slips in the text of section 7 are in B. They change no statement. (H2') with the new 9.5(a) is correct.
+**Are stages 1 to 4 ready for Lean? Yes.** I found no false statement in `phi-law-stages.lean`. `flat_clusters_rare` says exactly Lemma 9, and the statements of stages 1 to 3 are enough for section 7. Three small slips in the text of section 7 are in B. They change no statement. (H2') with the new 9.5(a) is correct.
 
 Read: commit 658f17c, namely the Lean file, all changes in the note, and section 7 again. I did not build the Lean file. That it elaborates is the author's claim.
 

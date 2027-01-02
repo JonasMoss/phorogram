@@ -1,6 +1,6 @@
 # Kernel pilots for densities with jumps
 
-*By an AI agent. Written proof, given the results of [limit-law.md](limit-law.md) = [LL] quoted below. Not in Lean. [Refereed](../reviews/pilot-jumps-referee.md) by a second agent: correct after small repairs. The repairs are made here, and the referee has not reread them. The value of $c_1$ is from simulation.*
+*By an AI agent. Written proof, given the results of [limit-law.md](limit-law.md) = [LL] quoted below. Lean proves the order of the loss by a shorter argument (section 9), not the constants. [Refereed](../reviews/pilot-jumps-referee.md) by a second agent: correct after small repairs. The repairs are made here, and the referee has not reread them. The value of $c_1$ is from simulation.*
 
 The oracle's loss does not see jumps to first order, only slopes: an edge at each jump costs order $\frac1n$. A histogram that is fitted to a kernel estimate sees jumps first and slopes later.
 
@@ -205,11 +205,36 @@ The last two rows are the referee's runs. My own run for $nb=512$ gave 0.291 (0.
 
 *The constant $c_1$.* For the uniform density $nb\,\mathbb E\|H_g-f\|^2$ is $0.281$ $(0.007)$ for $nb=80$ and $0.288$ $(0.016)$ for $nb=320$. So $c_1\approx0.29$. For comparison, the pilot itself has $\frac1{2\sqrt\pi}\approx0.282$.
 
-*Choice of the bandwidth.* The pilot's own risk is $\frac1{2\sqrt\pi\,nb}+J(0,0)\,bS$ to first order. The risk of kernel estimates at jumps is a known topic (van Eeden 1985, Cline and Hart about 1990, van Es 1997). I have not compared this formula with theirs. Its best bandwidth is $\beta n^{-1/2}$ with $\beta\approx1.099/\sqrt S$. The histogram then has risk about $0.634\sqrt{S/n}$. With its own best $\beta\approx0.93/\sqrt S$ it has about $0.625\sqrt{S/n}$. The pilot has $0.513\sqrt{S/n}$. So the choice by the pilot's risk costs little. A bandwidth chosen by cross-validation from the same sample is not covered by the proof.
+*Choice of the bandwidth.* The pilot's own risk is $\frac1{2\sqrt\pi\,nb}+J(0,0)\,bS$ to first order. This formula is known: it is the case of a Gaussian kernel in [van Eeden (1985)](https://doi.org/10.1007/bf02481114), Theorem 3.1, p. 466, and in [Cline and Hart (1991)](https://doi.org/10.1080/02331889108802286), Theorem 1 with $m=0$, p. 71. They assume a bounded derivative between the jumps and little more. Its best bandwidth is $\beta n^{-1/2}$ with $\beta\approx1.099/\sqrt S$. The histogram then has risk about $0.634\sqrt{S/n}$. With its own best $\beta\approx0.93/\sqrt S$ it has about $0.625\sqrt{S/n}$. The pilot has $0.513\sqrt{S/n}$. So the choice by the pilot's risk costs little. A bandwidth chosen by cross-validation from the same sample is not covered by the proof.
 
 ## 8. What is open
 
 * A pilot that finds the jumps. If $\mathbb E\|g-f\|^2=o(n^{-2/3})$ for densities with jumps that are not constant on every piece, section 1 gives the oracle's risk. A piecewise linear fit with free breaks is a candidate.
 * The bandwidth chosen from the sample, and convergence in probability in place of the mean.
+* The constants $c_1,c_2$ and the position of the edges in Lean.
 * A rate. The noise should give a relative error of order $(nb)^{-1/2}$. The slopes add one of order $b$ if $S>0$.
 * Infinite intervals, and pieces with $f'\notin L^2$, such as $\sqrt x$ at $0$.
+
+## 9. The order of the loss, in Lean
+
+**Lean** ([`jump_order`](../lean/PilotJump/Main.lean)). Let $S>0$ and $K\ge0$. There are $b_0,c,C>0$ that depend on $f$ and $K$, such that for all $n\ge1$, all $0<b\le b_0$ and every fit $\widehat H$ to $g$ with tolerance at most $K/n$ and measurable loss
+$$
+c\Bigl(\frac1{nb}+b\Bigr)\le\mathbb E\|\widehat H-f\|^2\le C\Bigl(\frac1{nb}+b\Bigr).
+$$
+
+* [`jump_floor`](../lean/PilotJump/Main.lean): so the loss is at least $c'n^{-1/2}$ for every such $b$.
+* [`half_rule`](../lean/PilotJump/Main.lean): for the density of section 7 there are measurable rules with tolerance $\frac1n$ that meet all conditions.
+
+**Differences from Theorem 1.** The bounds hold for every $n$, and $b\ge n^{-1+\delta}$ is not needed. The constants are not explicit, and the dependence on $S$ is not stated. Bins are half-open, so an observation at an edge belongs to the bin on its right. Lean does not cover $c_1$, $c_2$, the position of the edges or the case $S=0$.
+
+**Proof.** It needs no limit in a window and says nothing about where the cuts are.
+
+1. *Fixed bins* ([`Nice.risk_drop`](../lean/PilotJump/Drop.lean)). Let $H_P$ be the histogram with fixed bins $P$ and let $\Pi f$ be its mean. For $f\le M$
+$$
+\mathbb E\|H_P-g\|^2-\mathbb E\|g-f\|^2\le\int\bigl\{(\Pi f-k_b*f)^2-(k_b*f-f)^2\bigr\}+\frac1n\Bigl(\sum_{I\in P}\frac{4Mb-P(I)}{|I|}+M^2\Bigr).
+$$
+The covariance of $H_P$ and $g$ gives the terms with $P(I)$. The mass that the kernel moves out of a bin is at most $2b$, which gives $4Mb$.
+2. *Long bins* ([`Nice.case_noise`](../lean/PilotJump/Cases.lean)). Take bins of lengths between $16Mb$ and $32Mb$ with a cut at every jump. The first term is $o(b)$ and the sum is at most $-\frac1{64Mb}$.
+3. *A bin across a jump* ([`Nice.gap_jump`](../lean/PilotJump/Jump.lean), [`Nice.case_jump`](../lean/PilotJump/Cases.lean)). Take the bin $(\theta_j-b,\theta_j+b)$, cuts at the other jumps and bins of lengths between $b$ and $2b$ elsewhere. The first term is at most $-\frac{\Delta_j^2}{20}b$ for small $b$, because $\mathbb P(|Z|\le s)\le0.8s$. The sum is at most $\frac{4M}b$.
+4. *Together* ([`Nice.order`](../lean/PilotJump/Order.lean)). The fit is at least as close to $g$ as a weighted mean of the two. So $\mathbb E\|\widehat H-g\|^2\le\mathbb E\|g-f\|^2-\gamma$ with $\gamma\ge c\,(\frac1{nb}+b)$.
+5. *Back to $f$* ([`loss_low`](../lean/PilotJump/Order.lean)). Let $R=\mathbb E\|g-f\|^2\le C(\frac1{nb}+b)$. The triangle inequality in $L^2$ gives $\mathbb E\|\widehat H-f\|^2\ge\gamma^2/(6R)$. The upper bound is $\mathbb E\|\widehat H-f\|^2\le2\,\mathbb E\|\widehat H-g\|^2+2R\le4R$.

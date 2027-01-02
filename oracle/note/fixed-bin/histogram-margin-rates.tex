@@ -1,0 +1,219 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mathpazo}
+\usepackage[scaled=.94]{helvet}
+\usepackage[margin=23mm,top=24mm,bottom=23mm]{geometry}
+\usepackage{xcolor,microtype}
+\pagestyle{empty}
+\definecolor{ink}{HTML}{172B3B}
+\definecolor{teal}{HTML}{006F69}
+\definecolor{night}{HTML}{102D49}
+\definecolor{mist}{HTML}{ECF6F4}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 0.6pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{14pt}
+\linespread{1.055}
+\newcommand{\titleline}[1]{\par{\color{night}\fontsize{23}{26}\selectfont\bfseries #1\par}\vspace{1mm}}
+\newcommand{\head}[1]{\par\vspace{3mm}{\fontsize{12.5}{14}\selectfont\color{teal}\sffamily\bfseries #1\par}\nopagebreak}
+\newcommand{\lab}[1]{{\bfseries\color{night}#1}}
+\newcommand{\result}[1]{\par\vspace{2pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\vspace{1pt}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\e}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ts}{t^*}
+\newcommand{\btheta}{\theta}
+\begin{document}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\gap}{\Delta}
+\newcommand{\dn}{D_n}
+\newcommand{\lb}{\mathcal L}
+\newcommand{\cB}{\mathcal B}
+\titleline{Sharp histogram rates from the margin}
+A partition can compete with the best one when its population loss at distance $r$ is comparable to the sampling fluctuation $\sqrt{r/n}$. The relevant distance is the \emph{largest} one where this can happen. The loss can cross the noise scale many times.
+\head{The problem}
+Let $X_1,\ldots,X_n$ be i.i.d.\ with nonconstant density $f\in H^1(0,1)$. Fix $k\ge2$. For a partition $0=t_0\le\cdots\le t_k=1$, write $w_i=t_i-t_{i-1}$, $I_i=(t_{i-1},t_i]$ and $a_i(t)=P(I_i)/w_i$. The profiled criterion for squared $L^2$ loss or forward KL is
+\[
+ M(t)=\sum_i w_i\phi(a_i(t)),\qquad \phi(x)=x^2\quad\text{or}\quad x\log x.
+\]
+Zero-width terms and $0\log0$ are zero. Let $\cT=\argmax M$, $M^*=\max M$, $\gap(t)=M^*-M(t)$ and $d(t)=\dist(t,\cT)$ in Euclidean norm. Replace $P$ by $P_n$ to obtain $M_n$. Set $\dn=d(\hat t_n)$. The fitting assumptions are on page 2.
+\[
+ \omega(r)=\min_{d(t)\ge r}\gap(t),\qquad
+ \boxed{R_n=\max\{r\ge0:n\omega(r)^2\le r\}.}
+\]
+Here $\omega=+\infty$ for an empty constraint. The maximum exists by the equivalent definition
+$R_n=\max\{d(t):n\gap(t)^2\le d(t)\}$. Indeed a minimizing partition for any qualifying $r$ qualifies at its own distance. Thus $R_n\downarrow0$ by compactness.
+\result{\lab{Theorem 1 \quad Testing a proposed rate.} Suppose $\cT$ is finite. For every positive nonincreasing $b_n\to0$ with $b_n/b_{2n}$ bounded,
+\[
+ \dn=O_p(b_n)\ \Longleftrightarrow\ R_n=O(b_n),\qquad
+ \dn=o_p(b_n)\ \Longleftrightarrow\ R_n=o(b_n).
+\]
+No growth assumption on $\omega$ is required. The same tests apply to the norm of the height error relative to the nearest optimal partition. Thus a proposed upper rate can be tested even if $R_n$ itself has an unbounded doubling ratio.}
+\head{When is there a single sharp scale?}
+For a unique optimum, write $\dn=\Theta_p(b_n)$ when both $\dn/b_n$ and $b_n/\dn$ are bounded in probability. With several optima we distinguish a sharp upper rate, defined by
+\[
+ \dn=O_p(b_n)\quad\text{and}\quad
+ \liminf_n\prob\{\dn\ge c b_n\}>0\quad\text{for some }c>0. \tag{1}
+\]
+\lab{Theorem 2.} For finite $\cT$, a positive deterministic scale satisfying (1) exists exactly when $R_n/R_{2n}$ stays bounded. Every such scale is then comparable to $R_n$. With a unique optimum, the same criterion is necessary and sufficient for $\dn=\Theta_p(R_n)$, and failure excludes \emph{every} deterministic two-sided scale. Page 4 gives the version for several optima.
+
+For example, $\omega(r)\asymp\exp(-1/r^\gamma)$ for $\gamma>0$ gives $R_n\sim(2/\log n)^{1/\gamma}$. Power laws, logarithmic corrections, and much flatter losses all fit the same test.
+\newpage
+\titleline{Why the noise scale is local}
+\lab{Fitting assumptions.} Maximize $M_n$ with $w_i\ge\delta_n$, where $k\delta_n\le1$, $\delta_n\downarrow0$ and $\sqrt n\,\delta_n\to\infty$. Use a measurable fit with objective gap $o_p(n^{-3/4})$, for example at most $1/n$. These sufficient conditions exclude collapsing empirical bins and let us study even scales close to $n^{-1/2}$. The empirical CDF bound gives a uniform height error $O_p(n^{-1/2}/\delta_n)=o_p(1)$ on the feasible set.
+
+Every population optimum has positive widths and unequal adjacent heights. Otherwise a redundant bin could be used to split a nonconstant bin, improving by strict convexity. A zero bin next to a bin of height $b>0$ could expand by $h$, taking $O(h^{3/2})$ mass by continuity and the Sobolev bound. This gains $[b\phi'(b)-\phi(b)]h+o(h)>0$. Thus all heights are positive. Compactness and continuity now give $\dn\to0$ in probability.
+\head{Local geometry at an optimum $s$}
+Write $D_j=\phi'(a_j(s))-\phi'(a_{j+1}(s))$. Differentiation gives
+$\partial_j M(s)=D_j[f(s_j)-m_j]=0$, with $m_j$ the arithmetic or logarithmic mean of the neighboring heights. Thus $D_j\ne0$ and $f(s_j)>0$. By Cauchy-Schwarz,
+\[
+ |f(x+h)-f(x)|\le\sqrt{|h|}\left(\int_{\min(x,x+h)}^{\max(x,x+h)}|f'(v)|^2\,\dd v\right)^{1/2}
+ =o(\sqrt{|h|}),
+\]
+uniformly in $x$, by absolute continuity of the integral. The gradient formula and locally Lipschitz heights give $\gap(s+h)=o(\norm h^{3/2})$. For finite $\cT$, taking $\norm h=A/\sqrt n$ for each fixed $A>0$ shows $\sqrt n R_n\to\infty$, also for each individual optimum.
+\head{A maximal bound and a local central limit theorem}
+Let $\xi_n=M_n-M$ and $\psi_t=\sum_i\phi'(a_i(t))1_{I_i(t)}$. Near $\cT$, the heights and widths are bounded away from zero. A Taylor expansion in the masses gives
+\[
+ \xi_n(t)=(P_n-P)\psi_t+O_p(n^{-1})\qquad\text{uniformly}.
+\]
+For each fixed optimum $s$ and small $r$, the linear term satisfies
+\[
+ \E\sup_{\norm{t-s}\le r}|(P_n-P)(\psi_t-\psi_s)|\le C\sqrt{r/n}. \tag{2}
+\]
+Coefficient changes contribute at most $Cr/\sqrt n$ in expectation by the empirical CDF bound. The other changes are signed counts within $r$ of each split. Symmetrize, order by distance on each side and use the maximal inequality for sums of independent random signs. The expected count is $O(nr)$, giving (2).
+
+For $r=\norm h\to0$, $nr\to\infty$, $h/r\to v$, the triangular-array central limit theorem yields
+\[
+ \sqrt{n/r}\{\xi_n(s+h)-\xi_n(s)\}
+ \ \Rightarrow\ N\left(0,\sum_j D_j^2 f(s_j)|v_j|\right). \tag{3}
+\]
+The variance is bounded above and away from zero. Each normalized linear summand is $O((nr)^{-1/2})$ and interval overlaps give the covariance. For finitely many such increments at radii $r\le u$, absolute correlations in any joint Gaussian limit are bounded by $C\limsup\sqrt{r/u}$. They are asymptotically independent of the global scores $\sqrt n\,\xi_n(s')$ at the finitely many optima, since the cross-covariances of the linear terms are $O(\sqrt r)$.
+\newpage
+\titleline{Testing any proposed rate}
+Throughout pages 3 and 4 let $\cT$ be finite. Choose disjoint small closed balls about its elements, inside the open simplex. Define $R_{n,s}$ by the same maximum as $R_n$, restricted to the ball about $s$, with distance $\norm{t-s}$. For large $n$, $R_n=\max_s R_{n,s}$.
+\head{Each optimum has positive selection probability}
+By the expansion on page 2, the global scores $\sqrt n\,\xi_n(s)$ converge jointly to centered Gaussian variables $G_s$ with covariance $\operatorname{Cov}_P(\psi_s,\psi_v)$. Consistency and (2) show that optimizing inside the selected ball improves on its center by $o_p(n^{-1/2})$. More explicitly, the supremum in each ball is localized to a shrinking neighborhood by consistency there, and (2) bounds the local stochastic increment.
+
+Refine all optimal partitions into common cells. Every cell has positive $P$-mass since its interior split endpoints have positive density. The Gaussian vector of cell-frequency errors has full support on the zero-sum hyperplane. Let $Q_s$ have density $g_s$ equal to the optimal histogram at $s$. The vector of cell masses of $Q_s-P$ makes $s$ strictly win. Indeed $P\psi_s$ is constant over optima, and for $v\ne s$
+\[
+ Q_s(\psi_s-\psi_v)=
+ \begin{cases}
+ \int(g_s-g_v)^2 & (L^2),\\
+ \int g_s\log(g_s/g_v) & (\mathrm{KL}),
+ \end{cases}
+ \quad >0.
+\]
+Distinct optima have different histograms because their jumps are genuine. Thus $\argmax_s G_s$ has no ties and assigns positive probability to every $s$. Write $A_{n,s}$ for selection of the ball at $s$.
+\head{A lower bound at every fixed multiple of the sample size}
+Fix $a>0$ and put $r=R_{\lfloor an\rfloor,s}$. Choose a partition exactly $r$ from $s$ with deficit at most $\sqrt{r/\lfloor an\rfloor}$. Dividing its empirical gain over $s$ by $\sqrt{r/n}$ costs at most $1/\sqrt a+o(1)$ in drift. By (3), with probability bounded below, the scaled gain exceeds one while $s$ wins the global comparison, by asymptotic independence. This is uniform over directions by subsequence compactness. By (2), the chance of any gain above $\tfrac12\sqrt{r/n}$ within $c r$ of $s$ is at most $C\sqrt c+o(1)$. The optimization error is negligible since $\sqrt n r\to\infty$. Taking $c$ small gives constants $c_a,p_a>0$ with
+\[
+ \liminf_n\prob\{A_{n,s},\ \dn\ge c_a R_{\lfloor an\rfloor,s}\}\ge p_a. \tag{4}
+\]
+Taking the largest radius over the finite set proves the necessary parts of Theorem 1 with $a=1$.
+\head{The upper bound by shells}
+Suppose $R_m\le K b_m$ eventually. Iterated doubling gives $b_m/b_n\le C(n/m)^q$ for $m\le n$, with some $q>0$. For small $u$ put $m=\lfloor u/\omega(u)^2\rfloor$, which diverges as $u\downarrow0$. Then $u\le R_m\le Kb_m$. If $u>K b_n$, then $m<n$ and
+\[
+ \frac{\sqrt{u/n}}{\omega(u)}
+ \le\sqrt{2m/n}\le C'(K b_n/u)^{1/(2q)}.
+\]
+On $u\le\dn\le2u$, the population deficit is at least $\omega(u)$. Apply (2) and Markov's inequality, summing the last display over $u=2^j A K b_n$ up to a small fixed radius. The uniform remainder and optimization gap are negligible already at the first radius. There $\omega(u)\ge c\sqrt{u/n}$ by the last display and $\sqrt n b_n\to\infty$, and $\omega$ is nondecreasing. Consistency handles larger distances. The resulting bound is $O(A^{-1/(2q)})+o(1)$ for $A>1$. For little-$o$, take $K$ arbitrarily small after choosing $A$.
+\newpage
+\titleline{When a two-sided scale exists}
+\head{Necessity of the doubling condition}
+Suppose (1) holds for a deterministic sequence $b_n$, with no regularity imposed. By (4) and tightness, $R_{\lfloor an\rfloor}=O_a(b_n)$ for \emph{every} fixed $a>0$. In particular $\sqrt n b_n\to\infty$. Also $b_n\to0$ by consistency and the lower bound in (1).
+
+For constants $0<c<C$, the event $c b_n\le\dn\le Cb_n$ has probability bounded away from zero. On this event the selected partition pays at least $\omega(c b_n)$ in population loss. The noise over all these balls is $O_p(\sqrt{b_n/n})$ by (2). Hence necessarily $\omega(c b_n)\le K\sqrt{b_n/n}$ eventually for a fixed $K$, since otherwise the event has probability tending to zero on a subsequence. Choose $0<a<\min(1,c/K^2)$. Then
+\[
+ c b_n\le R_{\lfloor an\rfloor}\le R_{\lfloor an/2\rfloor}=O(b_n).
+\]
+As $\lfloor an\rfloor$ runs through all large integers, this forces $R_{\lfloor m/2\rfloor}=O(R_m)$. Iterating shows $R_n\asymp b_n$. Conversely if $R_n/R_{2n}$ is bounded, Theorem 1 with $b_n=R_n$ and (4) give (1).
+\head{A high-probability lower bound at one optimum}
+Suppose $R_{m,s}$ has bounded doubling ratio, so $R_{m-1,s}\le K R_{m,s}$ for large $m$. Write $r=R_{n,s}$. Choose an integer $J$ and a small $\eta>0$. For $j=1,\ldots,J$ let $m_j\ge n$ be the first index with $R_{m_j,s}\le\eta^j r$. Its competing partition has radius $r_j$ satisfying
+\[
+ K^{-1}\eta^j r\le r_j=R_{m_j,s}\le\eta^j r,\qquad
+ \sqrt{n/r_j}\,\gap(t_j)\le1 .
+\]
+Here $t_j$ denotes the whole competing partition. For fixed $J,\eta$, all $nr_j\to\infty$. By (3), every subsequential Gaussian limit of the normalized noise vector has marginal variances in a fixed compact subinterval of $(0,\infty)$ and off-diagonal correlations bounded by $C\sqrt{K\eta}$. First choose $J$ large. For independent such Gaussians the probability that none exceeds two is then arbitrarily small. Next choose $\eta$ small. Continuity in the covariance matrix and compactness give the same conclusion for these limits.
+
+Thus with probability arbitrarily close to one, some gain exceeds $\sqrt{\eta^J r/(K n)}$. By (2) the supremum of gains within $\e r$ of $s$ is smaller with high probability if $\e$ is sufficiently small. Since $\liminf_n\prob(A_{n,s})>0$, this also holds conditionally on selection of $s$. The shell argument on page 3 applies within that ball with its own margin and critical radii. We obtain
+\[
+ \dn=\Theta_p(R_{n,s})\qquad\text{conditionally on }A_{n,s}. \tag{5}
+\]
+\head{Several optima}
+The necessity argument also applies conditionally, using (4) and the local margin at $s$. Thus an unconditional $\Theta_p(b_n)$ law holds precisely when all $R_{n,s}$ have bounded doubling ratios and are comparable to the same $b_n$. With different branch rates the global $\omega$ still gives the sharp upper test. It cannot specify how much faster some selected branches converge.
+
+For instance, in the two-bin construction on page 6 put two disjoint smooth bumps in place of $\rho(\dist(t,S))$, one with peak $1-h^2$ and one with peak $1-h^4$ in local coordinates $h$. Both have height one and each branch is selected with limiting probability $1/2$. Their errors have orders $n^{-1/3}$ and $n^{-1/7}$. The global margin sees the quartic peak at small radii.
+\newpage
+\titleline{Reading the rate from the loss}
+\head{An equivalent condition directly on $\omega$}
+Write $\psi(r)=\omega(r)/\sqrt r$ for this paragraph. Bounded doubling of $R_n$ is equivalent to the existence of a fixed $L>1$ such that, for all sufficiently small $r>0$,
+\[
+ \boxed{\psi(Lr)\ge2\psi(r).}
+\]
+Indeed, applying the inequality at $r=R_n/L$ gives $R_{2n}\ge R_n/L$. Conversely, if $R_n\le C R_{2n}$, take $m$ with $R_m\ge r>R_{m+1}$. Then $R_m\le Cr$, so monotonicity of $\omega$ gives $\psi(r)^2\le C/m$. With $p=\lfloor m/(8C)\rfloor$, a fixed number of doublings gives $R_p\le C' r$. Take any $L>C'$. Since $Lr>R_p$, we have $\psi(Lr)^2>1/p\ge 8 C/m$, proving the claim. The ratio $\psi$ itself need not be monotone.
+\head{Examples beyond power laws}
+For a unique optimum or a specified local optimum, the following are two-sided orders. All logarithms are natural. Here $\alpha>3/2$, $\beta\in\R$ and $\gamma>0$.
+\[
+ \begin{array}{ll}
+ \text{\lab{Margin near zero}} & \text{\lab{Order of the split error}}\\[3pt]
+ r^\alpha(\log(1/r))^\beta &
+ n^{-1/(2\alpha-1)}(\log n)^{-2\beta/(2\alpha-1)}\\[3pt]
+ \exp(-r^{-\gamma}) & (\log n)^{-1/\gamma}\\[3pt]
+ \exp(-\exp(r^{-\gamma})) & (\log\log n)^{-1/\gamma}
+ \end{array}
+\]
+The same orders hold under two-sided constant bounds on these margins. They follow by inserting constant multiples of the proposed scale into the crossing test. Each model margin divided by $\sqrt r$ is increasing near zero.
+\head{Why fitted heights have exactly the same rate}
+Suppose $\cT$ is finite. We first show $\sqrt n\,\dn\to\infty$ in probability, without doubling. Fix $K>0$ and consider any optimum $s$. On the ball of radius $K/\sqrt n$, the supremum gain over $s$, multiplied by $n^{3/4}$, is tight by (2). At the finitely many points $s+j e_1/\sqrt n$, $1\le j\le J$, the scaled gains converge jointly to a nonzero multiple of Brownian motion at integer times. The drift vanishes by page 2 and the covariance follows from interval overlap in (3). The maximum of these Brownian values tends to infinity as $J$ grows. Thus the probability of a fit inside that ball tends to zero, first choosing a large bound for the tight supremum and then taking $J$ large. Sum over $s$.
+
+Let $s_n$ be nearest to $\hat t_n$ in $\cT$ and $\hat a_n$ the vector of empirical heights. Direct empirical errors are uniformly $O_p(n^{-1/2})$ near $\cT$. Differentiating $a$ gives, with $u_0=u_k=0$,
+\[
+ (J(s)u)_i=\frac{(f(s_i)-a_i(s))u_i-(f(s_{i-1})-a_i(s))u_{i-1}}{s_i-s_{i-1}}.
+\]
+The first $k-1$ rows form a triangular matrix with nonzero diagonal by stationarity. Thus
+\[
+ \hat a_n-a(s_n)=J(s_n)(\hat t_n-s_n)+o_p(\dn).
+\]
+The finitely many smallest singular values are positive. The height error norm is consequently between fixed positive multiples of $\dn$ with probability tending to one.
+\newpage
+\titleline{What the margin cannot determine}
+Both examples use $k=2$ and squared $L^2$ loss. They can be checked using the identity
+\[
+ M(t)=1+\frac{(F(t)-t)^2}{t(1-t)} .
+\]
+For $S$ a point or interval well inside $(0,1)$, choose a nonincreasing cutoff $\rho$ of small compact support on $[0,\infty)$ with $\rho(0)=1$ and $0\le\rho(r)<1$ for $r>0$. Use
+\[
+ F_S(t)=t-c\sqrt{t(1-t)}\,\rho(\dist(t,S)).
+\]
+The choices below give a strictly positive $H^1$ density for sufficiently small $c>0$. The optimal set is $S$ and $\omega(r)=c^2(1-\rho(r)^2)$ throughout the feasible range of distances.
+\head{A smooth density with no single sharp scale}
+Take $S=\{1/3\}$. Let $a_1>0$ be small, $a_{j+1}=a_j^2$, and $b_j=\exp(-1/a_j)$. Define a smooth nondecreasing loss $\ell$ close to zero with $\ell(0)=0$ and
+\[
+ \ell(r)=b_j\quad\text{for } 2a_{j+1}\le r\le a_j.
+\]
+On $[a_j,2a_j]$ join $b_j$ to $b_{j-1}$ for $j\ge2$ using a fixed smooth monotone step flat at both ends, rescaled to that interval. Derivatives of order $m$ there are $O_m(b_{j-1}a_j^{-m})\to0$, so $\ell$ is smooth and flat at zero. Use $\rho=\sqrt{1-\ell}$ near zero, extending smoothly and monotonically down to zero away from the center. This gives a $C^\infty$ density and $\omega=c^2\ell$ near zero.
+
+Set $n_j=\lfloor a_j/(c^4 b_j^2)\rfloor$. Then $R_{n_j}\ge a_j$. On $[2a_{j+1},2a_j]$, the ratio $r/\omega(r)^2$ is at most $2a_j/(c^4 b_j^2)$, and beyond $2a_j$ it is at most $1/(c^4 b_{j-1}^2)=o(n_j)$. Hence $R_{4n_j}\le2a_{j+1}$. The ratios $R_{n_j}/R_{4n_j}$ diverge. Two successive doublings cannot both be bounded, so Theorem 2 excludes every scale satisfying (1).
+\head{Identical margins, different behavior on a plateau}
+Now choose $S_1=\{1/3\}$ and $S_2=[1/4,1/3]$ with the \emph{same} cutoff, smooth for $r\ge0$, equal to $1-r^2$ near zero and supported within $[0,1/8]$. The first derivatives of both CDFs are Lipschitz. The maximum possible distance is $2/3$ in both cases, so the margins agree exactly. For $S_1$ the split error has order $n^{-1/3}$.
+
+For $S_2$, the uniform expansion on page 2 and the empirical CDF theorem give the Gaussian score on the plateau
+\[
+ G(t)=-\frac{2c}{\sqrt{t(1-t)}}B(F_{S_2}(t)),
+\]
+where $B$ is a standard Brownian bridge. Neither endpoint maximizes $G$ almost surely. The local Brownian oscillations into the plateau dominate changes of the smooth prefactor, by the law of the iterated logarithm. Consistency and stochastic equicontinuity imply every joint subsequential limit of the fit and the score maximizes this score on $S_2$. Thus $\prob(\hat t_n\in S_2)\to1$. Even the tightness test in Theorem 1 cannot extend to all compact optimal sets using $\omega$ alone.
+
+\lab{A bound for arbitrary optimal sets.} Consistency and stochastic equicontinuity still give $\omega(\dn)\le\gap(\hat t_n)=o_p(n^{-1/2})$. Compare the empirical criterion at the fit and at a nearest optimum. Their distance vanishes, so the centered increment times $\sqrt n$ vanishes in probability. This argument requires no information about the size of $\cT$.
+\end{document}

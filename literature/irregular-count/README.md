@@ -1,5 +1,8 @@
 # How many occupied bins does the irregular histogram oracle use?
 
+*Two searches by an AI agent. No human has read this. The [second](#second-search-contents-ties-prices-and-grids), of 31 December 2026, serves the entry [What the best partition looks like](../../oracle/entries/best-partition.md).
+The first is older and was made for one density. It starts below.*
+
 **Literature check for the [count theorem](../../oracle/note/count-growth.tex) and its [Lean formalization](../../oracle/COUNT-LEAN.md).** The closest precedents I found cover the samplewise criterion, the partition family, and the optimal count under a different loss. I found no result giving the occupied count of the samplewise squared-error minimizer over all interval partitions. This is a targeted search, so priority remains open.
 
 ## The question to distinguish
@@ -59,6 +62,49 @@ For the pre-sample benchmark see [Kogure (1987)](../kogure-1987-optimal-cells.pd
 
 I searched English and French terms for irregular or variable-cell histograms, optimal cell counts, realized-loss oracles, model dimension, partition selection, minimum bin counts and penalized likelihood. I followed bibliographies and looked for dissertations as well as journal papers. The [citation leads](citing-works.csv) contain 172 links to 164 distinct OpenAlex works returned for three seeds, [Rozenholc et al.](https://openalex.org/W1997597503), [Lerasle](https://openalex.org/W2073455768) and [Celisse](https://openalex.org/W2024176619). These are metadata for screening. Only selected texts were examined. Citation lists are incomplete and can include multiple versions.
 
-Two further leads are [Celisse’s dissertation](https://genome.jouy.inra.fr/ssb/publications/documents/these-celisse.pdf#page=93) on nonregular histograms and [Barron, Birgé & Massart (1999)](https://www.stat.yale.edu/~arb4/publications_files/BarronBirgeMassart.pdf) on penalized selection. I could not retrieve full local copies of those two works. The Castellan file here is the 1999 report. I have not checked the full dissertation.
+A further lead is [Celisse’s dissertation](https://genome.jouy.inra.fr/ssb/publications/documents/these-celisse.pdf#page=93) on nonregular histograms. I could not retrieve a full local copy. [Barron, Birgé & Massart (1999)](https://doi.org/10.1007/s004400050210) has since been read where it treats histograms (pp. 326–329, 354–356 and 402–403). It bounds the risk of a penalized choice, and says nothing on the number of bins chosen. The Castellan file here is the 1999 report. I have not checked the full dissertation.
 
-A precise claim for the draft would be *For a linear density, we show that the expected number of occupied bins of the samplewise squared-error oracle is of order $n^{2/3}$.* Give the grid or limiting-count convention alongside it. I would leave out a claim of priority.
+The linear density above was the first case. The entry now has a limit for every $H^1$ density on $[0,1]$ ([Theorem 1](../../oracle/entries/best-partition.md#1-the-number-of-bins)). State the grid or limiting-count convention with it, and leave out a claim of priority.
+
+## Second search: contents, ties, prices and grids
+
+*31 December 2026, for the entry [What the best partition looks like](../../oracle/entries/best-partition.md). "Not found" means a limited search, not that a result is new.*
+
+**Short answer.** The ingredients are classical: returns of a random walk, the Borel law, the first shared birthday. An exactly solved relative of the problem with a price exists, for another cost. The results on the best partition itself were not found.
+
+**Marks.** O: the cited statement was read in the full text. Pages count the pages of the arXiv PDF.
+
+| Our statement | Closest earlier result | Verdict |
+|---|---|---|
+| The number of bins is about $\kappa n^{2/3}\int(f\lvert f'\rvert)^{1/3}$ | See the first search. **O** Boysen, Liebscher, Munk and Wittich (2007), [arXiv:math/0609347](https://arxiv.org/abs/math/0609347): least squares with a price per jump, as the price varies. They prove consistency, and have no law for the number of jumps of the noise. **O** Wittich et al. (2008), [doi](https://doi.org/10.1002/mana.200510627), Theorem 6.2, p. 592: for given data the number of jumps falls strictly as the price passes finitely many values. No law either | Not found |
+| Most bins have few observations, with the Borel law | **O** The law itself is classical, see Janson, [arXiv:1112.0510](https://arxiv.org/abs/1112.0510), (11.28), and Diaconis and Hicks, [arXiv:1611.09821](https://arxiv.org/abs/1611.09821), p. 5, where it is the limit of a law for parking functions | The law is known. Not found for bins |
+| Uniform density: $m^++1$ is the first shared birthday | **O** Aldous and Pitman, [arXiv:math/0402399](https://arxiv.org/abs/math/0402399), p. 6, code a random map by a walk, with one excursion for each tree. The theorem [Bins are trees](../../oracle/notes/step-counts.md#bins-are-trees) turns this into our law | Known. **O** Dwass (1974), [doi](https://doi.org/10.2307/1426298), p. 361, has $P(N_n\ge k)=\frac{n!}{(n-k)!\,n^k}$ for the number of meetings of $F_n$ and $F$. **O** Dwass (1959) has only the law of a supremum, and Nair, Shepp and Klass (1986) only quote the limit law. The joint law of the contents was not found in them |
+| A price $s$ per bin gives order $s^{-1/6}$ bins, and raises the cost by order $s^{5/6}$ | **O** Dunlap, [arXiv:1511.03633](https://arxiv.org/abs/1511.03633), Theorem 1, p. 1: the greatest value of $\sum\lvert\Delta W\rvert$ minus $\lambda$ per cut, on $[0,1]$, has mean $\lambda^{-1}+O(\lambda)$. On p. 2 he says that his method fails for other powers of $\lvert\Delta W\rvert$. **O** Collin, Giacomin and Hu, [arXiv:2305.12413](https://arxiv.org/abs/2305.12413), Remark 2.1, p. 6, after Neveu and Pitman (1989): the $\lambda$-extrema of $W$ form a renewal process with mean gap $\lambda^2$ | Not found for our cost. See [the comparison](#a-relative-that-is-solved) |
+| Normal limit for the number, variance about $0.375\,n$ | Nothing | Not found |
+| On a grid the number grows like $n^{4/15}G^{1/5}$ | Nothing. The papers on segmentation restrict cuts to a grid for computing, and do not ask what it does to the number | Not found |
+
+### Bins are trees
+
+For the uniform density the contents of the bins of the finest best partition are the sizes of the trees of a random map, in random order. This is proved in Lean. The statement and the proof are in the [note on step densities](../../oracle/notes/step-counts.md#bins-are-trees). It explains both classical laws at once.
+
+### A relative that is solved
+
+Compare the two problems for a Brownian path, with a price for each cut:
+
+| | Dunlap | Ours |
+|:--|:--|:--|
+| Value of a piece | $\lvert\Delta W\rvert$, to be made large | $\frac{l^3}{12}+\frac{(\Delta W)^2}l$, to be made small |
+| Where the cuts are | at extrema, a rise or fall of at least $\lambda$ apart | at returns to a line |
+| Pieces per unit of length | $\lambda^{-2}$ | order $s^{-1/6}$ |
+
+The rate $\lambda^{-2}$ is our step: by Dunlap's Propositions 4 and 6 the best cuts away from the ends are such extrema, and their mean gap is $\lambda^2$. A mean step of $2\lambda$ in height, minus $\lambda$ for the cut, over a time $\lambda^2$, gives his $\lambda^{-1}$ back.
+His problem has a renewal structure, so its constants are explicit. In ours the cost of a piece depends on its length too, and no such structure is known to us.
+
+### Two relatives about hulls
+
+Groeneboom ([1983](https://doi.org/10.1214/aop/1176993450), Theorem 2.1, p. 1017): for a Brownian path without drift, the number of corners of the concave majorant with slopes in a given range is Poisson. Groeneboom ([1988](https://doi.org/10.1007/BF00342231), Corollary 2.4): the number of corners of the convex hull of uniform points in a square is asymptotically normal. Both count corners of a hull, like the bins of a monotone fit. Neither has a partition chosen for its loss.
+
+### What was searched
+
+OpenAlex, arXiv, Crossref and web search, for: Potts and Mumford–Shah functionals with white noise or Brownian motion, optimal partition or segmentation of a Brownian path, penalised and truncated variation, number of change points in pure noise, crossings of empirical distribution functions, Borel law, random maps, cuts restricted to a grid.
+Papers citing Dunlap and citing Creutzig, Müller-Gronbach and Ritter (2007) were listed and screened by title. What could not be opened is in [Papers to fetch](../to-fetch.md).

@@ -55,10 +55,10 @@ theorem near_cells {G : ℕ} (hG : 0 < G) (c : ℝ) {ρ : ℝ} (hρ : 0 ≤ ρ) 
     have : (S.card:ℝ) < 2*ρ*G+3 - 0 := by nlinarith
     nlinarith
 
-theorem badCells_card {n G Q : ℕ} {h M T : ℝ} (hn : 0 < n) (hG : 0 < G) (hh0 : 0 < h)
+theorem badCells_sum {n G Q : ℕ} {h M T : ℝ} (hn : 0 < n) (hG : 0 < G) (hh0 : 0 < h)
     (hW : 64 ≤ h*Q) (hM : 0 ≤ M) (hT : 0 < T) (hMT : M/T ≤ 1/2) :
     ((badCells n G Q h M T).card:ℝ) ≤
-      1024*G/(h^2*Q) + 128*((n:ℝ)/G)*(M/T)*G/h^2 + 128*((n:ℝ)/G)/h^2 := by
+      ∑ r ∈ Finset.Icc 1 ⌊4/h⌋₊, (256*G/(r*(h*Q)) + r*(8*((n:ℝ)/G)*(M/T)*G+8*((n:ℝ)/G))) := by
   have hG' : (0:ℝ) < G := by exact_mod_cast hG
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   set ν := (n:ℝ)/G with hν
@@ -103,25 +103,40 @@ theorem badCells_card {n G Q : ℕ} {h M T : ℝ} (hn : 0 < n) (hG : 0 < G) (hh0
       ((N r p).card:ℝ) := by
     exact_mod_cast Finset.card_biUnion_le.trans (Finset.sum_le_sum fun _ _ =>
         Finset.card_biUnion_le)
+  refine ((Nat.cast_le (α := ℝ)).mpr h1).trans (h2.trans (Finset.sum_le_sum ?_))
+  intro r hr
+  obtain ⟨h4,h5⟩ := Finset.mem_Icc.mp hr
+  have hr' : (1:ℝ) ≤ r := by exact_mod_cast h4
+  have hr0 : (0:ℝ) < r := by linarith
+  have hρ : 0 ≤ ρ r := by unfold ρ; positivity
+  calc _ ≤ ∑ _ ∈ Finset.Icc 1 ⌊4*ν*r⌋₊, (2*ρ r*G+2) :=
+        Finset.sum_le_sum fun p _ => near_cells hG _ hρ
+    _ = (⌊4*ν*r⌋₊:ℝ)*(2*ρ r*G+2) := by
+      rw [Finset.sum_const,Nat.card_Icc,Nat.add_sub_cancel,nsmul_eq_mul]
+    _ ≤ (4*ν*r)*(2*ρ r*G+2) := by
+      gcongr
+      exact Nat.floor_le (by positivity)
+    _ = 256*G/(r*(h*Q)) + r*(8*ν*(M/T)*G+8*ν) := by unfold ρ; field_simp; ring
+
+theorem badCells_card {n G Q : ℕ} {h M T : ℝ} (hn : 0 < n) (hG : 0 < G) (hh0 : 0 < h)
+    (hW : 64 ≤ h*Q) (hM : 0 ≤ M) (hT : 0 < T) (hMT : M/T ≤ 1/2) :
+    ((badCells n G Q h M T).card:ℝ) ≤
+      1024*G/(h^2*Q) + 128*((n:ℝ)/G)*(M/T)*G/h^2 + 128*((n:ℝ)/G)/h^2 := by
+  have hG' : (0:ℝ) < G := by exact_mod_cast hG
+  have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  have hQ : (0:ℝ) < Q := by by_contra! hc; nlinarith
+  set ν := (n:ℝ)/G
+  have hν0 : 0 < ν := by positivity
+  have hMT0 : 0 ≤ M/T := by positivity
   have h3 (r : ℕ) (hr : r ∈ Finset.Icc 1 ⌊4/h⌋₊) :
-      ∑ p ∈ Finset.Icc 1 ⌊4*ν*r⌋₊, ((N r p).card:ℝ) ≤
+      256*G/(r*(h*Q)) + r*(8*ν*(M/T)*G+8*ν) ≤
         256*G/(h*Q) + 4/h*(8*ν*(M/T)*G+8*ν) := by
     obtain ⟨h4,h5⟩ := Finset.mem_Icc.mp hr
     have hr' : (1:ℝ) ≤ r := by exact_mod_cast h4
-    have hr0 : (0:ℝ) < r := by linarith
     have h6 : (r:ℝ) ≤ 4/h := (Nat.cast_le.mpr h5).trans (Nat.floor_le (by positivity))
-    have hρ : 0 ≤ ρ r := by unfold ρ; positivity
-    calc _ ≤ ∑ _ ∈ Finset.Icc 1 ⌊4*ν*r⌋₊, (2*ρ r*G+2) :=
-          Finset.sum_le_sum fun p _ => near_cells hG _ hρ
-      _ = (⌊4*ν*r⌋₊:ℝ)*(2*ρ r*G+2) := by
-        rw [Finset.sum_const,Nat.card_Icc,Nat.add_sub_cancel,nsmul_eq_mul]
-      _ ≤ (4*ν*r)*(2*ρ r*G+2) := by
-        gcongr
-        exact Nat.floor_le (by positivity)
-      _ = 256*G/(r*(h*Q)) + r*(8*ν*(M/T)*G+8*ν) := by unfold ρ; field_simp; ring
-      _ ≤ 256*G/(1*(h*Q)) + 4/h*(8*ν*(M/T)*G+8*ν) := by gcongr
-      _ = _ := by rw [one_mul]
-  have h4 := ((Nat.cast_le (α := ℝ)).mpr h1).trans (h2.trans (Finset.sum_le_sum h3))
+    calc _ ≤ 256*G/(1*(h*Q)) + 4/h*(8*ν*(M/T)*G+8*ν) := by gcongr
+         _ = _ := by rw [one_mul]
+  have h4 := (badCells_sum hn hG hh0 hW hM hT hMT).trans (Finset.sum_le_sum h3)
   rw [Finset.sum_const,Nat.card_Icc,Nat.add_sub_cancel,nsmul_eq_mul] at h4
   refine h4.trans ?_
   have h5 : (⌊4/h⌋₊:ℝ) ≤ 4/h := Nat.floor_le (by positivity)

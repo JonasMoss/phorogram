@@ -7,13 +7,12 @@ Authors: The Tau Ceti contributors
 declarations needed here. See vendor/kmt/README.md. -/
 module
 
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.Map
 public import Mathlib.MeasureTheory.Measure.Module
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
+public import TauCeti.MeasureTheory.Function.Monotone
 public import TauCeti.Probability.Cdf
 
 public section
@@ -41,6 +40,21 @@ theorem quantile_def (μ : Measure ℝ) (t : ℝ) :
     μ.quantile t = sInf {x : ℝ | t ≤ cdf μ x} := (rfl)
 
 variable {t x : ℝ}
+
+/-- At a nonpositive level the quantile function takes the junk value `0`: every point has
+cumulative mass at least the level. -/
+@[simp]
+theorem quantile_of_nonpos (μ : Measure ℝ) (ht : t ≤ 0) : μ.quantile t = 0 := by
+  have hset : {x : ℝ | t ≤ cdf μ x} = univ := eq_univ_of_forall fun x ↦ ht.trans (cdf_nonneg μ x)
+  rw [quantile_def, hset, Real.sInf_univ]
+
+/-- Above the level `1` the quantile function takes the junk value `0`: no point has cumulative
+mass that large. -/
+@[simp]
+theorem quantile_of_one_lt (μ : Measure ℝ) (ht : 1 < t) : μ.quantile t = 0 := by
+  have hset : {x : ℝ | t ≤ cdf μ x} = ∅ :=
+    eq_empty_of_forall_notMem fun x hx ↦ absurd (hx.trans (cdf_le_one μ x)) (not_le.2 ht)
+  rw [quantile_def, hset, Real.sInf_empty]
 
 /-- The cumulative distribution function at the quantile reaches the level whenever some point
 reaches it, the endpoint level `1` included. -/
@@ -70,6 +84,18 @@ theorem quantile_le_iff (μ : Measure ℝ) (h0 : 0 < t) (h1 : t < 1) :
     μ.quantile t ≤ x ↔ t ≤ cdf μ x :=
   quantile_le_iff_of_nonempty μ h0 (nonempty_setOf_le_cdf μ h1)
 
+/-- The quantile function is monotone on the positive levels that the cumulative distribution
+function reaches, which include the endpoint level `1` for a law reaching full cumulative mass. -/
+theorem monotoneOn_quantile_of_nonempty (μ : Measure ℝ) :
+    MonotoneOn μ.quantile {t | 0 < t ∧ {x : ℝ | t ≤ cdf μ x}.Nonempty} := by
+  rintro s ⟨hs0, hs⟩ t ⟨_, ht⟩ hst
+  exact (quantile_le_iff_of_nonempty μ hs0 hs).mpr (hst.trans (le_cdf_quantile_of_nonempty μ ht))
+
+/-- The quantile function is monotone on the levels where it is the honest generalized
+inverse. -/
+theorem monotoneOn_quantile (μ : Measure ℝ) : MonotoneOn μ.quantile (Ioo 0 1) :=
+  (monotoneOn_quantile_of_nonempty μ).mono fun _ ht ↦ ⟨ht.1, nonempty_setOf_le_cdf μ ht.2⟩
+
 end MeasureTheory.Measure
 
 namespace Set.OrdConnected
@@ -77,5 +103,39 @@ namespace Set.OrdConnected
 end Set.OrdConnected
 
 namespace MeasureTheory.Measure
+
+/-- The quantile function is measurable. -/
+@[fun_prop]
+theorem measurable_quantile (μ : Measure ℝ) : Measurable μ.quantile :=
+  (monotoneOn_quantile μ).measurable_of_eq_const fun _ hs ↦
+    hs.elim (fun h ↦ quantile_of_nonpos μ h.le) (quantile_of_one_lt μ)
+
+/-- **Inverse transform sampling.** The quantile function of a probability law on `ℝ` pushes the
+uniform law on the open unit interval forward to that law. -/
+theorem map_quantile_volume_Ioo (μ : Measure ℝ) [IsProbabilityMeasure μ] :
+    (volume.restrict (Ioo (0 : ℝ) 1)).map μ.quantile = μ := by
+  have huniform : IsProbabilityMeasure (volume.restrict (Ioo (0 : ℝ) 1)) := ⟨by simp⟩
+  have _ : IsProbabilityMeasure ((volume.restrict (Ioo (0 : ℝ) 1)).map μ.quantile) :=
+    (Measure.isProbabilityMeasure_map_iff (measurable_quantile μ).aemeasurable).mpr huniform
+  refine Measure.ext_of_Iic _ _ fun x ↦ ?_
+  rw [Measure.map_apply (measurable_quantile μ) measurableSet_Iic,
+    Measure.restrict_apply (measurable_quantile μ measurableSet_Iic), ← ofReal_cdf μ x]
+  have hsub : μ.quantile ⁻¹' Iic x ∩ Ioo (0 : ℝ) 1 = Ioc (0 : ℝ) (cdf μ x) \ {(1 : ℝ)} := by
+    ext s
+    simp only [mem_inter_iff, mem_preimage, mem_Iic, mem_Ioo, Set.mem_sdiff, mem_Ioc,
+      mem_singleton_iff]
+    constructor
+    · rintro ⟨hq, hs0, hs1⟩
+      exact ⟨⟨hs0, (quantile_le_iff μ hs0 hs1).mp hq⟩, hs1.ne⟩
+    · rintro ⟨⟨hs0, hsc⟩, hs1⟩
+      have hlt : s < 1 := lt_of_le_of_ne (hsc.trans (cdf_le_one μ x)) hs1
+      exact ⟨(quantile_le_iff μ hs0 hlt).mpr hsc, hs0, hlt⟩
+  rw [hsub, measure_sdiff_null (measure_singleton _), Real.volume_Ioc, sub_zero]
+
+/-- Inverse transform sampling, as a measure-preserving map from the uniform law on the open unit
+interval. -/
+theorem measurePreserving_quantile (μ : Measure ℝ) [IsProbabilityMeasure μ] :
+    MeasurePreserving μ.quantile (volume.restrict (Ioo (0 : ℝ) 1)) μ :=
+  ⟨measurable_quantile μ, map_quantile_volume_Ioo μ⟩
 
 end MeasureTheory.Measure

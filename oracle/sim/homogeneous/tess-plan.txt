@@ -1,0 +1,8 @@
+Fresh validation: 896 independent blocks, no replacements. q=0.65, z=0.45,
+h=1/64, T=128, cutoff 10. 7 x 6 grid in (t,lambda), t=1.6:0.15:2.5,
+lambda=0:0.2:1. Split each cell in (t,lambda/t) on the increasing-index
+diagonal. Require all entries of the 60 quadratic comparisons to have
+positive shifted scores and product >=100 at the same final time.
+Target r*=3/(2 cbrt(6)), scale 2, integrated tail 0.00001, subtract
+0.0005 per matrix entry. Invert for extra raw score in denominator.
+One 99% test of the entire focus region. No noise-only claim.

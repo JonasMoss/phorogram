@@ -1,12 +1,12 @@
 # Plain greedy splitting from one bin, for densities that are not linear
 
-*By an AI agent, not refereed. Theorems 1 and 2 have proofs on paper that use no draft except section 2 of [greedy-risk.md](greedy-risk.md), which stands alone. Theorem 3 is conditional: it uses the drafts [greedy-risk.md](greedy-risk.md) (sections 3 to 5) and [greedy-entrance-audit.md](greedy-entrance-audit.md). Nothing here is in Lean.*
+*By an AI agent. **Paper**, except Theorems 2 and 3. Another AI agent [refereed it](../reviews/greedy-one-bin-referee.md), and the repairs are included. No human has read it. Theorem 2 is also proved in **Lean**, in another way ([`greedy_one_bin`](../lean/Greedy/RateTheorem.lean)), and so are Theorem 1(a) ([`equal_shares`](../lean/Greedy/Shares.lean)) and the bound $\varepsilon_I=O(w^3)$ in (d) ([`cubic_shares`](../lean/Greedy/CubicShares.lean)). Theorems 1 and 2 have proofs on paper that use no draft except section 2 of [greedy-risk.md](greedy-risk.md), which stands alone. Theorem 3 is conditional, and its proof is a sketch: it uses the drafts [greedy-risk.md](greedy-risk.md) (sections 3 to 5) and [greedy-entrance-audit.md](greedy-entrance-audit.md). Nothing else here is in Lean.*
 
-Setting: $n$ independent draws from a known density $f$ on $[0,1]$. Start from the bin $[0,1]$. In each bin make the cut that lowers $\int(\hat f-f)^2$ most, among **all** cuts, and stop if none lowers it. Heights are empirical. $T=n^{1/3}$, $L$ is the final loss, $J=\int_0^1(f|f'|)^{2/3}$, and $P$ is the profile of the Brownian model with slope one (continuous, period one, numerically about $0.29$, not known to be constant). For linear $f$ the drafts give $n^{2/3}E\,L=\int f^{2/3}P(\log_2T-\frac13\log_2f)+o(1)$ if $f'=1$.
+Setting: $n$ independent draws from a known density $f$ on $[0,1]$. Start from the bin $[0,1]$. In each bin make the cut that lowers $\int(\hat f-f)^2$ most, among **all** cuts, and stop if none lowers it. Heights are empirical. $T=n^{1/3}$, $L$ is the limit of the loss as the depth grows, $J=\int_0^1(f|f'|)^{2/3}$, and $P$ is the profile of the Brownian model with slope one (continuous, period one, numerically about $0.29$, not known to be constant). The loss falls at every cut, so the limit exists. The cutting itself need not stop: for $f=6x(1-x)$ and one observation at $\frac12$, the best cuts remove an empty piece on the left, then on the right, and so on for ever. For linear $f$ the drafts give $n^{2/3}E\,L=\int f^{2/3}P(\log_2T-\frac13\log_2f)+o(1)$ if $f'=1$.
 
 ## Results in short
 
-* **No early stopping.** With all cuts, one bin at the start is enough for the rate $n^{-2/3}$ for every density with finitely many pieces, peaks, dips and flat stretches (Theorem 2). None of the failures of $M$ random candidates occur.
+* **No early stopping.** With all cuts, one bin at the start is enough for the rate $n^{-2/3}$ for every *tame* density, defined in section 2. These are continuous, with finitely many monotone or flat pieces and power-like peaks and dips (Theorem 2). None of the failures of $M$ random candidates occur.
 * **The first cuts follow the greedy tree of $f$ itself,** and this tree has a simple shape: it halves $\int|f'|^{2/3}$, up to an error of third order in the width (Theorem 1).
 * **So there is a formula with a phase function** (Theorem 3, conditional). The derivative $f'$ nearly cancels from the phase, and what is left is $-\frac13\log_2f(x)$ and a small correction.
 * **If $P$ is not constant, the constant oscillates** in $\log n$ also for all densities close to a linear one. If $P$ is constant, the limit is $PJ$ for all densities covered.
@@ -28,26 +28,31 @@ $$\lim_k\bigl(k+\log_2w_k(x)\bigr)=\log_2m(I_0)-\tfrac23\log_2|f'(x)|+E(x).$$
 
 (d) $E=0$ if $f$ is linear on $I_0$. If $f\in C^4$, then $\varepsilon_I=O(w^3)$, so $E$ jumps at a cut only by $O(w^3)$.
 
+*Wide bins.* $f$ is strictly monotone on $I_0$. So for bins of width at least $\delta$ the maximum of $B_I$ is bounded below and $B_I$ vanishes at the ends, uniformly by compactness. The best cuts then stay away from the ends, and narrow bins are reached after a bounded number of steps.
+
+**Lean.** Part (a) is [`equal_shares`](../lean/Greedy/Shares.lean), for bins of every width, and [`exists_bestCut`](../lean/Greedy/Shares.lean) says that a best cut exists. The bound $\varepsilon_I=O(w^3)$ in (d) is [`cubic_shares`](../lean/Greedy/CubicShares.lean), with one constant for all bins inside an interval where $f\in C^4$ and $f'\ne0$. The rest of (d), and (b) and (c), are Paper.
+
 *Proof.* (a) Let $f'>0$, $m_1,m_2$ the means of $f$ on the two parts, $p$ the fraction of the cut and $q=1-p$. $B_I=w\,pq(m_2-m_1)^2$, and $m_2-m_1=\frac{wb}2(1+O(w^\alpha))$ with $b=f'$ at the centre, uniformly in $p$. So the best $p$ tends to $\frac12$ with $w$. The derivative of $B_I$ is $(m_1-m_2)(2f(u)-m_1-m_2)$, so the best cut satisfies
 $$f(u)=\tfrac12(m_1+m_2).\tag{1}$$
+This equation is known for the best stump ([Banerjee and McKeague 2007](https://arxiv.org/abs/0708.1820), p. 4).
 If $u$ has distance $\delta$ to the centre, the left side is $f_0+b\delta+O(w^{1+\alpha})$ and the right side $f_0+\frac{b\delta}2+O(w^{1+\alpha})$. This gives the first claim, and the second follows since $|f'|^{2/3}$ is constant on $I$ up to a factor $1+O(w^\alpha)$.
 
 (b), (c) By (a) the widths shrink geometrically, so $E(x)=\sum_k\log_2(1\pm2\varepsilon_{I_k(x)})$ converges uniformly. $m(I_k(x))=w_k(x)|f'(x)|^{2/3}(1+o(1))$ gives (c). Two points in the same bin of width $w$ differ in the later terms only, which sum to $O(w^\alpha)$.
 
-(d) For linear $f$ the best cut is the middle. For $f\in C^4$ expand $\varepsilon_I=e_1w+e_2w^2+O(w^3)$ around the centre of $I$. $e_j$ is a combination of products of the ratios $f^{(i+1)}/f'$ of total order $j$. Reflection of the bin multiplies $e_j$ by $(-1)^j$ and must change the sign of $\varepsilon_I$, so $e_2=0$. For $e_1$ insert $f=f_0+bs+\frac{f''}2s^2$ in (1) with $h=w/2$: this gives $\frac{b\delta}2=\frac{f''h^2}6$ to leading order, so $\delta=\frac{f''h^2}{3b}$. The median of $|f'|^{2/3}\approx b^{2/3}(1+\frac{2f''}{3b}s)$ is at $\frac12\cdot\frac{2f''}{3b}h^2$, which is the same point. So $e_1=0$. $\square$
+(d) For linear $f$ the best cut is the middle. For $f\in C^4$ expand $\varepsilon_I=e_1w+e_2w^2+O(w^3)$ around the centre of $I$. $e_j$ is a combination of products of the ratios $f^{(i+1)}/f'$ of total order $j$. Reflection of the bin multiplies $e_j$ by $(-1)^j$ and must change the sign of $\varepsilon_I$, so $e_2=0$. For $e_1$ insert $f=f_0+bs+\frac{f''}2s^2$ in (1) with $h=w/2$: this gives $\frac{b\delta}2=\frac{f''h^2}6$ to leading order, so $\delta=\frac{f''h^2}{3b}$. The median of $|f'|^{2/3}\approx b^{2/3}(1+\frac{2f''}{3b}s)$ is at $\frac12\cdot\frac{2f''}{3b}h^2$, which is the same point. So $e_1=0$. The proof in Lean does without the reflection: it expands $f$ to third order and $|f'|^{2/3}$ to second order at the centre, where the even terms cancel and all errors are $O(h^4)$. $\square$
 
 In words: greedy cuts share out $\int|f'|^{2/3}$ equally. This is the density of bins that gives all bins the same bias.
 
 ## 2. The rate from one bin
 
-**Tame densities.** $f$ is continuous. There is a finite set $S\ni0,1$ such that between two neighbours in $S$ either $f$ is constant, or $f\in C^1$ with $f'\ne0$ and $|f'(x)|=a|x-e|^{\alpha-1}(1+o(1))$ at each end $e$ of the piece, with $a>0$, $\alpha\ge1$. If both sides of a point of $S$ are not constant, their exponents $\alpha$ are equal.
+**Tame densities.** $f$ is continuous. There is a finite set $S\ni0,1$ such that between two neighbours in $S$ either $f$ is constant, or $f\in C^1$ with $f'\ne0$ and $|f'(x)|=a|x-e|^{\alpha-1}(1+o(1))$ at each end $e$ of the piece, with $a>0$, $\alpha\ge1$. If both sides of a point of $S$ are not constant, their exponents $\alpha$ are equal. The proof in Lean does not need this last condition.
 
 This covers smooth densities with nondegenerate critical points ($\alpha=2$), degenerate ones of finite order, corners ($\alpha=1$) and flat stretches. It covers the density of Proposition D in [the note on samples](random-candidates-samples.md) (if its outer parts are tame), where every finite $M$ fails.
 
-**Theorem 2.** Let $f$ be a tame density, not uniform. Then greedy splitting with all cuts from one bin has
-$$0.22\,J\,(1+o(1))\le n^{2/3}E\,L\le C_f .$$
+**Theorem 2** (Lean, [`greedy_one_bin`](../lean/Greedy/RateTheorem.lean)). Let $f$ be a tame density, not uniform. Then greedy splitting with all cuts from one bin has
+$$C_*J\,(1+o(1))\le n^{2/3}E\,L\le C_f .$$
 
-The lower bound is the oracle theorem. For the upper bound use the local coordinate $t=Tx$ and $Z(t)=(N[0,t/T)-nF(t/T))/T$. Then $nL=\sum_I\bigl(n\int_I(f-\bar f_I)^2+(\Delta Z)^2/l\bigr)$ with $l=Tw$. A cut at $u$ changes this by $-nB_I(u)+V_I(u)$, where
+The lower bound is the oracle theorem. Its constant satisfies $0.1727<C_*<0.2382$ (**Computer-assisted**, [note](brownian-constant.md)), and simulations give about $0.220$. For the upper bound use the local coordinate $t=Tx$ and $Z(t)=(N[0,t/T)-nF(t/T))/T$. Then $nL=\sum_I\bigl(n\int_I(f-\bar f_I)^2+(\Delta Z)^2/l\bigr)$ with $l=Tw$. A cut at $u$ changes this by $-nB_I(u)+V_I(u)$, where
 $$V_I(u)=\frac{l\,R(u)^2}{t(l-t)}\ge0,\qquad t=T(u-a),$$
 is the rise of the noise term and $R$ is $Z$ minus its chord on $I$. For a window of length $b\ge1/T$, the oscillation of $Z$ has $E\,\mathrm{osc}^p\le C_p(b^{p/2}+bT^{2-p})$ by (3) of [greedy-risk.md](greedy-risk.md), whose proof uses only that $f$ is bounded.
 
@@ -90,7 +95,9 @@ The noise term starts at zero and rises at each cut by at most $V_I(u^*)$, by Le
 
 *Tip bins.* Let $e=T\epsilon_i\ge1$ for the tip of $u^*$. $u^*$ has local distance between $ce$ and $e/c$ to the end of the bin, so
 $$V_I(u^*)\le\frac{C}{e}\Bigl(\mathrm{osc}_{e}(Z)+\frac el\,\mathrm{osc}_I(Z)\Bigr)^2\le C\Bigl(\frac{\mathrm{osc}_e(Z)^2}e+\frac{\mathrm{osc}_I(Z)^2}l\Bigr),$$
-where $\mathrm{osc}_e$ is over a window of length $Ce$ around a point of $S$. Each tip bin contains a point of $S$. A cut that is not bad separates a tip, or shortens it by a factor. So the chain of tip bins around a point of $S$ has at most $C\log T$ members until it is stopped. For each dyadic $e$ and $l$ the maximum of the right side over windows around the points of $S$ has bounded mean. So all tip bins together cost at most $C(\log T)^3=o(T)$. $\square$
+where $\mathrm{osc}_e$ is over a window of length $Ce$ around a point of $S$. Each tip bin contains a point of $S$. A cut that is not bad separates a tip $j$, or shortens it by a factor.
+
+*Length of the chain.* Such a cut needs $s_j\ge c\,s_i$. Since $s_j\le C\epsilon_j^3$, $s_i\ge c\,\epsilon_i^{2\alpha_i+1}$ and $T\epsilon_i\ge1$, it follows that $\epsilon_j\ge T^{-C}$. So each tip is shortened at most $C\log T$ times. After a tip is separated, the piece that holds it has width at most $\epsilon_j/c$. The constant $c$ of type 3 can be fixed for one $K_0$ and then holds for every larger $K$, so take $K>1/c$ in Lemma 2. The separated piece is then regular. Regular bins shorten by a factor at each cut, so the chain returns to type 3 at most $C\log T$ times. Hence the chain of tip bins around a point of $S$ has at most $C\log T$ members until it is stopped. For each dyadic $e$ and $l$ the maximum of the right side over windows around the points of $S$ has bounded mean. So all tip bins together cost at most $C(\log T)^3=o(T)$. $\square$
 
 **What goes wrong with $M$ candidates and not here.** For $M$ candidates a long bin stops when all of them fall near a zero of $G$. With all cuts the bin stops only if the noise at the single point $u^*$ beats $n\max B_I$, and this is of order $n$ for a long bin. For a long bin the probability is smaller than every power of $1/n$ if its shape stays in a compact set.
 
@@ -98,7 +105,7 @@ where $\mathrm{osc}_e$ is over a window of length $Ce$ around a point of $S$. Ea
 
 ## 3. The formula with a phase
 
-**Condition (N).** In every bin of the tree of $f$ on which $f$ is not constant, $B_I$ has only one maximum point, and its second derivative there is not zero. $f'$ is locally Hölder continuous outside $S$.
+**Condition (N).** In every bin of the tree of $f$ on which $f$ is not constant, $B_I$ has only one maximum point, is twice differentiable there, and its second derivative there is not zero. This excludes a best cut exactly at a corner or at the end of a flat stretch. $f'$ is locally Hölder continuous outside $S$.
 
 In short bins away from $S$ (N) holds by itself. So for monotone $f$ with $f'\ne0$ on $[0,1]$ it is a condition about finitely many bins. For a point $x\notin S$ only finitely many bins around it matter.
 
@@ -132,7 +139,7 @@ $$\mu_k(f)=\int_0^1(f|f'|)^{2/3}e^{2\pi ik\Phi(x)}dx .$$
 
 * **If $P$ is constant,** $n^{2/3}E\,L\to PJ$ for every $f$ in Theorem 3.
 * **On average over scales** the constant is always the mean of $P$: $\frac1{\log8}\sum_{n=N}^{8N-1}\frac{n^{2/3}E\,L_n}n\to J\int_0^1P$, since $\mu_0=J$.
-* **The size of the oscillation** is at most $J\sup|P-\int P|$. In simulations of the Brownian model the first harmonic of $P$ is at most about $10^{-4}$ ([study](greedy-period.md)).
+* **The size of the oscillation** is at most $J\sup|P-\int P|$. In simulations of the Brownian model the first harmonic of $P$ is at most about $3\cdot10^{-5}$ ([study](greedy-profile-constancy.md#3-numbers)).
 * **If $P$ is not constant,** the limit exists for $f$ exactly if $\mu_k(f)=0$ for all $k\ne0$ with $\widehat P_k\ne0$. This is an exceptional situation near lines: *if $f_0$ is linear and not constant, and $\widehat P_k\ne0$, there is $\rho>0$ such that no density with $\|f-f_0\|_{C^{1,\alpha}}<\rho$ has a limit.* Indeed $\mu_k(f_0)\ne0$ by the multiplier in section 1 of the risk draft (for slope $b$ the same integral with other limits, $\int y^{2/3-i\omega}dy$ over an interval that contains no zero inside, has modulus at least $\frac{y_1^{5/3}-y_0^{5/3}}{|5/3-i\omega|}>0$). For small $\rho$ (N) holds, $f'$ is close to constant and $\sup|E|\le C\rho$ by Theorem 1, so $\mu_k(f)$ is close to $\mu_k(f_0)$.
 
 I do not know whether $\mu_k(f)\ne0$ for generic $f$ far from lines. It can be small. If $E$ is left out, $\mu_k$ vanishes for all $k\ne0$ when $f'=cf^5$ and $f$ grows by a factor $8$, because then $(f f')^{2/3}dx$ is uniform in $\log_8f$. For such a density the oscillation comes from $E$ alone.
@@ -156,7 +163,7 @@ I do not know whether $\mu_k(f)\ne0$ for generic $f$ far from lines. It can be s
 
 * No sample ended with a single bin. With $M$ random candidates the last two densities do not have the usual limit from one bin: the flat one for no $M$ (Proposition D of the note on samples), the other not for $M\le4$ (Theorem F(d), a triple zero of $F(x)-x$).
 * Except for the density with a flat stretch the ratio is below $0.29$ and rises slowly. That is the behaviour of the linear density too.
-* *Following the tree.* The median of $T^2w|\hat u-u^*|$, the scaled error $e_k$ of section 3, for $n=10^3$ and $3\cdot10^4$: at the first cut $0.94$, $1.48$ (linear), $0.26$, $0.27$ (exponential), $0.24$, $0.25$ (cosine). For the linear density $n=3\cdot10^5$ gives $1.36$.
+* *Following the tree.* The median of $T^2w|\hat u-u^*|$, the scaled error $e_k$ of section 3, for $n=10^3$ and $3\cdot10^4$: at the first cut $0.94$, $1.48$ (linear), $0.26$, $0.27$ (exponential), $0.24$, $0.25$ (cosine). For the linear density $n=3\cdot10^5$ gives $1.36$. For $f=\frac12+x$ the noiseless first cut is $\frac12$, and the cut from the sample misses it by $0.009$ at $n=1000$ and by $0.0003$ at $n=300{,}000$ (medians).
 
 The simulation cannot show the phase itself. The oscillation is far below its noise.
 

@@ -63,6 +63,6 @@ For $M=\infty$ the modulus is 0.00213 at every $j$, around a mean of 0.7224. The
 
 ## What this says about greedy splitting
 
-Numerically the first harmonic of $P$ is at most about 0.0001 ([study](greedy-period.md)), so for the risk itself the question is mostly theoretical. But (3) concerns the lengths of the bins, not the cost. Features such as the number of long bins do show a cycle in that study, and the argument suggests the same transition for them. This is not proved here.
+Numerically the first harmonic of $P$ is at most about $3\cdot10^{-5}$ ([study](greedy-profile-constancy.md#3-numbers)), so for the risk itself the question is mostly theoretical. But (3) concerns the lengths of the bins, not the cost. Features such as the number of long bins do show a cycle in [an earlier study](greedy-period.md), and the argument suggests the same transition for them. This is not proved here.
 
 **Open.** The same statement for samples, with $M$ growing with $n$. The other notes on samples keep $M$ fixed.

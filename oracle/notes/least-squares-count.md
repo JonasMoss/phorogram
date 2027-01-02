@@ -1,10 +1,10 @@
 # Least squares bins with a perfect choice of their number
 
-*By an AI agent. Proof on paper, refereed by a second AI agent ([report](../reviews/logarithm-referee.md)): the theorem is correct, but a conclusion about pruning at the end was wrong and is replaced. Nothing is in Lean, and no human has checked it.*
+*By an AI agent. Proof on paper, refereed by a second AI agent ([report](../reviews/logarithm-referee.md)): the theorem is correct, but a conclusion about pruning at the end was wrong and is replaced. The theorem is in Lean, with probability at least $1-\varepsilon$ for all large $L$ instead of probability tending to one: [`best_count`](../lean/BestCount/Main.lean). Every $m\le L/\delta$ has a best fit ([`exists_best`](../lean/BestCount/Exists.lean)). The other orders of the limits, the claim on dropping cuts at the end and samples are not in that proof. No human has checked it. For prices fixed in advance the same constant is proved for samples in Lean, see [Least width and price per bin](../entries/width-and-price.md).*
 
-**The rule.** For each number $m$ of bins take the partition with the best fit to the data in least squares, without knowing $f$. Then an oracle that knows $f$ keeps the $m$ with the least true loss. This is a perfect AIC, for the best partitions and not only for a greedy tree.
+**The rule.** For each number $m$ of bins take the partition with the best fit to the data in least squares, without knowing $f$. Then an oracle that knows $f$ keeps the $m$ with the least true loss. This is the hindsight count oracle. [Perfect CIC](count-optimism.md#7-perfect-cic-below-the-cube-root-width) uses expected optimism instead of seeing the loss of each fit.
 
-**The answer.** Bins need a least width $\delta$: without one, a bin can shrink to a single observation and the fit is unbounded. As $\delta\to0$ the loss grows without bound, like $(\log\frac1\delta)^{2/3}$, with an explicit constant. This suggests that there is no constant at the rate $n^{-2/3}$ for samples (open, see the end). For ordinary $\delta$ the rule loses to equal bins in simulations. The oracle chooses the *number* only. If it may also drop single cuts, the cost is $o((\log\frac1\delta)^{2/3})$ (section "What an oracle for single cuts can do").
+**The answer.** Bins need a least width $\delta$: without one, a bin can shrink to a single observation and the fit is unbounded. As $\delta\to0$ the loss grows without bound, like $(\log\frac1\delta)^{2/3}$, with an explicit constant. The sample counterpart for small widths is proved on paper under the conditions linked at the end. For ordinary $\delta$ the rule loses to equal bins in simulations. The oracle chooses the *number* only. If it may also drop single cuts, the cost is $o((\log\frac1\delta)^{2/3})$ (section "What an oracle for single cuts can do").
 
 ## The theorem
 
@@ -25,6 +25,8 @@ $$\Lambda=2\log\tfrac1\delta .$$
 So one more bin next to a real cut can gain $\Lambda$ in fit, from noise alone. A real cut is worth it to least squares only if it gains more. This is the case until the bins have the length $(6\Lambda)^{1/3}$, which is far too long. If the oracle asks for more bins, they are spent on noise. If it asks for fewer, the bins are longer still. What is left is the bias of these bins, $\frac{(6\Lambda)^{2/3}}{12}$, which is the constant above.
 
 ## Proof
+
+*The Lean proof differs in four places. Short bins are those below length 1, and one bound on the mean of the noise replaces the limits as $L\to\infty$. The sharp tail of the noise comes from the exact limit for the scan ([`positive_scan`](../lean/Penalised/FastScanCompact.lean)) instead of Borell's inequality. Jensen's inequality is used as a tangent, $\frac{|I|^3}{12}\ge\frac{x^2}4|I|-\frac{x^3}6$. For $m>\frac L{2\delta}$ the comparison has $\lfloor\frac L{4\delta}\rfloor$ bins of the least width, the same for all $m$, and equal bins after them.*
 
 Write $k_*=6^{-1/3}$ and $\kappa=\frac{6^{2/3}}{12}=\frac{k_*}2$. The function $g(u)=\frac1{12u^2}+u$ has its only minimum at $k_*$, with $g(k_*)=\kappa+k_*$ and $\frac1{12k_*^2}=\kappa$. The claim is $C_L\approx\kappa\Lambda^{2/3}$. *Normalized* numbers of bins are in units of $L\Lambda^{-1/3}$, and normalized costs in units of $L\Lambda^{2/3}$.
 
@@ -116,14 +118,16 @@ So a least squares partition with a low price contains enough cuts, and it fails
 
 ## What it should mean for samples
 
-Not proved. Let the least width be $n^{-\beta}$ with $\frac13<\beta<1$. Then $\delta$ is of order $n^{1/3-\beta}$ and $\Lambda=2(\beta-\frac13)\log n$.
+**Paper.** For the least-squares count oracle see
+[the sample theorem](fit-then-count.md#5-the-least-squares-count-curve-in-mean),
+without independent review. For prices fixed in advance see [Least width and price per bin](../entries/width-and-price.md). Let the least width be $n^{-\beta}$ with $\frac13<\beta<1$. Then $\delta$ is of order $n^{1/3-\beta}$ and $\Lambda=2(\beta-\frac13)\log n$.
 
 * **Maximum likelihood** has the same $\Lambda$ everywhere, since it measures noise relative to $f$. The theorem suggests the loss
 $$\frac{(12(\beta-\frac13))^{2/3}}{12}\,\Bigl(\frac{\log n}n\Bigr)^{2/3}\int(f|f'|)^{2/3},$$
 and for $\beta\to1$ the constant tends to $\frac13$. At $\beta=1$ itself the counts of the shortest bins are not close to normal, so this limit is formal.
 * **Least squares** has one price for all of $[0,1]$, but its noise is proportional to $f$. Noise bins start where $f$ is large, while real cuts are still too expensive elsewhere. The oracle has to balance the two, and the constant depends on $f$ in a more complicated way. For constant $f$ up to small changes it is the same.
 
-**Open:** the theorem for samples, and a proof that the rule loses to equal bins for each fixed $\delta$ at which it has a real choice.
+**Open.** Prove that the rule loses to equal bins for each fixed $\delta$ at which it has a real choice.
 
 **Penalties** instead of an oracle, AIC, BIC and the one by Rozenholc, Mildenberger and Gather: [next note](price-per-bin.md).
 

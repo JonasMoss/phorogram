@@ -1,6 +1,6 @@
 # Audit of the statements of the main Lean theorems
 
-Question: does each statement say what [COUNT-LEAN.md](../COUNT-LEAN.md), section 1 of [handoff-parallel.md](../notes/handoff-parallel.md) and [unit-interval-plan.md](../notes/unit-interval-plan.md) claim? The proofs were not read, except where noted. The author of this audit is an AI agent. No human has read it.
+Question: does each statement say what [COUNT-LEAN.md](../COUNT-LEAN.md), section 1 of `handoff-parallel.md` and `unit-interval-plan.md` claim? The proofs were not read, except where noted. The author of this audit is an AI agent. No human has read it.
 
 **Result.**
 
@@ -182,7 +182,7 @@ The other direct uses of `.real` are fine. In `grid_lower_probability_all` the o
 
 * "$\varphi(r)\to C$" is not a theorem in the library. It follows. Proved here as `phi_tendsto`.
 * The limit $\int(f|f'|)^{2/3}\varphi(\lambda\rho/\theta)$ is not in the library in this form. It follows. Proved here as `placed_limit_words`.
-* "$W$ a Brownian motion" and the same words for $C$: Lean defines $\varphi$ and $C$ with sums of independent normal variables on a lattice. That this is the constant of the Brownian problem is not proved in Lean. COUNT-LEAN.md says so for $C$. The handoff page has all of this under "Proved in Lean" or directly below it. *Fix:* add one sentence there.
+* "$W$ a Brownian motion" and the same words for $C$: Lean defines $\varphi$ and $C$ with sums of independent normal variables on a lattice. That this is the constant of the Brownian problem is not proved in Lean. COUNT-LEAN.md says so for $C$. The handoff page has all of this under "Proved in Lean" or directly below it. *Fix:* add one sentence there. *Later:* for $C$ it is now proved, [`sharpC_brownian`](../lean/BrownianC/Main.lean). For $\varphi$ it is not.
 
 ### Problem 8. Two theorems with the same full name
 
@@ -268,7 +268,7 @@ They are small and prove nothing. The oracle was computed by dynamic programming
 ## 6. What was not checked
 
 * The proofs. I read parts of the proofs of `data_driven_count`, `few_bins_sharp` and `binsNeeded_small` only.
-* Whether `sharpC` and `countC` are the constants of the Brownian problems on paper.
+* Whether `countC` is the constant of the Brownian problem on paper. For `sharpC` this is now [proved in Lean](../lean/BrownianC/Main.lean).
 * The theorems in COUNT-LEAN.md outside the list above were read less carefully. This concerns the Poisson and tube lemmas, the older kernel pilots, and the orders of the count on the line. The tables of the ScoreWeight package were not audited, apart from `phi`.
 * The files BorelLaw and TotalVariation, the library KernelPilot and the last files of Count were not compiled on this machine. So I rely on earlier builds for their proofs.
 * The scratch checks for the line (the tent density $\max(0,1-|x|)$ satisfies `LineH1`, and `line_sharp_risk` applies to it) are not in StatementAudit.lean, because of problem 8.

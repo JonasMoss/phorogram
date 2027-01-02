@@ -1,6 +1,6 @@
 # The Borel law for bin contents
 
-Track A of [count-plan.md](count-plan.md). Proof of conjecture 4 of [count-law.md](count-law.md) for the
+Proof of conjecture 4 of [count-law.md](count-law.md) for the
 linear density, following the [sketch](../reviews/borel-review.md).
 
 **Verdict.** The sketch is correct. No step fails. The written proof below needs less than the sketch

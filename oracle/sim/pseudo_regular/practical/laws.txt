@@ -1,0 +1,20 @@
+outlier
+trimodal
+asymmetric claw
+discrete comb
+Student t, 3 df
+Student t, 2 df
+spike on a hill
+narrow and wide
+lognormal, sd 1/2
+inverse gamma(2,1)
+beta prime(2,3)
+two exponentials
+both ends
+peak at 0.1
+bump near an end
+chirp
+Uniform
+Linear
+Quadratic
+RMG16

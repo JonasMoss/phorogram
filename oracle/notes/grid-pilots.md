@@ -12,7 +12,8 @@ GL = grid-law.md, GG = grid-general.md, A = [attainment.md](attainment.md).
 | $G\asymp T$ | the same cuts up to $o(m_f)$, ratio $\to1$ | $f>0$ a.e. | Theorem 1(a), Lean |
 | $1\ll G\ll T$ | the same | $f'\ne0$ a.e., false otherwise | Theorem 1(b), Lean |
 | $T\ll G\le C_0n^{3/4}$ | the same order $n^{4/15}G^{1/5}$ | $\inf f>0$, condition (S) | Theorem 2, Lean |
-| the same | ratio $\to1$ | $G\le n^{1/3+c_0}$, $f\in C^1$, $\inf f,\inf\lvert f'\rvert>0$, slope error below a power of $T/G$ | [ratio-one.md](ratio-one.md), Theorem 1. Open otherwise |
+| the same | ratio $\to1$ | $G\le n^{1/3+c_0}$, $f\in C^1$, $\inf f,\inf\lvert f'\rvert>0$, slope error below a power of $T/G$ | [ratio-one.md](ratio-one.md), Theorem 1 |
+| the same | ratio $\to1$ | reflected Gaussian pilot under [the first row of the grid comparison](ratio-one-general.md) | [Theorem 1, Lean](../lean/GridCounts/RatioOne.lean) |
 | $n^{3/4}\ll G\le Cn^2$ | least count at most $Cn^{4/15}G^{1/5}$ in mean | $f$ Lipschitz, $\inf f>0$ | [normal-grid-count.md](normal-grid-count.md), Corollary 3. Lower bound and ratio open |
 | $G\gg n^2$ | ratio $\to1$, both $\sim\kappa I(f)n^{2/3}$ | see A | A, section 8 (a sketch) |
 

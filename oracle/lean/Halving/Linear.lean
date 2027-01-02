@@ -10,7 +10,8 @@ import Mathlib.Tactic
 Let f be a density on [0,1] of the form α + c x with c ≠ 0. If the scaled risk of the oracle that
 may only halve had a limit, the integral of P over the phases of f would be constant. Its
 derivative gives β^(5/3) P(σ - log β/3) - α^(5/3) P(σ - log α/3) = const with β = α + c. As P is
-bounded and α ≠ β, this forces P to be constant, which it is not (`linear_no_limit`). -/
+bounded and α ≠ β, this forces P to be constant. The argument works for any period.
+See oracle/notes/split-constants.md, §3, and oracle/notes/split-patterns.md, §4. -/
 
 open MeasureTheory Set Filter
 open scoped Topology
@@ -110,55 +111,64 @@ theorem phase_linear (hf : H1Density fun x => α + c*x) (hc : c ≠ 0) (θ : ℝ
   rw [intervalIntegral.integral_comp_add_mul (fun u => W P u) (mul_ne_zero hs.ne' hc), smul_eq_mul]
   congr 2 <;> ring
 
-/-- A limit of the risk makes the integral constant. -/
-theorem phase_const {f : ℝ → ℝ} {l : ℝ} (hc : Continuous fun θ => phaseIntegral P f (Real.exp θ))
-    (hP : ∀ x, P (x + Real.log 2) = P x)
-    (h : Tendsto (fun n => phaseIntegral P f (widthScale n)) atTop (𝓝 l)) (θ : ℝ) :
-    phaseIntegral P f (Real.exp θ) = l := by
-  have per (k : ℕ) (θ : ℝ) : phaseIntegral P f (Real.exp (θ + k*Real.log 2)) =
+/-- Sample sizes whose log widths approach θ modulo log b.
+See oracle/notes/split-patterns.md, §4, Corollary 5b. -/
+def phaseIndex (b θ : ℝ) (j : ℕ) : ℕ :=
+  ⌊Real.exp (3*θ) * (b^3)^j⌋₊
+
+/-- Every phase occurs along a sequence of sample sizes tending to infinity. -/
+theorem phase_samples {b : ℝ} {f : ℝ → ℝ} (hb : 1 < b)
+    (hc : Continuous fun θ => phaseIntegral P f (Real.exp θ))
+    (hP : Function.Periodic P (Real.log b)) (θ : ℝ) :
+    Tendsto (phaseIndex b θ) atTop atTop ∧
+      Tendsto (fun j => phaseIntegral P f (widthScale (phaseIndex b θ j))) atTop
+        (𝓝 (phaseIntegral P f (Real.exp θ))) := by
+  have per (k : ℕ) (θ : ℝ) : phaseIntegral P f (Real.exp (θ + k*Real.log b)) =
       phaseIntegral P f (Real.exp θ) := by
-    have hk (x : ℝ) : P (x + k*Real.log 2) = P x := by
-      induction k with
-      | zero => simp
-      | succ k ih => rw [← ih, ← hP (x + k*Real.log 2)]; congr 1; push_cast; ring
     refine intervalIntegral.integral_congr fun x _ => ?_
     simp only [NodalGrid.price, Real.log_exp]
-    rw [← hk (θ + _)]; congr 2; ring
-  let r (k : ℕ) : ℝ := Real.exp (3*θ)*8^k
+    rw [add_right_comm θ,(hP.nat_mul k) _]
+  have hb' : 0 < b := zero_lt_one.trans hb
+  let r (k : ℕ) : ℝ := Real.exp (3*θ)*(b^3)^k
   have hr : Tendsto r atTop atTop :=
-    (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ) < 8)).const_mul_atTop (Real.exp_pos _)
-  let n (k : ℕ) : ℕ := ⌊r k⌋₊
+    (tendsto_pow_atTop_atTop_of_one_lt (one_lt_pow₀ hb (by decide : 3 ≠ 0))).const_mul_atTop
+      (Real.exp_pos _)
+  let n := phaseIndex b θ
   have hn : Tendsto n atTop atTop := tendsto_nat_floor_atTop.comp hr
-  have hq : Tendsto (fun k => (n k : ℝ)/r k) atTop (𝓝 1) := (tendsto_nat_floor_div_atTop).comp hr
+  have hq : Tendsto (fun k => (n k : ℝ)/r k) atTop (𝓝 1) := tendsto_nat_floor_div_atTop.comp hr
   have hl : Tendsto (fun k => θ + Real.log ((n k : ℝ)/r k)/3) atTop (𝓝 θ) := by
     have := ((Real.continuousAt_log one_ne_zero).tendsto.comp hq).div_const 3 |>.const_add θ
     simpa using this
-  have h1 := (hc.tendsto θ).comp hl
-  refine tendsto_nhds_unique (h1.congr' ?_) (h.comp hn)
+  refine ⟨hn,((hc.tendsto θ).comp hl).congr' ?_⟩
   filter_upwards [hn.eventually (eventually_gt_atTop 0)] with k hk
   have hk' : (0:ℝ) < n k := Nat.cast_pos.2 hk
-  have hrk : 0 < r k := by positivity
-  simp only [Function.comp_apply]
+  have hrk : 0 < r k := by unfold r; positivity
+  change phaseIntegral P f (Real.exp (θ + Real.log ((n k : ℝ)/r k)/3)) =
+    phaseIntegral P f (widthScale (n k))
   rw [← per k]
   congr 1
   rw [widthScale, Real.rpow_def_of_pos hk']
   congr 1
   rw [Real.log_div hk'.ne' hrk.ne', Real.log_mul (Real.exp_pos _).ne' (by positivity),
-    Real.log_exp, Real.log_pow, show (8:ℝ) = 2^3 by norm_num, Real.log_pow]
-  push_cast; ring
+    Real.log_exp, Real.log_pow, Real.log_pow]
+  push_cast
+  ring
 
-/-- **No limit.** For a density α + c x on [0,1] with c ≠ 0, the scaled exact risk of the
-recursive oracle that may only halve has no limit. -/
-theorem linear_no_limit (hf : H1Density fun x => α + c*x) (hc : c ≠ 0) :
-    ¬ ∃ l, Tendsto (empiricalRisk half fun x => α + c*x) atTop (𝓝 l) := by
-  rintro ⟨l, hl⟩
-  obtain ⟨c₀, c₁, hc₀, hc₁, hk⟩ := exists_uniformKMT
-  obtain ⟨P, cP, hP⟩ := white_profile half_mem half_ne
-  have hper := hP.periods _ log_two_mem
-  obtain ⟨C, hC⟩ : ∃ C, ∀ x, |P x| ≤ C := by
-    obtain ⟨M, hM⟩ := (Function.Periodic.compact_of_continuous hper
-      (Real.log_pos one_lt_two).ne' cP).exists_bound_of_continuousOn continuous_id.continuousOn
-    exact ⟨M, fun x => by simpa using hM (P x) (mem_range_self x)⟩
+/-- A limit of the risk makes the integral constant. -/
+theorem phase_const {f : ℝ → ℝ} {l : ℝ} (hc : Continuous fun θ => phaseIntegral P f (Real.exp θ))
+    (hP : ∀ x, P (x + Real.log 2) = P x)
+    (h : Tendsto (fun n => phaseIntegral P f (widthScale n)) atTop (𝓝 l)) (θ : ℝ) :
+    phaseIntegral P f (Real.exp θ) = l := by
+  obtain ⟨hn,hs⟩ := phase_samples (by norm_num : (1:ℝ) < 2) hc hP θ
+  exact tendsto_nhds_unique hs (h.comp hn)
+
+/-- Averaging a continuous bounded profile against a nonuniform linear
+density cannot make it constant. No period is needed for this step. -/
+theorem linear_phases (hf : H1Density fun x => α + c*x) (hc : c ≠ 0)
+    (cP : Continuous P) (hC : ∀ x, |P x| ≤ C) :
+    Continuous (fun θ => phaseIntegral P (fun x => α + c*x) (Real.exp θ)) ∧
+    (∀ l, (∀ θ, phaseIntegral P (fun x => α + c*x) (Real.exp θ) = l) →
+      ∀ x y, P x = P y) := by
   have wc := W_cont cP hC
   have wi (u v : ℝ) : IntervalIntegrable (W P) volume u v := wc.intervalIntegrable u v
   -- the integral as a function of s
@@ -178,11 +188,8 @@ theorem linear_no_limit (hf : H1Density fun x => α + c*x) (hc : c ≠ 0) :
     have hs : Continuous fun θ : ℝ => Real.exp (-3*θ)/c^2 := by fun_prop
     refine continuous_const.mul ((hs.rpow_const fun θ => .inl (by positivity)).mul
       (((hs.mul_const c).inv₀ fun θ => by positivity).mul (hHc.comp hs)))
-  have hlim : Tendsto (fun n => phaseIntegral P (fun x => α + c*x) (widthScale n)) atTop (𝓝 l) := by
-    have h1 := (empirical_transfer hf (hk.approximation hc₀ hc₁ hf) half_ne half_mem).add
-      ((gaussian_phase_limit hf cP hP).comp scale_top)
-    simpa using hl.sub h1
-  have hconst := phase_const hcont hper hlim
+  refine ⟨hcont,?_⟩
+  intro l hconst
   -- so H is a power of s
   set k := l*c/|c|^(2/3:ℝ) with hkd
   have hpow (s : ℝ) (hs : 0 < s) : H s = k*s^(5/3:ℝ) := by
@@ -210,18 +217,39 @@ theorem linear_no_limit (hf : H1Density fun x => α + c*x) (hc : c ≠ 0) :
     have hs2 : 0 < s^(2/3:ℝ) := by positivity
     refine mul_left_cancel₀ hs2.ne' ?_
     linear_combination d2
-  obtain ⟨g1, g2⟩ := profile_gap hP
   have hr : (0:ℝ) < 5/3 := by norm_num
-  have : P (Real.log 16/3) = P (Real.log 48/3) := by
-    rcases lt_or_gt_of_ne hc with h | h
-    · have hAB : (α+c)^(5/3:ℝ) < α^(5/3:ℝ) := Real.rpow_lt_rpow hβ (by linarith) hr
-      have e (x) := bounded_const (a := Real.log α/3) (b := Real.log (α+c)/3) (k := -(5/3*k))
-        (by positivity) hAB hC (fun x => by linarith [hode x]) x
-      rw [e, e]
-    · have hAB : α^(5/3:ℝ) < (α+c)^(5/3:ℝ) := Real.rpow_lt_rpow hα (by linarith) hr
-      have e (x) := bounded_const (by positivity) hAB hC hode x
-      rw [e, e]
-  norm_num at g1 g2; linarith
+  intro x y
+  rcases lt_or_gt_of_ne hc with h | h
+  · have hAB : (α+c)^(5/3:ℝ) < α^(5/3:ℝ) := Real.rpow_lt_rpow hβ (by linarith) hr
+    have e (x) := bounded_const (a := Real.log α/3) (b := Real.log (α+c)/3) (k := -(5/3*k))
+      (by positivity) hAB hC (fun x => by linarith [hode x]) x
+    rw [e, e]
+  · have hAB : α^(5/3:ℝ) < (α+c)^(5/3:ℝ) := Real.rpow_lt_rpow hα (by linarith) hr
+    have e (x) := bounded_const (by positivity) hAB hC hode x
+    rw [e, e]
+
+/-- **No limit.** For a density α + c x on [0,1] with c ≠ 0, the scaled exact risk of the
+recursive oracle that may only halve has no limit. -/
+theorem linear_no_limit (hf : H1Density fun x => α + c*x) (hc : c ≠ 0) :
+    ¬ ∃ l, Tendsto (empiricalRisk half fun x => α + c*x) atTop (𝓝 l) := by
+  rintro ⟨l, hl⟩
+  obtain ⟨c₀, c₁, hc₀, hc₁, hk⟩ := exists_uniformKMT
+  obtain ⟨P, cP, hP⟩ := white_profile half_mem half_ne
+  have hper := hP.periods _ log_two_mem
+  obtain ⟨C, hC⟩ : ∃ C, ∀ x, |P x| ≤ C := by
+    obtain ⟨M, hM⟩ := (Function.Periodic.compact_of_continuous hper
+      (Real.log_pos one_lt_two).ne' cP).exists_bound_of_continuousOn continuous_id.continuousOn
+    exact ⟨M, fun x => by simpa using hM (P x) (mem_range_self x)⟩
+  obtain ⟨hcont,rigid⟩ := linear_phases hf hc cP hC
+  have hlim : Tendsto (fun n => phaseIntegral P (fun x => α + c*x) (widthScale n)) atTop (𝓝 l) := by
+    have h1 := (empirical_transfer hf (hk.approximation hc₀ hc₁ hf) half_ne half_mem).add
+      ((gaussian_phase_limit hf cP hP).comp scale_top)
+    simpa using hl.sub h1
+  have hconst := phase_const hcont hper hlim
+  obtain ⟨g1, g2⟩ := profile_gap hP
+  have e := rigid l hconst (Real.log 16/3) (Real.log 48/3)
+  norm_num at g1 g2
+  linarith
 
 /-- The linear densities on [0,1]. -/
 theorem linear_density (h0 : 0 ≤ α) (h1 : 0 ≤ α + c) (hm : α + c/2 = 1) :

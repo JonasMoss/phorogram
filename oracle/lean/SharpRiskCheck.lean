@@ -71,3 +71,13 @@ example {n : ℕ} (a s : (Fin n → ℝ) → ℝ) (d : ℝ) (h0 : ∀ X, 0 < s X
     (X : Fin n → ℝ) :
     FineKnots (({0, 1} ∪ Set.range fun k : ℤ => a X + k * s X) ∪ Set.range X) d :=
   (fine_lattice (a X) (h0 X) (h1 X)).mono Set.subset_union_left
+
+/-- The cost of a partition is the sum over its bins of length³/12 and (ΔW)²/length. -/
+example (δ : ℝ) (g : ℕ → ℝ) (i k m : ℕ) : total (biasCost δ) i [k] m + total (noiseCost δ g) i [k] m =
+    ((((k:ℝ) - i) * δ)^3 / 12 + (((m:ℝ) - k) * δ)^3 / 12) +
+      ((∑ l ∈ Finset.Ico i k, √δ * g l)^2 / (((k:ℝ) - i) * δ) +
+        (∑ l ∈ Finset.Ico k m, √δ * g l)^2 / (((m:ℝ) - k) * δ)) := rfl
+
+#check @cost_shares
+#print axioms cost_shares
+#print axioms best_shares

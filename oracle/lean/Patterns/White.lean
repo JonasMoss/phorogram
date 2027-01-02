@@ -51,46 +51,7 @@ theorem local_value (S : ι → Pattern) (hf : Continuous f) (hlr : l < r)
   rw [Real.mul_iInf_of_nonneg hK]
   exact iInf_congr fun T => local_rel T hf hlr ha hq hb hz
 
-theorem reach_log (T : PTree S) (hlr : l < r) {e : ℝ × ℝ} (he : e ∈ T.bins l r) :
-    log (e.2-e.1) - log (r-l) ∈ AddSubgroup.closure (logSteps S) := by
-  induction T generalizing l r with
-  | leaf =>
-    rw [PTree.bins,Finset.mem_singleton] at he
-    subst he
-    simp
-  | node i d ih =>
-    rw [PTree.bins] at he
-    obtain ⟨j,_,he⟩ := Finset.mem_biUnion.mp he
-    have h := ih j ((S i).knot_lt hlr j) he
-    rw [(S i).knot_diff,log_mul ((S i).pos j).ne' (sub_pos.mpr hlr).ne'] at h
-    have h' := sub_mem h (AddSubgroup.subset_closure (⟨i,j,rfl⟩ : -log ((S i).p j) ∈ logSteps S))
-    convert h' using 1
-    ring
-
-/-- What the limit needs to know about the profile. -/
-structure Profile (S : ι → Pattern) (P : ℝ → ℝ) : Prop where
-  cont : Continuous P
-  periods : ∀ a ∈ AddSubgroup.closure (logSteps S), Function.Periodic P a
-  limit : Tendsto (fun x => ∫ w, |best S x w-P x| ∂pathLaw) atTop (𝓝 0)
-
 variable [Finite ι] [Nonempty ι]
-
-theorem exists_profile (S : ι → Pattern) : ∃ P, Profile S P ∧
-    (Dense (AddSubgroup.closure (logSteps S) : Set ℝ) → ∃ L, 0 ≤ L ∧ P = fun _ => L) := by
-  obtain ⟨P,hc,hp,ht,hd⟩ := risk_profile S
-  exact ⟨P,⟨hc,hp,self_average S hp ht⟩,hd⟩
-
-omit [Finite ι] in
-theorem Profile.period (h : Profile S P) : ∃ s, 0 < s ∧ Function.Periodic P s := by
-  have i := Classical.arbitrary ι
-  exact ⟨_,neg_pos.mpr (log_neg ((S i).pos ⟨0,(S i).kpos⟩) ((S i).p_lt _)),
-    h.periods _ (AddSubgroup.subset_closure ⟨i,⟨0,(S i).kpos⟩,rfl⟩)⟩
-
-omit [Finite ι] in
-theorem Profile.bound (h : Profile S P) : ∃ C : ℝ, 0 ≤ C ∧ ∀ x, |P x| ≤ C := by
-  obtain ⟨s,hs,hp⟩ := h.period
-  obtain ⟨C,hC⟩ := (hp.isBounded_of_continuous hs.ne' h.cont).exists_norm_le
-  exact ⟨C,(norm_nonneg _).trans (hC _ (mem_range_self 0)),fun x => hC _ (mem_range_self x)⟩
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {X : ℝ → ℝ → Ω → ℝ} {A R : ℝ → ℝ → ℝ} {e : ℝ × ℝ}

@@ -2,7 +2,7 @@
 
 *Part of [Why CART fails and greedy splitting works](cart.md), which has the results in short.*
 
-*By an AI agent. Proofs on paper. Another agent refereed the theorem and found it correct, and the repairs that it asked for are made below. Nothing here is in Lean, and no human has checked it. The proof of the theorem uses no earlier draft, except where the statement for samples says so.*
+*By an AI agent. Proofs on paper. Another agent refereed the theorem and found it correct, and the repairs that it asked for are made below. Part (a) of the theorem for $M$ random candidates is in Lean ([`cart_low`](../lean/RandomCuts/CartMain.lean), [`cart_mean`](../lean/RandomCuts/CartMain.lean)), and so is its analogue for samples ([entry](../entries/fitted-trees.md#1-all-cuts)). Part (b) for $M$ random candidates is in Lean too ([`greedy_bounded`](../lean/RandomCuts/CalmMain.lean)). Part (b) for all cuts is in Lean as well ([`all_cuts_bounded`](../lean/SmallClaims/AllCuts.lean)), with the same proof and $\beta=\frac14$. Part (a) for all cuts with a least length is on paper only. No human has checked this note. The proof of the theorem uses no earlier draft, except where the statement for samples says so.*
 
 **In words.** Greedy splitting with known $f$ cuts where signal minus noise is largest. More possible cuts give it more places where the noise is *small*. A tree that sees only the data cuts where signal plus noise is largest *in size*. In a short bin there is little signal, so it cuts where the noise is largest, and more possible cuts give it more extreme noise. The largest of the noise over $M$ random cuts, squared, grows like $\log\log M$. Every pruning has to pay for it: either it keeps such a cut and pays the noise, or it removes the cut and keeps a long bin. So the loss tends to infinity with $M$, even if the pruning knows $f$ and the noise. Greedy splitting with known $f$ has a loss that is bounded for all $M$.
 
@@ -107,6 +107,9 @@ On the side of $I_1$, (4) and $y\ll\sqrt{h_0}$ give $X(h)\le\frac23m\sqrt h$ on 
 
 So the probability that $x$ is in case 2 and not good is at most $150\cdot\mathrm{pl}\cdot e^{-c(\log M)^{1/2}}+\Pr(\mathcal O)+o(1)\to0$. This proves (a). $\square$
 
+*What the Lean proof does differently.* It uses cells of length $M^{-1/2}$, so that $\log\log$ changes by a constant only and every short bin has a candidate in every cell with overwhelming probability. Then all cells near $x$ can be tried at once, and (5) is not needed.
+It never uses that the candidates miss the exceptional points. In a bin longer than $100\Lambda$ a cut counts as balanced if it is more than $\Lambda$ away from both ends. So a long bin never leaves a piece shorter than $\Lambda$ by a balanced cut, and case 3 disappears.
+
 ## Proof of (b)
 
 Let $j$ be the allowed cut nearest the middle, with $\beta=pq$ there. It has the largest $a$. If $V=Z^2$ and $B=a$ at the cuts, the choice of greedy splitting at $\hat\jmath$ gives $B(\hat\jmath)-V(\hat\jmath)\ge B(j)-V(j)$, and so
@@ -124,6 +127,15 @@ Given $W$ and the past $\beta\ge\frac3{16}$ has probability at least $\frac12$. 
 $$\frac1l+\frac1{12}+C\sum_{b=2^i\ge\frac12}\frac{b}{b^2}\le C'.$$
 For all cuts $\beta=\frac14$ always. $\square$
 
+*What the Lean proof does differently.* It does not count visited bins. For a fixed path it bounds the mean cost after $d$ rounds by induction on $d$, for all bins $I=(a,c)$ of length $r$ at once, by
+$$\frac{(W(c)-W(a))^2}r+\frac r{12}+\Bigl(\frac34\Bigr)^d\frac{r^3}{12}+K\int_I\int_{1/2}^r\frac{m_s(x)^2}{s^3}\,ds\,dx .$$
+Here $m_s(x)$ is the largest movement of $W$ in a window of length $4s$ around $x$ ([`rounds`](../lean/RandomCuts/CalmBound.lean)).
+
+* *One round* ([`calm_step`](../lean/RandomCuts/CalmStep.lean)). Let $\beta$ be the largest $pq$ among the candidates. Either the bias is at most $\mathrm{osc}_I^2/(r\beta^2)$, or the chosen cut has $pq\ge\beta/2$ and the noise rises by at most $\mathrm{osc}_I^2/(r\beta)$.
+* *What it uses up* ([`upTo_drop`](../lean/RandomCuts/CalmWindow.lean)). Both pieces are at most $(1-\beta/2)r$ long. So the integral falls by at least $\beta\,\mathrm{osc}_I^2/(8r)$.
+* *One constant for all $M$* ([`thins_mean`](../lean/RandomCuts/CalmMean.lean)). For $M\ge3$, $\beta^{-2}\le\prod_{i\le3}(p_iq_i)^{-2/3}$, which has a finite mean, and $E\beta\ge\frac16$. So one $K$ is enough. $M=1$ and $M=2$ follow from the limit for each $M$.
+* *The mean over the path* ([`upTo_mean`](../lean/RandomCuts/CalmWindow.lean)). $E\,m_s(x)^2\le4sE\sup_{[0,1]}W^2$, so the integral has mean at most a constant times $r$.
+
 ## Remarks
 
 * **Where the difference comes from.** In (b) the noise at the chosen cut is at most that at the middle, in (a) it is at least about the maximum. The criterion has $-Z^2$ in one case, $a-Z^2$, and $+Z^2$ in the other, $(\sqrt a-Z)^2=a-2\sqrt aZ+Z^2$.
@@ -131,4 +143,6 @@ For all cuts $\beta=\frac14$ always. $\square$
 * **The power is probably right.** Pruning at the first length below $C'(\log\log M)^{1/3}$ should cost at most $C''(\log\log M)^{2/3}$ per length: longer bins have enough signal to be cut near the middle. That needs a proof that the ends of the bins are not unusually *noisy* points either. The same counting should give it for bins up to powers of $\log M$, but for longer ones the slope in (2) has to be bounded better. I have not written it out.
 * **Why the taut string may escape (not a proof).** It cuts at the lowest point of $T$, not of $T$ divided by $\sqrt{r\,pq}$, and does not favour the ends of a bin.
 
-**Not proved.** The upper bound of order $(\log\log M)^{2/3}$. The lower bound for samples from one bin, or with $M$ or the least bin size depending on $n$ in a given way. That $C_M^{\rm prune}>0.825$ for any ordinary $M$.
+**Proved later.** The upper bound of order $(\log\log M)^{2/3}$ for all cuts with a least length, and both bounds for samples from one bin with a least width depending on $n$ ([entry](../entries/fitted-trees.md#cuts-at-every-real-number)).
+
+**Not proved.** The same for $M$ random candidates. That $C_M^{\rm prune}>0.825$ for any ordinary $M$.

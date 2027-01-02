@@ -64,3 +64,229 @@ $n^{2/3}$ times the loss, divided by $\int(f|f'|)^{2/3}$, at least 5 observation
 
 * Cross-validation costs 0.03 to 0.13 against the best fixed $\lambda$ here. The rest of the loss comes from the tree and the penalty.
 * At least $\frac12n^{2/3}$ observations in a bin (the only other value tried) does not help: the best subtree gets worse (1.44 to 1.88) and the rules with the height penalty get worse too, for the larger $n$ clearly. With the classical penalty the change is small. This is a bound on the count, not on the length as in the table for the model.
+
+## Whole intervals at the equal-bin scale
+
+[The block comparison](../../notes/cart-blocks.md) uses one unit of length
+$2\sqrt[3]6$ for reporting costs. Two fixed bins cost 3 per unit.
+`blocks.cpp` starts from **one** root of the indicated number of units,
+with no internal boundaries imposed. It scores the whole interval. Each
+node compares every interior mesh point with fraction in $[1/4,3/4]$.
+The common root noise is replaced by its mean 1. The reported standard
+errors are for independent paths, without mesh error.
+
+`first` gives away both child subtrees at the root. `lower` gives away
+the subtrees at depth $2+\log_2(\text{blocks})$. Both retain the noise
+already paid to create the frontier. `full` is the minimum over all mesh
+prunings. `stump` allows just one cut with the option of undoing it.
+The order of these four costs is checked on every path. Only the first
+two are lower bounds for the mesh pruning problem. None is certified
+as a lower bound for continuous cuts.
+
+Reproduce [blocks.csv](blocks.csv) with GCC and libstdc++ in this directory.
+
+```
+g++ -O3 -std=c++17 -Wall -Wextra -pedantic blocks.cpp -o blocks
+for b in 1 2 4 8 16 32; do ./blocks 1024 "$b" "$((40000/b))" "$((1234+b))"; done
+for b in 1 2 4 8 16 32; do ./blocks 4096 "$b" "$((32000/b))" "$((3456+b))"; done
+```
+
+### One root across a doubling of length
+
+For the [long-root problem](../../notes/cart-long.md), set $L=2\sqrt[3]6$.
+Each row of [phases.csv](phases.csv) uses **one** root of length
+$L b\,2^{p/8}$, with $b$ the column `blocks` and $p$ the column
+`phase_eighths`. Divide total cost by $b\,2^{p/8}$ so the comparison
+with 3 is unchanged. The new optional argument $p$ also adds one level
+to the free-refinement calculation, now at depth $3+\log_2 b$. The
+requested number of cells per $L$ is approximate. The actual number on
+the whole root is $n=4b\,\mathrm{round}(m 2^{p/8}/4)$.
+
+| Requested cells per $L$ | $b$ | Paths per phase | Range of lower estimates | Range of full estimates | Largest full SE |
+|---:|---:|---:|---:|---:|---:|
+| 1024 | 32 | 1000 | 3.250–3.295 | 3.273–3.298 | 0.0101 |
+| 1024 | 128 | 250 | 3.259–3.285 | 3.270–3.295 | 0.0101 |
+| 4096 | 128 | 125 | 3.276–3.321 | 3.276–3.323 | 0.0145 |
+
+The ranges are minima and maxima of eight sample means. Neither the
+mesh error nor the risk between sampled phases is bounded here.
+The rows use separate seeds. Reproduce them with the same build as above.
+
+```sh
+phase_rows() {
+  for p in 0 1 2 3 4 5 6 7; do
+    ./blocks "$1" "$2" "$(($3/$2))" "$((100000*$1+10*$2+p))" "$p"
+  done
+}
+phase_rows 1024 32 32000
+phase_rows 1024 128 32000
+phase_rows 4096 128 16000
+```
+
+### Charges along a branch
+
+The optional `local` argument evaluates the [local lower bound](../../notes/cart-local.md)
+on the same trees as the 128-block rows above. All local columns omit
+the root noise. The lower length threshold is $L/16$ throughout.
+`simple` charges the smaller of squared noise and bias reduction.
+`band` lets each child keep or undo its own split before calculating
+the charge. Both use nodes up to length $16L$. The `short` column uses
+the latter rule up to $8L$. The `capped` column integrates the band
+charges along the branch of a uniform point with the cap of 8 applied
+**before** averaging over locations. A difference array adds the
+constant contribution on each node to all mesh cells inside it.
+`full` includes the mean root noise as in [phases.csv](phases.csv).
+
+Ranges of eight sample means from [local.csv](local.csv).
+
+| Cells per $L$ | Simple | Short | Band | Capped | Largest capped SE |
+|---:|---:|---:|---:|---:|---:|
+| 1024 | 3.030–3.094 | 3.048–3.143 | 3.148–3.214 | 3.136–3.199 | 0.0095 |
+| 4096 | 3.040–3.120 | 3.055–3.169 | 3.156–3.239 | 3.142–3.222 | 0.0138 |
+
+The inequalities hold on each mesh tree. The simulations do not bound
+the continuum expectations or unsampled phases. Reproduce with the
+same build as above.
+
+```sh
+for m in 1024 4096; do
+  reps=250
+  if [ "$m" = 4096 ]; then reps=125; fi
+  for p in 0 1 2 3 4 5 6 7; do
+    ./blocks "$m" 128 "$reps" "$((100000*m+1280+p))" "$p" local
+  done
+done
+```
+
+### Recovery after a disagreement
+
+[Recovery trials](recover.csv) for the [branch problem](../../notes/cart-local.md).
+At $T=16L$ and $R=2^nT$, compare a single $2R$ root (A) with two
+$R$ roots (B). Choose an initial half and $n$ subsequent turns by
+independent fair bits. Each row starts at its own $R$.
+
+[The simulation](recover.cpp) keeps two exposed end strips and the
+total increment on the gap between them. The remaining path on the gap
+is a Brownian bridge given the total. The initial extra cut of A uses
+a window of radius 6 around $R$. B starts with the corresponding
+nominal half of the same data. Each paired step uses a common bridge
+in radius-6 windows, centered at the two midpoints. Every third step
+we move B's window so the two centers have the same distance to the
+endpoint we will keep, provided this moves it by at most 3. This
+gives a chance of obtaining the same child length. Matching the whole
+state requires equal lengths, both strips with their increments and
+the gap total. We can then complete the paths identically and stop.
+
+For each normal pair the sampler first shifts the mean by maximal
+reflection coupling, then changes the variance by coupling the
+overlapping densities. On a rejection, the new centered law in its own
+standardized coordinates has residual density proportional to
+$\phi(v)(1-\exp(c+d v^2))_+$ with $c=\log(t/s)$ and
+$d=(1-(t/s)^2)/2$ for old and new standard deviations $s,t$.
+The proposal uses $\phi(v)(|c|+|d|v^2)$, a mixture of a normal
+and a signed chi variable with three degrees of freedom.
+
+| Paired levels $n$ | Still open, 32 cells per length | Still open, 128 cells per length | Early misses recovered by $n$, finer mesh |
+|---:|---:|---:|---:|
+| 3 | 21.698% | 21.836% | 4.01% |
+| 6 | 3.918% | 3.972% | 75.38% |
+| 9 | 0.665% | 0.668% | 95.53% |
+| 12 | 0.111% | 0.128% | 99.07% |
+| 15 | 0.016% | 0.020% | 99.92% |
+
+`open3` and `open_end` count trials still unmatched after three
+and $n$ paired levels. `late_join` is the difference. A miss means
+the winning **indices in the two windows** differ. `early_miss`
+counts this happening at least once in the first three paired steps,
+`early_still_open` counts those still unmatched at the end, and
+`any_miss` includes later steps. On a miss a later pair of turns
+can replace both strips. Even if the indices agree, length or noise
+can still differ. `missing_mass` averages B's final length divided
+by $T$ on unmatched trials and zero otherwise. It estimates the
+fraction of physical length lost in a fair-address calculation.
+`se_mass` is the Monte Carlo standard error of this average.
+
+These are diagnostics for **localized, discretized searches** with
+pair-dependent grid placement. They give no certified bound for the
+continuum. The `edge` column counts trials with a window-end winner
+before stopping. A zero count cannot rule out better cuts outside a
+window. There are only five unmatched finer-mesh trials at level 15.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -pedantic recover.cpp -o recover
+for m in 32 128; do
+  for n in 3 6 9 12 15; do
+    ./recover "$m" "$n" "$((3200000/m))" "$((123000+100*m+n))"
+  done
+done
+```
+
+### One pass with shared totals
+
+The [single-pass trials](single.csv) test the mechanism in
+[the cancellation argument](../../notes/cart-cancel.md) with the same
+fixed radius 6 and $T=16L$ as the recovery experiment. Center both
+windows until the last turn. Move B's window only on that turn and
+stop on the first failure. Each row is a separate run with
+$R=2^n T$.
+
+Draw A's window total $X$ and the retained exterior total $P$ from
+their conditional Gaussian laws. Let $Q=D-P-X$. For the two
+exterior lengths $a,b$ and incoming gap length $g$, the log density
+up to a common term is
+$$
+ \log\phi_a(P)+\log\phi_b(Q)-\log\phi_g(D).
+$$
+Accept a common draw with probability $\min(1,\exp(\ell_B-\ell_A))$.
+Only the accepted part needs a bridge in the window. This samples
+the common part of the joint densities exactly in real arithmetic.
+On rejection the trial ends, so there is no need to sample B's
+remaining law.
+
+The five mutually exclusive outcomes in each row are
+
+* `matched` for an exact match of the exposed states, including a
+  mesh winner at the initial midpoint.
+* `draw` for rejection of the joint draw.
+* `centered` for different winning indices before the final turn.
+* `alignment` for different winning indices on the final turn.
+* `stale` for a surviving original endpoint after all wins agree.
+
+The separate `edge` count includes trials with any winner at the
+edge of its search window. The table uses unweighted fair addresses.
+The last column multiplies the failure frequency by $R/T=2^n$.
+
+| Cells per length | Levels | Failed / trials | Failure rate | Scaled rate |
+|---:|---:|---:|---:|---:|
+| 32 | 3 | 43,786 / 200,000 | 21.8930% | 1.75 |
+| 32 | 6 | 6,308 / 200,000 | 3.1540% | 2.02 |
+| 32 | 9 | 875 / 200,000 | 0.4375% | 2.24 |
+| 32 | 12 | 121 / 200,000 | 0.0605% | 2.48 |
+| 128 | 3 | 11,019 / 50,000 | 22.0380% | 1.76 |
+| 128 | 6 | 1,605 / 50,000 | 3.2100% | 2.05 |
+| 128 | 9 | 234 / 50,000 | 0.4680% | 2.40 |
+| 128 | 12 | 28 / 50,000 | 0.0560% | 2.29 |
+
+At 12 levels and 128 cells per length, the 28 failures consisted
+of 2 rejected draws, 4 earlier cut disagreements, 11 final cut
+disagreements and 11 surviving original endpoints. The last two
+causes also accounted for 90 of 121 failures at 32 cells per length.
+
+The proof uses growing windows and a larger terminal scale.
+The simulation recorded a few edge winners on the coarser mesh.
+These counts cannot certify continuum localization,
+a convergence rate, or the sign of the risk gap.
+
+Reproduce the data rows with the same compiler flags as above.
+
+```sh
+for m in 32 128; do
+  for n in 3 6 9 12; do
+    ./recover "$m" "$n" "$((6400000/m))" "$((248000+100*m+n))" single
+  done
+done
+```
+
+### Adaptive sampling at the target lengths
+
+The [one-branch experiment](branch/README.md) follows a uniform location from a single long root, refining the same Brownian path wherever a cut is still possible.

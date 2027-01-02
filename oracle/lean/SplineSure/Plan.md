@@ -1,6 +1,6 @@
 # The cross-validated spline, almost surely: paper proof
 
-Status: written before the Lean files, and proved in them. It replaces the sketch in section B of `oracle/notes/next-plan.md`. The statements of the contract do not change.
+Status: written before the Lean files, and proved in them. The statements of the contract do not change.
 
 ## Setting
 

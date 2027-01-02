@@ -10,7 +10,7 @@ public import TameBins.GapBaseMain
 # The gap law
 
 All statements of `GapLastInterface` are proved, so `gapLaw : GapLaw` holds for all densities of the
-class. See `oracle/notes/gap-critical-lean.md`.
+class. See `oracle/notes/gap-lean.md`.
 -/
 
 @[expose] public section

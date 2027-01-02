@@ -1,0 +1,193 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mathpazo}
+\usepackage[scaled=.94]{helvet}
+\usepackage[margin=23mm,top=24mm,bottom=23mm]{geometry}
+\usepackage{xcolor,microtype}
+\pagestyle{empty}
+\definecolor{ink}{HTML}{172B3B}
+\definecolor{teal}{HTML}{006F69}
+\definecolor{night}{HTML}{102D49}
+\definecolor{mist}{HTML}{ECF6F4}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 0.6pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{14pt}
+\linespread{1.055}
+\newcommand{\titleline}[1]{\par{\color{night}\fontsize{23}{26}\selectfont\bfseries #1\par}\vspace{1mm}}
+\newcommand{\head}[1]{\par\vspace{3mm}{\fontsize{12.5}{14}\selectfont\color{teal}\sffamily\bfseries #1\par}\nopagebreak}
+\newcommand{\lab}[1]{{\bfseries\color{night}#1}}
+\newcommand{\result}[1]{\par\vspace{2pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\vspace{1pt}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\e}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ts}{t^*}
+\newcommand{\btheta}{\theta}
+\begin{document}
+\titleline{Is histogram curvature generically positive?}
+Fix $k\ge 2$ bins and let $d=k-1$. Consider squared $L^2$ error or forward KL divergence for a density on $[0,1]$. The answer depends on how we choose a typical density.
+\result{\lab{Random perturbations.} Almost every positive density in an explicit $2d$-parameter family has a unique best partition and positive definite curvature. The usual cube-root limit follows. In the $C^1$ topology this regularity is also open and dense among positive densities.\par\smallskip
+\lab{Baire category in $H^1$.} On a countable intersection of open dense sets, the best partition is unique, yet the density is differentiable at none of its splits. Even the scaled split error $n^{1/3}\norm{\hat t_n-\ts}$ has subsequences tending to zero and to infinity in probability.}
+\head{The population problem}
+Use the continuous representative of each density in
+$\cD=\{f\in H^1(0,1):f\ge0,\ \int_0^1 f=1\}$.
+Let $F$ denote its CDF. Write $0=t_0\le t_1\le\cdots\le t_k=1$ and set $w_i=t_i-t_{i-1}$ and $a_i=(F(t_i)-F(t_{i-1}))/w_i$ for positive widths. Optimizing the heights first gives
+\[
+ M_f(t)=\sum_{i=1}^k w_i\phi(a_i),\qquad
+ \phi(a)=a^2\ \text{or}\ a\log a,\qquad
+ \cT(f)=\argmax_t M_f(t).
+\]
+Use $0\log0=0$ and zero contribution from a collapsed bin. This objective is jointly continuous in $(f,t)$ on the closed partition simplex, since $H^1$ convergence implies uniform convergence and the averages stay bounded.
+
+For a nonconstant density, every optimizer has positive widths and distinct adjacent heights. Otherwise one could reclaim a bin and split a nonconstant bin, gaining by strict convexity. Every height is positive too. If a zero bin adjoins a bin of height $b>0$, enlarge the empty one by $h$. The transferred mass is $O(h^{3/2})$ by the $H^1$ bound at the endpoint. The resulting gain is $[b\phi'(b)-\phi(b)]h+o(h)>0$, including for KL.
+\head{The matrix at an optimum}
+Write $D_j=\phi'(a_j)-\phi'(a_{j+1})$ and $J=\partial a/\partial t$. Differentiating gives
+\[
+ \partial_jM_f=D_j\big(f(t_j)-m_j\big),\qquad
+ m_j=\begin{cases}
+ (a_j+a_{j+1})/2 & (L^2),\\
+ (a_j-a_{j+1})/(\log a_j-\log a_{j+1}) & (\mathrm{KL}).
+ \end{cases}
+\]
+Both means lie strictly between the adjacent heights. Thus $f(t_j)>0$ and $D_j\ne0$. If $f$ is differentiable at these finitely many points, one more differentiation gives
+\[
+ \boxed{V=-\nabla^2 M_f(t)=-\diag\big(D_j f'(t_j)\big)
+            -J^\top\diag\big(w_i\phi''(a_i)\big)J.}
+\]
+Explicitly, for $u_0=u_k=0$ the height derivative is
+\[
+ (Ju)_i=\frac{(f(t_i)-a_i)u_i-(f(t_{i-1})-a_i)u_{i-1}}{w_i}.
+\]
+The first $d$ rows form a triangular matrix with nonzero diagonal, so $J$ has full column rank. At a maximum $V\succeq0$, so nonsingularity suffices. No uniqueness assumption enters this calculation.
+\newpage
+\titleline{Almost every polynomial perturbation}
+For a fixed $f\in\cD$ let
+\[
+ p_\theta(x)=x(1-x)\sum_{\ell=0}^{2d-1}\theta_\ell x^\ell,\qquad
+ F_\theta=F+p_\theta,\qquad f_\theta=f+p_\theta',\qquad \theta\in\R^{2d}.
+\]
+\result{\lab{Theorem 1.} For Lebesgue-almost every $\theta$ with $f_\theta>0$ on $[0,1]$, the optimal partition is unique, $f_\theta$ is differentiable at each optimal split and $V\succ0$. For positive $f$ this holds in every sufficiently small parameter ball. An arbitrary $f$ can first be replaced by $(1-\e)f+\e$ with arbitrarily small $\e>0$.}
+\head{Parametrize every possible stationary partition}
+Consider interior splits $t$ and candidate cumulative masses $0=y_0<y_1<\cdots<y_k=1$. Compute the means $m_j(t,y)$ on page 1 using $a_i=(y_i-y_{i-1})/w_i$, restricting to unequal neighboring heights. The stationarity equations and the prescribed masses require
+\[
+ p_\theta(t_j)=y_j-F(t_j),\qquad
+ p_\theta'(t_j)=m_j(t,y)-f(t_j),\qquad 1\le j\le d.
+\]
+These $2d$ linear equations specify exactly one $\theta=\Theta(t,y)$. Indeed, a polynomial in the kernel would have double zeros at all $t_j$ and zeros at both endpoints, exceeding its degree $2d+1$. This is Hermite interpolation. The solution varies smoothly with the nodes and the interpolation data.
+\head{Why exceptional parameters have measure zero}
+Set $s(x)=x+\int_0^x |f'(z)|\,\dd z$ and change variables to $u_j=s(t_j)$. Both $s^{-1}$ and $f\circ s^{-1}$ are Lipschitz. Hence $(u,y)\mapsto\Theta(s^{-1}(u),y)$ is locally Lipschitz, where the inverse acts coordinatewise. The exceptional $x$ where $f$ or $s$ lacks a finite derivative form a null set. Absolute continuity of $s$ preserves this null set in the new coordinates. The corresponding parameter images are null by local Lipschitz continuity.
+
+At every remaining stationary point, a singular Hessian gives a nonzero kernel vector $v$. Vary $t$ with velocity $v$ and $y_j$ with velocity $f_\theta(t_j)v_j$. Differentiating the value equations gives $p_{\dot\theta}(t_j)=0$. Differentiating the slope equations gives
+\[
+ p_{\dot\theta}'(t_j)=\dot m_j-f_\theta'(t_j)v_j
+             =-\big(\nabla^2 M_{f_\theta}(t)v\big)_j/D_j=0.
+\]
+So $\dot\theta=0$ while $\dot u_j=s'(t_j)v_j$ gives a nonzero vector. The parameter map has singular derivative. The equal-dimensional area formula for Lipschitz maps makes its critical image null, using countably many local patches.
+\head{Uniqueness follows separately}
+On the positive region the objective is locally Lipschitz in $\theta$ uniformly over partitions, so the optimal value is locally Lipschitz too. At its differentiability points, all optimizers give the same directional derivative $\sum_j D_j p(t_j)$ for every perturbation $p$ in the family. Two different partitions have an unmatched split. Interpolate $p=1$ there and zero at all other nodes of the union (at most $2d$ nodes). This contradicts $D_j\ne0$. Rademacher's theorem finishes the proof, excluding the possible single uniform parameter.
+\newpage
+\titleline{What the topology changes}
+For strictly positive $C^1$ densities, a unique optimum with $V\succ0$ is an open dense condition in the $C^1$ norm. Density follows from Theorem 1. Openness follows from strict concavity in a neighborhood of the optimum, uniform control of the Hessian there under $C^1$ perturbations, and a strictly positive value gap outside that neighborhood.
+
+In $H^1$, consider the smallest normalized loss on a sphere centered at a maximizer,
+\[
+ q_f(t,r)=\min_{\norm{v}=1}\frac{2\{M_f(t)-M_f(t+rv)\}}{r^2}.
+\]
+Take $r$ small enough that the closed ball lies inside the open simplex. If $V$ exists via a second-order expansion, $q_f(t,r)\to\lambda_{\min}(V)$.
+\result{\lab{Theorem 2.} On a residual subset of $\cD$ in the $H^1$ norm, $\cT(f)=\{\ts\}$ and
+\[
+  \liminf_{r\downarrow0}q_f(\ts,r)=0,\qquad
+  \limsup_{r\downarrow0}q_f(\ts,r)=+\infty .
+\]
+Thus no positive quadratic lower bound holds there. The upper oscillation rules out even a finite second-order expansion along any single coordinate, so $f$ is differentiable at none of the optimal splits.}
+\head{A local change of curvature that fixes the optimizer}
+Smooth positive densities $g$ with a unique regular optimum $t$ are dense in $\cD$ by smooth approximation, mixing with the uniform density, and Theorem 1. Let $G$ be the CDF of such a $g$ and put $\lambda=\lambda_{\min}(V)>0$. Choose any $c>-\lambda$. Take a smooth cutoff $0\le\chi\le1$, equal to one near zero and supported in $(-1,1)$. For disjoint supports inside $(0,1)$ set
+\[
+ H_\rho(x)=-\sum_{j=1}^d\frac{c}{2D_j}(x-t_j)^2
+                     \chi\big((x-t_j)/\rho\big),\qquad
+ \widetilde G=G+H_\rho .
+\]
+For fixed $c$ the change of density has $\norm{H_\rho'}_{H^1}=O_g(|c|\sqrt\rho)$. At $t_j$ both $H_\rho$ and $H_\rho'$ vanish. The heights and split densities stay fixed, and $\widetilde V=V+cI$ exactly.
+
+For small $h$, Taylor expansion in the cumulative masses, whose partial derivatives at $t$ are $D_j$, gives uniformly in sufficiently small $\rho$
+\[
+ 2\{M_{\tilde g}(t)-M_{\tilde g}(t+h)\}
+ =h^\top Vh+c\sum_j h_j^2\chi(h_j/\rho)+O_{g,c}(\norm h^3).
+\]
+The quadratic terms are bounded below by $(\lambda+\min(c,0))\norm h^2$. Thus $t$ remains a strict local optimum on a fixed neighborhood. Uniform convergence and the original gap outside it preserve global uniqueness for small $\rho$.
+\head{Pass to a countable intersection}
+For each integer $m\ge2$, require at every optimum some $0<r<1/m$ with $q_f(t,r)<1/m$ and some such radius with $q_f(t,r)>m$. Each condition is open by continuity at each admissible radius and upper semicontinuity of $\cT$. Each is dense by choosing $c$ close to $-\lambda$ or very large, respectively. The conditions $\operatorname{diam}\cT(f)<1/m$ are also open dense. Baire's theorem on the closed set $\cD$ completes the proof.
+\newpage
+\titleline{The regular cube-root limit}
+Take i.i.d.\ observations from a nonconstant $f\in\cD$. Replace the bin masses in $M_f$ by empirical frequencies to get $M_n$. Use a measurable partition $\hat t_n$ within $o_p(n^{-2/3})$ of the supremum in value, subject to $w_i\ge\delta_n$, where $\delta_n\downarrow0$, $k\delta_n\le1$ and $\sqrt n\delta_n\to\infty$. The restriction prevents a bin from collapsing around one observation. The empirical CDF bound gives uniform height error $O_p(n^{-1/2}/\delta_n)=o_p(1)$, hence consistency for the compact optimal set.
+
+Suppose at every optimum $f$ is differentiable at the splits and $V\succ0$. Each optimum is isolated by its quadratic expansion. Compactness gives finitely many, say $t^{(1)},\ldots,t^{(m)}$.
+\head{Local fluctuations about one optimum}
+For any such $t$, write $\psi_s(x)=\phi'(a_i(s))$ on bin $i$ of a nearby partition $s$. Positive widths and heights and a Taylor expansion in the empirical masses give, uniformly there,
+\[
+ M_n(s)-M_f(s)=(P_n-P)\psi_s+O_p(n^{-1}).
+\]
+For $\norm{s-t}\le r$ the changes in the coefficients of $\psi_s$ contribute $O_p(r/\sqrt n)$ to the increment. The remaining terms are signed counts on intervals between $t_j$ and $s_j$, weighted by $D_j$. The expected supremum of each centered frequency is $O(\sqrt{r/n})$ by symmetrization and the maximal inequality for partial sums of independent random signs ordered by distance to $t_j$.
+
+On shells of radii $r=2^\ell A n^{-1/3}$, the loss is at least a constant times $r^2$. Dividing the expected count bound by that loss and summing gives $O(A^{-3/2})$. The other terms are negligible uniformly for $r\ge A n^{-1/3}$ in the neighborhood. Thus $d(\hat t_n,\cT(f))=O_p(n^{-1/3})$. Uniformly on compact sets in the local coordinates $u$, we obtain weak convergence of the process
+\[
+ n^{2/3}\big[M_n(t+n^{-1/3}u)-M_n(t)\big]\ \Rightarrow\
+ Z_t(u)=\sum_{j=1}^d D_j\sqrt{f(t_j)}\,W_{t_j}(u_j)-\tfrac12u^\top V u .
+\]
+Indeed, local counts at distinct centers tend to independent two-sided Brownian motions. The triangular-array central limit theorem gives the covariance by interval overlap. For tightness, the fourth-moment version of the same maximal inequality gives $O(b^2+n^{-2/3}b)$ on each block of $u$-length $b$ after scaling. Sum over $O(1/b)$ blocks, then let $b\downarrow0$.
+\head{Which optimum wins?}
+Let $U_t=\argmax_u Z_t(u)$. The quadratic term dominates at infinity, and positive increment variance gives almost sure uniqueness by the Gaussian argmax lemma of Kim and Pollard (1990, Lemma 2.6). The vector $\sqrt n(M_n(t)-M_f(t))$ over the optima converges to a centered Gaussian vector $G_t$ with covariance $\operatorname{Cov}_P(\psi_t,\psi_s)$. It is independent in the limit of all local motions, by joint normality and cross-covariances $O(n^{-1/6})$. Shared split locations use the same motion.
+
+Each pair of distinct optima has an unmatched jump where $f>0$, so the corresponding Gaussian difference has positive variance. Put $T=\argmax_{t\in\cT(f)}G_t$ and take $T_n$ nearest to $\hat t_n$ in $\cT(f)$, with any fixed rule for equal distances. Local improvements are $O_p(n^{-2/3})$, so the global comparison at scale $n^{-1/2}$ and the local argmax theorem yield
+\[
+ \big(T_n,\ n^{1/3}(\hat t_n-T_n),\ n^{1/3}(\hat a_n-a(T_n))\big)
+ \ \Rightarrow\ \big(T,\ U_T,\ J(T)U_T\big).
+\]
+Here $\hat a_n$ uses empirical frequencies. The winner $T$ is independent of $(U_t)_t$. Every optimum wins with positive probability (Note II, page 3). The height limit follows by linearizing $a$ at $T_n$, since the empirical height error near any optimum is $O_p(n^{-1/2})$.
+
+{\small\color{teal}Reference\enspace\color{ink} J. Kim and D. Pollard (1990). Cube root asymptotics. \emph{Annals of Statistics} 18, 191-219.}
+\newpage
+\titleline{A statistical consequence in $H^1$}
+We can use the regular laws on page 4 to study the estimator at densities where the Hessian fails to exist. Fix a measurable fitting rule as on page 4, using only the sample, with the stated optimization accuracy for every $f\in\cD$. For instance, take an objective gap of at most $n^{-1}$ on every sample. Keep the rule fixed as $f$ varies.
+\result{\lab{Theorem 3.} On a residual subset of $\cD$, the optimum $\ts$ is unique. There are deterministic subsequences $n_\ell,m_\ell\to\infty$, depending on $f$, for which
+\[
+ n_\ell^{1/3}\norm{\hat t_{n_\ell}-\ts}\ \xrightarrow{p}\ 0,
+ \qquad
+ m_\ell^{1/3}\norm{\hat t_{m_\ell}-\ts}\ \xrightarrow{p}\ +\infty .
+\]
+The same two assertions hold for the norm of the bin-height error on these subsequences. Thus, in this sense of typicality, the normalized error even fails to be tight.}
+\head{Make the limiting spread small or large}
+Start with any smooth regular $g$ with a unique optimum, as on page 3. The change $V\mapsto V+cI$ leaves the coefficients of the Brownian term $B(u)=\sum_jD_j\sqrt{g(t_j)}W_{t_j}(u_j)$ fixed. Couple all limiting maximizers $U_c$ using this same process.
+
+As $c\to+\infty$, $\norm{U_c}\to0$ almost surely. For every $\eta>0$ the random supremum of $B(u)/\norm u^2$ over $\norm u\ge\eta$ is finite almost surely, while the penalty there eventually dominates that bound.
+
+As $c\downarrow-\lambda$, let $v$ be a unit eigenvector for $\lambda=\lambda_{\min}(V)$. Along $u=zv$ for $z\ge0$, the process has the form
+\[
+ \sigma W(z)-\tfrac12(\lambda+c)z^2,\qquad
+ \sigma^2=\sum_j D_j^2 g(t_j)|v_j|>0.
+\]
+Its supremum increases to infinity almost surely since Brownian motion is unbounded above. The supremum on each fixed ball stays bounded, so $\norm{U_c}\to\infty$. These arguments apply along any prescribed countable sequence of $c$'s tending to the indicated endpoint.
+\head{Transfer to fixed samples, then intersect}
+For each $m\ge2$ take the following two conditions, allowing a different $n\ge m$ for each,
+\[
+ \prob_f\!\left(n^{1/3}\max_{t\in\cT(f)}\norm{\hat t_n-t}<1/m\right)>1-1/m,\qquad
+ \prob_f\!\left(n^{1/3}\min_{t\in\cT(f)}\norm{\hat t_n-t}>m\right)>1-1/m.
+\]
+Each condition is dense. Choose $c$ giving the strict probability bound for the corresponding limit, shrink the support to stay in any prescribed $H^1$ neighborhood, then use page 4 and the open-set inequality for weak convergence at this one perturbed density.
+
+Each condition is open. At fixed data the strict events persist under small changes of $f$ by upper semicontinuity of $\cT$. The sample laws vary continuously in total variation for fixed $n$, so Fatou's lemma gives lower semicontinuity of the event probabilities. Intersect over $m$, also imposing uniqueness as on page 3, and extract increasing subsequences.
+
+Finally $\hat t_n\to\ts$ in probability at these densities by consistency. Since $J(\ts)$ has full column rank, $\norm{a(t)-a(\ts)}$ is locally comparable to $\norm{t-\ts}$. The uniform empirical error nearby is $O_p(n^{-1/2})$. These two facts transfer both subsequences to the heights.
+\end{document}

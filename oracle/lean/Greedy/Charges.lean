@@ -69,27 +69,26 @@ def Majorizes (n : ℕ) (p : Params) (grid : List Site) (result benchmark : ℝ)
     chainCost (original p) xs / scale n ≤ benchmark ∧
     result ≤ chainCost (rounded p) xs / scale n
 
-theorem compare_sample {n : ℕ} (hn : 0 < n) {p : Params} {grid : List Site}
-    {r b u : ℝ} (hu : 0 < u) (h : Majorizes n p grid r b) :
-    r ≤ factor p * b + 2 * (coeff p * total n grid (nearErr p) +
-      u * total n grid (envelope p) + u⁻¹ * total n grid (far p)) := by
+theorem Majorizes.le {n : ℕ} (hn : 0 < n) {p : Params} {grid : List Site}
+    {r b : ℝ} (h : Majorizes n p grid r b) :
+    r ≤ factor p * b + 2 * total n grid (charge p) := by
   obtain ⟨hg,xs,hxs,hb,hr⟩ := h
   have h0 := div_le_div_of_nonneg_right (transfer p hg hxs) (scale_pos hn).le
   rw [add_div, mul_div_assoc, mul_div_assoc 2] at h0
-  exact hr.trans (h0.trans (add_le_add (mul_le_mul_of_nonneg_left hb (factor_nonneg p))
-    (mul_le_mul_of_nonneg_left (total_bound p hu hn grid) (by norm_num))))
+  exact hr.trans (h0.trans (add_le_add (mul_le_mul_of_nonneg_left hb (factor_nonneg p)) le_rfl))
 
 theorem compare_mean {n : ℕ} (hn : 0 < n) {p : Params} {xs : Ω → List Site}
     {A M u : ℝ} (hu : 0 < u) (h : Moments μ n p xs A M)
     {r b : Ω → ℝ} (hr : Integrable r μ) (hb : Integrable b μ)
-    (hc : ∀ᵐ x ∂μ, Majorizes n p (xs x) (r x) (b x)) :
+    (hc : ∀ᵐ x ∂μ, r x ≤ factor p * b x + 2 * total n (xs x) (charge p)) :
     (∫ x, r x ∂μ) ≤ factor p * (∫ x, b x ∂μ) + 2 * (coeff p * (A*p.r) +
       u * M + u⁻¹ * ∫ x, total n (xs x) (far p) ∂μ) := by
   have h1 := h.nearInt.const_mul (coeff p)
   have h2 := h.envInt.const_mul u
   have h3 := h.farInt.const_mul u⁻¹
   have hm := integral_mono_ae hr ((hb.const_mul (factor p)).add
-    (((h1.add h2).add h3).const_mul 2)) (hc.mono fun x hx => compare_sample hn hu hx)
+    (((h1.add h2).add h3).const_mul 2)) (hc.mono fun x hx => hx.trans (add_le_add le_rfl
+      (mul_le_mul_of_nonneg_left (total_bound p hu hn (xs x)) (by norm_num))))
   rw [integral_add' (hb.const_mul _) (((h1.add h2).add h3).const_mul _),
     integral_const_mul, integral_const_mul, integral_add' (h1.add h2) h3, integral_add' h1 h2,
     integral_const_mul, integral_const_mul, integral_const_mul] at hm

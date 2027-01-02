@@ -1,0 +1,19 @@
+Coverage checks passed
+Integrated tail bounds 8.106522489711173e-08 5.371313166163879e-08
+small baseline <= 17.817391363333332 scale 19.0
+outer baseline <= 3.7154030208333335 scale 3.8
+belt baseline <= 3.9185280208333335 scale 4.1
+high baseline <= 5.2935280208333335 scale 5.8
+tip baseline <= 18.554474133333333 scale 21.0
+top baseline <= 5.7622780208333335 scale 7.2
+right baseline <= 5.795676458333333 scale 7.2
+small refined 0 blocks 720 faces 11 / 11 min (6, 7) 1871.529701620413
+outer refined 0 blocks 704 faces 42 / 42 min (4, 13) 801.0350450804154
+belt refined 0 blocks 832 faces 88 / 88 min (3, 4) 311.58786201719926
+high refined 0 blocks 384 faces 60 / 60 min (1, 2) 518.2395345406783
+tip refined 0 blocks 192 faces 1 / 1 min (0, 0) 279.9291158796307
+top refined 0 blocks 192 faces 10 / 10 min (2, 3) 42465.415882947724
+right refined 0 blocks 352 faces 24 / 24 min (0, 0) 5181.105074370192
+Upper bounds (rounded for display) 0.80187761904 3.7312119919802665e-06
+Focus passes at 0.83
+All groups pass

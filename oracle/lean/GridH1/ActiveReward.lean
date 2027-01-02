@@ -130,7 +130,7 @@ theorem edge_cases {Q e i : ℕ} {k : ℕ → ℕ} (h1 : k i ≤ e) (h2 : e < k 
     by omega⟩)
 
 /-- One grid point with small drift. -/
-theorem active_point_spot (hf : Dens f g) {d : Walker} (hd : d.Good lam hi) {a₀ b₀ : ℕ}
+theorem active_point_spot_at {v : ℝ} (hf : Dens f g) {d : Walker} (hd : d.GoodAt lam hi v) {a₀ b₀ : ℕ}
     (hτ : Agrees f d.G d.τ a₀ b₀) (hda : d.a = √((d.n:ℝ)/d.G)*√(d.Q:ℝ)) {X : Fin d.n → ℝ}
     (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (hC : Counted f d.G X) (s : GridSeq B d.G m k)
     (h : PartitionOn allowed B) {i e : ℕ} (hi : i < m) (ha₀ : a₀ ≤ k i) (hb₀ : k (i+1) ≤ b₀)
@@ -175,6 +175,17 @@ theorem active_point_spot (hf : Dens f g) {d : Walker} (hd : d.Good lam hi) {a�
       rwa [show k (i+1)-(k (i+1)-e+j) = e-j by omega, show k (i+1)-(k (i+1)-e) = e by omega,
         hτ (e-j) (by omega) (by omega), hτ e (by omega) (by omega)]
 
+theorem active_point_spot (hf : Dens f g) {d : Walker} (hd : d.Good lam hi) {a₀ b₀ : ℕ}
+    (hτ : Agrees f d.G d.τ a₀ b₀) (hda : d.a = √((d.n:ℝ)/d.G)*√(d.Q:ℝ)) {X : Fin d.n → ℝ}
+    (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (hC : Counted f d.G X) (s : GridSeq B d.G m k)
+    (h : PartitionOn allowed B) {i e : ℕ} (hi : i < m) (ha₀ : a₀ ≤ k i) (hb₀ : k (i+1) ≤ b₀)
+    (h1 : k i ≤ e) (h2 : e < k (i+1)) (hE : e ∉ edgeSet d.Q k i)
+    (h3 : e ∉ steepAt f X B d.G d.Q)
+    (h4 : e ∉ (steepAt f X B d.G d.Q).image fun e => e+d.Q)
+    (ha : |drift X B ((e:ℝ)/d.G)| ≤ d.a) :
+    e-k i ∈ nearSet d X (times f X) k true i ∨ k (i+1)-e ∈ nearSet d X (times f X) k false i :=
+  active_point_spot_at hf (hd.atHeight 0) hτ hda hX hC s h hi ha₀ hb₀ h1 h2 hE h3 h4 ha
+
 theorem active_point (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)
     (hτ : d.τ = gridTime f d.G) (hda : d.a = √((d.n:ℝ)/d.G)*√(d.Q:ℝ)) {X : Fin d.n → ℝ}
     (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (s : GridSeq B d.G m k) (h : PartitionOn allowed B) {i e : ℕ}
@@ -190,7 +201,7 @@ theorem active_point (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)
   rwa [s.last] at this
 
 /-- `active_rewarded` for the bins between a₀ and b₀. -/
-theorem active_rewarded_spot (hf : Dens f g) {d : Walker} (hd : d.Good lam hi) {a₀ b₀ : ℕ}
+theorem active_rewarded_spot_at {v : ℝ} (hf : Dens f g) {d : Walker} (hd : d.GoodAt lam hi v) {a₀ b₀ : ℕ}
     (hτ : Agrees f d.G d.τ a₀ b₀) (hda : d.a = √((d.n:ℝ)/d.G)*√(d.Q:ℝ)) {X : Fin d.n → ℝ}
     (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (hC : Counted f d.G X) (s : GridSeq B d.G m k)
     (h : PartitionOn allowed B) {p : ℕ → Prop} {N : ℕ → ℕ → Prop}
@@ -225,7 +236,7 @@ theorem active_rewarded_spot (hf : Dens f g) {d : Walker} (hd : d.Good lam hi) {
     obtain ⟨k1, k2, -⟩ := edge_cases h1 h2 hnW
     obtain ⟨hNi, ha₀, hb₀⟩ := hN i hi e hp k1 k2.le
     have hCe (dir) : C dir i = nearSet d X (times f X) k dir i := ite_eq_left hNi
-    rcases active_point_spot hf hd hτ hda hX hC s h hi ha₀ hb₀ h1 h2 hnW hnS1 hnS2 he2 with h5 | h5
+    rcases active_point_spot_at hf hd hτ hda hX hC s h hi ha₀ hb₀ h1 h2 hnW hnS1 hnS2 he2 with h5 | h5
     · exact hnC1 (Finset.mem_image.mpr ⟨_, (hCe true).symm ▸ h5, by omega⟩)
     · exact hnC2 (Finset.mem_image.mpr ⟨_, (hCe false).symm ▸ h5, by omega⟩)
   have hC (dir : Bool) : ∑ i ∈ Finset.range m, (C dir i).card =
@@ -251,6 +262,16 @@ theorem active_rewarded_spot (hf : Dens f g) {d : Walker} (hd : d.Good lam hi) {
       rewarded d N X (times f X) m k false + 6*d.Q*m + (St.card+St.card) := by
     exact_mod_cast hfin.trans (Nat.add_le_add_right hUc _)
   linarith
+
+theorem active_rewarded_spot (hf : Dens f g) {d : Walker} (hd : d.Good lam hi) {a₀ b₀ : ℕ}
+    (hτ : Agrees f d.G d.τ a₀ b₀) (hda : d.a = √((d.n:ℝ)/d.G)*√(d.Q:ℝ)) {X : Fin d.n → ℝ}
+    (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (hC : Counted f d.G X) (s : GridSeq B d.G m k)
+    (h : PartitionOn allowed B) {p : ℕ → Prop} {N : ℕ → ℕ → Prop}
+    (hN : ∀ i < m, ∀ e, p e → k i+d.Q ≤ e → e+d.Q ≤ k (i+1) →
+      N (k i) (k (i+1)) ∧ a₀ ≤ k i ∧ k (i+1) ≤ b₀) :
+    ((activeAt p X B d.G d.a).card:ℝ) ≤ rewarded d N X (times f X) m k true +
+      rewarded d N X (times f X) m k false + 6*d.Q*m + 2*(d.Q*(d.n*lossOf f X B)) :=
+  active_rewarded_spot_at hf (hd.atHeight 0) hτ hda hX hC s h hN
 
 /-- **Grid points with small drift are rewarded**, up to the edges and the steep windows. -/
 theorem active_rewarded (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)

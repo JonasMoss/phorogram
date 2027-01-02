@@ -1,0 +1,5 @@
+One validation stream for the fixed four-corner rectangle, split along 0-2.
+q=.225 z=.3. One lower center tangent. 1536 blocks, no replacements.
+Raw allowance .0005. Integrated tail .00001. Test scale 2.5.
+Reject for 99% if all four products >=100 at the same time and all
+individual factors positive. Invert for a uniform bound.

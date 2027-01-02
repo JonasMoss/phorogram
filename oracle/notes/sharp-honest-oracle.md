@@ -1,5 +1,10 @@
 # Sharp asymptotics for the honest histogram oracle
 
+**Status.** The theorem is **Lean** for every density in $H^1[0,1]$ ([`sharp_oracle_risk`](../lean/SharpRisk/Main.lean)), and the
+Brownian description of $C$ in section 3 as well. Here is the proof with Brownian motion, for $C^1$ densities. The Lean proof is in
+[sharp-risk-lean.md](sharp-risk-lean.md). Two parts go beyond that statement and are
+**Paper**: convergence of both block costs for each start of a block (section 2), and the deterministic grids in section 4. No human has read this.
+
 See [The universal Brownian histogram constant](brownian-constant.md)
 for stronger bounds, a uniform boundary error estimate and numerical results.
 
@@ -75,7 +80,7 @@ Independence in the limit follows by conditioning on K, since K tends
 to infinity in probability and the uniforms are independent of K. Their
 sum has the asserted Brownian law. When f(x)=0 the expected supremum is
 at most 4 n^(-1/3) sqrt(n p_n)=o(1) by symmetrization and the maximal
-inequality for partial sums of signs (see honest-oracle.md). For formal
+inequality for partial sums of signs (Lemma 1 below). For formal
 coupling use the right-continuous versions in Skorokhod space and the
 representation theorem. Their uniform difference from the left versions
 is at most n^(-1/3) almost surely. In the optimization retain the original
@@ -118,6 +123,10 @@ in the expected local limit is uniform over block starts as T_n→T:
 otherwise a violating sequence has a convergent subsequence of starts.
 
 ## 3. Removing the Brownian boundary conditions
+
+**Lean:** the limits of A(T)/T and D(T)/T and the bracket D(T)/T ≤ C ≤ A(T)/T, with a simpler proof
+([`sharpC_brownian`](../lean/BrownianC/Main.lean), [`sharpC_brownian_open`](../lean/BrownianC/Main.lean),
+[`sharpC_bracket`](../lean/BrownianC/Main.lean)).
 
 Write A=A_{1,1}, D=D_{1,1}. Concatenation gives subadditivity of A by
 stationarity of increments. The one-piece bound A(s)≤1+s³/12 controls
@@ -175,7 +184,7 @@ as grid sizes, but gives no finite-n discretization error rate.
 ## 5. Nondegeneracy and strict improvement
 
 Positivity follows by applying the theorem to f(x)=1/2+x and the
-positive lower bound in honest-oracle.md. Alternatively D(1)>0 almost
+lower bound of section 6. Alternatively D(1)>0 almost
 surely: if free costs tended to zero then the maximum piece length would
 tend to zero by the cubic term. Between the first and last internal knots,
 Cauchy-Schwarz would force the net Brownian increment to tend to zero,
@@ -190,3 +199,15 @@ two increments). Hence
 
 This strict gain needs only a single adaptive binary decision per block.
 The full optimal Brownian value is not evaluated by this bound.
+
+## 6. The order alone, without Brownian motion
+
+If $f\in C^1[0,1]$ is not constant, $c\,n^{-2/3}\le R_n\le C\,n^{-2/3}$ for large $n$. This is a case of the theorem. A direct proof of the lower bound uses one tool.
+
+**Lemma 1.** *Let $Z=P_n-P$ and let $S$ be an interval. Over the intervals $A\subset S$ that start at a given end of $S$, $\mathbb E\sup_A|Z(A)|\le4\sqrt{P(S)/n}$.*
+
+*Proof.* Compare with an independent copy of the sample (Jensen) and swap each pair with probability $\frac12$. This bounds the left side by $2/n$ times the expected maximum of the partial sums of $N$ fair signs, where $N$ is the number of observations in $S$. Doob's inequality bounds that maximum by $2\sqrt N$ in mean, and $\mathbb E\sqrt N\le\sqrt{nP(S)}$. $\square$
+
+*The lower bound.* Take blocks $Q$ of length $h=n^{-1/3}$ in an interval where $f\ge b>0$ and $|f'|\ge d>0$. By Paley and Zygmund $|Z(Q)|\ge a\sqrt{h/n}$ with probability at least $\frac1{16}$. By Lemma 1 the two strips of length $\epsilon h$ at the ends of $Q$ change this by at most half, except with probability $\frac1{32}$, if $\epsilon$ is small. Now take any partition. If a strip contains no edge, $H$ is constant there, and the error is at least $d^2\epsilon^3/(12n)$. Otherwise there is an edge in each strip, and between them $H$ has the empirical mass. By Cauchy and Schwarz the error is then at least $a^2/(4n)$. There are of order $n^{1/3}$ blocks. $\square$ The upper bound is that of $\lceil n^{1/3}\rceil$ equal bins.
+
+*Simulation.* [honest_oracle.cpp](../sim/honest_oracle.cpp) computes the best loss on grids of $n/2$, $n$ and $2n$ cells for two densities, with 120 samples for each $n$. Output: [oracle_runs.csv](../sim/oracle_runs.csv), summary by [oracle_summary.R](../sim/oracle_summary.R). Ties within $10^{-14}$ go to fewer bins.

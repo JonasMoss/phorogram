@@ -17,7 +17,7 @@ open MeasureTheory Set Filter
 noncomputable section
 @[expose] public section
 namespace TameBins.FlatPiece
-open OracleCount (iidLaw inside sub slice slice_meas sub_meas)
+open OracleCount (iidLaw inside sub slice slice_meas sub_meas uniformLaw)
 
 /-- **All lines at once.** -/
 theorem tube_all : ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 1 ≤ n → ∃ W : ∀ k, (Fin k → ℝ) → ℝ,

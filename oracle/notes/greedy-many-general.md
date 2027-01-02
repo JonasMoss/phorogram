@@ -1,6 +1,23 @@
 # Oracle risk from short greedy trees for every fixed $H^1$ density
 
-**Paper argument for review.** The statistical benefit of [pooling cuts](greedy-many-theory.md) extends beyond lines. The proof uses only the elementary pilot and oscillation estimates of [the block construction](greedy-general.md) and the established free and grid constants. In particular it needs no Brownian entrance theorem and no conjecture about periodicity.
+**Paper proof, [AI-refereed](../reviews/greedy-starts-referee.md), except the running time.** No human has read this.
+
+**What Lean has.** A simpler rule with the same limit is **Lean**: [`greedy_rule`](../lean/Greedy/RuleTheorem.lean). It is one measurable histogram of the sample, for all densities in $H^1[0,1]$ ([statement](../entries/greedy.md#4-several-starts-together)). It differs from the algorithm below in four ways.
+
+* There is no resolution test and no sample splitting. All numbers $M\le n$ of blocks are tried. The histogram and $M$ together minimize the squared distance to a cross-validated linear spline plus $\frac Mn$.
+* The line of a block is the least squares line of that spline on the block. Its error on one block is then small compared with the noise in one bin. Below, the line is fitted to the observations in the block. Its error there is of the same order as the noise in one bin, and [`local_lines_uniform`](../lean/Greedy/BlockTheorem.lean) does not allow that.
+* The greedy trees are complete. They have no smallest width and no rule that rejects cuts far from the middle.
+* The running time and the number of bins are not in Lean.
+
+Ties may be broken in other ways ([`fit_bound`](../lean/Greedy/RuleBound.lean)). The price $\frac1n$ per block makes the chosen number of blocks $o(n^{1/3})$ in mean, so the number $K$ of starts tends to infinity in probability.
+
+**Why the choice works without a test.** For fixed large $A$ let $M$ be about $n^{1/3}/A$. By `local_lines_uniform`, the pool of $M$ has a histogram with scaled excess at most $\varepsilon(A)$ for large $n$, and $\varepsilon(A)\to0$. Its price is $n^{2/3}\frac Mn\le\frac1A$. The minimizer has at most this sum, up to the scaled error of the spline, which tends to zero. So its excess plus its own price has upper limit at most $\varepsilon(A)+O(1/A)$ for every $A$, and both tend to zero ([`fit_bound`](../lean/Greedy/RuleBound.lean)).
+
+**Why the rule is measurable.** For a fixed count, the gain of a cut is a continuous function of its place, zero at the ends of the bin. The leftmost maximum of a continuous function that is measurable in the sample is measurable ([`argmax_meas`](../lean/Greedy/RuleArgmax.lean)). So each cut of a tree is a measurable function of the sample ([`exists_step`](../lean/Greedy/RuleStep.lean)), the pool is a countable family of such points ([`mem_blockPool`](../lean/Greedy/RuleWalk.lean)), and there are countably many partitions to choose from ([`exists_choice`](../lean/Greedy/RuleChoice.lean)).
+
+The Lean proof of `local_lines_uniform` is also different from the one below. It needs no Brownian limit for the trees and no moving of grid knots by distances. Fix a mesh of blocks with $m$ nodes each. If all nodes of a mesh block have a greedy cut just below them, these cuts keep the mesh optimum up to a small factor ([`mesh_env`](../lean/Greedy/BlockSharp.lean)). This holds for nearly all mesh blocks, by the count of odd parts ([`cover_place`](../lean/Greedy/BlockCover.lean)). The rest is filled with bins that end near cuts of the tree from one part. The mean loss of such a bin on a rare event is small ([`charge`](../lean/Greedy/BlockPrice.lean)). In blocks where the slope is small, only these bins are used ([`crude_env`](../lean/Greedy/BlockClass.lean)).
+
+**The paper proof.** The statistical benefit of [pooling cuts](greedy-many-theory.md) extends beyond lines. The proof uses only the elementary pilot and oscillation estimates of [the block construction](greedy-general.md) and the established free and grid constants. In particular it needs no Brownian entrance theorem and no conjecture about periodicity.
 
 Let $f$ be any fixed density in $H^1[0,1]$. Let $T=n^{1/3}$, $I(f)=\int_0^1(f|f'|)^{2/3}$ and $L_*$ be the unrestricted empirical histogram infimum against $f$. There is a sample-only histogram $H$ satisfying
 $$

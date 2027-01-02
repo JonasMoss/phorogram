@@ -6,14 +6,17 @@ import Mathlib.Tactic
 /-!
 # The structure of best cores on a flat interval
 
-`structure_flat`: if the deviations at the two ends of the interval are at most `e` for all padded
-best cores, then for every best core `s`
+`structure_even`: let the density have the same mean between any two places of the domain in the
+interval (`Even`), so the domain may have a hole. If the deviations at the two ends of the interval
+are at most `e` for all padded best cores with the same knots outside, and with knots at least as far
+out inside of the interval (`Kept`), then for every best core `s`
 
 * the knots of `s` in the interval lie on a line that is within `4e` of the data at both ends, or
   there is no bin inside, and
 * up to two break points the chord function of `s` consists of lines that are within `4e` of `lam`,
   and a knot may be inserted wherever the data meet these lines.
 
+`structure_flat` is the case of a flat interval.
 `few_flat` is part three of Theorem B: all but two knots in the interval can be left out.
 -/
 
@@ -71,7 +74,7 @@ theorem gap_of_split (h : (u ++ p :: q :: v).Pairwise Rel) :
   · exact .inr ((List.pairwise_cons.1 h4).1 w hw).1.le
 
 /-- Between the left end and the first knot. -/
-theorem cell_left (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
+theorem cell_left (hf : Integrable f) (hn : 0 < n) (hS : Even f n D X α β c)
     (h : IsBest f D X (u ++ z :: v)) (hP : Padded D (u ++ z :: v)) (hu : ∀ a ∈ u, a.1 < α)
     (h2 : z.1 ≤ β) (hs : Small f X (u ++ z :: v) α e) (hz : |(z.2 : ℝ) - lam X α β z.1| ≤ 4 * e)
     {a' b' : ℝ} (ha' : α ≤ a') (hab : a' < b') (hb' : b' ≤ z.1) :
@@ -100,7 +103,7 @@ theorem cell_left (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
   exact cell_bin (by simp) (by simp) g1 g2 (by linarith [hu a (by simp)]) hb'
     (by rw [e2]; exact ka) (by rw [e2]; exact kb)
 
-theorem cell_right (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
+theorem cell_right (hf : Integrable f) (hn : 0 < n) (hS : Even f n D X α β c)
     (h : IsBest f D X (u ++ z :: v)) (hP : Padded D (u ++ z :: v)) (hv : ∀ b ∈ v, β < b.1)
     (h1 : α ≤ z.1) (hs : Small f X (u ++ z :: v) β e) (hz : |(z.2 : ℝ) - lam X α β z.1| ≤ 4 * e)
     {a' b' : ℝ} (ha' : z.1 ≤ a') (hab : a' < b') (hb' : b' ≤ β) :
@@ -125,14 +128,14 @@ theorem cell_right (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
     exact cell_bin (by simp) (by simp) g1 g2 ha' (by linarith [hv b (by simp)]) ka kb
 
 /-- No knot in the interval. -/
-theorem cell_none (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
+theorem cell_none (hf : Integrable f) (hn : 0 < n) (hS : Even f n D X α β c)
     (h : IsBest f D X (u ++ v)) (hP : Padded D (u ++ v)) (hu : ∀ a ∈ u, a.1 < α)
     (hv : ∀ b ∈ v, β < b.1) (ha : Small f X (u ++ v) α e) (hb : Small f X (u ++ v) β e)
     {a' b' : ℝ} (ha' : α ≤ a') (hab : a' < b') (hb' : b' ≤ β) : Cell X α β e (u ++ v) a' b' := by
   have hlt := hS.lt
   have e0 := ha.1
-  have mα := at_mem (X := X) (hS.sub ⟨le_rfl, hlt.le⟩)
-  have mβ := at_mem (X := X) (hS.sub ⟨hlt.le, le_rfl⟩)
+  have mα := at_mem (X := X) hS.memα
+  have mβ := at_mem (X := X) hS.memβ
   have uβ : ∀ a ∈ u, a.1 < β := fun a ha => (hu a ha).trans hlt
   have vα : ∀ b ∈ v, α < b.1 := fun b hb => hlt.trans (hv b hb)
   have wa := ha.2 u v rfl hu vα
@@ -154,7 +157,7 @@ theorem cell_none (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
     · exact absurd rfl (core_iff.1 h.1).1
     rw [List.append_nil] at h hP hpw ⊢
     have hv' : ([] : List Knot) = [] → ¬ BddAbove D := fun _ hB => by
-      obtain ⟨p, hp, hpx⟩ := hP.high hB β (hS.sub ⟨hlt.le, le_rfl⟩)
+      obtain ⟨p, hp, hpx⟩ := hP.high hB β hS.memβ
       linarith [uβ p hp]
     have k1 := (cut_left hf hn h mα (hu a (by simp)) (by simp) hv' wa).1
     have k2 := (cut_left hf hn h mβ (uβ a (by simp)) (by simp) hv' wb).1
@@ -165,7 +168,7 @@ theorem cell_none (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
   | cons b v =>
     have hu' : u = [] → ¬ BddBelow D := by
       rintro rfl hB
-      obtain ⟨p, hp, hpx⟩ := hP.low hB α (hS.sub ⟨le_rfl, hlt.le⟩)
+      obtain ⟨p, hp, hpx⟩ := hP.low hB α hS.memα
       linarith [vα p hp]
     have k1 := (cut_right hf hn h mα hu (vα b (by simp)) hu' wa).1
     have k2 := (cut_right hf hn h mβ uβ (hv b (by simp)) hu' wb).1
@@ -185,10 +188,10 @@ theorem cell_none (hf : Integrable f) (hn : 0 < n) (hS : Setup f n D X α β c)
     exact cell_bin (by simp) (by simp) g1 g2 (by linarith [hu a (by simp)])
       (by linarith [hv b (by simp)]) (by rw [e2]; exact near' ia) (by rw [e2]; exact near' ib)
 
-/-- **Best cores on a flat interval.** -/
-theorem structure_flat (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : Setup f n D X α β c)
-    (he : ∀ s, IsBest f D X s → Padded D s → Small f X s α e ∧ Small f X s β e)
-    (h : IsBest f D X s) :
+/-- **Best cores on the interval.** -/
+theorem structure_even (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : Even f n D X α β c)
+    (h : IsBest f D X s) (he : ∀ s', IsBest f D X s' → Padded D s' → Kept α β s s' →
+      Small f X s' α e ∧ Small f X s' β e) :
     ((counts (Icc α β) s).card ≤ 1 ∨ ∃ r d : ℝ, |r + d * α - lam X α β α| ≤ 4 * e ∧
       |r + d * β - lam X α β β| ≤ 4 * e ∧ ∀ w ∈ s, w.1 ∈ Icc α β → (w.2 : ℝ) = r + d * w.1) ∧
     ∃ t₁ t₂ : ℝ, ∀ a' b', α ≤ a' → a' < b' → b' ≤ β → t₁ ∉ Ioo a' b' → t₂ ∉ Ioo a' b' →
@@ -196,16 +199,21 @@ theorem structure_flat (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : 
         (0 < d → ∀ z : Knot, a' < z.1 → z.1 ≤ b' → (z.2 : ℝ) = r + d * z.1 → 0 < z.2 → z.2 < n →
           On s z) := by
   obtain ⟨s₁, a1, a2, a3, a4⟩ := pad hD h
-  obtain ⟨u, m, v, b1, b2, b3, b4, b5, b6, b9, b7, b8⟩ := few hn hS a1
+  obtain ⟨u, m, v, b1, b2, b3, b4, -, b9, b7, b8⟩ := few hn hS a1
   have hP : Padded D (u ++ (m ++ v)) := by
     refine ⟨fun hB x hx => ?_, fun hB x hx => ?_⟩
     · obtain ⟨w, hw, hwx⟩ := a2.low hB x hx
-      obtain ⟨⟨a, ha, h1⟩, -⟩ := b9 w hw
-      exact ⟨a, ha, h1.trans hwx⟩
+      by_cases hI : w.1 ∈ Icc α β
+      · obtain ⟨a, ha, -, h1⟩ := b9.low w hw hI
+        exact ⟨a, ha, h1.trans hwx⟩
+      · exact ⟨w, b9.out w hw hI, hwx⟩
     · obtain ⟨w, hw, hwx⟩ := a2.high hB x hx
-      obtain ⟨-, a, ha, h1⟩ := b9 w hw
-      exact ⟨a, ha, hwx.trans h1⟩
-  obtain ⟨sa, sb⟩ := he _ b1 hP
+      by_cases hI : w.1 ∈ Icc α β
+      · obtain ⟨a, ha, h1, -⟩ := b9.high w hw hI
+        exact ⟨a, ha, hwx.trans h1⟩
+      · exact ⟨w, b9.out w hw hI, hwx⟩
+  obtain ⟨sa, sb⟩ := he _ b1 hP ⟨fun w hw => b9.out w (a3 w hw),
+    fun w hw => b9.low w (a3 w hw), fun w hw => b9.high w (a3 w hw)⟩
   have hs := (core_iff.1 h.1).2.1
   have fin {a' b' : ℝ} (hc : Cell X α β e (u ++ (m ++ v)) a' b') : ∃ r d : ℝ,
       |r + d * a' - lam X α β a'| ≤ 4 * e ∧ |r + d * b' - lam X α β b'| ≤ 4 * e ∧
@@ -272,13 +280,25 @@ theorem structure_flat (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : 
     rw [e1] at b1 hP sb ⊢
     exact cell_right hf hn hS b1 hP b3 q1 sb nq h9 h2 h3
 
+/-- **Best cores on a flat interval.** -/
+theorem structure_flat (hf : Integrable f) (hn : 0 < n) (hD : IsClosed D) (hS : Setup f n D X α β c)
+    (he : ∀ s, IsBest f D X s → Padded D s → Small f X s α e ∧ Small f X s β e)
+    (h : IsBest f D X s) :
+    ((counts (Icc α β) s).card ≤ 1 ∨ ∃ r d : ℝ, |r + d * α - lam X α β α| ≤ 4 * e ∧
+      |r + d * β - lam X α β β| ≤ 4 * e ∧ ∀ w ∈ s, w.1 ∈ Icc α β → (w.2 : ℝ) = r + d * w.1) ∧
+    ∃ t₁ t₂ : ℝ, ∀ a' b', α ≤ a' → a' < b' → b' ≤ β → t₁ ∉ Ioo a' b' → t₂ ∉ Ioo a' b' →
+      ∃ r d : ℝ, |r + d * a' - lam X α β a'| ≤ 4 * e ∧ |r + d * b' - lam X α β b'| ≤ 4 * e ∧
+        (0 < d → ∀ z : Knot, a' < z.1 → z.1 ≤ b' → (z.2 : ℝ) = r + d * z.1 → 0 < z.2 → z.2 < n →
+          On s z) :=
+  structure_even hf hn hD hS.even h fun s' h1 h2 _ => he s' h1 h2
+
 /-- **All but two knots in the interval can be left out.** -/
 theorem few_flat (hn : 0 < n) (hS : Setup f n D X α β c) (h : IsBest f D X s) :
     ∃ s', IsBest f D X s' ∧ (∀ z : Knot, z.1 ∉ Icc α β → (z ∈ s' ↔ z ∈ s)) ∧
       Rest.inside (Icc α β) s' ≤ 1 := by
   classical
-  obtain ⟨u, m, v, b1, b2, b3, b4, b5, b6, -, -, b8⟩ := few hn hS h
-  refine ⟨_, b1, fun z hz => ⟨b5 z, fun h => b6 z h hz⟩, ?_⟩
+  obtain ⟨u, m, v, b1, b2, b3, -, b5, b6, -, b8⟩ := few hn hS.even h
+  refine ⟨_, b1, fun z hz => ⟨b5 z, fun h => b6.out z h hz⟩, ?_⟩
   have h1 := (inside_card (I := Icc α β) ordConnected_Icc (core_iff.1 b1.1).2.1).2
   have h2 : (counts (Icc α β) (u ++ (m ++ v))).card ≤ (m.map Prod.snd).toFinset.card := by
     refine Finset.card_le_card fun k hk => ?_

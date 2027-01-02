@@ -15,6 +15,18 @@ open MeasureTheory GreedyRounding GreedyTails
 noncomputable section
 namespace GreedyRisk
 
+def LocalBound {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    (p : Params) (s : Ω → Site) (K : ℝ) : Prop :=
+  ∃ Y : Ω → ℝ, Integrable (fun x => Y x ^ 2) μ ∧
+    (∀ᵐ x ∂μ, (s x).e ≤ 2*p.r → |(s x).err| ≤ Y x) ∧
+    (∫ x, Y x ^ 2 ∂μ) ≤ K*p.r
+
+def LargeBound {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) (s : Ω → Site) (W : ℝ) : Prop :=
+  ∀ u : ℝ, 512 ≤ u → ∃ Z : Ω → ℝ,
+    Integrable (fun x => Z x ^ 16) μ ∧
+    (∀ᵐ x ∂μ, (s x).e ≤ u → |(s x).err| ≤ Z x ∧ |(s x).osc| ≤ Z x) ∧
+    (∫ x, Z x ^ 16 ∂μ) ≤ W*u^8
+
 /-- The bounds at a *fixed* comparison location. Only the displacements
 and the two errors at this site must be measurable. For each deterministic
 radius u, the large-window envelope may be chosen separately. -/
@@ -23,13 +35,8 @@ structure SiteWindows {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
   measE : Measurable (fun x => (s x).e)
   measErr : Measurable (fun x => (s x).err)
   measOsc : Measurable (fun x => (s x).osc)
-  localWindow : ∃ Y : Ω → ℝ, Integrable (fun x => Y x ^ 2) μ ∧
-    (∀ᵐ x ∂μ, (s x).e ≤ 2*p.r → |(s x).err| ≤ Y x) ∧
-    (∫ x, Y x ^ 2 ∂μ) ≤ K*p.r
-  largeWindow : ∀ u : ℝ, 512 ≤ u → ∃ Z : Ω → ℝ,
-    Integrable (fun x => Z x ^ 16) μ ∧
-    (∀ᵐ x ∂μ, (s x).e ≤ u → |(s x).err| ≤ Z x ∧ |(s x).osc| ≤ Z x) ∧
-    (∫ x, Z x ^ 16 ∂μ) ≤ W*u^8
+  localWindow : LocalBound μ p s K
+  largeWindow : LargeBound μ s W
 
 def windowCap (p : Params) (D W : ℝ) : ℝ :=
   primitiveCap p (sixthBound D) (1 + sixthBound (D+W)) (1 + sixthBound (D+W))

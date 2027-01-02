@@ -1,8 +1,8 @@
 # The bin count on a uniform grid, for general densities
 
-Track O of [count-plan.md](count-plan.md). It settles the grid conjecture of [theorems.md](theorems.md), section F, except for the limit when $G\gg n^{1/3}$.
+It settles the grid conjecture of [theorems.md](theorems.md), section F, except for the limit when $G\gg n^{1/3}$.
 
-**Status.** [Refereed](../reviews/grid-law-referee.md): correct, with one gap in Proposition 4 and eight minor issues. All are repaired here. The repairs and the new Corollary 5 are listed in section 11 and were reread (section 7 of the report). For $f=1/2+x$ the order of the means is in [Lean](../lean/GridCounts/GridOrder.lean), the rest is not formalized. Section 9 says what is quoted, what is heuristic and what is open.
+**Status.** [Refereed](../reviews/grid-law-referee.md): correct, with one gap in Proposition 4 and eight minor issues. All are repaired here. The repairs and the new Corollary 5 are listed in section 11 and were reread (section 7 of the report). In Lean are the limit of Theorem 1 in mean ([`grid_critical_count`](../lean/GridGeneral/Count.lean)) and the order of both means for $n^{1/3}\le G\le n^{3/4}$ and every positive nonuniform density in $H^1[0,1]$ ([`grid_count_order`](../lean/GridH1/CountOrder.lean)). The rest is not formalized. Section 9 says what is quoted, what is heuristic and what is open.
 
 $X_1,\dots,X_n$ iid with density $f$ on $[0,1]$. $H$ runs over histograms with empirical bin masses and knots in $\{i/G\}$, $L=\int(H-f)^2$, and
 $m_G^-\le m_G^+$ are the extreme numbers of occupied bins among exact minimizers. $T=n^{1/3}$, $h=1/G$, $F_J=\int_J f'^2$. $f\in H^1[0,1]$ throughout. $C,c$ are absolute unless indexed.
@@ -232,7 +232,7 @@ $$\sum k_i\le\sum_{k\ge1}\min\{\eta J,2(v_{2^{k-1}}-1)_+\}\le C\eta\log(K_0/\eta
 So the sum is at most $n^C\exp\{C\eta\log(K_0/\eta)J+o(J)-cM^{-1/2}J\}\to0$ for $\eta$ small. Order of constants: $\varpi$, $R$, $M$, $\eta$. $\square$
 
 **Theorem 0, the bounds $\theta^{4/15}$.** Take $f_0(x)=(\alpha+\beta x)^2$ on $[0,1]$ with $\alpha,\beta>0$ fixed. Then $f_0'^2/f_0=4\beta^2$ is constant, and Theorem 1 gives $m_G^\pm/T\to\lambda\psi(4\beta^2/\lambda^3)$. If $\psi(\theta_j)\theta_j^{-4/15}$ tended to $0$ or $\infty$ along some $\theta_j\to0$, put $\lambda_j=(4\beta^2/\theta_j)^{1/3}\to\infty$ and choose $n_j$ so large that $m_{G_j}^\pm/n_j^{1/3}$ is within a factor two of $\lambda_j\psi(\theta_j)$, with probability at least $\frac12$, and $G_j\sim\lambda_jn_j^{1/3}=o(n_j^{3/4})$.
-Theorem 2 along this sequence says that $m_{G_j}/n_j^{1/3}\asymp\lambda_j^{1/5}$, that is $\psi(\theta_j)\asymp\lambda_j^{-4/5}\asymp\theta_j^{4/15}$. Contradiction. On compact subsets of $(0,1]$ use continuity and $\psi>0$. $\square$
+Theorem 2 along this sequence says that $m_{G_j}/n_j^{1/3}\asymp\lambda_j^{1/5}$, that is $\psi(\theta_j)\asymp\lambda_j^{-4/5}\asymp\theta_j^{4/15}$. Contradiction. On compact subsets of $(0,1]$ use continuity and $\psi>0$. $\square$ In Lean this is [`psi_order`](../lean/SmallClaims/UsedPlaces.lean). It takes the order for all grids at once from `grid_count_full`, so it needs no sequence $\theta_j$.
 
 ## 8. Zeros, and the normal density
 

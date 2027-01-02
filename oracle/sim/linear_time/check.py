@@ -78,7 +78,44 @@ def check(x, multiplier=1):
     return 1 << (g-1)
 
 
+def check_rmg_cic():
+    """Compare with direct quadrature and left assignment at each cut."""
+    from math import comb
+    from fit import rmg_cic_scores
+
+    nodes, weights = np.polynomial.legendre.leggauss(48)
+    for first, last in [(.25, .99), (.25, .51), (.5, .7500001), (.5, .75), (.5, .91), (.5, .99)]:
+        x = np.array([.25, first, .50, last])
+        n = len(x)
+        # Every observation exactly on a cut belongs on its left.
+        partitions = [[0, 1], [0, .5, 1], [0, .25, .5, 1]]
+        penalties, scores = rmg_cic_scores(x[::-1], partitions)
+        slope = np.clip(12 * (x.mean() - .5), -1.5, 1.5)
+
+        def q(t):
+            return 1 + slope * (t - .5)
+
+        for i, edges in enumerate(partitions):
+            k = len(edges) - 1
+            price = np.log(comb(n-1, k-1)) + k-1 + np.log(k)**2.5
+            gap = ll = 0.
+            for a, b in zip(edges, edges[1:]):
+                obs = x[(a < x) & (x <= b)]
+                height = len(obs) / (n * (b-a))
+                ll += len(obs) * np.log(height)
+                y = q(a + (nodes+1)*(b-a)/2)
+                gap += np.log(height / q(obs)).sum()
+                gap -= n * (b-a)/2 * (weights @ (y * np.log(height/y)))
+            actual = penalties[i], scores[i]
+            target = gap + price / np.log(n)
+            np.testing.assert_allclose(actual, [target, target-ll], atol=1e-11, rtol=0)
+    for bad in [[0, .45, 1], [0, .25, .5, .51, 1]]:
+        with np.testing.assert_raises(ValueError):
+            rmg_cic_scores([.25, .5, .51, .9], [bad])
+
+
 if __name__ == "__main__":
+    check_rmg_cic()
     check_boundaries()
     rng = np.random.default_rng(9247)
     samples = partitions = 0

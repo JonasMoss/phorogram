@@ -1,0 +1,180 @@
+# A uniform lower sum for CART using signed ancestor searches
+
+*Brownian model. Computer-assisted paper argument awaiting review. The equal-bin comparison remains open.*
+
+The [contact test](cart-contact.md) asks for a normalized mean of at least **3.001**. Here are first deterministic lower bounds, using the continuum search and allowing every inherited upper constraint.
+
+| Quantity | Range | Lower bound |
+|---|---|---:|
+| Eight-cut mean $T(H_8)/T(1)$ | Every contact state, $32<s\le96$ | 0.2953 |
+| Same | Every state at $s=33$ | 0.4634 |
+| Perfect pruning, $LC(R)$ | Every real $R\ge1.5$ | 0.6028 |
+
+The third calculation uses no short cutoff, contact limit or comparison between root lengths. It works directly from the original root. The bound is also valid after removing the common root noise. All entries use $L=2\sqrt[3]6$. There are no empirical probability inputs.
+
+## 1. Follow the signed winner, even when CART disagrees
+
+At a node of length $l$, use its chord residual divided by $\sqrt l$ to define $B(p)$ for $0\le p\le1$. Write
+$$
+ Y=2B,\quad h=2\sqrt{p(1-p)},\quad Z=Y/h,\quad
+ A=l^{3/2}/4,\quad a=\sqrt{3/4}\,A,\quad D=Ah+Z .
+$$
+Search the middle half. Let $T=\max|D|$ and $b=l^3/12=4A^2/3$. The **auxiliary tree** always splits at the leftmost maximum of $D$. At that split the bias gain is $G=A^2h^2\in[a^2,A^2]$. The real tree continues to maximize $|D|$.
+
+Let $P$ denote either the actual optimal cost excluding common noise, or the [budget score](cart-gate.md#1-a-lower-bound-that-can-be-averaged-along-one-branch) before normalization with full initial budget, at a node that still has a cut to spend. Write $P_l,P_r$ for the corresponding costs on the two **auxiliary** children, with one fewer cut for the finite score. Both are bounded by their biases, so $P_l+P_r\le b-G$.
+
+Choose any cap $C\ge0$ before seeing the current split. With $N$ the squared noise at the real winner, set
+$$
+ Q=\begin{cases}
+ \min(C,N)&\text{if the real winner is nonnegative},\\
+ (C-(b-N)_+)_+&\text{if it is negative}.
+ \end{cases}
+$$
+The pathwise inequality is
+$$
+ P\ \ge\ P_l+P_r+\min(0,G-C)+Q. \tag{1}
+$$
+Indeed in the first case both trees choose the same cut by the leftmost rule. The minimum recursion gives at least $P_l+P_r+\min(G,N)$. For the finite score, reducing a budget by $u$ reduces its payment by at most $u$, by induction since each remaining unit is distributed with shares summing to one. The two child budgets are proportional to bias, so the sum of their shortfalls is $(\min(b,N)-G)_+$. This gives the same inequality.
+
+In the second case the real cost is at least $\min(b,N)$. Now $N\ge(a+T)^2$ and $b-N\le7A^2/12\le G$. Thus the cost can pay **both auxiliary child biases** even if CART chooses a completely different split. Its remaining payment is at least $G-(b-N)_+$. In both cases this proves (1). No sign test is used to select descendants in the auxiliary tree.
+
+## 2. An upper restriction and an increasing event
+
+For the moment let $B$ be an ordinary unit bridge under any additional upper restrictions of positive probability. Write $\mathbb P$ for the unrestricted law, and $\mathbb P_U$ for conditioning on the restrictions. Put
+$$
+ F(w)=\mathbb P(\max Y\le w),\qquad
+ J(c,d)=\mathbb P(c\le Y\le d\text{ throughout the middle half}).
+$$
+All extrema here are on the middle half. For any increasing event $E$ of the ordinates,
+$$
+ \mathbb P_U(E,\max Y\le w)\le
+ \frac{\mathbb P(E,\max Y\le w)}{F(w)}. \tag{2}
+$$
+First drop the conditional probability of reaching the extra cap, which is at most one. Under that cap, an increasing event and the decreasing restriction $U$ are negatively correlated.
+
+For the last step, at ordered interior sites the bridge density is proportional to a product of Gaussian transition densities. Each adjacent pair contributes a positive cross term $xy/\Delta t$ to the log density. Thus the density is log-supermodular, meaning the product at the coordinatewise minimum and maximum is at least the product at the original vectors. Restriction to a coordinate box preserves this inequality. The FKG inequality gives positive association, also after imposing the upper cap. Equivalently apply finite lattice FKG to the sampled density on a bounded ordinate grid, refine the grid by Riemann sums and let the box grow. Pass to dense time grids for continuous upper tests and use inner compact intervals for strict tests on open pieces. Strict inequalities on a compact interval can be exhausted using positive margins. The increasing events used below are finite unions and intersections of tests on extrema, with null boundaries under the unconditioned bridge. This argument applies as well to bridges with arbitrary pins and linear translations. The comparison does not require the additional restrictions to be far from the path.
+
+For $0<x\le C$, take $r\ge\sqrt x$ and constants
+$$
+ w\ge r+0.117A,\qquad v\ge r+2A .
+$$
+If $Q<x$ at a positive winner, $T\le A+r$. This forces $-v\le Y\le w$ everywhere since $h(1-h)\le0.117$. At the winner $Y>-r$. At a negative winner, failure requires
+$$
+ (a+T)^2\le N < b-C+x .
+$$
+It is impossible when $x\le C-7A^2/12$. Otherwise it suffices to allow $Y\ge-v_2$ everywhere, with $v_2\ge0.134A+\sqrt{b-C+x}$. This second failure also lies in $[-v,w]$ because $T\le\sqrt b-a<A$.
+
+After imposing $\max Y\le w$, the event
+$$
+ \{\min Y\ge-v\}\cap
+  \big(\{\max Y>-r\}\ \cup\ \{\min Y\ge-v_2\}\big)
+$$
+is increasing before the cap is applied. Omit the second alternative if negative failure is impossible. Therefore (2) gives
+$$
+ \mathbb P_U(Q<x)\le
+ \frac{\min\{J(-v,w),\
+       J(-v,w)-J(-v,-r)+J(-v_2,-r)\}}{F(w)}. \tag{3}
+$$
+Use zero for the final term when the alternative is omitted. This integrates the whole search, with no discretization of the maximizer.
+
+For $l\ge6$ one can just credit $\min(G,N)$ on agreement and $G-(b-N)_+$ on disagreement. For $0<r\le1$ the event $\max Y\le-r$ guarantees a payment of at least $r^2$ either way. Indeed every $Z\le-r$, and $2a^2-b=A^2/6\ge1$. This decreasing event has probability at least $F(-r)$ under any upper restrictions by association.
+
+## 3. Why this applies at a selected node
+
+All ancestor tests in the auxiliary tree are **upper** restrictions. We only need the expectation of the charge at each address, without conditioning on the signs or prices of its ancestors. This distinction is essential.
+
+Fix a finite address of the auxiliary tree. For a node $[a_0,b_0]$ at that address put a deterministic lattice core strictly inside it, leaving strips of widths between $\delta$ and $2\delta$ as in [the exterior construction](cart-gate.md#3-which-ancestors-can-still-constrain-the-path). At each fixed root and depth take the mesh small enough that the whole middle half lies strictly inside the core. Expose the exterior of each possible core. Reconstruct the proposed address by omitting the open core in every ancestor search. Reject an empty search, a wrong turn, an incorrect core assignment or an inactive address. The endpoints, length cell and cap are now fixed. If this address occurs, its ancestors' winners were all exterior. Conversely, it occurs precisely on passing the omitted upper tests, with strict comparisons on the left of a winner. Include any original upper restrictions on the core as well. The auxiliary tree never asks for the outcome of the absolute comparison to decide which node occurs.
+
+Before imposing those tests we have an ordinary bridge between the core pins. After subtracting the node chord, the comparisons (2) and (3) apply with the **unrestricted core bridge probabilities** on the right. At a given mesh the pins need not be typical. Multiply each bound by the conditional probability of acceptance before summing. This replaces the total on the right by the expectation of the computed bounds evaluated at the **realized** node, as in [the conditional replacement argument](cart-contact.md#4-why-a-pointwise-limit-suffices). Zero acceptance probability contributes zero. Clip the bounds to $[0,1]$.
+
+On every continuous realization, as $\delta\downarrow0$ both normalized pins tend to zero and the normalized core length tends to one. Coupling by linear time change of one unit bridge proves convergence of the unrestricted probabilities on the middle half. Constant-level extrema have no atoms there by conditioning on the two end values and using reflection. Thus the ratios converge, since $F(w)>0$. Bounded convergence proves the claimed integrated layer bounds at this address. This also works after restricting to a specified length cell because that event is exterior in the reconstruction. The result is an expectation bound on each cell, without asserting that the selected path is fresh.
+
+To apply this to [the contact law](cart-contact.md#2-an-ordinary-integral-for-the-contact-law), start with an ordinary bridge on the entire terminal and lift both upper walls by $\epsilon>0$ when present. This has positive passage probability. The collar calculation there applies with initial gap $\epsilon$ and the lifted wall. After division by each initial gap the same integrable envelope and pointwise limit hold. The middle comparisons converge off a null set by reflection and absolute continuity for the smooth walls, with continuously distributed endpoint values. Thus the law on the searched interior converges in total variation to the contact law. The scores are bounded at fixed length, so the uniform estimates pass to the limit.
+
+## 4. Summing the charges
+
+The companion [integer calculation](../sim/cart/gate/signed.py) partitions lengths into cells $[i/n,(i+1)/n)$ with $n=192$. All following costs are unnormalized. Let $D_j$ be the lower values already computed for the children. For a shorter child in cell $j$, the longer lies in cell $i-j$ or $i-j-1$. Loop over $\lfloor i/4\rfloor\le j\le\lfloor i/2\rfloor$. Write
+$$
+ d_j=D_j+\min(D_{i-j},D_{i-j-1}),\qquad
+ g_j=\frac{\max(3i^3/4,4ij(i-j))}{16n^3}.
+$$
+Then $g_j\le G$ by the balance condition and monotonicity of $l u(l-u)/4$ in length and shorter child length $u\le l/2$. Set
+$$
+ B_0=\min_j d_j,\quad B_1=\min_j(d_j+g_j),\qquad C=B_1-B_0 .
+$$
+The floor from the children plus $\min(0,G-C)$ is at least $B_0$, since both $d_j$ and $d_j+g_j-C$ are. Add a lower integral of $Q$ to $B_0$. In detail, subtract the tabulated value from the cost at every active address in (1). The differences from both children transfer with coefficient one. The remaining error has nonnegative expectation on each length cell by Section 3. Summing down the finite auxiliary tree therefore bounds the expected root cost.
+
+The cap lies in $[3i^3/4,i^3]/(16n^3)$. Use 96 layers with upper endpoints
+$$
+ x_j=\min(C, (j/96)^2 i^3/(16n^3)).
+$$
+Multiply each width by the lower bound for $\Pr(Q\ge x_j)$ from (3). For the probability calculation use the untruncated layer height to enlarge the allowed $r$ and $v_2$, the cell upper bound for $A$, and the cell lower bound for $C$. For lengths at least 6 the finite calculation uses the same 96 layers up to 1 for the decreasing event in Section 2.
+
+* For full pruning use zero below cell 4. Compute in increasing length order through cell $6n-1$. The children always lie in earlier cells. For larger roots use just the two auxiliary child costs at nodes of length at least 6. Each path then reaches a cell of length in $[1.5,6)$, where the bound divided by the cell upper length and multiplied by 3.63 is at least 0.602808. Equivalently insert the linear lower value $0.6028l/L$ above this band and sum the errors down the tree.
+* For the finite score run eight updates, starting at depth zero with zero for unfinished subtrees. Pay the lower bias at lengths below the cell containing 0.67. Assign that entire cutoff cell zero at every depth. All other updates use the preceding depth. The minimum normalized value over the cells meeting $[32,96]$ is 0.295324. At length 33 it is 0.463418.
+
+These bounds take separate worst cases for the shape of the auxiliary tree and for the upper constraints in each charge. The [mesh means](../sim/cart/gate/README.md) are much larger. A useful next calculation must retain more information about the constraints passed down the tree.
+
+## 5. Formal scope
+
+[CartSigned.lean](../lean/HaarRisk/CartSigned.lean) checks the change of prefix score with incoming budget, the agreement and negative-switch comparisons, the common strip inequality, the cap compensation and the probability algebra. It also proves the finite-grid negative correlation used in (2). In `grid_comparison` the lattice can be the product of the bounded ordinate grids already restricted by the cap. Coordinate projections and fixed pins preserve minimum and maximum. The edge weight is the reciprocal of twice the transition duration. Sorting two paths can only decrease their total quadratic energy, and Mathlib's FKG theorem applies to the increasing test and the complement of the inherited event.
+
+The limiting bridge argument, selection of the random nodes, the passage from per-address bounds to a whole tree, and the spectral and integer calculation are outside the formalization. Run from the repository root with
+
+```sh
+lake build HaarRisk.CartSigned HaarRisk.CartWedge HaarRisk.CartMidpoint HaarRisk.CartLayers HaarRisk.CartParent HaarRisk.CartRanges HaarRisk.CartWallStep
+lake env lean oracle/lean/CartCheck.lean
+```
+
+## 6. A sharper integral using the height of the negative peak
+
+The uniform calculation loses most of the score when replacing node payments by their worst conditional estimates. A [paired diagnostic](../sim/cart/gate/README.md#where-the-uniform-bound-loses-credit) suggests the following alternative. It keeps **only upper restrictions on the ancestors**, even when the negative peak is higher. The remaining integral has not been certified.
+
+Write $m=\max D$, $v=-\min D$, and $n$ for the squared noise at the **signed** winner. Retain the signed children and earn the following amount at each node,
+$$
+ q_h=\begin{cases}
+ \min(G,n) & v<m,\\
+ G-(b-(a+v)^2)_+ & v>m,\\
+ 0 & v=m .
+ \end{cases}
+$$
+At a negative switch use $N\ge(a+v)^2$. This is the transfer in Section 1 with no cap loss. The signed children's full-budget prefix scores plus $q_h$ are bounded above by the real full-budget prefix score. Sum down the signed tree, retaining forced tip payments. The resulting spatial mean, scaled by $L/s$, is bounded above by $H_8$ when using eight levels. One may drop payments on any subtrees, including the cell straddling 0.67 as in the diagnostic.
+
+For $0<x\le G$ the layer $q_h\ge x$ contains two disjoint events,
+$$
+ \{n\ge x,\ v<m\},\qquad
+ \{v>\max(m,\sqrt{b-G+x}-a)\}.
+$$
+In particular a cheaper score with just two tests is
+$$
+ q_2=\min(G,n)1_{\{v<m\}}+
+       G1_{\{v>\max(m,\sqrt b-a)\}}\le q_h . \tag{4}
+$$
+The first test checks survival above a lower wall. The second asks whether the path ever crosses a lower wall. Both use only the current search. On disagreement, (4) asks the negative winner to pay the full stopping bias before taking credit. At length 33 the simpler score gave 3.1113 on the coarse mesh and 3.1645 on the finer one, for one pair of ancestor constraints. These estimates do not cover all states.
+
+### Inserting (4) into a prefix integral
+
+Here is the lower-sum construction on paper. For each depth separately reach the current split along the **signed** tree, without testing whether the real tree agrees at any ancestor. In the [prefix calculation](cart-spine.md#3-a-probability-calculation-for-a-prescribed-prefix) replace every two-sided winning band by its signed upper wall
+$$
+             P_I(u)-l r_I(u)^2/2 + m\,r_I(u)
+$$
+on the middle half. Here $r_I(u)=\sqrt{(u-a_I)(b_I-u)/l}$ in physical coordinates and $P_I$ is the chord of the noise. Keep both original endpoint constraints of the terminal interval whenever present. A lower test $v<y$ at the current node adds only the lower wall
+$$
+             P_I(u)-l r_I(u)^2/2 - y\,r_I(u)
+$$
+on that same middle half. In particular it affects only the two gaps on either side of the **last** cut. For $m\le0$ the agreement event $v<m$ is empty.
+
+For a fixed generic prefix use unnormalized Gaussian transition masses in each intervening gap. At a touching upper endpoint divide by the starting or finishing inward gap before taking the limit. This applies at the original terminal contacts too, using [the entrance calculation](cart-contact.md#3-deriving-the-entrance-weight). Let $D_l,D_r$ be the masses of the last two gaps before the lower test and $S_l(y),S_r(y)$ their masses with survival above the lower wall. With $y=\max(m,\sqrt b-a)$ the contribution factor replacing $D_lD_r$ is
+$$
+ \min(G,n) S_l(m)S_r(m)
+ +G\big[(D_l-S_l(y))D_r + S_l(y)(D_r-S_r(y))\big]. \tag{5}
+$$
+For the second test the path either crosses on the left, or survives there and crosses on the right. If $m<-y$ the signed contact itself witnesses the crossing, so use the full $D_lD_r$. Drop threshold equalities if needed for a lower sum. Otherwise $m+y>0$ gives separation between the two walls at the signed contact. Equality to a smooth lower wall away from contacts without crossing is null by local absolute continuity and reflection. For a lower bound one can always use strict crossing witnesses at interior grid sites.
+
+In particular each difference in (5) is a **crossing mass**. It can be bounded below directly by assigning the first witnessing grid site and integrating with one strict ordinate inequality there and the opposite ordinate inequalities at all earlier witness sites. Subtracting two lower bounds for survival would be invalid. Earlier gaps need only their original upper constraints. Multiply the gap factors by
+$$
+            \prod_i \frac{r_{I_i}(t_i)}{2}\,dt_i\,dz_i
+$$
+for cut positions and standardized noises, and divide by the initial contact transition mass $T(1)$ of the terminal interval in [the contact notation](cart-contact.md#2-an-ordinary-integral-for-the-contact-law). The extra $r_{I_i}$ relative to a formula with normalized bridge probabilities is the triangular Jacobian for raw cut ordinates. The $1/2$ comes from the same two gaps at a winning cell as in the prefix calculation. The small-cell lower argument uses strict inner corridors on the ordinary gaps and the endpoint entrance densities on the outer ones. Work first on compact patches away from contacts coinciding with unrelated walls or search edges, and with strict margins for the two tests. Sum the untagged payments over addresses and multiply by $L/s$. For a forced tip at either child one can instead add its bias times $D_lD_r$ without a lower test.
+
+[CartSigned.lean](../lean/HaarRisk/CartSigned.lean) checks the height comparison on a switch, the positive layer tests, the two-test reduction and the arithmetic for separately bounded crossing masses. The analytic kernel construction and its evaluation are outside Lean. The benefit of (5) is that the negative peak requires **no new continuous integration variable** and no lower wall passes to later searches.
