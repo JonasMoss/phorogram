@@ -12,7 +12,7 @@ What changes is the constant.
 * An **oracle** knows $f$. If it has to pick before the data arrive, it gets the constant $0.83$.
 * If it sees the data first, it gets $0.22$. This gain from **hindsight** is worth about seven times as many observations.
 * The gain is made of many small choices, a few for each stretch of the axis. Allow only a few choices in all, such as the number of equal bins, and it is gone to first order.
-* The gain is not reserved for those who know $f$. A **pilot**, that is a first estimate of $f$ from the same data, picks bins that are as good to first order. The common idea, to pick the bins whose histogram
+* The gain is not reserved for those who know $f$. A **pilot**, that is a first estimate of $f$ from the same data, picks bins that are as good to first order. This is a limit: in simulations the loss with a pilot was $2.65$, $1.84$ and $1.46$ times that of the oracle at $n=125$, $500$ and $2000$ ([details](#4-a-pilot-picks)). The common idea, to pick the bins whose histogram
   fits the data best, costs more. The [taut string](#a-price-on-turns-the-taut-string), a rule of this kind with a known constant, gets $0.66$.
 
 Two numbers describe the roughness of $f$:
