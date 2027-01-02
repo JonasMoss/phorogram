@@ -196,6 +196,14 @@ $$n^{2/3}L_*\;\to\;CJ\qquad\text{in mean and almost surely.}$$
 * *One third is bias* (Lean, [`near_shares`](../lean/BiasShare/Main.lean); short: [`shares`](../lean/Survey/Oracle.lean)). For $f\in H^1[0,1]$, choose bins from the sample with loss at most $L_*+\tau_n$, where $n^{2/3}\tau_n\to0$. Then $n^{2/3}$ times the mean bias tends to $\frac13CJ$, and $n^{2/3}$ times the mean noise to twice this. The bins must be chosen measurably, among countably many partitions.
   Such bins always exist ([`exists_near`](../lean/BiasShare/Main.lean)), and it is enough that the risk is least to first order ([`loss_shares`](../lean/BiasShare/Main.lean)). In the local model on a mesh, all partitions with mean cost per length tending to $C$ have the same shares ([`cost_shares`](../lean/SharpRisk/Shares.lean), [idea](../notes/brownian-constant.md#1-existence-bounded-boundary-error-and-a-scaling-identity)).
 
+**Monotone densities** (Lean, [`closest_monotone`](../lean/Survey/Monotone.lean), [`monotone_free`](../lean/Survey/Monotone.lean). No human has read this). *Let $f$ increase on $[0,1]$. Then every best histogram for the sample increases too, and $L_*$ does not change if only increasing histograms are allowed. The same holds for decreasing $f$. This is exact, for every sample.* It also holds with at most $K$ bins, and with [allowed edges](#3-allowed-edges-fixed-before-the-data).
+
+*Proof.* Let two neighbouring bins have widths $h_1,h_2$, heights $H_1,H_2$ and means $\bar f_1\le\bar f_2$ of $f$. One bin in their place changes the loss by
+$$\frac{h_1h_2}{h_1+h_2}\,(H_2-H_1)\bigl(2(\bar f_2-\bar f_1)-(H_2-H_1)\bigr).$$
+If $H_2<H_1$ this is negative. So a best histogram has no neighbours in the wrong order, and any other histogram improves until it has none. $\square$
+
+So it is not the order that makes the [Grenander estimator](taut-string.md#1-the-constant) lose $0.66\,J$ against $0.22\,J$. That estimator is the histogram with its edges at the corners of a hull, and the best edges are elsewhere. A rule from the sample alone that gives monotone histograms with the constant $C$ is in [the next entry](attainment.md#2-one-pilot-for-many-partition-classes).
+
 **The constant.** $C$ is the least loss per unit of length in the [local model](#why). What is known:
 
 | Statement | Status |
@@ -374,6 +382,7 @@ A budget for the bins drops only small bins. A list of allowed edges moves every
 ## Open
 
 * A rate in Theorem 1.
+* **Free bins fixed before the data, on $[0,\infty)$ and $\mathbb R$.** Is the limit again $0.8255J$, for $H^1$ and for bounded variation? On $[0,1]$ it is proved. An AI agent's sketch says yes (**Conjecture**, not written out). *Lower bound:* the local bound of the proof on $[0,1]$ is pointwise, and $(f|f'|)^{2/3}$ is integrable on the line. *Upper bound:* use the theorem for $[0,1]$ on $[-A,A]$, rescaled. From $A$ outwards, cut a new bin $I$ when the squared bias $\int_I(f-\bar f_I)^2$ reaches $\bar f_I/n$. By Hölder's inequality these bins cost at most a constant times $n^{-2/3}$, and the constant tends to $0$ as $A\to\infty$.
 * The constant when $n$ and the number $m$ of edges grow together, $n^{1/3}\ll m$. Only the order is known.
 * Is equal spacing of the allowed edges best in the local model at every $r$, and not only as $r\to\infty$?
 * Is $\varphi$ decreasing? Only $\varphi(2r)<\varphi(r)$ is known (Lean, [`phi_double`](../lean/GridGeneral/BestStrict.lean)).

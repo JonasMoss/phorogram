@@ -1,0 +1,6 @@
+s=2C dbl=0 bw=0.05 price=0 r=2 loss=0.32577 se=0.02705 knots=0.4975 doubles=0.0000 gaps<.5:0.0000 <.25:0.0000 <.125:0.0000
+s=2C dbl=0 bw=0.05 price=0 r=4 loss=0.31603 se=0.02702 knots=0.5438 doubles=0.0000 gaps<.5:0.0413 <.25:0.0000 <.125:0.0000
+s=2C dbl=0 bw=0.05 price=0 r=8 loss=0.31242 se=0.02689 knots=0.5913 doubles=0.0000 gaps<.5:0.0713 <.25:0.0413 <.125:0.0000
+s=2C dbl=0 bw=0.05 price=0 r=16 loss=0.31027 se=0.02684 knots=0.6338 doubles=0.0000 gaps<.5:0.1150 <.25:0.0825 <.125:0.0525
+s=2C dbl=0 bw=0.05 price=0 r=32 loss=0.30857 se=0.02675 knots=0.7000 doubles=0.0000 gaps<.5:0.1825 <.25:0.1487 <.125:0.1075
+s=2C dbl=0 bw=0.05 price=0 r=64 loss=0.30757 se=0.02665 knots=0.7525 doubles=0.0000 gaps<.5:0.2338 <.25:0.1838 <.125:0.1488

@@ -47,6 +47,7 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 | [Lists](Lists.lean) | `list_length` | [freedom](../../entries/freedom.md) |
 | [EqualFractions](EqualFractions.lean) | `equal_cuts` | [freedom](../../entries/freedom.md) |
 | [Attainment](Attainment.lean) | `use_twice`, `attain`, `spline_pilot`, `every_class`, `linear_time` | [attainment](../../entries/attainment.md) |
+| [Monotone](Monotone.lean) | `closest_monotone`, `monotone_free`, `monotone_rule` | [oracle-loss](../../entries/oracle-loss.md), [attainment](../../entries/attainment.md) |
 | [Shift](Shift.lean) | `same_choice`, `shifted_pilot` | [attainment](../../entries/attainment.md) |
 | [OneRule](OneRule.lean) | `one_rule`, `no_uniform`, `bins_rule` | [attainment](../../entries/attainment.md) |
 | [TwoSlopes](TwoSlopes.lean) | `factor_five` | [attainment](../../entries/attainment.md) |

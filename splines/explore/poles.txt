@@ -1,0 +1,60 @@
+a=-0.1 s=1 theory exponents equal 0.444 free 0.667
+  n=1e+03 equal 0.00726 m=4 | graded 0.00494 m=3 kappa=2.8 | ratio 1.47
+  n=1e+04 equal 0.00287 m=14 | graded 0.00133 m=8 kappa=2.8 | ratio 2.15 local exponents 0.402 0.568
+  n=1e+05 equal 0.00106 m=47 | graded 0.00032 m=17 kappa=2.8 | ratio 3.30 local exponents 0.434 0.619
+  n=1e+06 equal 0.00038 m=164 | graded 0.00007 m=37 kappa=3.3 | ratio 5.24 local exponents 0.441 0.642
+a=-0.1 s=2 theory exponents equal 0.444 free 0.800
+  n=1e+03 equal 0.00467 m=2 | graded 0.00328 m=2 kappa=3.1 | ratio 1.42
+  n=1e+04 equal 0.00168 m=7 | graded 0.00068 m=4 kappa=3.9 | ratio 2.47 local exponents 0.445 0.684
+  n=1e+05 equal 0.00060 m=27 | graded 0.00013 m=7 kappa=3.9 | ratio 4.74 local exponents 0.447 0.729
+  n=1e+06 equal 0.00021 m=93 | graded 0.00002 m=12 kappa=3.9 | ratio 9.35 local exponents 0.445 0.740
+a=-0.1 s=3 theory exponents equal 0.444 free 0.857
+  n=1e+03 equal 0.00427 m=1 | graded 0.00390 m=2 kappa=3.1 | ratio 1.10
+  n=1e+04 equal 0.00137 m=5 | graded 0.00065 m=3 kappa=4.3 | ratio 2.12 local exponents 0.494 0.780
+  n=1e+05 equal 0.00046 m=19 | graded 0.00011 m=5 kappa=4.3 | ratio 4.23 local exponents 0.472 0.773
+  n=1e+06 equal 0.00016 m=74 | graded 0.00002 m=9 kappa=4.3 | ratio 8.90 local exponents 0.453 0.776
+a=-0.2 s=1 theory exponents equal 0.375 free 0.667
+  n=1e+03 equal 0.02604 m=10 | graded 0.01389 m=6 kappa=2.6 | ratio 1.87
+  n=1e+04 equal 0.01132 m=42 | graded 0.00373 m=13 kappa=3.2 | ratio 3.03 local exponents 0.362 0.571
+  n=1e+05 equal 0.00481 m=184 | graded 0.00093 m=31 kappa=3.2 | ratio 5.16 local exponents 0.372 0.602
+  n=1e+06 equal 0.00203 m=716 | graded 0.00022 m=73 kappa=3.2 | ratio 9.07 local exponents 0.374 0.619
+a=-0.2 s=2 theory exponents equal 0.375 free 0.750
+  n=1e+03 equal 0.01709 m=6 | graded 0.00865 m=3 kappa=3.4 | ratio 1.98
+  n=1e+04 equal 0.00715 m=27 | graded 0.00197 m=6 kappa=4.4 | ratio 3.62 local exponents 0.379 0.642
+  n=1e+05 equal 0.00300 m=117 | graded 0.00042 m=11 kappa=4.4 | ratio 7.21 local exponents 0.377 0.676
+  n=1e+06 equal 0.00126 m=455 | graded 0.00009 m=21 kappa=4.4 | ratio 14.77 local exponents 0.376 0.687
+a=-0.2 s=3 theory exponents equal 0.375 free 0.750
+  n=1e+03 equal 0.01467 m=5 | graded 0.00853 m=3 kappa=3.5 | ratio 1.72
+  n=1e+04 equal 0.00577 m=21 | graded 0.00181 m=5 kappa=4.8 | ratio 3.18 local exponents 0.405 0.672
+  n=1e+05 equal 0.00238 m=83 | graded 0.00036 m=8 kappa=4.8 | ratio 6.64 local exponents 0.385 0.705
+  n=1e+06 equal 0.00099 m=363 | graded 0.00007 m=14 kappa=4.8 | ratio 14.06 local exponents 0.379 0.705
+a=-0.35 s=1 theory exponents equal 0.231 free 0.462
+  n=1e+03 equal 0.17454 m=42 | graded 0.08435 m=11 kappa=3.2 | ratio 2.07
+  n=1e+04 equal 0.10322 m=230 | graded 0.03221 m=21 kappa=3.9 | ratio 3.20 local exponents 0.228 0.418
+  n=1e+05 equal 0.06072 m=1403 | graded 0.01167 m=50 kappa=3.9 | ratio 5.20 local exponents 0.230 0.441
+  n=1e+06 equal 0.03570 m=8265 | graded 0.00414 m=129 kappa=3.9 | ratio 8.62 local exponents 0.231 0.450
+a=-0.35 s=2 theory exponents equal 0.231 free 0.462
+  n=1e+03 equal 0.13374 m=30 | graded 0.06337 m=6 kappa=4.2 | ratio 2.11
+  n=1e+04 equal 0.07805 m=184 | graded 0.02287 m=13 kappa=4.2 | ratio 3.41 local exponents 0.234 0.443
+  n=1e+05 equal 0.04573 m=1044 | graded 0.00812 m=28 kappa=4.2 | ratio 5.63 local exponents 0.232 0.450
+  n=1e+06 equal 0.02685 m=6150 | graded 0.00285 m=66 kappa=4.2 | ratio 9.42 local exponents 0.231 0.455
+a=-0.35 s=3 theory exponents equal 0.231 free 0.462
+  n=1e+03 equal 0.11802 m=24 | graded 0.06012 m=5 kappa=4.3 | ratio 1.96
+  n=1e+04 equal 0.06778 m=146 | graded 0.02155 m=11 kappa=4.3 | ratio 3.15 local exponents 0.241 0.446
+  n=1e+05 equal 0.03951 m=900 | graded 0.00762 m=23 kappa=4.3 | ratio 5.19 local exponents 0.234 0.452
+  n=1e+06 equal 0.02316 m=5305 | graded 0.00267 m=55 kappa=4.3 | ratio 8.68 local exponents 0.232 0.456
+a=0.5 s=1 theory exponents equal 0.667 free 0.667
+  n=1e+03 equal 0.01027 m=7 | graded 0.00784 m=8 kappa=2.0 | ratio 1.31
+  n=1e+04 equal 0.00248 m=17 | graded 0.00181 m=17 kappa=2.0 | ratio 1.37 local exponents 0.618 0.636
+  n=1e+05 equal 0.00057 m=38 | graded 0.00040 m=37 kappa=2.0 | ratio 1.42 local exponents 0.636 0.653
+  n=1e+06 equal 0.00013 m=83 | graded 0.00009 m=80 kappa=2.0 | ratio 1.47 local exponents 0.644 0.660
+a=0.5 s=2 theory exponents equal 0.667 free 0.800
+  n=1e+03 equal 0.00326 m=2 | graded 0.00196 m=3 kappa=3.3 | ratio 1.66
+  n=1e+04 equal 0.00071 m=5 | graded 0.00031 m=4 kappa=2.8 | ratio 2.30 local exponents 0.662 0.802
+  n=1e+05 equal 0.00016 m=11 | graded 0.00005 m=7 kappa=3.3 | ratio 3.15 local exponents 0.659 0.795
+  n=1e+06 equal 0.00003 m=24 | graded 0.00001 m=12 kappa=3.3 | ratio 4.29 local exponents 0.662 0.796
+a=0.5 s=3 theory exponents equal 0.667 free 0.857
+  n=1e+03 equal 0.00269 m=1 | graded 0.00225 m=2 kappa=3.3 | ratio 1.19
+  n=1e+04 equal 0.00053 m=3 | graded 0.00028 m=4 kappa=5.6 | ratio 1.91 local exponents 0.702 0.905
+  n=1e+05 equal 0.00011 m=7 | graded 0.00004 m=6 kappa=5.6 | ratio 2.99 local exponents 0.700 0.895
+  n=1e+06 equal 0.00002 m=14 | graded 0.00000 m=9 kappa=5.6 | ratio 4.71 local exponents 0.682 0.880

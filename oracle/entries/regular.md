@@ -136,7 +136,8 @@ Without this change the expected loss of AIC is infinite for every $n\ge2$, alre
 * **A better penalty does not help.** Replace the penalty by the exact expected gap between loss and training score, up to a constant, which only someone who knows $f$ can do. The shares stay the same, for AIC (Lean, [`perfect_cost`](../lean/RegularSecond/AIC/LogCosts.lean)) and for cross-validation (Lean, part of [`squared_costs`](../lean/RegularSecond/AIC/Squared.lean)).
 * **Example.** For $\frac12+x$ we have $u=\frac{12}{13}$, so cross-validation has the share $-\sqrt{13}/7\approx-0.52$ (Lean, [`ramp_lscv`](../lean/RegularSecond/AIC/Example.lean)). AIC has $-\frac12$ (Lean, [`ramp_aic`](../lean/RegularSecond/AIC/Example.lean)), with $\int f'^2/f=\log3$ (Lean, [`ramp_fisher`](../lean/RegularSecond/AIC/Example.lean)). These are shares of two different gains.
 
-We have no result on the squared error of the number that AIC picks.
+We have no theorem on the squared error of the number that AIC picks. One should expect a loss already at first order (**Conjecture**). AIC aims at the best number for likelihood, which is $\rho$ times the best number for squared error, with $\rho^3=\int\frac{f'^2}f\big/\int f'^2$. Inserted in $\frac mn+\frac1{12m^2}\int f'^2$, this gives the factor $\frac{2\rho+\rho^{-2}}3\ge1$. For nine densities with $\rho$ from $0.45$ to $1.6$, all of which meet (S), the exact mean squared error at the number that is best in the mean for likelihood, $n=10^5$, is within 2 percent of this (**Computer-assisted**, [card](../benchmark/cards/equal-choice.md)). That says nothing about the number that AIC picks on a sample.
+It is $1$ only for $\rho=1$. For $\frac12+x$ it is $1.001$. For a bump with mass $0.3$ and half-width $0.05$ on $\frac12+x$ it is $1.17$, and a small simulation by an AI agent gave $1.16$ and $1.20$ at $n=10^4$ and $10^5$, with standard errors $0.03$ and $0.04$.
 
 ### AIC at real sample sizes
 

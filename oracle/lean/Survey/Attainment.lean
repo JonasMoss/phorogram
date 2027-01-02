@@ -117,6 +117,35 @@ theorem squeeze_excess {m L d t : ℕ → ℝ} {a : ℝ} (hL : ∀ᶠ n in atTop
     simp only [mul_zero, add_zero] at h3
     filter_upwards [h δ hδ, h3.eventually_lt_const h1] with n h4 h5 using h4.trans_lt h5
 
+/-- A loss `L` that is at least `m`, and at most `m` up to small terms, has the risk of `m`. -/
+theorem risk_squeeze (hf : Density f) {L m d : ∀ n, Sample n → ℝ} {t : ℕ → ℝ} {a : ℝ}
+    (h0 : ∀ n X, 0 ≤ L n X) (hlow : ∀ᶠ n in atTop, ∀ᵐ X ∂samples f n, m n X ≤ L n X)
+    (hup : ∀ δ : ℝ, 0 < δ → ∀ᶠ n in atTop, ∀ᵐ X ∂samples f n,
+      L n X ≤ (1 + δ) * m n X + (1 + 1/δ) * (8 * d n X + 2 * t n))
+    (hL : ∀ᶠ n in atTop, AEStronglyMeasurable (L n) (samples f n)) (h : HasRisk f m a) (hr : HasRisk f d 0)
+    (ht : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * t n) atTop (𝓝 0)) : HasRisk f L a := by
+  have hp (n : ℕ) : IsProbabilityMeasure (samples f n) := by
+    rw [samples_eq]; exact sampleLaw_prob hf.h1 n
+  have hint (δ : ℝ) : ∀ᶠ n in atTop, Integrable (fun X => (1 + δ) * m n X +
+      (1 + 1/δ) * (8 * d n X + 2 * t n)) (samples f n) := by
+    filter_upwards [h.1, hr.1] with n h1 h2
+    exact (h1.const_mul _).add (((h2.const_mul 8).add (integrable_const _)).const_mul _)
+  have hi : ∀ᶠ n in atTop, Integrable (L n) (samples f n) := by
+    filter_upwards [hup 1 one_pos, hint 1, hL] with n h1 h2 h3
+    exact h2.mono' h3 (h1.mono fun X hX => by rwa [Real.norm_of_nonneg (h0 _ _)])
+  refine ⟨hi, squeeze_excess ?_ (fun δ hδ => ?_) h.2 hr.2 ht⟩
+  · filter_upwards [hi, h.1, hlow] with n h1 h2 h3
+    exact mul_le_mul_of_nonneg_left (integral_mono_ae h2 h1 h3) (by positivity)
+  · filter_upwards [hi, h.1, hr.1, hup δ hδ, hint δ] with n h1 h2 h3 h4 h5
+    refine (mul_le_mul_of_nonneg_left (integral_mono_ae h1 h5 h4) (by positivity)).trans_eq ?_
+    have e1 : ∫ X, (8 * d n X + 2 * t n) ∂samples f n = 8 * ∫ X, d n X ∂samples f n + 2 * t n := by
+      rw [integral_add (h3.const_mul 8) (integrable_const _), integral_const_mul, integral_const,
+        probReal_univ, one_smul]
+    have e2 : Integrable (fun X => (1 + 1/δ) * (8 * d n X + 2 * t n)) (samples f n) :=
+      ((h3.const_mul 8).add (integrable_const _)).const_mul _
+    rw [integral_add (h2.const_mul _) e2, integral_const_mul, integral_const_mul, e1]
+    ring
+
 /-- **A good pilot gives the risk of the oracle, for every class.** Let the mean squared error of the
 pilot be o(n^(-2/3)). Take a class `P n` of partitions for each n, and a rule that picks the histogram of
 the class that is closest to the pilot, up to o(n^(-2/3)). If the oracle of the class has the risk
@@ -130,32 +159,8 @@ theorem attain (hf : Density f) {q : ∀ n, Sample n → ℝ → ℝ} (hq : IsPi
     (hm : ∀ᶠ n in atTop, AEStronglyMeasurable (fun X => loss f (hist X (B n X))) (samples f n))
     {a : ℝ} (h : HasRisk f (fun n => best (P n) f) a) :
     HasRisk f (fun n X => loss f (hist X (B n X))) a := by
-  have hp (n : ℕ) : IsProbabilityMeasure (samples f n) := by
-    rw [samples_eq]; exact sampleLaw_prob hf.h1 n
-  have hup (δ : ℝ) (hδ : 0 < δ) : ∀ᶠ n in atTop, ∀ᵐ X ∂samples f n, loss f (hist X (B n X)) ≤
-      (1 + δ) * best (P n) f X + (1 + 1/δ) * (8 * loss f (q n X) + 2 * t n) :=
-    hB.mono fun n hn => hn.mono fun X hX => use_twice_sq hf (hq.square n X) (ht0 n) hX hδ
-  have hint (δ : ℝ) : ∀ᶠ n in atTop, Integrable (fun X => (1 + δ) * best (P n) f X +
-      (1 + 1/δ) * (8 * loss f (q n X) + 2 * t n)) (samples f n) := by
-    filter_upwards [h.1, hr.1] with n h1 h2
-    exact (h1.const_mul _).add (((h2.const_mul 8).add (integrable_const _)).const_mul _)
-  have hi : ∀ᶠ n in atTop, Integrable (fun X => loss f (hist X (B n X))) (samples f n) := by
-    filter_upwards [hup 1 one_pos, hint 1, hm] with n h1 h2 h3
-    exact h2.mono' h3 (h1.mono fun X hX => by rwa [Real.norm_of_nonneg (loss_nonneg _ _)])
-  refine ⟨hi, squeeze_excess ?_ (fun δ hδ => ?_) h.2 hr.2 ht⟩
-  · filter_upwards [hi, h.1, hB] with n h1 h2 h3
-    exact mul_le_mul_of_nonneg_left (integral_mono_ae h2 h1 (h3.mono fun X hX => best_le f X hX.1))
-      (by positivity)
-  · filter_upwards [hi, h.1, hr.1, hup δ hδ, hint δ] with n h1 h2 h3 h4 h5
-    refine (mul_le_mul_of_nonneg_left (integral_mono_ae h1 h5 h4) (by positivity)).trans_eq ?_
-    have e1 : ∫ X, (8 * loss f (q n X) + 2 * t n) ∂samples f n =
-        8 * ∫ X, loss f (q n X) ∂samples f n + 2 * t n := by
-      rw [integral_add (h3.const_mul 8) (integrable_const _), integral_const_mul, integral_const,
-        probReal_univ, one_smul]
-    have e2 : Integrable (fun X => (1 + 1/δ) * (8 * loss f (q n X) + 2 * t n)) (samples f n) :=
-      ((h3.const_mul 8).add (integrable_const _)).const_mul _
-    rw [integral_add (h2.const_mul _) e2, integral_const_mul, integral_const_mul, e1]
-    ring
+  exact risk_squeeze hf (fun _ _ => loss_nonneg _ _) (hB.mono fun n hn => hn.mono fun X hX => best_le f X hX.1)
+    (fun δ hδ => hB.mono fun n hn => hn.mono fun X hX => use_twice_sq hf (hq.square n X) (ht0 n) hX hδ) hm h hr ht
 
 /-- The same along almost every sequence of observations. -/
 theorem attain_ae (hf : Density f) {q : ∀ n, Sample n → ℝ → ℝ} (hq : IsPilot q)
