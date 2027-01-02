@@ -1,14 +1,14 @@
 # Learning the knots from the sample
 
-*Written by an AI agent. Other AI agents refereed the proofs and found no error in Theorem 5, and their objections are worked in, but not reread. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
+*Written by an AI agent. Other AI agents refereed the proofs and found no wrong step that matters for a theorem. Their objections are worked in, but these repairs have not been reread. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
 
 ## The answer
 
 The [oracle with hindsight](hindsight.md) picks the knots that are best for this very sample, and it knows $f$. Can a rule that sees only the sample do as well?
 
 * **Yes, for one density at a time.** First make a *pilot*, a good estimate $g$ of $f$ with any method. Then take the spline that is closest to $g$, with its heights still from the sample. If the loss of the pilot is of smaller order than the oracle's, the rule loses nothing in the limit.
-  Such pilots exist for every density in $H^s$ that is not a polynomial of degree below $s$, also with jumps and kinks. At a weak pole we need a little more smoothness elsewhere, and any fraction of a derivative will do.
-* **Only the derivative $f^{(s)}$ matters**: $f'$ for histograms, $f''$ for lines. The pilot may be wrong by any polynomial of degree below $s$, and it may be a bad estimate of $f$. It is enough that its derivative of order $s$ is consistent, at any speed. Between "good level, no derivative" and "good derivative, no level" there is a whole scale of conditions, one for each fractional order.
+  Such pilots exist for every density in $H^s$ that is not a polynomial of degree below $s$. They also exist with jumps and kinks, unless $f$ is made of pieces of such polynomials. At a weak pole we need a little more elsewhere: a Hölder condition on $f^{(s)}$, with any exponent.
+* **Only the derivative $f^{(s)}$ matters**: $f'$ for histograms, $f''$ for lines. The pilot may be wrong by any polynomial of degree below $s$, and it may be a bad estimate of $f$. It is enough that its derivative of order $s$ is consistent, at any speed, if the cells are not allowed to be too long. Between "good level, no derivative" and "good derivative, no level" there is a whole scale of conditions, one for each fractional order.
 * **This one derivative cannot be avoided.** Take the sample and the separate pieces of *any* rule that matches the oracle, also one that never computed a pilot. Given a compact set that contains $f^{(s)}$, one can read it off wherever it is not zero. And whoever has $f^{(s)}$ can, with one more step, beat the oracle's spline.
   So for smooth $f$ learned knots are for those who want a spline with few pieces for its own sake.
 * **The knots should not be chosen by how well they fit the data.** With a price per piece, and the best price for the density, the loss was 4 to 8 times the oracle's for lines.
@@ -67,15 +67,15 @@ In each leaf fit a polynomial of degree $s$. Choose the tree $T$ that minimizes 
 > 2. ***Weak pole.*** *Let there be one singular point $x_0$, of order $-\frac1{2s+2}\le a<0$. Assume that for some $\alpha\in(0,1]$*
 > $$|f^{(s)}(x)-f^{(s)}(y)|\le C\,|x-y|^\alpha\,|x-x_0|^{a-s-\alpha}\qquad\text{if }|x-y|\le\tfrac12|x-x_0|. \tag{2}$$
 > *Then the local price gives $\mathbb EL(V)/\mathbb EL_*\to1$.*
-> 3. ***Steep pole.*** *If instead $-\frac12<a<-\frac1{2s+2}$, it gives $\mathbb EL(V)\le C'(\log n)^{\frac{1+2a}{1+a}}\,\mathbb EL_*$.*
+> 3. ***Steep pole.*** *If (2) holds and instead $-\frac12<a<-\frac1{2s+2}$, it gives $\mathbb EL(V)\le C'(\log n)^{\frac{1+2a}{1+a}}\,\mathbb EL_*$.*
 
-*Idea.* The tree needs about $\log n$ leaves to close in on a singular point. Elsewhere it gains from the extra degree, as before. There are only $4^m$ dyadic trees with $m$ leaves, so a flat price without $\log n$ stops the noise. With the local price there is a loss of a power of $\log n$, but the pilot is ahead by a power of $n$.
+*Idea.* The tree needs about $\log n$ leaves to close in on a singular point. Elsewhere it gains from the extra degree, as before. There are only $4^m$ dyadic trees with $m$ leaves, so a flat price without $\log n$ stops the noise. With the local price there is a loss of a power of $\log n$, but the pilot is ahead by a power of $n$, or at $a=-\frac1{2s+2}$ by a power of $\log n$.
 At a steep pole the loss comes from the pole itself, where a higher degree does not help. So there the pilot is no longer ahead. ([Proof](#proof-of-theorem-3))
 
 * **The dividing line** $a=-\frac1{2s+2}$ is where $J_s$ becomes infinite. Above it the limit is again $C^*J_s$ for separate pieces and continuous lines, with one singular point, by [Theorem 2 on hindsight](hindsight.md#2-the-limit).
 * **One density at a time.** How large $n$ must be depends on $f$. For histograms no rule can do this uniformly over densities with bounded slope ([Lean](../oracle/entries/attainment.md)). That the same holds for $s\ge2$ is a **Conjecture**.
 
-**Do we need fractional splines for the pilot?** No. Theorem 2 and part 1 of Theorem 3 ask for no smoothness beyond what the oracle needs. In part 2 a fraction $\alpha$ of a derivative is enough, as small as we like. And polynomials of degree $s$ already use every smoothness between $s$ and $s+1$, whole or fractional: on a cell of length $u$ their error is of order $u^{s+\alpha}$.
+**Do we need fractional splines for the pilot?** No. Theorem 2 and part 1 of Theorem 3 ask for no smoothness beyond what the oracle needs. In part 2 a Hölder exponent $\alpha$ is enough, as small as we like. And polynomials of degree $s$ already use every smoothness between $s$ and $s+1$, whole or fractional: on a cell of length $u$ their error is of order $u^{s+\alpha}$.
 A pilot made of splines of fractional degree would work too, but it gains nothing in order.
 
 **With few pieces.** Suppose one wants at most $K$ knots, with $K\to\infty$ but $K=o(n^{1/(2s+1)})$, and $f\in H^s$ is as in Theorem 2. Then the loss of the best choice is at least of order $K^{-2s}$, from the bias alone ([Lemma 2](knots.md#three-lemmas)).
@@ -106,7 +106,7 @@ Fix $\beta_n\to\infty$ with $w=\beta_nn^{-1/(2s+1)}\to0$, and let $\mathcal V_w$
 > $$\beta_n^{2\sigma}\,n^{\frac{2(s-\sigma)}{2s+1}}\;\mathbb E\inf_p\|g-f-p\|_{H^\sigma}^2\to0,$$
 > *where $p$ runs over the polynomials of degree below $s$.*
 
-This is the interpolation inequality $\kappa_w(e)\le Cw^\sigma\|e\|_{H^\sigma}$. The ends of the scale are:
+This is the interpolation inequality $\kappa_w(e)\le Cw^\sigma\|e\|_{H^\sigma}$. For $f\in H^s$ the scale is as follows. With a singular point of order $a$ only $\sigma<a+\frac12$ is of use, since for larger $\sigma$ the pilot would have to contain the very same singular term.
 
 | | What the pilot must get right | How fast |
 |:--|:--|:--|
@@ -116,7 +116,7 @@ This is the interpolation inequality $\kappa_w(e)\le Cw^\sigma\|e\|_{H^\sigma}$.
 
 **A poor pilot can be good enough.** Take the smooth spline of order $s+1$ on $q$ equal cells, with $q$ about $\log n$. For $f\in H^s$ its derivative of order $s$ converges to $f^{(s)}$ in $L^2$. So it gives the oracle's constant if $\beta_n$ grows slowly. But its own loss is usually only a power of $1/\log n$, far worse than that of the spline it helps to choose.
 
-**The limit on the cells** is needed when only the derivative is good. In Lean for $s=1$ ([`cap_needed`](../oracle/lean/SlopeRule/CapNeeded.lean)). How slowly $\beta_n$ must grow depends on the speed of the pilot, and so on $f$.
+**The limit on the cells** cannot be dropped when only the derivative is good. This is in **Lean** for $s=1$ and $f=2x$ ([`cap_needed`](../oracle/lean/SlopeRule/CapNeeded.lean)). For $s\ge2$ it is a **Conjecture**. How slowly $\beta_n$ must grow depends on the speed of the pilot, and so on $f$.
 
 ## 4. A rule that matches the oracle knows the derivative
 
@@ -166,7 +166,7 @@ Take $K_n=\varepsilon_nn^{1/(2s+1)}$, rounded up, with $\varepsilon_n\to0$ so sl
 
 If $f$ is not a polynomial of degree below $s$, then $\mathbb EL_*$ has the exact order $n^{-2s/(2s+1)}$. So the mean loss of $h$ is of smaller order than that of the best spline of order $s$ for the sample, with one linear step and no search for knots. The choice of $K_n$ needs a bound on the speed at which $g^{(s)}$ converges.
 
-**Together with Theorem 5: every sharp rule gives away something better than itself.** Let $f^{(s)}\ne0$ almost everywhere and $f^{(s)}\in\mathcal K$. Take the separate pieces of any sharp rule, read off $\hat\sigma_n$ as in the corollary, and integrate it $s$ times to get $g$. Since $\mathcal K$ is bounded, $\mathbb E\|\hat\sigma_n-f^{(s)}\|^2\to0$, and Proposition 6 applies (**Paper**). One has to know $\mathcal K$ for this, and for $K_n$ a bound on the speed of $\hat\sigma_n$.
+**Together with Theorem 5: behind every sharp rule there is something better.** Let $f^{(s)}\ne0$ almost everywhere and $f^{(s)}\in\mathcal K$. Take the separate pieces of any sharp rule, read off $\hat\sigma_n$ as in the corollary, and integrate it $s$ times to get $g$. Since $\mathcal K$ is bounded, $\mathbb E\|\hat\sigma_n-f^{(s)}\|^2\to0$, and Proposition 6 applies (**Paper**). One has to know $\mathcal K$ for this, and for $K_n$ a bound on the speed of $\hat\sigma_n$.
 
 **When is it still worth learning the knots?**
 
@@ -184,7 +184,11 @@ So the spline should stay close to its own smooth part, and the last term keeps 
 
 *Proof.* Let $q=Q\hat g_V$. For $V'$ in the class $\|Q\hat g_{V'}\|^2\ge2\int\hat g_{V'}q-\|q\|^2$, with equality at $V$. So $U(V')=\|\hat g_{V'}\|^2-2(1+\epsilon)\int\hat g_{V'}q+(1+\epsilon)\|q\|^2\ge S(V')\ge S(V)=U(V)$. And $U(V')=\|\hat g_{V'}-(1+\epsilon)q\|^2$ up to a constant. $\square$
 
-The converse fails: a spline can be closest to its own implied pilot without minimizing $S$. By Theorem 5 the rule can be sharp only if the implied derivative is right, so $\epsilon\to0$ is needed. That it *is* sharp for slowly growing blocks, and $\epsilon\to0$ slowly, is a **Conjecture** for $s\ge2$. For histograms there are [theorems of this kind](../oracle/entries/attainment.md#6-other-ways-to-attain-the-risk).
+The converse fails: a spline can be closest to its own implied pilot without minimizing $S$. The rule can be sharp only if the implied derivative is right, and this forces $\epsilon\to0$.
+
+*Proof of the last claim* (**Paper**), for separate pieces with a cut at each block end, bounded $\epsilon$, $f\in H^s$ not a polynomial of degree below $s$, and $m\to\infty$ with $m=o(n^{1/(2s+1)})$. On the blocks $\|(Q\hat g_V-Qf)^{(s)}\|\le Cm^s\|\hat g_V-f\|$, which tends to zero in probability for a sharp rule. And $(Qf)^{(s)}\to f^{(s)}$. So the implied derivative $\hat\sigma$ satisfies $\hat\sigma-(1+\epsilon)f^{(s)}\to0$, and it is tight in $L^2$. The rule is best for $\hat\sigma$ among the cuts that include the block ends. Theorem 5 holds for this class too: only a vanishing share of the windows in its proof contains a block end, and we leave those out. So by the corollary $\hat\sigma$ tends to $f^{(s)}$ where this is not zero. So $\epsilon\to0$. $\square$
+
+That the rule *is* sharp if $\epsilon\to0$ slowly is a **Conjecture** for $s\ge2$. For histograms there are [theorems of this kind](../oracle/entries/attainment.md#6-other-ways-to-attain-the-risk).
 
 **Simulation.** Mean loss divided by the oracle's, with a cut at each end of a block. *True* takes the derivative for each block from $f$, *explicit* from the sample, and *own* has no pilot and $\epsilon=0.2$. Each has the best number of blocks for that row, found with $f$ known, so a real rule does worse ([numbers](sim/learning/implicit.txt), [code](sim/learning/implicit.cpp)).
 
@@ -199,8 +203,9 @@ The converse fails: a spline can be closest to its own implied pilot without min
 |  | $10^5$ | 1.51 | 1.56 | 1.46 | 2.22 | 2.77 | 2.74 |
 |  | $10^6$ | 1.65 | 1.67 | 1.39 | 1.98 | 2.38 | 2.49 |
 
-**The rule without a pilot is about as good as the one with a pilot by blocks.** Both are worse than the two-step rule with a cross-validated pilot, mostly for lack of a better $f^{(s)}$ than one number per block, as the column *true* shows.
-
+* **The rule without a pilot is about as good as the one with a pilot by blocks**, at $\epsilon=0.2$.
+* **Small $\epsilon$ is risky.** With $\epsilon=0.05$ the loss is often much larger, for the histogram and two peaks 2.3 to 5 times the oracle's. Then a block may be left flat. So if the conjecture is true, $\epsilon$ must go to zero slowly.
+* **Mostly both are worse than the two-step rule** with a cross-validated pilot, but not for Beta$(4,4)$ with few observations. They pay for one number per block and for the forced cuts, as the column *true* shows. The number of blocks was at most 30, and this limit was reached for two peaks.
 
 ## 7. How it goes with real sample sizes
 
@@ -232,7 +237,7 @@ The converse fails: a spline can be closest to its own implied pilot without min
 **What it shows.**
 
 * **The rule is about as good as its pilot until the pilot overtakes the oracle.** Then it stays above $1$ and falls slowly. The tree at the jump is the exception.
-* **Learning beats the best fixed knots** from about $n=10^4$ if the pilot suits the density, but not yet at the jump. At smaller $n$ the choice made by someone who knows $f$ but not the sample is better.
+* **Learning beats the best fixed knots** from about $n=10^4$ if the pilot suits the density, but not yet at the jump. At $n=10^3$ it is at best a tie with someone who knows $f$ but not the sample.
 * **The equal-cell pilot fails at the jump**, as it must: the ratio grows from 7 to 47. At the kink it loses only the factor $n^{1/20}$ in rate, which one cannot see here.
 * **The tree mends this, but late.** At the jump the rule improves on its tree at $n=10^6$, since its cuts need not be dyadic.
 * **For histograms** the picture is the same and the gains come sooner: 1.03 to 1.12 with the equal-cell pilot at $n=10^6$ for the first three densities.
@@ -277,7 +282,7 @@ The common refinement of two dyadic trees is a dyadic tree with at most $m+m'$ l
 
 *Proof of (5).* Replace the sample by a Poisson process with intensity $nf$. A sample of size $n$ is this process, given that it has $n$ points, which has probability at least $c/\sqrt n$. So probabilities grow by at most a factor $C\sqrt n$. Now disjoint cells are independent. Let $X=\sqrt n\int_I\phi_k\,\xi$. Its variance is at most $M$, and $|\phi_k|\le r|I|^{-1/2}$. By Bernstein's inequality
 $$P(|X|>t)\le2\exp\Bigl(-\frac{t^2}{2M+rt/\sqrt{n|I|}}\Bigr).$$
-For $t\le\sqrt M\,\ell$ the second term in the denominator is at most $r\sqrt M\le rM$, since $n|I|\ge\ell^2$. So $X$ cut off at $\sqrt M\,\ell$ has $\mathbb E\exp(cX^2/M)\le2$, and the cut-off matters with probability at most $e^{-c\ell^2}$, for all cells together.
+For $t\le\sqrt M\,\ell$ the second term in the denominator is at most $r\sqrt M\le rM$, since $n|I|\ge\ell^2$. So $X$ cut off at $\sqrt M\,\ell$ has $\mathbb E\exp(cX^2/M)\le2$, and by Hölder's inequality the same holds for the sum over the $r$ values of $k$ with $c/r$, and the cut-off matters with probability at most $e^{-c\ell^2}$, for all cells together.
 For one tree with $m$ leaves, the chance that the sum in (5) exceeds $K_sM(m+\ell)/n$ is then at most $8^{-m}n^{-5}$, for a large $K_s$. There are at most $4^m$ such trees. Sum over $m$. $\square$
 
 **Step 3: (3) for the local price.** There are at most $4n^2$ dyadic cells of length at least $n^{-2}$. Let $p_I=\int_If$. By Bernstein's inequality for $\int_I\phi_k\,\xi$ and for $N_I$ there is a $\kappa$ such that, outside an event of probability $O(n^{-4})$, for all these cells
@@ -286,7 +291,7 @@ where $\lambda_I$ is the price of $I$. Indeed $|\int_I\phi_k\,\xi|^2\le C\bigl(\
 
 **Step 4: a good tree for a bounded density.** By the definition of singular points, $f$ is a sum of a function $f_0\in H^s$ and finitely many terms $f_i$, each smooth away from a point $x_i$, with $|f_i|\le C$ and $|f_i^{(r)}(x)|\le C|x-x_i|^{-r}$. (Cut the powers off smoothly.) Let $q=\eta_nn^{1/(2s+1)}$ with $\eta_n\to0$. Let $d$ be the distance to the nearest $x_i$ and
 $$u(d)=\min\bigl(q^{-1},\ \tfrac14d\,(nd)^{-1/(2r+1)}\bigr).$$
-Let $T$ consist of the largest dyadic cells that have length at most $u(d)$, with $d$ the distance from the cell to the nearest $x_i$, and, where this $d$ is below $\ell^3/n$, of cells of length between $h_0$ and $\ell^3/n$. Since $2r+1\ge5$, all lengths are at least $h_0$ for large $n$.
+Let $T$ consist of the largest dyadic cells that have length at most $\max(u(d),h_0)$, with $d$ the distance from the cell to the nearest $x_i$. The parts of such a cell have the same property, so this is a tree. Since $2r+1\ge5$, we have $u(d)\ge2h_0$ for $d\ge\ell^3/n$ and large $n$.
 
 * *Cells near the $x_i$.* There are at most $C\ell$ of them, on a set of length at most $C\ell^3/n$. There the bias of the $f_i$ is at most $C\ell^3/n$.
 * *Other cells, the $f_i$.* A cell of length $u$ at distance $d$ has squared bias at most $Cu^{2r+1}d^{-2r}\le C/n$. Between $d$ and $2d$ there are at most $C(nd)^{1/(2r+1)}+Cdq$ cells. So there are at most $C(n^{1/(2r+1)}+q)$ in all.

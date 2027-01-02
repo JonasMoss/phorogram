@@ -35,7 +35,7 @@ Whether a finite number of knots per natural length reaches the limit exactly is
 
 ## 5. Learning the knots from the sample
 
-Written: [learning the knots](learning.md). A rule that sees only the sample can match the oracle for each density in $H^s$, also with a jump, a kink or a weak pole. It does so by staying close to a pilot that is itself better than the spline.
+Written: [learning the knots](learning.md). A rule that sees only the sample can match the oracle for each density in $H^s$, also with a jump, a kink or a weak pole. It stays close to a pilot, which needs to know $f^{(s)}$ and nothing else. For separate pieces this cannot be avoided, and whoever knows $f^{(s)}$ can beat the spline.
 
 * **Left out there:** the old rule in the archived study. Its uneven knots beat equal knots of the same number in 22 of 96 settings. Its pilot has 2 to 4 base cells and cannot see where the knots belong.
 
