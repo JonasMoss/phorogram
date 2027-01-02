@@ -1,0 +1,48 @@
+jump s=1 x0=1/2    n=1e+03 best 1.27e-02 (m=10)  typical 1.33e-02 (m=8)  best/(C_fix R^..n^-..)=0.92
+jump s=1 x0=1/2    n=1e+04 best 2.86e-03 (m=20)  typical 3.48e-03 (m=16)  best/(C_fix R^..n^-..)=0.96  exponents 0.65 0.58
+jump s=1 x0=1/2    n=1e+05 best 6.30e-04 (m=42)  typical 9.38e-04 (m=48)  best/(C_fix R^..n^-..)=0.98  exponents 0.66 0.57
+jump s=1 x0=1/2    n=1e+06 best 1.37e-04 (m=92)  typical 2.77e-04 (m=128)  best/(C_fix R^..n^-..)=0.99  exponents 0.66 0.53
+jump s=1 x0=1/3    n=1e+03 best 1.26e-02 (m=9)  typical 1.43e-02 (m=9)  best/(C_fix R^..n^-..)=0.91
+jump s=1 x0=1/3    n=1e+04 best 2.86e-03 (m=21)  typical 3.97e-03 (m=21)  best/(C_fix R^..n^-..)=0.96  exponents 0.64 0.56
+jump s=1 x0=1/3    n=1e+05 best 6.28e-04 (m=42)  typical 1.20e-03 (m=57)  best/(C_fix R^..n^-..)=0.98  exponents 0.66 0.52
+jump s=1 x0=1/3    n=1e+06 best 1.37e-04 (m=93)  typical 3.76e-04 (m=168)  best/(C_fix R^..n^-..)=0.99  exponents 0.66 0.50
+jump s=1 x0=golden n=1e+03 best 1.33e-02 (m=8)  typical 1.35e-02 (m=8)  best/(C_fix R^..n^-..)=0.95
+jump s=1 x0=golden n=1e+04 best 2.96e-03 (m=21)  typical 3.46e-03 (m=18)  best/(C_fix R^..n^-..)=0.99  exponents 0.65 0.59
+jump s=1 x0=golden n=1e+05 best 6.83e-04 (m=55)  typical 9.25e-04 (m=44)  best/(C_fix R^..n^-..)=1.06  exponents 0.64 0.57
+jump s=1 x0=golden n=1e+06 best 1.43e-04 (m=89)  typical 2.67e-04 (m=128)  best/(C_fix R^..n^-..)=1.03  exponents 0.68 0.54
+jump s=2 x0=1/2    n=1e+03 best 6.66e-03 (m=3)  typical 7.83e-03 (m=3)  best/(C_fix R^..n^-..)=2.10
+jump s=2 x0=1/2    n=1e+04 best 2.07e-03 (m=11)  typical 2.48e-03 (m=13)  best/(C_fix R^..n^-..)=4.13  exponents 0.51 0.50
+jump s=2 x0=1/2    n=1e+05 best 6.53e-04 (m=33)  typical 7.79e-04 (m=31)  best/(C_fix R^..n^-..)=8.21  exponents 0.50 0.50
+jump s=2 x0=1/2    n=1e+06 best 2.06e-04 (m=103)  typical 2.48e-04 (m=111)  best/(C_fix R^..n^-..)=16.38  exponents 0.50 0.50
+jump s=2 x0=1/3    n=1e+03 best 8.92e-03 (m=5)  typical 9.28e-03 (m=4)  best/(C_fix R^..n^-..)=2.82
+jump s=2 x0=1/3    n=1e+04 best 2.87e-03 (m=14)  typical 3.11e-03 (m=13)  best/(C_fix R^..n^-..)=5.74  exponents 0.49 0.47
+jump s=2 x0=1/3    n=1e+05 best 9.20e-04 (m=47)  typical 1.01e-03 (m=40)  best/(C_fix R^..n^-..)=11.59  exponents 0.49 0.49
+jump s=2 x0=1/3    n=1e+06 best 2.92e-04 (m=146)  typical 3.20e-04 (m=145)  best/(C_fix R^..n^-..)=23.21  exponents 0.50 0.50
+jump s=2 x0=golden n=1e+03 best 5.90e-03 (m=4)  typical 6.46e-03 (m=3)  best/(C_fix R^..n^-..)=1.86
+jump s=2 x0=golden n=1e+04 best 1.71e-03 (m=9)  typical 1.96e-03 (m=9)  best/(C_fix R^..n^-..)=3.40  exponents 0.54 0.52
+jump s=2 x0=golden n=1e+05 best 5.42e-04 (m=30)  typical 6.33e-04 (m=30)  best/(C_fix R^..n^-..)=6.79  exponents 0.50 0.49
+jump s=2 x0=golden n=1e+06 best 1.70e-04 (m=85)  typical 2.02e-04 (m=93)  best/(C_fix R^..n^-..)=13.45  exponents 0.50 0.50
+kink s=2 x0=1/2    n=1e+03 best 5.02e-03 (m=4)  typical 9.31e-03 (m=6)  best/(C_fix R^..n^-..)=0.89
+kink s=2 x0=1/2    n=1e+04 best 8.24e-04 (m=8)  typical 1.86e-03 (m=14)  best/(C_fix R^..n^-..)=0.92  exponents 0.79 0.70
+kink s=2 x0=1/2    n=1e+05 best 1.33e-04 (m=12)  typical 3.41e-04 (m=24)  best/(C_fix R^..n^-..)=0.94  exponents 0.79 0.74
+kink s=2 x0=1/2    n=1e+06 best 2.15e-05 (m=18)  typical 6.28e-05 (m=40)  best/(C_fix R^..n^-..)=0.96  exponents 0.79 0.73
+kink s=2 x0=1/3    n=1e+03 best 5.53e-03 (m=6)  typical 1.06e-02 (m=6)  best/(C_fix R^..n^-..)=0.97
+kink s=2 x0=1/3    n=1e+04 best 8.86e-04 (m=9)  typical 1.86e-03 (m=12)  best/(C_fix R^..n^-..)=0.98  exponents 0.80 0.75
+kink s=2 x0=1/3    n=1e+05 best 1.35e-04 (m=12)  typical 3.50e-04 (m=24)  best/(C_fix R^..n^-..)=0.94  exponents 0.82 0.72
+kink s=2 x0=1/3    n=1e+06 best 2.18e-05 (m=18)  typical 6.47e-05 (m=45)  best/(C_fix R^..n^-..)=0.96  exponents 0.79 0.73
+kink s=2 x0=golden n=1e+03 best 7.07e-03 (m=5)  typical 1.01e-02 (m=8)  best/(C_fix R^..n^-..)=1.25
+kink s=2 x0=golden n=1e+04 best 1.07e-03 (m=8)  typical 1.93e-03 (m=13)  best/(C_fix R^..n^-..)=1.19  exponents 0.82 0.72
+kink s=2 x0=golden n=1e+05 best 1.61e-04 (m=13)  typical 3.54e-04 (m=23)  best/(C_fix R^..n^-..)=1.13  exponents 0.82 0.74
+kink s=2 x0=golden n=1e+06 best 2.48e-05 (m=21)  typical 6.43e-05 (m=44)  best/(C_fix R^..n^-..)=1.10  exponents 0.81 0.74
+kink s=3 x0=1/2    n=1e+03 best 7.76e-03 (m=7)  typical 9.53e-03 (m=7)  best/(C_fix R^..n^-..)=2.46
+kink s=3 x0=1/2    n=1e+04 best 1.36e-03 (m=11)  typical 1.80e-03 (m=13)  best/(C_fix R^..n^-..)=3.10  exponents 0.76 0.72
+kink s=3 x0=1/2    n=1e+05 best 2.45e-04 (m=19)  typical 3.26e-04 (m=23)  best/(C_fix R^..n^-..)=4.02  exponents 0.74 0.74
+kink s=3 x0=1/2    n=1e+06 best 4.40e-05 (m=33)  typical 5.89e-05 (m=39)  best/(C_fix R^..n^-..)=5.19  exponents 0.75 0.74
+kink s=3 x0=1/3    n=1e+03 best 9.32e-03 (m=7)  typical 1.02e-02 (m=7)  best/(C_fix R^..n^-..)=2.93
+kink s=3 x0=1/3    n=1e+04 best 1.68e-03 (m=13)  typical 1.84e-03 (m=13)  best/(C_fix R^..n^-..)=3.81  exponents 0.74 0.74
+kink s=3 x0=1/3    n=1e+05 best 3.03e-04 (m=23)  typical 3.35e-04 (m=22)  best/(C_fix R^..n^-..)=4.93  exponents 0.74 0.74
+kink s=3 x0=1/3    n=1e+06 best 5.43e-05 (m=41)  typical 6.00e-05 (m=40)  best/(C_fix R^..n^-..)=6.36  exponents 0.75 0.75
+kink s=3 x0=golden n=1e+03 best 9.18e-03 (m=7)  typical 1.01e-02 (m=7)  best/(C_fix R^..n^-..)=2.90
+kink s=3 x0=golden n=1e+04 best 1.47e-03 (m=12)  typical 1.82e-03 (m=12)  best/(C_fix R^..n^-..)=3.35  exponents 0.79 0.74
+kink s=3 x0=golden n=1e+05 best 2.53e-04 (m=17)  typical 3.29e-04 (m=22)  best/(C_fix R^..n^-..)=4.14  exponents 0.76 0.74
+kink s=3 x0=golden n=1e+06 best 4.54e-05 (m=38)  typical 5.99e-05 (m=43)  best/(C_fix R^..n^-..)=5.33  exponents 0.75 0.74

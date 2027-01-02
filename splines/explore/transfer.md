@@ -86,6 +86,7 @@ Take K = ε n^{1/(2s+1)}. If δ→0 in probability, n^{2s/(2s+1)}||h-f||² is at
 
 * *Few knots.* If K/n^{1/(2s+1)}→0 is wanted, for a short description of f, the loss is about K^{-2s}, and a pilot with loss o(K^{-2s}) is enough. An ordinary equal-knot spline of the *same* order s does this. Not circular.
 * *Fixed order as a constraint.* Then results are as for histograms.
+* *Corrected later:* at a jump for s=1 and a kink for s=2 the best number of equal knots keeps the rate, see [Theorem 3](../knots.md#the-exception-a-knot-on-the-singular-point). The next item holds for a typical number.
 * *f outside H^s*: jumps, kinks, poles. Equal knots then lose the rate, and so do equal-knot pilots. Loss with equal knots is n^{-1/2} at a jump and n^{-3/4} at a kink, against n^{-4/5} with free knots at s=2. At s=1 a kink costs no rate. So **free knots are worth more, in rate, as s grows**, and only for such f. The pilot must itself adapt in space (tree or wavelets).
 
 The constant of knots fixed before the data needs only a consistent D. The plug-in in splines/notes/phorogram-plugin.md assumes one more derivative (only as sufficient). The penalised selection there attains it on H^s.

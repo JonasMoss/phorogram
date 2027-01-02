@@ -9,8 +9,8 @@ It proposes what should replace the plan in the [README](README.md). Evidence is
 
 **Answer.**
 
-1. **Uneven knots matter when $f$ is not smooth.** For a smooth density they usually save 5 to 20 percent. At a kink, a jump, a pole or
-   a fractional zero they improve the *rate*, and for more densities the higher the degree.
+1. **Uneven knots matter when $f$ is not smooth.** For a smooth density they usually save 2 to 20 percent. At a pole, a jump, a kink or
+   a fractional zero they usually improve the *rate*.
 2. **Few knots are enough.** The best number has order $n^{1/(2s+1)}$. Seeing the data first raises it by about a quarter for continuous lines.
 3. **Hindsight gains only a constant factor**, and less for smoother pieces: about 3.7 for histograms and 1.5 for continuous lines.
 4. **Learning the knots from the sample pays only in case 1.** For a smooth density, a pilot good enough to match hindsight is already better than the spline.
@@ -21,79 +21,12 @@ the histogram proofs are closest. Quadratics only show the trend. The histogram 
 **Format.** One entry in the style of the [histogram entries](https://github.com/JonasMoss/phorogram/tree/main/oracle/entries), and one page in the
 [survey](https://github.com/JonasMoss/phorogram/blob/main/oracle/survey.md). No separate paper.
 
-## 1. One formula
+## 1 to 3. One formula, equal against free knots, how many and where
 
-*Purpose: the reader sees that only an exponent and a derivative change from histograms.*
+**Written:** [How many knots, and where, before seeing the data](knots.md). Two things changed from the first outline:
 
-* A spline of order $s$ has degree $s-1$. Its natural length is $\ell_s=\bigl(f/(n f^{(s)2})\bigr)^{1/(2s+1)}$, and each natural length weighs $f/n$.
-* Free knots lead to $J_s$ and equal knots to $R_s$:
-$$J_s=\int\bigl(f^s|f^{(s)}|\bigr)^{2/(2s+1)},\qquad R_s=\int|f^{(s)}|^2,\qquad J_s\le R_s^{1/(2s+1)}.$$
-* With knots fixed before the data, $n^{2s/(2s+1)}$ times the mean loss tends to $C_{\rm fix}J_s$ or $C_{\rm fix}R_s^{1/(2s+1)}$. For smooth splines
-  $$C_{\rm fix}=\tfrac{2s+1}{2s}(2s\,b_s)^{1/(2s+1)},\qquad b_s=\frac{|B_{2s}|}{(2s)!},$$
-  with $B_{2s}$ a Bernoulli number. This is $0.825$, $0.442$ and $0.345$ for $s=1,2,3$.
-
-| | |
-|:--|:--|
-| Status | **Lean** for $s=1$. **Paper** for $s\ge2$ on grids with a fixed continuous density of knots |
-| Borrow | Theorem A (one formula) and Theorem B (from a price to a budget) |
-| Credit | Agarwal and Studden (1980), Theorem 3.1, have the risk formula with the same constant, for regression and $f^{(s)}$ continuous. Huang and Studden (1990) have the knot density for densities |
-| Missing | Theorem A in Lean has $f'$ and the exponent $\frac13$ built in. A lower bound over *all* grids for $s\ge3$ |
-
-## 2. Equal against free knots
-
-*Purpose: the main story.*
-
-**2a. Smooth densities.** The ratio is $J_s/R_s^{1/(2s+1)}$. Show a short table: $0.93$ for $3x^2$, $0.85$ for Beta(4,8), $0.92$ for $N(.5,.15)$ and
-$0.28$ for a narrow peak on a flat density, all for $s=2$. Equal knots are enough exactly when $f^{(s)2}$ is proportional to $f$.
-
-**2b. Densities outside $H^s$.** The exponent of $n^{-1}$ in the mean loss, with $f$ known:
-
-| $f$ has | Equal knots | Free knots |
-|:--|:--|:--|
-| nothing worse than $f\in H^s$ | $\frac{2s}{2s+1}$ | $\frac{2s}{2s+1}$ |
-| a kink, $s\ge2$ | $\frac34$ | $\frac{2s}{2s+1}$ |
-| a zero $x^a$, $a<s-\frac12$ not an integer | $\frac{1+2a}{2+2a}$ | $\frac{2s}{2s+1}$ |
-| a jump | $\frac12$ | $\frac{2s}{2s+1}$ |
-| a pole $x^{-\beta}$, $\beta<\frac1{2s+2}$ | $\frac{1-2\beta}{2-2\beta}$ | $\frac{2s}{2s+1}$ |
-| a pole $x^{-\beta}$, $\frac1{2s+2}<\beta<\frac12$ | $\frac{1-2\beta}{2-2\beta}$ | twice that |
-
-At a kink or a jump, free knots may coincide.
-
-**2c. In numbers.** Loss with the best equal knots divided by loss with knots at $(j/m)^\kappa$, best $m$ and $\kappa$:
-
-| $f$ proportional to | $n$ | Histogram | Continuous lines | Smooth quadratics |
-|:--|--:|--:|--:|--:|
-| $x^{-0.1}$ | $10^3$ | 1.5 | 1.4 | 1.1 |
-| | $10^5$ | 3.3 | 4.7 | 4.2 |
-| $x^{-0.2}$ | $10^3$ | 1.9 | 2.0 | 1.7 |
-| | $10^5$ | 5.2 | 7.2 | 6.6 |
-| $x^{-0.35}$ | $10^3$ | 2.1 | 2.1 | 2.0 |
-| | $10^5$ | 5.2 | 5.6 | 5.2 |
-| $\sqrt x$ | $10^3$ | 1.3 | 1.7 | 1.2 |
-| | $10^5$ | 1.4 | 3.1 | 3.0 |
-
-**2d. Two lessons.** *Placement can beat degree:* for $x^{-0.2}$ and $n=10^5$, a histogram with 31 graded bins has loss $0.0009$, and a linear spline with
-117 equal pieces has $0.0030$. *At strong poles degree does not help:* for $\beta\ge\frac14$ the exponent with free knots is the same for every $s$.
-
-| | |
-|:--|:--|
-| Status | 2a **Paper**. 2b derived by scaling, so **Conjecture** for $s\ge2$. For $s=1$ the poles are **Lean**. 2c numerical calculation, [code](explore/poles.py), with equal grids above 800 cells extrapolated |
-| Borrow | Theorem 8.3 and the entry on [rough densities](https://github.com/JonasMoss/phorogram/blob/main/oracle/entries/roughness.md) |
-| Missing | Proofs of 2b for $s\ge2$. The bounds should be short: cells near the singular point against the rest |
-
-## 3. How many knots, and where
-
-*Purpose: a rule of thumb the reader can use.*
-
-* **Number** before the data: $n^{1/(2s+1)}$ times a constant that depends on $f$. For $N(.5,.15)$ and $n=1000$ that is 18 bins, 7 linear or 5 quadratic pieces.
-* **Places:** density proportional to $\bigl(f^{(s)2}/f\bigr)^{1/(2s+1)}$. At a pole $x^{-\beta}$ this gives knots at $(j/m)^{(2s+1)/(1-\beta)}$.
-* **Too few is worse than too many.** For $s=2$, half the best number multiplies the loss by $3.6$ and twice the best number by $1.6$.
-
-| | |
-|:--|:--|
-| Status | **Paper** for $f\in H^s$. At poles the grading is derived by scaling and agrees with 2c |
-| Borrow | The section on where the edges go in [oracle-loss](https://github.com/JonasMoss/phorogram/blob/main/oracle/entries/oracle-loss.md) |
-| Missing | Little. Merge with section 2 if it gets short |
+* Poles, jumps, kinks and fractional zeros are one theorem with one number $a$.
+* A kink does not cost continuous lines the rate if the number of equal knots is the best one, because a knot then falls close enough to the kink. The same holds for a jump and a histogram. A typical number of knots does lose the rate.
 
 ## 4. Choosing the knots after seeing the data
 
@@ -142,7 +75,7 @@ mesh gets finer. For continuous lines even the order is open, since the simulate
 
 * **Smooth density: circular.** Matching hindsight takes a pilot with loss of smaller order than the spline's. Then one should use the pilot. Even a pilot that only estimates $f^{(s)}$ consistently can be turned into
   something better than every spline of order $s$. The exception is when few knots are wanted for their own sake.
-* **Kinks, jumps, poles: not circular.** Pilots with equal knots lose the rate too, so a rule must adapt to the place.
+* **Kinks, jumps, poles: not circular.** Pilots with equal knots lose the rate too, unless a knot happens to fall on the singular point. So a rule must adapt to the place.
 * **Candidate rule.** The pruned tree for histograms, with a line in each leaf. The loss still adds over leaves. Gluing the lines comes afterwards.
 * **Price per knot if the knots are fitted.** For broken pieces the histogram argument suggests a jump in the loss by a factor $2s+1$ at the critical price. For continuous lines the guess is a factor 9.
 * **The old rule as a negative result.** In the archived study its uneven knots beat equal knots of the same number in 22 of 96 settings. Its pilot has 2 to 4 base cells and cannot see where the knots belong.
@@ -172,8 +105,8 @@ mesh gets finer. For continuous lines even the order is open, since the simulate
 
 ## Order of work
 
-1. Write sections 1 to 3, with proofs of the rates in 2b. This is the survey page.
-2. Lean: Theorem A for general $s$, then the rates at poles for $s=2$.
+1. Done: [sections 1 to 3](knots.md), with proofs. The survey page is to be cut from it.
+2. Lean: the formula for general $s$, then Lemmas 2 and 3 of [the entry](knots.md#three-lemmas), which give the lower bounds.
 3. Lean: the hindsight constant for broken lines is positive. It follows from the histogram bound by one inequality.
 4. Write section 4 with the simulations. Then the limit for broken lines on paper.
 5. Try the finite number of knots for broken lines. Stop if the chain argument does not close.
