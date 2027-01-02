@@ -45,8 +45,7 @@ class Base:
         if (side > 0 and not s.lo <= t0 < s.hi) or (side < 0 and not s.lo < t0 <= s.hi): return 0., 0., None
         e = next((q[2] for q in s.pts if q[0] == t0 and q[1] == side), None)
         if s._lim: return (*s._lim(t0, side), e)
-        f, g = s.fd(np.array([t0 + side * 1e-200]))       # this is t0 itself, unless t0 = 0
-        return float(f[0]), float(g[0]), e
+        with np.errstate(all='ignore'): return float(s.pdf(np.array([t0]))[0]), float(s.fd(np.array([t0 + side * 1e-200]))[1][0]), e
 
 
 def kind(fn):

@@ -44,17 +44,15 @@ def V(m, t, tg):
 
 def equal_unit(m, f2, K=3000):
     "on [0,1]: E_n, the least over k of the mean over k..1.2k, and the least over single k"
-    S = []; ks = []; best = np.full(len(NS), INF); rng = np.random.default_rng(0)
-    def add(k):
-        p = np.diff(m.cdf(np.arange(k + 1) / k)); s = float(p @ p) * k; ks.append(k); S.append(s); np.minimum(best, f2 + k / NS - (1 + 1 / NS) * s, out=best)
-    for k in range(1, K + 1):
-        add(k)
-        if k > 50 and k / NS[-1] > 2 * best[-1]: break
-    else:
-        while ks[-1] / NS[-1] < 2 * best[-1] and ks[-1] < 3e6: add(int(ks[-1] * rng.uniform(1.01, 1.03)) + 1)
-    ks, S = np.array(ks), np.array(S); hi = np.searchsorted(ks, 1.2 * ks, side='right'); ok = 1.2 * ks <= ks[-1]; L = f2 + ks / NS[:, None] - (1 + 1 / NS[:, None]) * S
-    c = np.cumsum(np.c_[np.zeros(len(NS)), L], axis=1); W = (c[:, hi] - c[:, :-1]) / (hi - np.arange(len(ks)))
-    return W[:, ok].min(1), L.min(1)
+    S = []; ks = []; rng = np.random.default_rng(0)
+    def add(k): p = np.diff(m.cdf(np.arange(k + 1) / k)); ks.append(k); S.append(float(p @ p) * k)
+    def least():
+        k, s = np.array(ks), np.array(S); hi = np.searchsorted(k, 1.2 * k, side='right'); ok = 1.2 * k <= k[-1]; L = f2 + k / NS[:, None] - (1 + 1 / NS[:, None]) * s
+        c = np.cumsum(np.c_[np.zeros(len(NS)), L], axis=1); return ((c[:, hi] - c[:, :-1]) / (hi - np.arange(len(k))))[:, ok].min(1), L.min(1)
+    while True:             # every k up to K, then steps of about 2 percent, until the noise alone exceeds the best typical loss
+        for _ in range(100 if len(ks) < K else 20): add(len(ks) + 1 if len(ks) < K else int(ks[-1] * rng.uniform(1.01, 1.03)) + 1)
+        E, one = least()
+        if ks[-1] / NS[-1] > 1.5 * E[-1] or ks[-1] > 3e6: return E, one
 
 
 def equal_open(m, t, tg, Vn, origins=16):
@@ -64,7 +62,7 @@ def equal_open(m, t, tg, Vn, origins=16):
         with np.errstate(all='ignore'): L = 1 + abs(x); return float(np.nansum(L * we * m.pdf(x + sd * L * e)**2))
     with np.errstate(all='ignore'): y = np.minimum(np.nan_to_num(t.w * t.g**2, posinf=1e300), 1e300); up, dn = np.cumsum(y), np.cumsum(y[::-1])[::-1]
     sp = m.special(); line = m.lo == -INF; O = origins if line else 1; step = 1.025 if not line else 1.05; q = np.sort(m.quantiles(np.array([.1, .9]))); h = min(2 * (q[-1] - q[0]), 20 / f2)
-    hs, S = [], []; best = np.full(len(NS), INF)
+    hs, S = [], []; best = np.full(len(NS), INF); typical = INF
     while h > 0:
         tol = 1e-4 * Vn[-1] * (np.pi / h)**2; i = np.searchsorted(up, tol); j = len(dn) - np.searchsorted(dn[::-1], tol)
         A = t.x[min(i, len(up) - 1)] if line else 0.; B = t.x[max(min(j, len(dn) - 1), 0)]
@@ -75,7 +73,8 @@ def equal_open(m, t, tg, Vn, origins=16):
         for o in range(O):
             x = (k + o / O) * h; p = np.diff(m.cdf(x)); s += (float(p @ p) / h + beyond(x[-1], 1) + (beyond(x[0], -1) if line else 0.)) / O
         hs.append(h); S.append(s); best = np.minimum(best, f2 + 1 / (NS * h) - (1 + 1 / NS) * s)
-        if 1 / (NS[-1] * h) > 2 * best[-1]: break
+        now = best[-1] if line or len(hs) < 9 else np.mean(f2 + 1 / (NS[-1] * np.array(hs[-9:])) - (1 + 1 / NS[-1]) * np.array(S[-9:])); typical = min(typical, now) if len(hs) >= 9 else INF
+        if 1 / (NS[-1] * h) > 2 * typical: break
         h /= step
     hs, S = np.array(hs), np.array(S); L = f2 + 1 / (NS[:, None] * hs) - (1 + 1 / NS[:, None]) * S
     if line: return L.min(1), None

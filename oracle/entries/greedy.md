@@ -172,6 +172,9 @@ In general, a cut gains nothing at some places of a long bin. One candidate fall
 * Is $p$ constant ([section 2](#2-the-constant))? A proof needs an identity that nobody has found.
 * Does greedy splitting with all cuts from one bin have the rate for every density in $H^1[0,1]$? No counterexample is known. Not covered are critical points of infinite order, and infinitely many flat stretches.
 * Is there a proved upper bound for the constant below $0.8255$?
+* **Does plain greedy lose the rate at a pole?** Take $f=(1-\beta)x^{-\beta}$ and cut by the largest gain with $f$ known, stopped at the best moment. A scaling argument says yes for every $\beta>\frac15$, so also where $J<\infty$ and the best bins have the rate $n^{-2/3}$ (**Conjecture**).
+  Greedy leaves every bin with about the same squared bias $g$, whatever its noise. So a bin at $x$ has width about $(g/f'^2)^{1/3}$. There are about $g^{-1/3}$ bins, with total squared bias $g^{2/3}$. The first bin has width $h_0$ with $h_0^{1-2\beta}\approx g$. The noise $\frac1n\sum_I\bar f_I$ is then of order $g^{-1/3}/n$ for $\beta<\frac15$, but for $\beta>\frac15$ the bins near the pole dominate and give $h_0^{-\beta}/n$. The balance is a loss of order $n^{-2(1-2\beta)/(2-\beta)}$. For the best bins the exponent is $\frac23$ up to $\beta=\frac14$ and then $\frac{1-2\beta}{1-\beta}$, which is larger.
+  In exact computations by an AI agent the exponents between $n=10^7$ and $10^8$ are $0.474$, $0.240$ and $0.122$ for $\beta=0.3$, $0.4$ and $0.45$, against $0.471$, $0.250$ and $0.129$ from the formula. Just above $\frac15$ nothing can be seen yet.
 
 ## Earlier work
 

@@ -949,3 +949,7 @@ oracle-loss	keep	oracle/benchmark/cards/flat.md	522	0
 oracle-loss	keep	oracle/benchmark/cards/stationary.md	290	0	
 oracle-loss	keep	oracle/benchmark/cards/first-cut.md	519	0	
 oracle-loss	keep	oracle/benchmark/cards/few-cuts.md	565	0	
+oracle-loss	keep	oracle/benchmark/cards/poles.md	497	0	
+oracle-loss	keep	oracle/benchmark/cards/roughness.md	516	0	
+oracle-loss	keep	oracle/benchmark/cards/jumps.md	441	0	
+oracle-loss	keep	oracle/benchmark/cards/place.md	516	0	

@@ -46,7 +46,7 @@ def near_copies(members, N, tol=.05):
         for i, a in enumerate(R):
             for b in R[:i]:
                 x, y = N[a['id']], N[b['id']]; va, vb = a['value'], b['value']
-                same = va == vb or (isinstance(va, (int, float)) and isinstance(vb, (int, float)) and abs(va - vb) <= tol * max(abs(va), abs(vb)))
+                same = va == vb or (isinstance(va, (int, float)) and isinstance(vb, (int, float)) and max(abs(va), abs(vb)) < INF and abs(va - vb) <= tol * max(abs(va), abs(vb)))
                 if same and all(x.get(c) is None or y.get(c) is None or np.all(np.abs(np.array(x[c]) - y[c]) <= tol * np.maximum(x[c], y[c]) + 1e-15) for c in ('V', 'E', 'Emin', 'D', 'G')): out.append((p, s, b['id'], a['id']))
     return out
 
