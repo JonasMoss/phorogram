@@ -63,7 +63,7 @@ Here $f'$ is the slope in the mean-square sense. It exists almost everywhere whe
 * **At poles** $f^2$ is rougher than $f$.
 * **As spaces.** The functions $g$ with $V_p(g)<\infty$, up to constants, form a Banach space for $p\ge1$, and only a quasi-Banach space for $p<1$ ([more](../explore/which-densities.md#what-the-spaces-are-like)).
 
-**What each class is good for.** The constant $CJ$ does not care about $p$. What changes is how badly simpler bins do. The table has the minimax rates over densities with $f\le M$ and $V_p(f)\le v$, for $M>1$ and $v>0$ (**Lean**; [proofs](../explore/which-densities.md#minimax-rates), also for other $p$). First row: [`class_rate`](../lean/Survey/RoughClassUpper.lean) and [`border_rate`](../lean/Survey/RoughClassRule.lean). Second row: [`best_class`](../lean/Survey/RoughClassBest.lean). Third row: [`equal_class_two`](../lean/Survey/RoughClassRule.lean) for $p=2$ and [`equal_class`](../lean/Survey/RoughClassEqual.lean) for $p\le1$.
+**What each class is good for.** The constant $CJ$ does not care about $p$. What changes is how badly simpler bins do. The table has the minimax rates over densities with $f\le M$ and $V_p(f)\le v$, for $M>1$ and $v>0$ (**Lean**; [proofs](../explore/which-densities.md#minimax-rates), also for other $p$). First row: [`flat_class`](../lean/Survey/FlatClass.lean). Second row: [`best_class`](../lean/Survey/RoughClassBest.lean). Third row: [`equal_class_two`](../lean/Survey/RoughClassRule.lean) for $p=2$ and [`equal_class`](../lean/Survey/RoughClassEqual.lean) for $p\le1$.
 
 | | $H^1$, $p=2$ | Bounded variation, $p=1$ | $\frac23<p<1$ | $p=\frac23$ |
 |:--|:--|:--|:--|:--|
@@ -71,7 +71,7 @@ Here $f'$ is the slope in the mean-square sense. It exists almost everywhere whe
 | Best bins after or before the data | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ |
 | Equal bins, one width for the class | $n^{-2/3}$ | $n^{-1/2}$ | $n^{-p/(p+1)}$ | $n^{-2/5}$ |
 
-In the first row one estimator that is not a histogram has the rate for all $p>\frac23$, $M$ and $v$. For the simple rule of [section 6](#6-a-histogram-from-the-sample-with-these-rates) we know it only with the logarithm, if $f$ may come near $0$.
+The pruned tree of [section 6](#6-a-histogram-from-the-sample-with-these-rates), with $\lambda=2500$ and $K=100$, has the rate of the first row for all $p\ge\frac23$, $M$ and $v$ at once ([proof](../simplify/view-approximation.md#payoff-2-the-pruned-tree-needs-no-logarithm-for-bounded-classes)). For the larger class with only $V_p(f^2)$ bounded its logarithm is real (**Paper**, in the same place).
 
 So $H^1$ is the class of *equal* bins, where the constant depends on $R=\int f'^2$ ([regular histograms](regular.md)). $\mathcal F$ is the class of *free* bins, where it depends on $J$. One jump costs free bins nothing in the limit, and it costs equal bins the rate.
 

@@ -99,7 +99,11 @@ $\frac12\int(H-f)^2/f$, one expects the same, but it is proved [for some rules o
 ## 2. The oracle before the data
 
 **How good can bins be that are fixed before the data?** The oracle knows $f$, chooses the best partition from that, and then draws the sample. Its loss is about $0.83\,n^{-2/3}J$, and all other rules are compared with it. It has not looked at the
-observations, so each bin pays the average noise. In the units of section 1 a bin of $h$ natural lengths costs $\frac{h^3}{12}+1$, which is
+observations, so each bin pays the average noise. For $f\in L^2$ the mean loss of fixed bins is, up to an error of at most $\frac1n\int f^2$,
+$$
+\sum_I\Bigl(\int_I(f-\bar f_I)^2+\frac{\bar f_I}n\Bigr),
+$$
+where $\bar f_I$ is the mean of $f$ over $I$. So we look for the best step function near $f$, with the price $\bar f_I/n$ for each step. The price grows with $f$, and that is why $J$ has $f|f'|$ and not $|f'|$. In the units of section 1 a bin of $h$ natural lengths costs $\frac{h^3}{12}+1$, which is
 $$
 \frac{h^2}{12}+\frac1h\quad\text{per natural length.}
 $$
@@ -230,6 +234,8 @@ least. An oracle with a list has to move *every* edge, and over a short distance
 So the oracle needs a real choice in every natural length, or at least in a fixed share of them. Changes of bin width have the same threshold (**Lean**, [`oracle_gap_iff`](lean/PseudoRegular/Critical.lean), see [freedom](entries/freedom.md)).
 The number of equal bins is a single choice, and [section 6](#6-picking-among-few) shows how little it gives.
 
+**Hindsight as a message.** Theorem 3.5 has a reading in information theory. A partition is a message about the noise, and a list of $e^b$ partitions is a code with $b$ nats. With no nats the limit is $0.83\,J$, and with more and more nats per natural length it falls to $0.22\,J$. In between there is a curve, as for the distortion of a compressed signal. Lists are as good as messages of any other kind with the same number of nats (**Paper**, [Proposition 2](simplify/other-views.md#lists-do-as-well-as-descriptions), checked by a second AI agent). The values between the ends are not known ([freedom](entries/freedom.md#1-nats)).
+
 ## 4. A pilot picks
 
 **Can a rule that sees only the sample do as well as the oracle?** Yes, to first order, and the recipe is short. First estimate the density, by any good method. This estimate $g$ is the **pilot**. Then
@@ -331,7 +337,7 @@ $$
 As $q$ passes $1$ the loss falls by a factor three. At $q=1$ smaller terms of the price decide ([where it falls](entries/width-and-price.md#2-the-jump-at-the-critical-price)).
 
 *Why there.* Call a short bin around a chance cluster a noise bin. It gains about $\Lambda$. In the middle of a long bin it needs two new cuts, so it pays only if $2\lambda<\Lambda$. Next to an existing cut on a slope it needs one, since that cut can move to the cluster at little cost, and it pays if $\lambda<\Lambda$. So just below $\Lambda$ every ordinary cut carries one
-noise bin. Just above, none does.
+noise bin. Just above, none does. The price $\Lambda$ is also what it costs to say where the edges are: to name $k$ of $1/w$ places takes about $k\log\frac1{kw}$ nats, and with $k$ of order $(n/\Lambda)^{1/3}$ twice this is $\Lambda$ per bin, to first order.
 
 *Why three.* Just below $\Lambda$ the sum is that of section 2, with noise $\Lambda$ per bin in place of $1$. The bins are $(6\Lambda)^{1/3}$ natural lengths long, and the loss is one third bias and two thirds noise. Just above $\Lambda$ the bins are as long, but the noise is gone. Only the third that is bias is left.
 
@@ -492,6 +498,8 @@ $$
 For the same $f$ with fixed cuts the factor is exactly two, for every $n$ (**Lean**, [`gap_two`](lean/Survey/BinNumber.lean)). That is the two in AIC. *Idea of the four.* The fit gains $M$ in score by moving the cut. Because the noise grows like $\sqrt u$ and the loss like $u^2$, the loss
 goes up by only $\frac13M$ on average (for one cut this is known, Groeneboom [2011](https://doi.org/10.1214/EJP.v16-959), Lemma 2.4). The gap is $\frac43M$, four times as much.
 
+So the four comes from the rate and not from the cuts as such. Take a model with white noise of size $\sigma$, and any fit by least squares. If noise lowers the mean of the least score by about $c\sigma^a$, with $a>1$, then the gap is about $\frac a{a-1}$ times the extra loss. Errors of order $\frac1n$ are $a=2$, which gives two. Errors of order $n^{-2/3}$ are $a=\frac43$, which gives four (**Paper**, [Proposition 1](simplify/other-views.md#2-optimism), checked by a second AI agent).
+
 In the example $m\approx0.42$ (**Simulation**). At $n=1000$ the leading terms are $0.0042$ for the extra loss and $0.0167$ for the correction that an honest score needs. AIC's correction is $0.0019$, too small by a factor of nine, and the factor grows like $n^{1/3}$. So a count
 of parameters says little about what fitted cuts cost. What a corrected score can do is in the entry on [the number of bins](entries/bin-number.md).
 
@@ -605,6 +613,10 @@ The rule knows nothing about $f$, not even which part applies. In the first part
 
 *Idea.* On a tree the loss is a sum over the intervals. So the pruned tree loses at most a multiple of what the best tree costs, chosen with $f$ known, if that tree cuts only intervals with mass at least $\frac{2K\log n}n$ ([`flat_tree`](lean/Survey/FlatPrice.lean)). This holds for every $f\in L^2$. The price has no logarithm, so on the way down some cuts are made by chance. The floor on the counts keeps the sum of these small. What is left is to find one good tree for each $f$. Steps: [entry, section 6](entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates).
 
+**Why trees are enough.** A narrow spike among $2^m$ places has an address of $m$ bits. A tree needs about $m$ cuts to reach it. The sample needs about $m$ units of evidence to find it, because on the way down it sees nothing. So both pay the same. In white noise this is a theorem. Take a class of signals that is closed under shrinking the Haar coefficients and under swapping the halves of dyadic intervals. Then the least worst risk of any estimator is between two absolute multiples of the worst cost of the best tree (**Paper**, [proof](explore/sample-and-tree.md), checked by a second AI agent). For densities this is not proved.
+
+For a single density it is false. With one jump, at $\frac13$, a tree needs about $\log n$ cuts and loses order $\frac{\log n}n$, but two bins with a fitted edge lose order $\frac1n$. That address is as long, but every interval around the jump shows where to go next. So an address costs something only where the sample sees nothing.
+
 ### Poles
 
 **Theorem 8.3 (poles)** (**Lean**, [`best_poles`](lean/Survey/BestRate.lean), [`equal_poles`](lean/Survey/Poles.lean), [`flat_rule`](lean/Survey/FlatRule.lean) and [`pole_order`](lean/Survey/PoleOrder.lean)). *Let $f(x)=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$. The mean loss has the following order.*
@@ -621,15 +633,17 @@ For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if th
 
 So far the limits were for one $f$ at a time. Now fix $M>1$ and $v>0$, and take all densities with $f\le M$ and $V_p(f)\le v$. Here the roughness is that of $f$ itself. For $p=2$ these are densities in $H^1$, and for $p=1$ all densities of bounded variation are in such a class.
 
-**Theorem 8.4 (rates for classes)** (**Lean**, [`class_rate`](lean/Survey/RoughClassUpper.lean), [`border_rate`](lean/Survey/RoughClassRule.lean), [`best_class`](lean/Survey/RoughClassBest.lean), [`equal_class`](lean/Survey/RoughClassEqual.lean) and [`equal_class_two`](lean/Survey/RoughClassRule.lean)). *The worst mean loss over the class has the order*
+**Theorem 8.4 (rates for classes)** (**Lean**, [`flat_class`](lean/Survey/FlatClass.lean), [`best_class`](lean/Survey/RoughClassBest.lean), [`equal_class`](lean/Survey/RoughClassEqual.lean) and [`equal_class_two`](lean/Survey/RoughClassRule.lean)). *The worst mean loss over the class has the order*
 
 | | $p=2$ | $p=1$ | $\frac23<p<1$ | $p=\frac23$ |
 |:--|:-:|:-:|:-:|:-:|
-| The best estimator of any kind | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ | $\bigl(\frac{\log n}n\bigr)^{2/3}$ |
+| The pruned tree, and the best estimator of any kind | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ | $\bigl(\frac{\log n}n\bigr)^{2/3}$ |
 | Oracle, any bins, before or after the data | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ |
 | Equal bins, one number for the class | $n^{-2/3}$ | $n^{-1/2}$ | $n^{-p/(p+1)}$ | $n^{-2/5}$ |
 
-So equal bins are made for $H^1$, and free bins for everything down to $p=\frac23$. There the sample no longer shows where the bins should be, and even the best estimator falls behind the oracle. In the first row one estimator, not a histogram, has the rate for all $p>\frac23$, $M$ and $v$ at once, and at $p=\frac23$ the pruned tree has it. Whether the pruned tree has it for $p>\frac23$ without a logarithm is open.
+So equal bins are made for $H^1$, and free bins for everything down to $p=\frac23$. There the sample no longer shows where the bins should be, and even the best estimator falls behind the oracle.
+
+In the first row it is one and the same tree, with $\lambda=2500$ and $K=100$, for all $p\ge\frac23$, $M$ and $v$. It knows none of them. So up to constants a simple histogram rule is as good on these classes as any estimator, smooth ones included. *Idea.* Cut where the squared distance of $f$ from its mean is above $\frac1n$. By the bound on $V_p$ there are few such cuts on each level, and for $p>\frac23$ their numbers fall geometrically away from one level. At $p=\frac23$ all levels can count, and that is the logarithm.
 
 ## 9. Where the picture ends
 
@@ -687,5 +701,5 @@ We ask how well a histogram estimates $f$, not which bins show a data set best.
    This tells how many candidates a tree needs.
 6. **Are equally spaced edges best?** In [Theorem 3.4](#3-the-oracle-after-the-data), zoom in on a line plus noise and allow $r$ edges per natural length. Is equal spacing best for every $r$? Is $\varphi$ decreasing? Equal spacing is best to first order for large $r$, and $\varphi(2r)<\varphi(r)$ (**Lean**, [entry](entries/oracle-loss.md#open)).
 7. **How random is the number of bins?** Let $f\in H^1[0,1]$ be constant on no interval. Is the variance of the number of bins of the best histogram at most $A_fn$, and is the number, centred and divided by its standard deviation, asymptotically normal? Both hold for [well-behaved densities](entries/best-partition.md#3-how-random-the-number-is) (**Lean**). This says how much the picture varies between samples.
-8. **How large must $n$ be?** At what rate does $n^{2/3}\,\mathbb EL_*$ approach $CJ$ in Theorem 3.1? No rate is proved. With one, the constants would say something about a given sample.
+8. **How large must $n$ be?** At what rate does $n^{2/3}\,\mathbb EL_*$ approach $CJ$ in Theorem 3.1? If $f$ and $|f'|$ are bounded away from zero and $f'$ is Lipschitz, as for $\frac12+x$, the error is $O(n^{-1/6}\sqrt{\log n})$ (**Paper**, [Proposition 3](simplify/other-views.md#a-rate-in-theorem-31), checked by a second AI agent). The bound has no explicit constant, and the exponent is probably not the best. An explicit bound would say what the constants mean for a given sample.
 9. **No logarithm at any pole?** The floor $K(1+\log Z_I)$ of [section 8](#poles) gives a tree the rate of the oracle for most densities with strong poles. Does it for every tame density in $L^2$ that is not piecewise constant? One that is steep on one side only, next to a coarse dyadic point, [may be a problem](entries/roughness.md#a-floor-by-the-crowd). Then one simple rule would have the rate of the best bins at all these densities.
