@@ -1,5 +1,5 @@
 #!/bin/sh
-# Compiles learn.cpp, runs all cases four at a time in a temporary folder (about 90 seconds), and writes table.txt.
+# Compiles learn.cpp, runs all cases four at a time in a temporary folder (about two minutes), and writes table.txt.
 cd "$(dirname "$0")"; H=$PWD; D=$(mktemp -d); g++ -O3 -march=native -o "$D/learn" learn.cpp; cd "$D"
 for s in 1 2; do for k in 0 1 2 3; do echo "$s $k 1000000 1200 10 1
 $s $k 1000000 1200 10 2

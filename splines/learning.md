@@ -1,16 +1,16 @@
 # Learning the knots from the sample
 
-*Written by an AI agent. REFEREE-LINE No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
+*Written by an AI agent. Another AI agent refereed the proofs and found no error in them, and its objections to the wording are worked in. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
 
 ## The answer
 
 The [oracle with hindsight](hindsight.md) picks the knots that are best for this very sample, and it knows $f$. Can a rule that sees only the sample do as well?
 
 * **Yes, for one density at a time.** First make a *pilot*, a good estimate $g$ of $f$ with any method. Then take the spline that is closest to $g$, with its heights still from the sample. If the loss of the pilot is of smaller order than the oracle's, the rule loses nothing in the limit.
-  Such pilots exist for every density in $H^s$, and also with a jump, a kink or a weak pole.
-* **But then the pilot is the better estimate.** For smooth $f$ this cannot be avoided: if you know enough about $f^{(s)}$ to place the knots, one step turns this into an estimate that beats every spline of order $s$, the oracle's included.
-  So learned knots are for those who want a spline with few pieces for its own sake.
-* **The knots should not be chosen by how well they fit the data.** With a price per piece, and the best price for the density, the loss was 4 to 9 times the oracle's.
+  Such pilots exist for every density in $H^s$ that is not a polynomial of degree below $s$. They also exist with a jump, a kink or a weak pole, if $f$ has one more derivative elsewhere.
+* **But then the pilot is the better estimate.** Aiming lower does not help much: an estimate of $f^{(s)}$ that is merely consistent can already be turned into one that beats the oracle's spline.
+  So for smooth $f$ learned knots are for those who want a spline with few pieces for its own sake.
+* **The knots should not be chosen by how well they fit the data.** With a price per piece, and the best price for the density, the loss was 4 to 8 times the oracle's for lines.
 * **It takes many observations.** For separate lines and smooth $f$ the rule has 1.3 to 1.5 times the loss of the oracle at $n=10^5$, and 2 to 2.5 times at $n=10^3$. At a jump it is still 3 times at $n=10^6$.
 
 | | Result | Status |
@@ -18,7 +18,7 @@ The [oracle with hindsight](hindsight.md) picks the knots that are best for this
 | [Proposition 1](#1-stay-close-to-a-pilot) | The rule is as good as its pilot allows, for any set of candidates | Paper |
 | [Theorem 2](#2-pilots-that-are-good-enough) | For $f\in H^s$ a cross-validated pilot matches the oracle | Paper |
 | [Theorem 3](#2-pilots-that-are-good-enough) | With a singular point, a pruned tree matches it, or comes within a power of $\log n$ | Paper |
-| [Proposition 4](#3-the-pilot-is-better-than-the-spline) | Whoever can place the knots can beat the spline | Paper |
+| [Proposition 4](#3-the-pilot-is-better-than-the-spline) | Whoever can estimate $f^{(s)}$ can beat the spline | Paper |
 | [Section 4](#4-how-it-goes-with-real-sample-sizes) | Finite samples | Simulation |
 
 ## Setting
@@ -38,7 +38,7 @@ Rational knots suffice, so we may take the first such $V$ in a fixed list. With 
 
 *Proof.* For each $V'$ in the class, $\|\hat g_V-f\|\le\|\hat g_V-g\|+\|g-f\|\le\|\hat g_{V'}-g\|+n^{-1/2}+\|g-f\|\le\|\hat g_{V'}-f\|+2\|g-f\|+n^{-1/2}$. $\square$
 
-It does not matter that $g$ comes from the same sample, or how many candidates there are. For histograms this is in **Lean** ([`use_twice`](../oracle/lean/Survey/Attainment.lean)). Nothing in the argument is about histograms.
+It does not matter that $g$ comes from the same sample, or how many candidates there are. For histograms and $f\in H^1$ this is in **Lean** ([`use_twice`](../oracle/lean/Survey/Attainment.lean)). Nothing in the argument is about histograms.
 
 **Consequence.** Square, take means and use Cauchy–Schwarz. If $\mathbb E\|g-f\|^2=o(\mathbb EL_*)$ and $n\,\mathbb EL_*\to\infty$, then $\mathbb EL(V)/\mathbb EL_*\to1$.
 
@@ -64,36 +64,39 @@ where $N_I$ is the number of observations in $I$ and $\kappa$ a large constant t
 *Idea.* The tree needs about $\log n$ leaves to close in on $x_0$. Elsewhere it gains from the extra degree, as before. All this costs a power of $\log n$, but the pilot is ahead by a power of $n$. At a steep pole the loss comes from the pole itself, where a higher degree does not help. So there the pilot is no longer ahead. ([Proof](#proof-of-theorem-3))
 
 * **Jumps, kinks and weak poles are in part 1.** For $a>-\frac1{2s+2}$ the limit is again $C^*J_s$, for separate pieces and continuous lines, by [Theorem 2 on hindsight](hindsight.md#2-the-limit).
-* **The dividing line is where $J_s$ becomes infinite.**
-* **Smooth densities are covered too**, if $f^{(s+1)}$ is bounded. So one rule serves all these densities.
+* **The dividing line** $a=-\frac1{2s+2}$ is where $J_s$ becomes infinite.
+* **Smooth densities are covered too**, if $f^{(s+1)}$ is bounded and $f$ is not a polynomial of degree below $s$. So one rule serves all these densities.
 * **One density at a time.** How large $n$ must be depends on $f$. For histograms no rule can do this uniformly over densities with bounded slope ([Lean](../oracle/entries/attainment.md)). That the same holds for $s\ge2$ is a **Conjecture**.
 
-**With few pieces.** Suppose one wants at most $K$ knots, with $K\to\infty$ but $K=o(n^{1/(2s+1)})$, and $f\in H^s$. Then the loss of the best choice is at least of order $K^{-2s}$, from the bias alone ([Lemma 2](knots.md#three-lemmas)).
+**With few pieces.** Suppose one wants at most $K$ knots, with $K\to\infty$ but $K=o(n^{1/(2s+1)})$, and $f\in H^s$ as in Theorem 2. Then the loss of the best choice is at least of order $K^{-2s}$, from the bias alone ([Lemma 2](knots.md#three-lemmas)).
 An ordinary spline of the *same* order with about $n^{1/(2s+1)}$ equal cells has the smaller order $n^{-2s/(2s+1)}$, and can be the pilot. So matching the oracle with few pieces needs no higher degree (**Paper**, from Proposition 1).
 
 ## 3. The pilot is better than the spline
 
-In Theorem 2 and in part 1 of Theorem 3, $\mathbb E\|g-f\|^2=o(\mathbb EL_*)$. So the estimate we started from is better than the one we end with. One could hope for a rule that learns the knots from something weaker. For smooth $f$ that does not help.
+In Theorem 2 and in part 1 of Theorem 3, $\mathbb E\|g-f\|^2=o(\mathbb EL_*)$. So the estimate we started from is better than the one we end with. One could hope for a rule that learns the knots from something weaker.
 
 Where the knots belong is decided by $f^{(s)}$. Suppose a pilot finds it in $L^2$, at any speed.
 
-> **Proposition 4** (**Paper**). *Let $f\in H^s$, and let $g\in H^s$ be made from the sample, with $\|g^{(s)}-f^{(s)}\|\to0$ in probability. Let $P_K$ be the projection on separate pieces of order $s$ on $K$ equal cells, and $\hat g_K$ the least squares fit there. Then there are $K_n$ such that*
-> $$h=g+\hat g_{K_n}-P_{K_n}g\qquad\text{has}\qquad n^{\frac{2s}{2s+1}}\|h-f\|^2\to0\ \text{ in probability}.$$
+> **Proposition 4** (**Paper**). *Let $f\in H^s$, and let $g\in H^s$ be made from the sample, with $\mathbb E\|g^{(s)}-f^{(s)}\|^2\to0$. Let $P_K$ be the projection on separate pieces of order $s$ on $K$ equal cells, and $\hat g_K$ the least squares fit there. Then there are $K_n$ such that*
+> $$h=g+\hat g_{K_n}-P_{K_n}g\qquad\text{has}\qquad n^{\frac{2s}{2s+1}}\,\mathbb E\|h-f\|^2\to0 .$$
 
 *Proof.* With the noise $\xi$ we have $\hat g_K-P_Kf=P_K\xi$, so $h-f=(I-P_K)(g-f)+P_K\xi$, and the two parts are orthogonal. The first has squared norm at most $CK^{-2s}\|g^{(s)}-f^{(s)}\|^2$. The second has mean square at most $s^2K/n$.
-Take $K_n=\varepsilon_nn^{1/(2s+1)}$, rounded up, with $\varepsilon_n\to0$ so slowly that $\varepsilon_n^{-s}\|g^{(s)}-f^{(s)}\|\to0$ in probability. $\square$
+Take $K_n=\varepsilon_nn^{1/(2s+1)}$, rounded up, with $\varepsilon_n\to0$ so slowly that $\varepsilon_n^{-2s}\,\mathbb E\|g^{(s)}-f^{(s)}\|^2\to0$. $\square$
 
-The loss of the oracle has the exact order $n^{-2s/(2s+1)}$ in mean. So $h$ beats all splines of order $s$, with one linear step and no search for knots.
+If $f$ is not a polynomial of degree below $s$, then $\mathbb EL_*$ has the exact order $n^{-2s/(2s+1)}$. So the mean loss of $h$ is of smaller order than that of the best spline of order $s$ for the sample, with one linear step and no search for knots. Two limits to this:
+
+* The choice of $K_n$ needs a bound on the speed at which $g^{(s)}$ converges.
+* It is not a proof that every rule that matches the oracle goes through a better estimate. We know no other way, and that there is none is a **Conjecture**.
 
 **When is it still worth learning the knots?**
 
 * **Few pieces are wanted** for their own sake: to describe $f$, to store it, or to say where it bends.
-* **Steep poles.** There the spline has the best rate, up to a power of $\log n$, and a higher degree does not improve it.
-* **Moderate samples.** The pilot wins only in the limit. In the simulation below the spline often does better than its tree.
+* **Steep poles.** There the rule has the oracle's rate, up to a power of $\log n$, and a higher degree does not improve it.
+* **Jumps, at moderate $n$.** In the simulation below the spline does better than its tree at the jump for large $n$, since its cuts need not be dyadic. With the equal-cell pilot and smooth $f$ it never does.
 
 ## 4. How it goes with real sample sizes
 
-**Simulation.** Separate lines. The entry is mean loss divided by the mean loss of the oracle, for the same samples. Cuts are on a grid of 400 to 1200 places. The number of samples is 300, 200, 100 and 20 for the four sizes, and the standard errors are about 5 percent, or up to 10 percent at $n=10^6$ ([all numbers](sim/learning/table.txt), [code](sim/learning/learn.cpp)).
+**Simulation.** Separate lines. The entry is mean loss divided by the mean loss of the oracle, for the same samples. Cuts are on a grid of 400 to 1200 places. The number of samples is 300, 200, 100 and 20 for the four sizes, and the standard errors are mostly 3 to 10 percent, but up to 15 percent for the tree at $n=10^6$, and 24 percent for the tree pilot at the kink with $n=10^5$, where one bad sample decides ([all numbers](sim/learning/table.txt), [code](sim/learning/learn.cpp)).
 
 | Density | $n$ | Best knots before the data, $f$ known | Equal-cell pilot | Rule with it | Tree pilot | Rule with it | Best fit with a price |
 |:--|--:|--:|--:|--:|--:|--:|--:|
@@ -104,24 +107,24 @@ The loss of the oracle has the exact order $n^{-2s/(2s+1)}$ in mean. So $h$ beat
 | Two peaks | $10^3$ | 1.72 | 1.92 | 2.05 | 2.95 | 2.81 | 5.51 |
 |  | $10^4$ | 1.94 | 1.29 | 1.60 | 2.98 | 2.85 | 5.16 |
 |  | $10^5$ | 1.94 | 1.41 | 1.53 | 2.01 | 2.09 | 5.02 |
-|  | $10^6$ | 1.96 | 1.21 | 1.42 | 1.99 | 1.98 | 5.01 |
+|  | $10^6$ | 1.96 | 1.21 | 1.42 | 2.04 | 1.98 | 5.01 |
 | Kink | $10^3$ | 2.19 | 2.97 | 2.94 | 1.95 | 2.10 | 5.83 |
 |  | $10^4$ | 2.14 | 2.78 | 2.75 | 2.08 | 1.99 | 6.21 |
-|  | $10^5$ | 2.06 | 2.69 | 2.67 | 1.46 | 1.58 | 5.34 |
+|  | $10^5$ | 2.06 | 2.69 | 2.67 | 1.87 | 1.58 | 5.34 |
 |  | $10^6$ | 1.96 | 2.62 | 2.53 | 1.34 | 1.38 | 5.36 |
-| Jump | $10^3$ | 1.72 | 6.40 | 6.58 | 7.57 | 6.61 | 3.82 |
-|  | $10^4$ | 1.68 | 12.0 | 12.4 | 6.03 | 6.03 | 4.23 |
-|  | $10^5$ | 1.80 | 24.9 | 26.1 | 5.54 | 4.59 | 4.80 |
-|  | $10^6$ | 1.82 | 43.5 | 46.9 | 5.17 | 2.96 | 4.69 |
+| Jump | $10^3$ | 1.72 | 6.40 | 6.58 | 6.93 | 6.62 | 3.75 |
+|  | $10^4$ | 1.68 | 12.0 | 12.4 | 6.05 | 6.02 | 4.23 |
+|  | $10^5$ | 1.80 | 24.9 | 26.1 | 5.46 | 4.49 | 4.80 |
+|  | $10^6$ | 1.82 | 43.5 | 46.9 | 4.83 | 3.04 | 4.69 |
 
 * **Two smooth densities:** Beta$(4,4)$, and a mixture of a wide and a narrow normal. *Kink* is $e^{-4|x-1/2|}$, and *jump* is a wave that drops to a third at $0.4$.
 * **The equal-cell pilot** is a smooth spline of order $3$, cross-validated. **The tree** is dyadic with quadratics in the leaves, and the price is 3 times the estimated noise of a leaf. This is a practical version without the logarithm, and not the tree of Theorem 3.
-* **The last column** is least squares with a price per piece. It is the better of two kinds of price, one equal for all pieces and one in proportion to the noise, each at the best of six levels *for that density and $n$*. So a real rule does worse.
+* **The last column** is least squares with a price per piece. It is the better of two kinds of price, one equal for all pieces and one in proportion to the noise, each at the best of seven levels *for that density and $n$*. So a real rule does worse.
 
 **What it shows.**
 
-* **The rule is about as good as its pilot until the pilot overtakes the oracle.** Then it stays above $1$ and falls slowly.
-* **Learning beats the best fixed knots** from about $n=10^4$ if the pilot suits the density. Without that, the choice made by someone who knows $f$ but not the sample is better.
+* **The rule is about as good as its pilot until the pilot overtakes the oracle.** Then it stays above $1$ and falls slowly. The tree at the jump is the exception.
+* **Learning beats the best fixed knots** from about $n=10^4$ if the pilot suits the density, but not yet at the jump. At smaller $n$ the choice made by someone who knows $f$ but not the sample is better.
 * **The equal-cell pilot fails at the jump**, as it must: the ratio grows from 7 to 47. At the kink it loses only the factor $n^{1/20}$ in rate, which one cannot see here.
 * **The tree mends this, but late.** At the jump the rule improves on its tree at $n=10^6$, since its cuts need not be dyadic.
 * **For histograms** the picture is the same and the gains come sooner: 1.03 to 1.12 with the equal-cell pilot at $n=10^6$ for the first three densities.

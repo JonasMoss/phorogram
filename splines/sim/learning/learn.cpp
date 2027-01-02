@@ -11,7 +11,8 @@ const int q=8;double gx[8]={.0198550717512319,.101666761293187,.237233795041836,
  gw[8]={.0506142681451880,.111190517226687,.156853322938944,.181341891689181,.181341891689181,.156853322938944,.111190517226687,.0506142681451880};
 int s,G;
 struct T{V a0,a1,a2;};                                              // primitives of g, x g, g^2 on the grid
-T prim(const function<double(double)>&g){T t{V(G+1,0),V(G+1,0),V(G+1,0)};for(int i=0;i<G;i++){D a=0,b=0,c=0;for(int j=0;j<q;j++){D x=(i+gx[j])/G,w=gw[j]/G,y=g(x);a+=w*y;b+=w*x*y;c+=w*y*y;}
+T prim(const function<double(double)>&g,int H=1){  // H: each grid cell is cut in H parts for the quadrature
+ T t{V(G+1,0),V(G+1,0),V(G+1,0)};for(int i=0;i<G;i++){D a=0,b=0,c=0;for(int e=0;e<H;e++)for(int j=0;j<q;j++){D x=(i+(e+gx[j])/H)/G,w=gw[j]/G/H,y=g(x);a+=w*y;b+=w*x*y;c+=w*y*y;}
  t.a0[i+1]=t.a0[i]+a;t.a1[i+1]=t.a1[i]+b;t.a2[i+1]=t.a2[i]+c;}return t;}
 struct Cell{double f0,f1;};
 inline Cell co(const V&a0,const V&a1,int i,int j){D h=(D)(j-i)/G,M=(D)(i+j)/(2*G),F=a0[j]-a0[i];return{(double)(F/sqrtl(h)),s>1?(double)((a1[j]-a1[i]-M*F)*sqrtl(12/(h*h*h))):0};}
@@ -58,9 +59,10 @@ int main(int c,char**v){s=atoi(v[1]);int k=atoi(v[2]);long n=atol(v[3]);G=atoi(v
   auto say=[&](string w,const vector<int>&p){double L=0;for(size_t i=1;i<p.size();i++)L+=dist(F,N0,N1,p[i-1],p[i]);printf("%d %d %ld %s %.6e %d\n",s,k,n,w.c_str(),L,(int)p.size()-1);};
   auto near=[&](const T&g){return dp([&](int i,int j){return dist(g,N0,N1,i,j);});};
   say("fixed",fixed);say("oracle",near(F));
-  for(int w=0;w<2;w++){auto g=w?tree(X):smooth(X);string a=w?"tree":"smooth";T Q=prim(g);double L=0;for(int i=0;i<G;i++)for(int j=0;j<q;j++){double x=(i+gx[j])/G,d=g(x)-f(x);L+=gw[j]/G*d*d;}
+  for(int w=0;w<2;w++){auto g=w?tree(X):smooth(X);string a=w?"tree":"smooth";int H=w?100:1;T Q=prim(g,H);double L=0;  // leaves can be much shorter than a grid cell
+   for(int i=0;i<G*H;i++)for(int j=0;j<q;j++){double x=(i+gx[j])/G/H,d=g(x)-f(x);L+=gw[j]/G/H*d*d;}
    printf("%d %d %ld %s %.6e 0\n",s,k,n,a.c_str(),L);say("by-"+a,near(Q));}
-  for(double t:{8.,11.,15.,20.,28.,40.}){auto p=dp([&](int i,int j){Cell e=co(N0,N1,i,j);return t*s/n-e.f0*e.f0-e.f1*e.f1;});say("fit-"+to_string((int)t),p);}
-  for(double t:{3.,5.,7.,10.,14.,20.}){auto p=dp([&](int i,int j){Cell e=co(N0,N1,i,j);double h=(double)(j-i)/G,M=(i+j)/(2.*G),m0=N0[j]-N0[i],m1=N1[j]-N1[i],m2=N2[j]-N2[i];
+  for(double t:{8.,11.,15.,20.,28.,40.,60.}){auto p=dp([&](int i,int j){Cell e=co(N0,N1,i,j);return t*s/n-e.f0*e.f0-e.f1*e.f1;});say("fit-"+to_string((int)t),p);}
+  for(double t:{3.,5.,7.,10.,14.,20.,30.}){auto p=dp([&](int i,int j){Cell e=co(N0,N1,i,j);double h=(double)(j-i)/G,M=(i+j)/(2.*G),m0=N0[j]-N0[i],m1=N1[j]-N1[i],m2=N2[j]-N2[i];
    double tr=m0/h+(s>1?12/(h*h*h)*max(0.,m2-2*M*m1+M*M*m0):0)+s/(n*h);return t*tr/n-e.f0*e.f0-e.f1*e.f1;});say("var-"+to_string((int)t),p);}
   fflush(stdout);}}
