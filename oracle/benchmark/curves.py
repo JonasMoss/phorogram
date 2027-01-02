@@ -64,8 +64,8 @@ def equal_open(m, t, tg, Vn, origins=16):
     sp = m.special(); line = m.lo == -INF; O = origins if line else 1; step = 1.025 if not line else 1.05; q = np.sort(m.quantiles(np.array([.1, .9]))); h = min(2 * (q[-1] - q[0]), 20 / f2)
     hs, S = [], []; best = np.full(len(NS), INF); typical = INF
     while h > 0:
-        tol = 1e-4 * Vn[-1] * (np.pi / h)**2; i = np.searchsorted(up, tol); j = len(dn) - np.searchsorted(dn[::-1], tol)
-        A = t.x[min(i, len(up) - 1)] if line else 0.; B = t.x[max(min(j, len(dn) - 1), 0)]
+        tol = 1e-4 * Vn[-1] * (np.pi / h)**2; i, j = np.nonzero(up > tol)[0], np.nonzero(dn > tol)[0]
+        A = (t.x[i[0]] if len(i) else q[0]) if line else 0.; B = t.x[j[-1]] if len(j) else q[-1]
         if sp: A, B = min(A, sp[0]), max(B, sp[-1])
         B = max(B, A + h); i0 = np.floor(A / h) - 1 if line else 0.; i1 = np.ceil(B / h) + 1
         if i1 - i0 > 4e6: break

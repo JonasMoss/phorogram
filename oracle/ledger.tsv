@@ -953,3 +953,11 @@ oracle-loss	keep	oracle/benchmark/cards/poles.md	497	0
 oracle-loss	keep	oracle/benchmark/cards/roughness.md	516	0	
 oracle-loss	keep	oracle/benchmark/cards/jumps.md	441	0	
 oracle-loss	keep	oracle/benchmark/cards/place.md	516	0	
+oracle-loss	keep	oracle/benchmark/cards/tails.md	526	0	
+oracle-loss	keep	oracle/benchmark/cards/domain.md	431	0	
+oracle-loss	keep	oracle/benchmark/cards/trap.md	512	0	
+oracle-loss	keep	oracle/benchmark/cards/unbounded.md	581	0	
+oracle-loss	keep	oracle/benchmark/cards/equal-vs-free.md	405	0	
+oracle-loss	keep	oracle/benchmark/cards/equal-choice.md	490	0	
+oracle-loss	keep	oracle/benchmark/cards/hidden.md	440	0	
+oracle-loss	keep	oracle/benchmark/cards/turns.md	416	0	

@@ -192,7 +192,7 @@ def logtail(p):
     "(p-1)/(y log^p y) with y = t + e, p > 1. Heavier than every power. Quantiles beyond exp(700) are cut there"
     L = lambda t: np.log(t + np.e)
     return Base(lambda t: (p - 1) / ((t + np.e) * L(t)**p), lambda t: -np.expm1((1 - p) * np.log(L(t))), lambda u: np.exp(np.minimum(np.exp(-np.log1p(-u) / (p - 1)), 700)) - np.e,
-                0., INF, [(0., 1, 1.)], tail=('log', float(p)))
+                0., INF, [(0., 1, 1.)], np.exp([2., 4, 8, *range(16, 353, 16)]), tail=('log', float(p)))
 @kind
 def folded(c):
     "the absolute value of a normal variable with mean c and standard deviation 1. Its slope at 0 is zero"

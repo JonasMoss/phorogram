@@ -51,6 +51,15 @@ def classes():
         close(t['mass'], 1, 1e-10, 'mass')
 
 
+def regressions():
+    "bugs that were found while the series were made"
+    N = lambda c: [1, 'normal', {}, c, 1.]
+    close(tags(D('H', [1, 'logtail', dict(p=1.5)]))['f2'], .0274230, 1e-5, 'integral over huge gaps'); assert tags(D('R', N(0.), N(3.)))['flat'] == 0
+    assert tags(D('H', [.5, 'uniform', {}], [.5, 'gamma', dict(a=1.), 1., 1.]))['turns'] == 0; o = C.study(D('R', [1, 'uniform', {}])); assert (o['V'] == 0).all() and (o['E'] > 0).all()
+    c = .5**.5; t = tags(D('I', [.5, 'power', dict(e=.04), c, 1 - c], [.5, 'power', dict(e=.04), c, c, True])); assert t['jumps'] == 0; close(t['pstar'], 1 / .92, 1e-9, 'small exponent')
+    a, b = (tags(D(d, [1, 'logtail', dict(p=4), *r])) for d, r in (('H', []), ('R', [0., 1., True]))); close(a['B'], b['B'], 1e-9, 'log tail to the left')
+
+
 def curves():
     "V_n below the others, on two grids, the limit F, the loss formula and a simulated mean loss"
     m = D('I', [1, 'lines', dict(x=[0, 1], left=[.5, 1.5])]); o = C.study(m); t = Table(m)
@@ -64,4 +73,4 @@ def curves():
 
 
 if __name__ == '__main__':
-    for f in (parts, known, classes, curves): f(); print('ok', f.__name__, flush=True)
+    for f in (parts, known, classes, regressions, curves): f(); print('ok', f.__name__, flush=True)

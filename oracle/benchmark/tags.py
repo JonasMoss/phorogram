@@ -51,15 +51,18 @@ def breaks(m):
     B = set(m.special())
     for w, b, l, g in m.parts(): B |= {float(l + g * t) for t in b.mesh}
     B |= {float(q) for q in m.quantiles(np.array([.1, .5, .9]))}
-    q = m.quantiles(np.linspace(.0005, .9995, 300)); q = np.unique(np.r_[q[np.abs(q) < 1e280], sorted(B)]); mid = (q[1:] + q[:-1]) / 2; h = m.at(mid, 0.)[1]
+    q = m.quantiles(np.linspace(.0005, .9995, 300)); q = np.unique(np.r_[q[np.abs(q) < 1e280], sorted(B)]); mid = q[:-1] + .4871 * np.diff(q); h = m.at(mid, 0.)[1]
     for i in np.nonzero(h[1:] * h[:-1] < 0)[0]:
-        lo, hi = mid[i], mid[i + 1]
-        if lo < q[i + 1] < hi and q[i + 1] in B: continue
-        for _ in range(60):
-            x = (lo + hi) / 2
-            if m.at(x, 0.)[1] * h[i] > 0: lo = x
-            else: hi = x
-        B.add((lo + hi) / 2)
+        lo, hi, x = mid[i], mid[i + 1], q[i + 1]; cells = [(lo, hi)]
+        if x in B: e = 1e-9 * (hi - lo); cells = [(lo, x - e), (x + e, hi)]           # the change may be at the break itself, as at a kink
+        for lo, hi in cells:
+            a = m.at(lo, 0.)[1]
+            if a * m.at(hi, 0.)[1] >= 0: continue
+            for _ in range(60):
+                x = (lo + hi) / 2
+                if m.at(x, 0.)[1] * a > 0: lo = x
+                else: hi = x
+            B.add((lo + hi) / 2)
     B = np.array(sorted(B)); return B[np.r_[True, np.diff(B) > 1e-14 * np.maximum(1, np.abs(B[1:]))]]
 
 
@@ -81,7 +84,7 @@ class Table:
         c, d, w = nodes(m, N)
         with np.errstate(all='ignore'):
             f, g = m.at(c, d); ok = np.isfinite(f) & np.isfinite(g) & np.isfinite(c + d) & np.isfinite(w); c, d, w, f, g = (z[ok] for z in (c, d, w, f, g))
-            o = np.lexsort((d, c + d)); s.x, s.w, s.f, s.g = (c + d)[o], w[o], f[o], np.abs(g[o]); lf, lg = np.log(s.f), np.log(s.g); on = (s.f > 0) & (s.g > 0)
+            o = np.lexsort((d, c + d)); s.x, s.w, s.f, s.g = (c + d)[o], w[o], f[o], np.abs(g[o]); s.off = (np.abs(d) > 1e-12 * np.maximum(1, np.abs(c)))[o]; lf, lg = np.log(s.f), np.log(s.g); on = (s.f > 0) & (s.g > 1e-300)          # below this doubles lose digits
             s.theta = np.where(on, np.exp((2 * lg - lf) / 3), 0.); s.cost = np.where(on, np.exp((lf + lg) * 2 / 3), 0.); s.b = np.where(on, np.exp((lf + lg) / 3), 0.)
             s.fisher = np.where(on, np.exp(2 * lg - lf), 0.)
     def I(s, y):
@@ -107,7 +110,7 @@ def tags(m, tab=None):
             q = b.tail[1]; Y = np.sort((t.x[t.w * t.b > 0] - l) / g)[-2:]; X = np.log(Y); X = X[1] + (X[1] - X[0]) / 2; c = w * (q - 1); far = lambda a, z: z**(1 - a) / (a - 1) if a > 1 else INF
             Th = Th + c**(1 / 3) * (far(q / 3, X) + (2 * q / 3) * X**(-q / 3) / (q / 3)) if q > 3 else INF
             B = B + c**(2 / 3) * (far(2 * q / 3, X) + (q / 3) * X**(-2 * q / 3) / (2 * q / 3)) if q > 1.5 else INF
-    J = 0. if Jfin and J < 1e-12 else J; R = t.I(t.g**2) if H1 else INF; flat = float((t.w * t.f)[(t.g == 0) & (np.abs(t.x) < 1e50)].sum()); n_t = turns(np.r_[0. if m.lo == -INF else t.f[0], t.f, 0. if m.hi == INF else t.f[-1]])
+    J = 0. if Jfin and J < 1e-12 else J; R = t.I(t.g**2) if H1 else INF; flat = float((t.w * t.f)[(t.g == 0) & (np.abs(t.x) < 1e50)].sum()); y = t.f[t.off]; n_t = turns(np.r_[0. if m.lo == -INF else y[0], y, 0. if m.hi == INF else y[-1]])      # at a shared end of two parts both count
     covered = sorted((l + min(g * b.lo, g * b.hi), l + max(g * b.lo, g * b.hi)) for w, b, l, g in m.parts()); gap, end = covered[0][0] > m.lo, covered[0][1]
     for a, b in covered[1:]: gap |= a > end; end = max(end, b)
     mn = 0. if gap or end < m.hi or INF in (m.hi, -m.lo) or any(q[3] == 0 for q in sides) else float(t.f.min())
@@ -147,4 +150,5 @@ RULES = {
     'tails': lambda t: t['domain'] != 'I' and t['tame'] and t['tail'] is not None,
     'domain': lambda t: t['L2'],
     'trap': lambda t: True,
+    'unbounded': lambda t: t['domain'] != 'I' and t['L2'] and (t['H1'] or t['BV']),
 }
