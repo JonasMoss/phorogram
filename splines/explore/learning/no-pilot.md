@@ -1,16 +1,18 @@
 # Sharp rules without a pilot, for every order
 
-*Written by an AI agent, which also tried to refute its own proofs. No other agent and no human has read this. No literature check was done, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. Another AI agent refereed it and found no error in the theorems. Its objections are worked in, but these repairs have not been reread. No literature check was done, so nothing here is claimed to be new.*
 
 ## The answer
 
 Is there a rule that computes no pilot and still matches the [oracle with hindsight](../../hindsight.md) for $s\ge2$? [Section 6 of learning](../../learning.md#6-rules-without-a-pilot) leaves this as a conjecture.
 
-**Yes, for separate pieces of every order $s\ge1$ and every density in $H^s$.** Compare each fit with *its own* smoother part, and take the one that is closest to it:
-$$\min_V\|\hat g_V-Q\hat g_V\|^2=\min_V\min_{q}\|\hat g_V-q\|^2,$$
-where $q$ runs over the separate polynomials of degree $s$ on $m$ long blocks. To stop the fit from being flat, each block must be cut in at least $t$ equal parts. The sample chooses $m$ and $t$ through one number.
+**Yes, for separate pieces of every order $s\ge1$ and every density in $H^s$.** The [rule with $\epsilon$](#2-the-conjectured-rule) that was conjectured there does it, if the blocks grow and $\epsilon\to0$, both slowly. How slowly may depend on $f$.
 
-The proof is short, since the prescribed cuts make the implied pilot right by themselves: $\hat g_V$ has the moments of the sample on each part, and these determine a polynomial of degree $s$ on the block up to a factor $1\pm t^{-s}$.
+There is also a simpler rule, without $\epsilon$. Compare each fit with *its own* smoother part, and take the one that is closest to it:
+$$\min_V\|\hat g_V-Q\hat g_V\|^2=\min_V\min_{q}\|\hat g_V-q\|^2,$$
+where $q$ runs over the separate polynomials of degree $s$ on $m$ long blocks. To stop the fit from being flat, each block must be cut in at least $t$ equal parts. The sample chooses $m$ and $t$ through one number, and then nothing depends on $f$. But that choice hides a pilot, see below.
+
+The proof for this rule is short, since the prescribed cuts make the implied pilot right by themselves: $\hat g_V$ has the moments of the sample on each part, and these determine a polynomial of degree $s$ on the block up to a factor $1\pm t^{-s}$.
 
 | | Result | Status |
 |:--|:--|:--|
@@ -21,7 +23,10 @@ The proof is short, since the prescribed cuts make the implied pilot right by th
 
 Theorem 1 is the analogue for all $s$ of the [intrinsic histogram](../../../oracle/notes/intrinsic-histogram.md), with almost the same proof.
 
-**Is this really "no pilot"?** No estimate of $f$ or $f^{(s)}$ enters the choice of $V$ for given $m$. But by [Proposition 7](../../learning.md#6-rules-without-a-pilot) there is an implied one, $Q\hat g_V$, and by Theorem 5 there something like it must exist. Here it is even better than the spline: $\mathbb E\|Q\hat g_V-f\|^2=o(n^{-2s/(2s+1)})$ in Theorem 1.
+**Is this really "no pilot"?** For Theorem 2 yes: nothing is estimated before the cuts are chosen. By [Proposition 7](../../learning.md#6-rules-without-a-pilot) there is an implied pilot, $(1+\epsilon)Q\hat g_V$, and by Theorem 5 there something like it must exist.
+
+For Theorem 1 only in form. No pilot enters the choice of the cuts for given $m$. But $\hat m$ is the cross-validated number of blocks of an explicit pilot, the least squares fit $Q_mF_n$ with polynomials of degree $s$ on $m$ blocks. By Lemma 3 its mean loss is $o(n^{-2s/(2s+1)})$, so by [Proposition 1](../../learning.md#1-stay-close-to-a-pilot) fitting to it would do as well. And by (2) below the implied pilot is the same up to $o(h^s)$.
+The two differ in one number for each block, the coefficient of degree $s$.
 
 ## Setting
 
@@ -92,7 +97,7 @@ For the second, $\|Q\hat g_{\hat V}-f\|\le\|E_d\xi\|+t^{-s}X+\|(I-Q)f\|$ by (2).
 
 * *Fixed sequences.* Steps 1 and 2 can be replaced by any $m$ and $t$ with $t\to\infty$, $mth\to0$ and $\omega_m(mh)^{-2s}\to0$. Such sequences depend on $f$ through $\omega_m$. If $f\in H^{s+\delta}$ with $\delta>0$, then $\omega_m$ is a negative power of $m$, and $m\approx h^{-1}/\log n$ and $t\approx\sqrt{\log n}$ will do. With the criterion in step 1 no smoothness beyond $H^s$ is needed.
 * *Computation.* Cuts on a grid. The moments of degree below $s$ of $\hat g_V$ on a block do not depend on $V$. So on each block the rule is $\min_u\min_V\|\hat g_V-u\varphi\|^2$, which is one dynamic program for each number $u$.
-* *Any other $Q$* works if it has $\|(I-Q)f\|=o(h^s)$ and $\|Q(I-E_d)\|\to0$. This is all that the proof uses.
+* *Any other orthogonal projection $Q$* works if $\|(I-Q)f\|=o(h^s)$, $\|Q(I-E_d)\|\to0$ and $dh\to0$. If $d$ is chosen from the sample, the proof also uses that the grids are nested.
 * *No $\epsilon$ is needed*, since the prescribed cuts do its work. Without them and with $\epsilon=0$ the rule fails: with cuts at the block ends only, $\hat g_V=Q\hat g_V$, and the criterion is zero.
 
 ## 2. The conjectured rule
@@ -224,10 +229,10 @@ Convergence in mean for part 2 would need $C(\hat mw)^s\le\frac12$ always. This 
 
 ## 4. Finite samples
 
-**Simulation.** Mean loss over the mean loss of the oracle, for the same samples, separate pieces. Cuts on a grid of 384 or 768 places, with 100, 60, 20 and 10 samples. Standard errors are mostly 2 to 7 percent of the entry ([all numbers](no-pilot/table.txt), [code](no-pilot/own.cpp), [how to run](no-pilot/run.sh)).
+**Simulation.** Mean loss over the mean loss of the oracle, for the same samples, separate pieces. Cuts on a grid of 384 or 768 places, also for the oracle, with 100, 60, 20 and 10 samples. Standard errors are mostly 2 to 7 percent of the entry ([all numbers](no-pilot/table.txt), [code](no-pilot/own.cpp), [how to run](no-pilot/run.sh)).
 
-* *Parts* is the rule of section 1 with the best $m$ and $t$, found with $f$ known.
-* *With $\epsilon$* is the rule of section 2 with $\epsilon=0.2$ and the best $m$, found with $f$ known.
+* *Parts* is the rule of section 1 with the best $m\le32$ and $t\in\{2,3,4,6\}$ on a list, found with $f$ known.
+* *With $\epsilon$* is the rule of section 2 with $\epsilon=0.2$ and the best $m\le32$ on the list, found with $f$ known. For two peaks and large $n$ the best $m$ is often $32$, so a longer list would do better for both.
 * *Real, $a$* is the full rule of section 1, which sees only the sample, with $\kappa=s+1$.
 
 | | $n$ | Histogram: parts | with $\epsilon$ | real, $a=1$ | real, $a=4$ | Lines: parts | with $\epsilon$ | real, $a=1$ | real, $a=4$ |
@@ -241,9 +246,9 @@ Convergence in mean for part 2 would need $C(\hat mw)^s\le\frac12$ always. This 
 |  | $10^5$ | 1.60 | 1.39 | 2.15 | 1.75 | 3.29 | 2.59 | 232 | 4.63 |
 |  | $10^6$ | 1.32 | 1.15 | 1.32 | 1.26 | 2.32 | 1.94 | 1192 | 16 |
 
-* **The theorem is about the limit.** With $a=1$ there are at most $8$ prescribed cells for lines at $n=10^6$. This is far too few for the narrow peak, and a block with two flat parts has only two cells there. The loss is then hundreds of times the oracle's.
-* **With $a=4$ it is better but not good**, except for histograms. At $n=10^6$ and two peaks it is still $16$ times the oracle's for lines.
-* **With the best $m$** the rule with $\epsilon$ does a little better than the one with parts. So Theorem 1 has the simpler proof and no $\epsilon$, but for real samples it is not the better rule.
+* **The theorem is about the limit.** With $a=1$ there are at most $8$ prescribed cells for lines at $n=10^6$, and $\hat m$ is at its largest allowed value $K/2=4$. The explicit pilot on 4 blocks already has a squared error of about $0.08$, more than a thousand times the oracle's loss, since it cannot see the narrow peak. The choice of cuts cannot repair this. So the range of $m$ is to blame.
+* **With $a=4$ it is much better for two peaks**, but for lines it is still $16$ times the oracle's at $n=10^6$. For Beta$(4,4)$ it makes little difference.
+* **With the best $m$ on the list** the rule with $\epsilon$ does a little better than the one with parts.
 * For practice we would still take the [two-step rule](../../learning.md#7-how-it-goes-with-real-sample-sizes).
 
 [A check](no-pilot/check.py) of the identities in Lemmas 2 and 4 for random cuts and samples, $s\le4$, finds errors below $10^{-14}$ ([output](no-pilot/check.txt)).
@@ -251,7 +256,7 @@ Convergence in mean for part 2 would need $C(\hat mw)^s\le\frac12$ always. This 
 ## What is open
 
 * **Singular points.** For a jump, kink or pole $\|(I-Q)f\|$ is not small enough on equal blocks. Blocks from a tree may help, but then the tree is close to a pilot.
-* **The best rate of $\epsilon_n$**, and whether one pair $(\beta_n,\epsilon_n)$ serves all $f\in H^s$ in Theorem 2.
+* **Sequences for Theorem 2 from the sample**, and the best rate of $\epsilon_n$, and whether one pair $(\beta_n,\epsilon_n)$ serves all $f\in H^s$ in Theorem 2.
 * **Theorem 3, part 2, in mean**, with an explicit $c_s$.
 * **How fast** the ratio tends to one, and a version with a larger range for $m$ that is good at moderate $n$.
 * **Lean.** Theorem 1 is the natural one to try. Lemma 2, (2) and (3) are a few lines of linear algebra. Lemma 1 needs the limit theorem on hindsight.

@@ -24,6 +24,7 @@ The [oracle with hindsight](hindsight.md) picks the knots that are best for this
 | [Theorem 5](#4-a-rule-that-matches-the-oracle-knows-the-derivative) | A rule that matches the oracle knows $f^{(s)}$ | Paper, separate pieces |
 | [Proposition 6](#5-the-pilot-is-better-than-the-spline) | Whoever can estimate $f^{(s)}$ can beat the spline | Paper, the bound for one sample in Lean |
 | [Proposition 7](#6-rules-without-a-pilot) | Rules without a pilot have an implied one | Lean |
+| [Theorem 8](#6-rules-without-a-pilot) | Such a rule can match the oracle | Paper, separate pieces |
 | [Section 7](#7-how-it-goes-with-real-sample-sizes) | Finite samples | Simulation |
 
 ## Setting
@@ -194,7 +195,16 @@ The converse fails: a spline can be closest to its own implied pilot without min
 
 *Proof of the last claim* (**Paper**), for separate pieces with a cut at each block end, bounded $\epsilon$, $f\in H^s$ not a polynomial of degree below $s$, and $m\to\infty$ with $m=o(n^{1/(2s+1)})$. On the blocks $\|(Q\hat g_V-Qf)^{(s)}\|\le Cm^s\|\hat g_V-f\|$, which tends to zero in probability for a sharp rule. And $(Qf)^{(s)}\to f^{(s)}$. So the implied derivative $\hat\sigma$ satisfies $\hat\sigma-(1+\epsilon)f^{(s)}\to0$, and it is tight in $L^2$. The rule is best for $\hat\sigma$ among the cuts that include the block ends. Theorem 5 holds for this class too: only a vanishing share of the windows in its proof contains a block end, and we leave those out. So by the corollary $\hat\sigma$ tends to $f^{(s)}$ where this is not zero. So $\epsilon\to0$. $\square$
 
-That the rule *is* sharp if $\epsilon\to0$ slowly is a **Conjecture** for $s\ge2$. For histograms there are [theorems of this kind](../oracle/entries/attainment.md#6-other-ways-to-attain-the-risk).
+> **Theorem 8** (**Paper**, separate pieces of any order $s\ge1$). *Let $f\in H^s$ be a density, $Q$ the projection on polynomials of degree $s$ on $m$ equal blocks of length close to $\beta n^{-1/(2s+1)}$, and let $V$ minimize $S$ over all cuts that contain the block ends, up to $\frac1n$. Then*
+> $$\lim_{\epsilon\to0}\,\limsup_{\beta\to\infty}\,\limsup_{n\to\infty}\;n^{\frac{2s}{2s+1}}\,\mathbb E\bigl(L(V)-L_*\bigr)=0 .$$
+
+So there are $\beta_n\to\infty$ and $\epsilon_n\to0$ for which a rule without a pilot matches the oracle. They may depend on $f$. If $f^{(s)}$ is Hölder continuous and $|\{0<|f^{(s)}|\le\lambda\}|\le C\lambda^\varrho$ for some $\varrho>0$, then $\beta_n=\log n$ and $\epsilon_n=1/\log\log n$ will do.
+
+*Idea.* On most blocks the cells are much shorter than the block, and then the implied derivative is right. A block that is left flat gains at most a multiple of the noise, and loses $\epsilon$ times a large number unless $f^{(s)}$ is small there. Such blocks are rare, or $f^{(s)}$ is nearly zero on them and being flat does no harm. The [proof](explore/learning/no-pilot.md#2-the-conjectured-rule) has a note of its own.
+
+* **Prescribed cuts in place of $\epsilon$.** One can take $\epsilon=0$ and cut each block in $t$ equal parts first, with $t\to\infty$ slowly. This is sharp too, also if the sample chooses $m$ and $t$, and then for all $f\in H^s$ ([Theorem 1 there](explore/learning/no-pilot.md#1-prescribed-cuts-inside-the-blocks), **Paper**). But choosing $m$ amounts to cross-validating an explicit pilot that would be good enough by itself.
+* **Continuous lines** are covered if the cells have a limited length and $Q$ is a projection on smooth splines of order $s+1$ ([Theorem 3 there](explore/learning/no-pilot.md#3-a-cap-on-the-cells-also-for-smooth-splines), **Paper**).
+* **Histograms** have [more rules of this kind](../oracle/entries/attainment.md#6-other-ways-to-attain-the-risk).
 
 **Simulation.** Mean loss divided by the oracle's, with a cut at each end of a block. *True* takes the derivative for each block from $f$, *explicit* from the sample, and *own* has no pilot and $\epsilon=0.2$. Each has the best number of blocks for that row, found with $f$ known, so a real rule does worse ([numbers](sim/learning/implicit.txt), [code](sim/learning/implicit.cpp)).
 
@@ -210,7 +220,7 @@ That the rule *is* sharp if $\epsilon\to0$ slowly is a **Conjecture** for $s\ge2
 |  | $10^6$ | 1.65 | 1.67 | 1.39 | 1.98 | 2.38 | 2.49 |
 
 * **The rule without a pilot is about as good as the one with a pilot by blocks**, at $\epsilon=0.2$.
-* **Small $\epsilon$ is risky.** With $\epsilon=0.05$ the loss is often much larger, for the histogram and two peaks 2.3 to 5 times the oracle's. Then a block may be left flat. So if the conjecture is true, $\epsilon$ must go to zero slowly.
+* **Small $\epsilon$ is risky.** With $\epsilon=0.05$ the loss is often much larger, for the histogram and two peaks 2.3 to 5 times the oracle's. Then a block may be left flat. So $\epsilon$ must go to zero slowly.
 * **Mostly both are worse than the two-step rule** with a cross-validated pilot, but not for Beta$(4,4)$ with few observations. They pay for one number per block and for the forced cuts, as the column *true* shows. The number of blocks was at most 30, and this limit was reached for two peaks.
 
 ## 7. How it goes with real sample sizes
@@ -420,7 +430,7 @@ By (8) with $m$, $n\{K_m(V)-K_m(V')\}\ge(\frac15-\frac18)\|q\|^2\ge g_0$ for sma
 * **No uniform rule** for $s\ge2$, and how much the best rule loses against a weak bend.
 * **The critical price** for lines and smooth splines.
 * **Theorem 5 for smooth splines**, already for continuous lines.
-* **A sharp rule without a pilot** for $s\ge2$: the rule of section 6, or another.
+* **A rule without a pilot for all $f$ at once:** $\beta$ and $\epsilon$ in Theorem 8 from the sample, without tuning a pilot on the way. And the same with singular points.
 * **Weak poles without the extra fraction** of a derivative in (2).
 * **The limit on the cells** for smooth splines of order $s\ge3$: the exact condition and the choice from the data. And what $\delta$ must be without a limit if $f^{(s)}$ has zeros.
 * **Fractional order of the spline itself.** What if the pieces are spanned by a fractional power, and $f^{(s)}$ is replaced by a fractional derivative? Nothing here covers this, since such a derivative is not local. Some bounds are in [an older note](notes/fractional-phorograms.md).
