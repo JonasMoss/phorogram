@@ -987,6 +987,8 @@ oracle-loss	keep	oracle/explore/second-order.md	3272	0
 greedy	keep	oracle/explore/greedy-wave.md	3248	0	
 greedy	keep	oracle/explore/greedy-wave.py	292	0	
 greedy	keep	oracle/explore/greedy-wave.cpp	129	0	
-freedom	keep	oracle/explore/few-cuts.md	3121	0	
+freedom	keep	oracle/explore/few-cuts.md	3259	0	
 freedom	keep	oracle/explore/few-cuts.cpp	361	0	
 freedom	keep	oracle/explore/few-cuts.txt	367	0	
+freedom	keep	oracle/reviews/few-cuts-referee.md	1251	0	
+freedom	keep	oracle/reviews/few-cuts-referee.py	361	0	

@@ -1,6 +1,6 @@
 # What is a choice of $q$ cuts worth?
 
-*Written by an AI agent. No human has read this. A second AI agent has read the proof of Theorem 1 and found it correct. Theorem 2, and with it Corollary 3, has not been refereed. The model and the notation are those of [split-rate.md](../notes/split-rate.md). The question is [open problem 5](../open-problems.md#5-what-is-a-choice-of-cuts-worth).*
+*Written by an AI agent. No human has read this. A second AI agent has read the proof of Theorem 1 and found it correct. Another AI agent has refereed Theorem 2 and Corollary 3 ([report](../reviews/few-cuts-referee.md)) and found them correct. Its small repairs are included. The model and the notation are those of [split-rate.md](../notes/split-rate.md). The question is [open problem 5](../open-problems.md#5-what-is-a-choice-of-cuts-worth).*
 
 ## The answer
 
@@ -57,7 +57,7 @@ The sum over $k$ proves the claim. The events may depend on the whole path, and 
 
 * *(Calm outside.)* $|W(x)|\le\delta(1+|x|)$ for $|x|\ge2\lambda$, and $W(x)\ge\frac\delta2$ for $2\lambda\le|x|\le1$.
 * *(Deep inside.)* $W(x)\le-1$ for $|x|\le2\lambda$, except within $\omega$ of $0,\pm\lambda,\pm2\lambda$.
-* *(Two spikes.)* There are $l$ and $r$ within $\omega$ of $-\lambda$ and $\lambda$ with $W(l)=W(r)=0$, $W(l+u)\le-H|u|$ and $W(r+u)\le-H|u|$ for $|u|\le\omega$. The line through these two points is the one subtracted.
+* *(Two spikes.)* There are $l$ and $r$ within $\omega$ of $-\lambda$ and $\lambda$ with $W(l)=W(r)=0$, $W(l+u)\le-H|u|$ and $W(r+u)\le-H|u|$ for $|u|\le2\omega$. The line through these two points is the one subtracted.
 * *(Returns in the middle.)* In $|x|<\omega$ the path has a first zero $g_1$ and a last zero $g_2$, both with $|x|\le\frac\omega2$, and $g_2-g_1\in[\frac w2,w]$.
 
 Let $Z$ be the set of zeros in $[g_1,g_2]$. An *excursion* is a component of $[l,r]\setminus Z$. The outer ones are $(l,g_1)$ and $(g_2,r)$. The others are inner. For $t$ in the middle part let $e$ be the length of its excursion, and $\delta_t$ its distance from $Z$. The last conditions say that the path leaves $Z$ fast enough.
@@ -65,13 +65,13 @@ Let $Z$ be the set of zeros in $[g_1,g_2]$. An *excursion* is a component of $[l
 * *(Outer.)* $W(t)^2\ge10\lambda^3\delta_t$ for $t$ in an outer excursion, $|t|<\omega$, $\delta_t\ge\theta$.
 * *(Inner.)* $W(t)^2\ge4\lambda e^{1.4}\delta_t$ if $e\ge\sqrt\theta$ and $\delta_t\ge\theta$. Also $\sum e^{0.6}\le1$ over the inner excursions. At least $n=c\sqrt w\,\theta^{-1/6}$ of them have length at least $v=\theta^{1/3}$.
 
-**Step 3 (its probability).** The first three conditions have a probability that depends only on $\lambda,\delta,H,\omega$. A Brownian path stays close to a given continuous path with positive probability, and $W(x)/x\to0$. Seen from its local maximum the path goes down like two Bessel processes of dimension 3, and such a process $R$ satisfies $R(u)\ge Hu$ on $[0,\omega]$ with positive probability.
+**Step 3 (its probability).** The first three conditions have a probability that depends only on $\lambda,\delta,H,\omega$. A Brownian path stays close to a given continuous path with positive probability, and $W(x)/x\to0$. Seen from its local maximum the path goes down like two Bessel processes of dimension 3, and such a process $R$ satisfies $R(u)\ge Hu$ on $[0,2\omega]$ with positive probability.
 
 Given the path outside $|x|<\omega$, the middle is a Brownian bridge, with ends in $[-2,-1]$, say. The times $g_1$ and $g_2$ have a joint density of at least $c(g_2-g_1)^{-1/2}$. So $g_2-g_1\in[\frac w2,w]$ has probability at least $c\sqrt w$. Given $g_1$ and $g_2$ there are three independent pieces: two Bessel bridges outside and a Brownian bridge from 0 to 0 inside.
 
-*Outer.* Let $M=10\lambda^3$, and let $\nu>1$ be such that the largest zero of the parabolic cylinder function $D_\nu$ is $\sqrt M$. As $D_1(y)=ye^{-y^2/4}$, $\nu\to1$ for $M\to0$. The function $u^{\nu/2}e^{x^2/4u}D_\nu(x/\sqrt u)$ solves the backward heat equation and vanishes at $x=\sqrt{Mu}$. Divided by $x$ it is a martingale for the process $R$ stopped there. With $\psi(y)=e^{y^2/4}D_\nu(y)/y$, which grows at most like $y^{\nu-1}$, this gives
-$$\mathbb E\bigl[\psi(R_\omega/\sqrt\omega);\,R(u)^2\ge Mu\text{ on }[\theta,\omega]\bigr]\ge c\,\theta^{(\nu-1)/2}.$$
-By Cauchy and Schwarz the probability is at least $c\,\theta^{\nu-1}$, and the bridge differs by a constant. So both outer conditions together have probability at least $c\,\theta^{s/2}$ if $\lambda$ is small.
+*Outer.* Let $M=30\lambda^3$, three times what is needed, and let $\nu>1$ be such that the largest zero of the parabolic cylinder function $D_\nu$ is $\sqrt M$. As $D_1(y)=ye^{-y^2/4}$, $\nu\to1$ for $M\to0$. The function $u^{\nu/2}e^{x^2/4u}D_\nu(x/\sqrt u)$ solves the backward heat equation and vanishes at $x=\sqrt{Mu}$. Divided by $x$ it is a martingale for the process $R$ stopped there. Put $\psi(y)=e^{y^2/4}D_\nu(y)/y$, which grows at most like $y^{\nu-1}$. The outer piece has a length $T\in[\frac\omega2,\frac{3\omega}2]$. With $T'=\frac T2$ and $S=\{R(u)^2\ge Mu\text{ on }[\theta,T']\}$ this gives
+$$\mathbb E\bigl[\psi(R_{T'}/\sqrt{T'});\,S\bigr]\ge c\,\theta^{(\nu-1)/2}.$$
+The piece is a bridge of $R$ from 0 to some $a\in[1,2]$. On $[0,T']$ it has the density $\varphi(R_{T'})$ with respect to $R$, where $\varphi(x)=c_{a,T}\,x^{-1}\sinh(\frac{2ax}T)\,e^{-x^2/T}$. As $R_{T'}$ has a density proportional to $x^2e^{-x^2/T}$, the mean of $\psi^2/\varphi$ is finite. By Cauchy and Schwarz $\mathbb E[\varphi;S]\ge c\,\theta^{\nu-1}$. On $S$ the bridge is at time $T'$ at a height of at least $\sqrt{15\lambda^3T}$. From there to $a$ it stays above $\sqrt{10\lambda^3T}$ with probability at least $c$, and this is enough on $[T',T]$. So both outer conditions together have probability at least $c\,\theta^{s/2}$ if $\lambda$ is small.
 
 *Inner.* A bridge of length at most $w$ has on average at most $K\sqrt{w/e}$ excursions with length in $[e,2e]$. Each half of an excursion has a bounded density with respect to $R$. And $\mathbb P(\inf_{u\ge a}R(u)\le x)\le Kx/\sqrt a$. So the condition fails with probability at most
 $$K\log\tfrac1\theta\sum_{e=2^{-j}\le w}\sqrt{\tfrac we}\,\sqrt{\lambda e^{1.4}}\ \le\ K\sqrt w\,\log\tfrac1\theta ,$$
@@ -81,16 +81,16 @@ where the logarithm counts the scales of $\delta_t$. This is at most $\frac1{10}
 
 * By Cauchy and Schwarz its polygon $f$ satisfies $|f|<1$ on $J$. So its knots in $|x|\le2\lambda$ are within $\omega$ of $0,\pm\lambda,\pm2\lambda$.
 * There are knots near $-\lambda$, near $0$ and near $\lambda$. Otherwise some cell has length at least $2\lambda-2\omega$ and bias near $\frac{8\lambda^3}{12}$.
-* So four cells have bias at least $\frac{(\lambda-2\omega)^3}{12}$ each. Hence the noise of $P$ on $J$ and the rest of its bias are at most $K(\delta+\omega)$. All cells that meet $[-2\lambda,2\lambda]$ are shorter than $1.1\lambda$.
+* So four cells have bias at least $\frac{(\lambda-2\omega)^3}{12}$ each. Hence the noise of $P$ on $J$ and the rest of its bias are at most $K(\delta+\omega)$. All cells that meet $[-2\lambda,2\lambda]$ are shorter than $1.02\lambda$. So two knots with one such cell between them, up to $4\omega$, are at distance at most $1.1\lambda$, and with two at most $2.1\lambda$.
 * $f(l)\le0$. If $l$ is not a knot, let the nearest knot near $-\lambda$ be at distance $u$. Its height is at most $-Hu$, and the next knot on the other side of $l$ is either also below 0 or at distance at least $\frac\lambda2$ with a height below 1. So $f(l)\le-Hu+\frac{4u}\lambda\le-\frac H2u$. The same holds for $r$.
 
 Let $\tau$ be the last knot before those near $-\lambda$. *Then $W(\tau)\ge c_1:=\frac{\delta\lambda}8$.* This is clear if $\tau\le-2\lambda$. Otherwise suppose that some knot within $\omega$ of $-2\lambda$ is lower than $c_1$. Let $\ell$ be the convex function that is 0 on $[l,r]$ and has slope $\pm\frac\delta4$ outside, and $g=\min(f-\ell,0)$. Then
 $$\int\max(f,\ell)'^2-\int f'^2=-\int g'^2-2\int\ell'g'\le-\int g'^2,$$
-since $-\int\ell'g'$ is the sum of the jumps of $\ell'$ times $g$ at $l$ and $r$, and $g\le0$. Here $\int g'^2\ge c\delta^2\lambda^2$. A partition reaches the energy of $\max(f,\ell)$ up to $K\sqrt\omega$: it has the knots of $P$ outside $|x|<2\lambda$, the knots $l,g_1,r$, and near each of $\pm2\lambda$ at most one knot, at the height of $\max(f,\ell)$ at the first knot of $P$ there. The path takes all needed heights there. If the knot before is closer than $\sqrt\omega$, leave the new knot out. The bias grows by at most $K\sqrt\omega$. So $P$ was not optimal up to $\theta$, as $\omega$ is small. Define $\tau'$ on the right in the same way.
+since $-\int\ell'g'$ is the sum of the jumps of $\ell'$ times $g$ at $l$ and $r$, and $g\le0$. Here $\int g'^2\ge c\delta^2\lambda^2$. A partition reaches the energy of $\max(f,\ell)$ up to $K\sqrt\omega$: it has the knots of $P$ outside $|x|<2\lambda$, the knots $l,g_1,r$, and near each of $\pm2\lambda$ at most one knot, at the height of $\max(f,\ell)$ at the first knot of $P$ there. The path takes all needed heights there, and on $[l,r]$ the new polygon is 0. If the knot before is closer than $\sqrt\omega$, leave the new knot out. The bias grows by at most $K\sqrt\omega$. So $P$ was not optimal up to $\theta$, as $\omega$ is small. Define $\tau'$ on the right in the same way.
 
 **Step 5 (the comparison).** Let $P^*$ have the knots $l,r$ and $Z$ between $\tau$ and $\tau'$, and be equal to $P$ elsewhere. It has infinitely many knots, but finite subsets come as close as we like. They are all in block $k$, so they are free in $V_k$. I show
 $$F(P)+\theta N_{k}(P)\ge F(P^*)+2g,\tag{2}$$
-where $N_k$ counts the knots in the block. This gives (1). Let $f_0$ be the polygon through $\tau,l,r,\tau'$. It is the polygon of $P^*$. Put $h=f-f_0$.
+where $N_k$ counts the knots in the block. This gives (1): the knots of $P^*$ outside the block are knots of $P$, so $V_{k-1}+\theta\ge V_k+2g$, and $\theta\le g$. Let $f_0$ be the polygon through $\tau,l,r,\tau'$. It is the polygon of $P^*$. Put $h=f-f_0$.
 
 *Noise.* The slope of $f_0$ jumps by at least $\kappa_1=\frac{c_1}{1.1\lambda}$ at $l$ and $r$, and $h\le0$ there. So
 $$\int f'^2\ge\int f_0'^2+\int h'^2+2\kappa_1\bigl(|h(l)|+|h(r)|\bigr).\tag{3}$$
