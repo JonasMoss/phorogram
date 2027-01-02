@@ -410,6 +410,38 @@ For $f$ with two derivatives, and $f'\ne0$, a good pilot then has an excess of o
 
 What is proved (**Paper**): only the slope error within bins matters, and there is no linear term in the local model ([Propositions 1 and 2](explore/second-order.md#1-what-is-proved)). Also, a pilot with less than half the true slope fails completely (Proposition 3).
 
+**For which densities?** There are two kinds of statement here. The expansion with $D(f)$ is about *one* fixed density. What a rule can do is a question about a *class*, as for one fixed $f$ one could always take $g=f$.
+
+Take the clean class first. Fix $a,M>0$ and a smoothness $1<\beta\le2$, and let $\mathcal F_\beta$ be the densities on $[0,1]$ with
+$$
+f\ge a,\qquad f'\ge a,\qquad|f'(x)-f'(y)|\le M|x-y|^{\beta-1}.
+$$
+So $f$ is strictly monotone, and its slope is Hölder continuous. The size of the excess should then depend on $\beta$ alone:
+$$
+\inf_{\text{rules}}\ \sup_{f\in\mathcal F_\beta}n^{2/3}\,\mathbb E_f(L-L_*)\ \asymp\ n^{-2(\beta-1)/(2\beta+1)}
+$$
+(**Conjecture**). This is the classical minimax rate for the squared error of $f'$. The smoothness decides what one can hope for:
+
+| Smoothness | What happens | Status |
+|:--|:--|:--|
+| $\beta=1$, only $\lvert f'\rvert\le M$ | The worst excess does not tend to zero. This is [problem 1](#1-the-cost-of-not-knowing-the-slope) | **Lean**, [Theorem 4.3](survey.md#what-is-impossible), for a class with waves |
+| $\beta>1$ | One rule has the limit of the oracle uniformly over the class | **Lean**, [`uniform_holder`](lean/Uniform/Holder.lean), also where $f'=0$ |
+| $\beta>\frac32$ | The expansion with $D(f)$ holds for the oracle | **Conjecture** |
+| $\beta>\frac74$ | A rule matches the oracle beyond $D(f)$ | **Conjecture** |
+| $\beta=2$ | The excess is of order $n^{-2/5}$ | **Conjecture** |
+
+So problem 1 is the end $\beta=1$ of this scale, where the exponent is zero.
+
+*Why $\frac32$?* Over a natural length the slope changes by $\delta$ of order $n^{-(\beta-1)/3}$. To first order in $\delta$ this costs nothing beyond what $J$ already counts: the effect is linear in the slope and the same at every place, so it is the derivative of $C|f'|^{2/3}$. What is left is of order $\delta^2=n^{-2(\beta-1)/3}$. It is smaller than $n^{-1/3}$ if $\beta>\frac32$. In mean square the condition is
+$$
+\int_0^{1-t}\bigl(f'(x+t)-f'(x)\bigr)^2dx=o(t)\qquad(t\to0).
+$$
+This is almost condition (S) of [equal bins](entries/regular.md#setting), which has $O(t)$ in place of $o(t)$. With $O(t)$ corners are allowed. Each corner of $f$ should then add a term of its own to $D(f)$.
+
+*Without $f'\ne0$.* If $f$ has critical points, the formula for the excess has a weight $|f'|^{-4/3}$ that is not integrable. If the slope error is $s$ there, the zone around such a point costs about $s^{5/3}$ in place of $s^2$. At $\beta=2$ this is $n^{-1/3}$, the same order as $D(f)$. So for densities with a peak, a rule needs more than two derivatives to match the oracle beyond $D(f)$ (**Conjecture**). On flat pieces nothing of this applies.
+
+*Is there a sharp constant?* For Sobolev classes the minimax constant for a derivative is known in Gaussian models, as Pinsker's constant. If the formula with $\chi$ is right and the weight can be handled, the least worst excess has an explicit constant, up to $\chi$. We have not worked this out.
+
 ### B. A bound with a constant
 
 This is the only form that answers the question for a given $n$. What is known: if $f$ and $|f'|$ are bounded away from $0$ and $f'$ is Lipschitz, the error is $O(n^{-1/6}\sqrt{\log n})$ (**Paper**, [Proposition 3](simplify/other-views.md#a-rate-in-theorem-31), checked by a second AI agent). Its constant is not explicit. The table suggests that $\frac16$ is not the right exponent, and $\frac13$ is.
@@ -434,5 +466,5 @@ Perhaps the limit of each rule is far away, but their order is right much earlie
 
 There are two targets:
 
-1. **For rules, the better one.** Let $f$ and $|f'|$ be bounded below, and let $f$ have smoothness above $\frac74$. Is there a rule from the sample with $\mathbb EL-\mathbb EL_*=o(\frac1n)$? It would agree with the oracle even beyond the next term. One needs only an upper bound, quadratic in the slope error, and not the expansion. The first step is the local model: the excess of a pilot with slope $1+\eta$ should be at most $K\eta^2$ per unit of length.
+1. **For rules, the better one.** Let $\beta>\frac74$. Is there a rule from the sample with $\sup_{f\in\mathcal F_\beta}\mathbb E_f(L-L_*)=o(\frac1n)$, for the class $\mathcal F_\beta$ in A? It would agree with the oracle even beyond the next term. One needs only an upper bound, quadratic in the slope error, and not the expansion. The first step is the local model: the excess of a pilot with slope $1+\eta$ should be at most $K\eta^2$ per unit of length.
 2. **For the oracle.** Does the expansion in A hold, with this $D(f)$? This is harder. The very short bins stand in the way, as in B.
