@@ -265,7 +265,7 @@ With $y=q_{k+1}/M\ge1$ the better of the two has loss at most $Cn^{-2/3}\bigl(1+
 * **All knots for $s\ge3$.** Is $C_sJ_s$ the best limit over all choices of knots?
 * **Lean.** Nothing for $s\ge2$ is in Lean. Theorem 2 needs only Lemmas 1 to 3. Lemmas 2 and 3 are short, and Lemma 1 needs the B-spline basis.
 
-What changes if the knots may depend on the sample is in the [outline](outline.md#4-choosing-the-knots-after-seeing-the-data).
+What changes if the knots may depend on the sample is in [the next entry](hindsight.md).
 
 ## Earlier work
 

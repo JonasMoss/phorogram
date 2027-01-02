@@ -1,0 +1,15 @@
+beta(4,4) n=1000     G=400   loss/(C* J2 n^-.8)=0.655 (0.024)  cells 22.7  grid places per natural length 28
+beta(4,4) n=10000    G=600   loss/(C* J2 n^-.8)=0.817 (0.033)  cells 28.2  grid places per natural length 26
+beta(4,4) n=100000   G=800   loss/(C* J2 n^-.8)=0.958 (0.036)  cells 34.6  grid places per natural length 22
+beta(4,4) n=1000000  G=1200  loss/(C* J2 n^-.8)=1.037 (0.049)  cells 47.0  grid places per natural length 21
+3x^2      n=1000     G=400   loss/(C* J2 n^-.8)=0.936 (0.045)  cells 13.5  grid places per natural length 53
+3x^2      n=10000    G=600   loss/(C* J2 n^-.8)=0.939 (0.057)  cells 16.1  grid places per natural length 50
+3x^2      n=100000   G=800   loss/(C* J2 n^-.8)=0.924 (0.046)  cells 18.1  grid places per natural length 42
+3x^2      n=1000000  G=1200  loss/(C* J2 n^-.8)=1.028 (0.072)  cells 25.5  grid places per natural length 40
+kink      n=1000     G=400   loss/(C* J2 n^-.8)=0.979 (0.035)  cells 6.7  grid places per natural length 32
+kink      n=10000    G=600   loss/(C* J2 n^-.8)=1.004 (0.034)  cells 10.5  grid places per natural length 30
+kink      n=100000   G=800   loss/(C* J2 n^-.8)=1.053 (0.037)  cells 16.1  grid places per natural length 25
+kink      n=1000000  G=1200  loss/(C* J2 n^-.8)=1.080 (0.043)  cells 25.4  grid places per natural length 24
+kink      n=1000000  G=1200  loss/(C* J2 n^-.8)=1.097 (0.033)  cells 25.0  grid places per natural length 24
+kink      n=1000000  G=2400  loss/(C* J2 n^-.8)=1.070 (0.033)  cells 25.9  grid places per natural length 48
+kink      n=1000000  G=4800  loss/(C* J2 n^-.8)=1.052 (0.033)  cells 26.9  grid places per natural length 96
