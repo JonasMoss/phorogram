@@ -126,13 +126,13 @@ Code and output: [few-cuts.cpp](few-cuts.cpp), [few-cuts.txt](few-cuts.txt). Pat
 
 The number of knots keeps growing. The local exponent of the excess is $0.92$ to $0.93$ at the end, not yet $\frac56$. The last three counts fit $2.4+0.22\,\theta^{-1/6}$, but a logarithm fits the table as well. So the places of Theorem 2 are rare, and the limit is approached slowly.
 
-## Conjecture
+## The exact power, and a conjecture
 
-**Conjecture 4.** $\Pi(\theta)=\theta^{5/6+o(1)}$.
+**Theorem 4.** $\Pi(\theta)=\theta^{5/6+o(1)}$ as $\theta\to0$. **Paper**, not yet refereed.
 
-*Reason.* A bridge with zeros has about $v^{-1/2}$ excursions longer than $v$. The cells between them lose about $v^{5/2}$ of bias. The price is $\theta v^{-1/2}$. The best $v$ is $\theta^{1/3}$. Missing is an upper bound for the length covered by short cells in a nearly optimal partition.
+The lower half is Theorem 2. The upper half, $\Pi(\theta)\le K_s\theta^{5/6-s}$, is Lemma 3 of [the note on slope errors](varying-slope.md#3-near-ties-are-rare) with $e=0$ and $\kappa=1$. *The idea:* at the cuts of a best partition the path is nearly Lipschitz. Sets on which a Brownian path is Lipschitz are as thin as its zeros. So only about $r^{-1/2}$ cells of length $r$ per unit contain a cut. Keep at most two cuts in each. With $r=\theta^{1/3}$ the price is $\theta r^{-1/2}+r^{5/2}=2\theta^{5/6}$, up to small powers. So the same power is needed and enough, and Theorem 1 cannot give more than $q^{-5/3}$.
 
-**Conjecture 5.** *For equally spaced fractions and every $s>0$, $C_q-C\le K_sq^s\,\Pi(q^{-2+s})$.* With Theorem 2 this would give at least the exponent $\frac43$. With both conjectures the exponent is $\frac53$.
+**Conjecture 5.** *For equally spaced fractions and every $s>0$, $C_q-C\le K_sq^s\,\Pi(q^{-2+s})$.* With Theorem 2 this would give at least the exponent $\frac43$. With Theorem 4 the exponent is then $\frac53$.
 
 *Reason.*
 

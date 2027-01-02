@@ -158,11 +158,11 @@ $$
 
 ## 10. Next step
 
-**Slope error that varies.** Let the pilot be $u+\eta\psi(u)$ with $|\psi'|\le1$. The drift step works as before and leaves the oracle of a line with slope $1+\eta\psi'(u)$. But the change of scale is then different at each place, and is no longer an identity. What is missing is one statement: *if $p$ in $S_{p,0}$ varies with $u$ and changes by at most $\eta$, then $\mathbb E\varphi_x$ changes by at most $K\eta$.* Without it, Corollary 2 gives an excess of at most $K(\eta^2+\rho)T$ plus ends if the slope error stays within $\rho$ of the constant $\eta$. This is linear in $\rho$. The same gap stops independent errors in blocks.
+**Slope error that varies.** This is now in [a note of its own](varying-slope.md).
 
 **For densities**, to get $o(\frac1n)$ uniformly over $\mathcal F_\beta$, $\beta>\frac74$ ([problem 8](../open-problems.md#a-the-next-term)), one needs besides:
 
-1. The statement above for a slope and a noise level that both vary, as $f'$ and $f$ do. Here $f'\ge a$ makes the natural length bounded and the relative slope error $\eta=(g'-f')/f'$ small.
+1. The bound for a slope and a noise level that both vary, as $f'$ and $f$ do. Here $f'\ge a$ makes the natural length bounded and the relative slope error $\eta=(g'-f')/f'$ small.
 2. The excess for the sample itself. Replacing the sample by Brownian motion, or $f$ by its tangent, changes scores by about $n^{-1/3}$ per natural length. Corollary 2 charges this linearly, and $o(n^{-1/3})$ is wanted. So the argument must be run with counts, where a drift becomes a change of density.
 3. A pilot from the same data. Lemma 1 treats $\eta$ as fixed. A split sample, or a pilot that hardly depends on the noise nearby, would do.
 
