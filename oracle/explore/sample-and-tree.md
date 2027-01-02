@@ -1,6 +1,6 @@
 # What the sample can find is what a tree can approximate
 
-*Written by an AI agent, as referee of the [first proof](../simplify/view-approximation.md#payoff-1-what-the-sample-can-find-is-what-a-tree-can-approximate). No human has read this. Another AI agent has checked this version line by line and found no error. No search for earlier work was made.*
+*Written by an AI agent, as referee of the [first proof](../simplify/view-approximation.md#payoff-1-what-the-sample-can-find-is-what-a-tree-can-approximate). No human has read this. Another AI agent has checked this version line by line and found no error.*
 
 ## The answer
 
@@ -55,7 +55,7 @@ Let $\sigma=1$ and $b\in\Theta$, and let $T$ be a best tree. We show $A(b)\le700
 
 Let $V=\sum_I\min(b_I^2,1)$, over all $I$. By (i), $\Theta$ contains all $b'$ with $b'_I=\pm\tau_I$ and $\tau_I=\min(|b_I|,1)$. Take independent fair signs. The Bayes risk in one coordinate is $\tau^2\,\mathbb E(1-\tanh(\tau^2+\tau Z))\ge\tau^2\,\mathbb P(Z\le-1)\ge\frac17\tau^2$. So
 $$R\ge\tfrac17V.$$
-Call $I$ *visible* if $b_I^2\ge\frac12$. There are at most $2V$ visible nodes.
+Call $I$ *visible* if $b_I^2\ge\frac12$. There are at most $2V$ visible nodes. (This step is known, with $2.22$ for $7$: Donoho, Liu and MacGibbon [1990](https://doi.org/10.1214/aos/1176347758), Theorem 2 and Proposition 3.)
 
 ### 2. Chains
 
@@ -122,6 +122,10 @@ Let $s_1$ and $s_2$ be the numbers of visible nodes in $T$ and in the outside $F
 
 So, with $V\le7R$,
 $$A(b)\le V+2(s_1+s_2)+\frac{3R+8(s_1+s_2)}{c_0}\le5V+\frac{3R+16V}{c_0}\le700R.\qquad\square$$
+
+## Earlier work
+
+The upper bound is model selection as in Birgé and Massart ([2001](https://doi.org/10.1007/s100970100031), Theorem 2). For some smoothness classes Donoho ([1997](https://doi.org/10.1214/aos/1069362377)) showed that the ideal tree has the minimax risk up to constants. With (i) alone, and coefficients that are small far out, the risk is between $\frac17\sup_\Theta V$ and $\sup_\Theta V$ times a logarithm (Donoho [1993](https://doi.org/10.1006/acha.1993.1008), Theorem 11), with $V=\sum_I\min(b_I^2,\sigma^2)$. For noise that is not random but only bounded there is no logarithm ((20) there). So the tree pays for what random noise can hide. For star-shaped classes, and by (i) ours are star-shaped, the risk is known in terms of local entropy ([Prasadan and Neykov 2026](https://arxiv.org/abs/2412.03832)), which must still be computed. That two random paths in a tree rarely meet is how Arias-Castro and others ([2008](https://arxiv.org/abs/math/0701668)) show when a hidden path can be found. We have not found the lower bound for all classes that are closed under shrinking and swaps. The [check](../reviews/novelty-sample-tree.md) lists what was searched, and [which papers](../../literature/to-fetch.md#for-the-tree-theorem) could not be opened.
 
 ## What is open
 

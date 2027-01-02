@@ -234,7 +234,7 @@ least. An oracle with a list has to move *every* edge, and over a short distance
 So the oracle needs a real choice in every natural length, or at least in a fixed share of them. Changes of bin width have the same threshold (**Lean**, [`oracle_gap_iff`](lean/PseudoRegular/Critical.lean), see [freedom](entries/freedom.md)).
 The number of equal bins is a single choice, and [section 6](#6-picking-among-few) shows how little it gives.
 
-**Hindsight as a message.** Theorem 3.5 has a reading in information theory. A partition is a message about the noise, and a list of $e^b$ partitions is a code with $b$ nats. With no nats the limit is $0.83\,J$, and with more and more nats per natural length it falls to $0.22\,J$. In between there is a curve, as for the distortion of a compressed signal. Lists are as good as messages of any other kind with the same number of nats (**Paper**, [Proposition 2](simplify/other-views.md#lists-do-as-well-as-descriptions), checked by a second AI agent). The values between the ends are not known ([freedom](entries/freedom.md#1-nats)).
+**Hindsight as a message.** Theorem 3.5 has a reading in information theory. A partition is a message about the noise, and a list of $e^b$ partitions is a code with $b$ nats. With no nats the limit is $0.83\,J$, and with more and more nats per natural length it falls to $0.22\,J$. In between there is a curve, as for the distortion of a compressed signal. Lists are as good as messages of any other kind with the same number of nats (**Paper**, [Proposition 2](simplify/other-views.md#lists-do-as-well-as-descriptions), checked by a second AI agent). Once the problem is cut into independent blocks, this is Shannon's theorem. The values between the ends are not known ([freedom](entries/freedom.md#1-nats)).
 
 ## 4. A pilot picks
 
@@ -501,7 +501,7 @@ $$
 For the same $f$ with fixed cuts the factor is exactly two, for every $n$ (**Lean**, [`gap_two`](lean/Survey/BinNumber.lean)). That is the two in AIC. *Idea of the four.* The fit gains $M$ in score by moving the cut. Because the noise grows like $\sqrt u$ and the loss like $u^2$, the loss
 goes up by only $\frac13M$ on average (for one cut this is known, Groeneboom [2011](https://doi.org/10.1214/EJP.v16-959), Lemma 2.4). The gap is $\frac43M$, four times as much.
 
-So the four comes from the rate and not from the cuts as such. Take a model with white noise of size $\sigma$, and any fit by least squares. If noise lowers the mean of the least score by about $c\sigma^a$, with $a>1$, then the gap is about $\frac a{a-1}$ times the extra loss. Errors of order $\frac1n$ are $a=2$, which gives two. Errors of order $n^{-2/3}$ are $a=\frac43$, which gives four (**Paper**, [Proposition 1](simplify/other-views.md#2-optimism), checked by a second AI agent).
+So the four comes from the rate and not from the cuts as such. Take a model with white noise of size $\sigma$, and any fit by least squares. If noise lowers the mean of the least score by about $c\sigma^a$, with $a>1$, then the gap is about $\frac a{a-1}$ times the extra loss. Errors of order $\frac1n$ are $a=2$, which gives two. Errors of order $n^{-2/3}$ are $a=\frac43$, which gives four (**Paper**, [Proposition 1](simplify/other-views.md#2-optimism), checked by a second AI agent). Watanabe ([2010](https://arxiv.org/abs/1001.2957), section 5) has a smooth model with this rate and no cuts, and his formulas give four as well.
 
 In the example $m\approx0.42$ (**Simulation**). At $n=1000$ the leading terms are $0.0042$ for the extra loss and $0.0167$ for the correction that an honest score needs. AIC's correction is $0.0019$, too small by a factor of nine, and the factor grows like $n^{1/3}$. So a count
 of parameters says little about what fitted cuts cost. What a corrected score can do is in the entry on [the number of bins](entries/bin-number.md).
@@ -622,6 +622,8 @@ The rule knows nothing about $f$, not even which part applies. In the first part
 
 For a single density it is false. With one jump, at $\frac13$, a tree needs about $\log n$ cuts and loses order $\frac{\log n}n$, but two bins with a fitted edge lose order $\frac1n$. That address is as long, but every interval around the jump shows where to go next. So an address costs something only where the sample sees nothing.
 
+*Earlier work.* The upper bound is model selection as in Birgé and Massart ([2001](https://doi.org/10.1007/s100970100031), Theorem 2). For some smoothness classes Donoho ([1997](https://doi.org/10.1214/aos/1069362377), section 10) has the risk of the best tree as the minimax risk, up to constants. There addresses never matter. For classes closed under shrinking, Donoho ([1993](https://doi.org/10.1006/acha.1993.1008), Theorem 11) has the risk up to a logarithm as $\sup\sum_I\min(b_I^2,\sigma^2)$, the cost of the best terms without a tree. The theorem here says what becomes of that logarithm. Prasadan and Neykov ([2026](https://arxiv.org/abs/2412.03832)) give the risk in terms of local entropy. We have not found the lower bound for all classes with the two conditions ([search](reviews/novelty-sample-tree.md)).
+
 ### Poles
 
 **Theorem 8.3 (poles)** (**Lean**, [`best_poles`](lean/Survey/BestRate.lean), [`equal_poles`](lean/Survey/Poles.lean), [`flat_rule`](lean/Survey/FlatRule.lean) and [`pole_order`](lean/Survey/PoleOrder.lean)). *Let $f(x)=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$. The mean loss has the following order.*
@@ -649,6 +651,8 @@ So far the limits were for one $f$ at a time. Now fix $M>1$ and $v>0$, and take 
 So equal bins are made for $H^1$, and free bins for everything down to $p=\frac23$. There the sample no longer shows where the bins should be, and even the best estimator falls behind the oracle.
 
 In the first row it is one and the same tree, with $\lambda=2500$ and $K=100$, for all $p\ge\frac23$, $M$ and $v$. It knows none of them. So up to constants a simple histogram rule is as good on these classes as any estimator, smooth ones included. *Idea.* Cut where the squared distance of $f$ from its mean is above $\frac1n$. By the bound on $V_p$ there are few such cuts on each level, and for $p>\frac23$ their numbers fall geometrically away from one level. At $p=\frac23$ all levels can count, and that is the logarithm.
+
+*Earlier work.* The rates of the first row are classical in form. That one dyadic histogram has them for all $p\ge\frac23$ follows from an inequality of Akakpo ([2012](https://arxiv.org/abs/1102.3108), Theorem 3 and Proposition 5) and a count of the cuts, though we have not found it stated. Sart ([2026](https://hal.science/hal-05497989), p. 24) has $n^{-2/3}$ for $p>\frac23$ with a wavelet rule. More is in the [literature check](reviews/novelty-sample-tree.md).
 
 ## 9. Where the picture ends
 
