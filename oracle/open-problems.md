@@ -149,6 +149,20 @@ The two ways to stop the noise both cost something. A large least width makes bi
 | D | Is there a proof without a computer? | Open |
 | E | Does the same hold for rules that do not search all partitions, such as CART? | This is problem 3 |
 
+### At real sample sizes
+
+The [comparison of all rules](comparison/README.md#the-advice) has rules of this kind, though with other scores. They use the likelihood, and their prices grow with $n$. On 100 densities with light tails, drawn after all choices were made, the mean $Q$ (the loss over that of the best bins fixed in advance) was (**Simulation**)
+
+| Rule | $n=10^3$ | $10^5$ |
+|:--|--:|--:|
+| Equal bins, cross-validation | 1.99 | 1.59 |
+| Free bins fitted by likelihood (RMG, free) | 3.57 | 3.17 |
+| Free bins, Bayesian blocks | 2.61 | 3.15 |
+| CART, pruned | 3.83 | 4.65 |
+| Free bins closest to a pilot (average of trees) | 0.70 | 0.40 |
+
+So free bins lose to equal bins when the fit picks them, and win clearly when a pilot does. This is no evidence about $K_*$ itself, which is about the best width and price.
+
 ### What is hard
 
 There is no formula for $R$. One needs a lower bound that holds for every width and price at once. The proved bounds leave a middle region: at price zero, least widths from $1.17$ to $2.54$. That is where the minimum is.
