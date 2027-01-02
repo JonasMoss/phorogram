@@ -9,7 +9,7 @@ The [oracle with hindsight](hindsight.md) picks the knots that are best for this
 * **Yes, for one density at a time.** First make a *pilot*, a good estimate $g$ of $f$ with any method. Then take the spline that is closest to $g$, with its heights still from the sample. If the loss of the pilot is of smaller order than the oracle's, the rule loses nothing in the limit.
   Such pilots exist for every density in $H^s$ that is not a polynomial of degree below $s$. They also exist with jumps and kinks, unless $f$ is made of pieces of such polynomials. At a weak pole we need a little more elsewhere: a Hölder condition on $f^{(s)}$, with any exponent.
 * **Only the derivative $f^{(s)}$ matters**: $f'$ for histograms, $f''$ for lines. The pilot may be wrong by any polynomial of degree below $s$, and it may be a bad estimate of $f$. It is enough that its derivative of order $s$ is consistent, at any speed, if the cells are not allowed to be too long. Between "good level, no derivative" and "good derivative, no level" there is a whole scale of conditions, one for each fractional order.
-* **This one derivative cannot be avoided.** Take the sample and the separate pieces of *any* rule that matches the oracle, also one that never computed a pilot. Given a compact set that contains $f^{(s)}$, one can read it off wherever it is not zero. And whoever has $f^{(s)}$ can, with one more step, beat the oracle's spline.
+* **This one derivative cannot be avoided.** Take the sample and the spline of *any* rule that matches the oracle, also one that never computed a pilot. Given a compact set that contains $f^{(s)}$, one can read it off wherever it is not zero. And whoever has $f^{(s)}$ can, with one more step, beat the oracle's spline.
   So for smooth $f$ learned knots are for those who want a spline with few pieces for its own sake.
 * **The knots should not be chosen by how well they fit the data.** With a price per piece, and the best price for the density, the loss was 4 to 8 times the oracle's for lines.
 * **It takes many observations.** For separate lines and smooth $f$ the rule has 1.3 to 1.5 times the loss of the oracle at $n=10^5$, and 2 to 2.5 times at $n=10^3$. At a jump it is still 3 times at $n=10^6$.
@@ -21,7 +21,7 @@ The [oracle with hindsight](hindsight.md) picks the knots that are best for this
 | [Theorem 3](#2-pilots-that-are-good-enough) | With singular points, a pruned tree matches it, or comes within a power of $\log n$ | Paper |
 | [Theorem 4](#3-only-the-derivative-of-order-s-matters) | What a pilot must know, from the level of $f$ to $f^{(s)}$ | Paper |
 | [The limit on the cells](#3-only-the-derivative-of-order-s-matters) | It is needed, how tight it must be, and how the sample can choose it | Paper |
-| [Theorem 5](#4-a-rule-that-matches-the-oracle-knows-the-derivative) | A rule that matches the oracle knows $f^{(s)}$ | Paper, separate pieces |
+| [Theorem 5](#4-a-rule-that-matches-the-oracle-knows-the-derivative) | A rule that matches the oracle knows $f^{(s)}$ | Paper |
 | [Proposition 6](#5-the-pilot-is-better-than-the-spline) | Whoever can estimate $f^{(s)}$ can beat the spline | Paper, the bound for one sample in Lean |
 | [Proposition 7](#6-rules-without-a-pilot) | Rules without a pilot have an implied one | Lean |
 | [Theorem 8](#6-rules-without-a-pilot) | Such a rule can match the oracle | Paper, separate pieces |
@@ -131,7 +131,7 @@ Is there a way around $f^{(s)}$? For a fixed $f$ one can always estimate it, so 
 
 Let $E_\sigma(V)=K_\sigma(V)-\inf K_\sigma$ for $\sigma\in L^2$, with the infimum over all cuts. It is computed from the sample, and it says how far $V$ is from the best choice if the derivative were $\sigma$. By Lemma 1, $E_{f^{(s)}}(V)=L(V)-L_*$.
 
-> **Theorem 5** (**Paper**, separate pieces of any order). *Let $f\in H^s$ be a density and $\mathcal K\subset L^2[0,1]$ compact. For all $\delta,\eta>0$ there is a $c>0$ such that with probability tending to one the following holds for all cuts $V$ and all $\sigma\in\mathcal K$:*
+> **Theorem 5** (**Paper**, both families, any order $s\ge1$). *Let $f\in H^s$ be a density and $\mathcal K\subset L^2[0,1]$ compact. For all $\delta,\eta>0$ there is a $c>0$ such that with probability tending to one the following holds for all $V$ in the family and all $\sigma\in\mathcal K$:*
 > $$|\{f^{(s)}\ne0,\ |\sigma-f^{(s)}|\ge\delta\}|\ge\eta\quad\Longrightarrow\quad E_{f^{(s)}}(V)+E_\sigma(V)\ge c\,n^{-\frac{2s}{2s+1}}.$$
 > *The same holds for $V\in\mathcal V_w$ with both infima over $\mathcal V_w$, if $wn^{1/(2s+1)}\to\infty$.*
 
@@ -150,7 +150,7 @@ So no cuts are nearly best for $f^{(s)}$ and for a wrong derivative too. Call a 
 * **For $s=1$** this is in **Lean** ([`slope_needed`](../oracle/lean/SlopeNeeded/Compact.lean), [`slope_iff`](../oracle/lean/SlopeNeeded/Iff.lean), [`hindsight`](../oracle/lean/SlopeNeeded/Rules.lean)). The proof here is the same, with moments up to degree $s-1$ in place of masses.
 * **Only $f^{(s)}$.** Nothing is learned about the lower derivatives, by Lemma 1. Where $f^{(s)}=0$ the theorem says nothing.
 * **The compact set is needed.** Without it a choice of pieces can be its own pilot: a steep function that is close to $\hat g_V$ makes $V$ best, and tells nothing about $f$.
-* **Smooth splines**, $s\ge2$: a **Conjecture**. There a change of knots in one window changes the fit everywhere.
+* **Smooth splines**, $s\ge2$. There a change of knots in one window changes the fit everywhere. So first put a full break on each side of the window. Its effect dies off geometrically in the number of knots, so its price does not depend on the length of the window, while the gain grows with it. The [proof](explore/learning/smooth-splines.md) has a note of its own.
 
 **How wrong may the derivative be?** **Simulation** in the [local model](hindsight.md#2-the-limit): the pieces are chosen for $t f^{(s)}$ in place of $f^{(s)}$. The entry is the extra loss as a share of the oracle's. Cells are at most 12 natural lengths ([numbers](sim/learning/wrong.txt), [code](sim/learning/wrong.cpp)).
 
@@ -173,7 +173,7 @@ Take $K_n=\varepsilon_nn^{1/(2s+1)}$, rounded up, with $\varepsilon_n\to0$ so sl
 
 If $f$ is not a polynomial of degree below $s$, then $\mathbb EL_*$ has the exact order $n^{-2s/(2s+1)}$. So the mean loss of $h$ is of smaller order than that of the best spline of order $s$ for the sample, with one linear step and no search for knots. The choice of $K_n$ needs a bound on the speed at which $g^{(s)}$ converges.
 
-**Together with Theorem 5: behind every sharp rule there is something better.** Let $f^{(s)}\ne0$ almost everywhere and $f^{(s)}\in\mathcal K$. Take the separate pieces of any sharp rule, read off $\hat\sigma_n$ as in the corollary, and integrate it $s$ times to get $g$. Since $\mathcal K$ is bounded, $\mathbb E\|\hat\sigma_n-f^{(s)}\|^2\to0$, and Proposition 6 applies (**Paper**). One has to know $\mathcal K$ for this, and for $K_n$ a bound on the speed of $\hat\sigma_n$.
+**Together with Theorem 5: behind every sharp rule there is something better.** Let $f^{(s)}\ne0$ almost everywhere and $f^{(s)}\in\mathcal K$. Take the spline of any sharp rule, read off $\hat\sigma_n$ as in the corollary, and integrate it $s$ times to get $g$. Since $\mathcal K$ is bounded, $\mathbb E\|\hat\sigma_n-f^{(s)}\|^2\to0$, and Proposition 6 applies (**Paper**). One has to know $\mathcal K$ for this, and for $K_n$ a bound on the speed of $\hat\sigma_n$.
 
 **When is it still worth learning the knots?**
 
@@ -358,6 +358,8 @@ So for each $\varepsilon\in(0,1)$ we have $L(V)\le(1+\varepsilon)L(V')+C_\vareps
 
 ### Proof of Theorem 5
 
+This is the proof for separate pieces. For smooth splines see [the note](explore/learning/smooth-splines.md).
+
 This follows [the proof for histograms](../oracle/notes/slope-necessary.md). Write $h_n=n^{-1/(2s+1)}$.
 
 **One wrong derivative at a time.** It is enough to find for each $\sigma_0\in\mathcal K$ a neighbourhood in $L^2$ in which the theorem holds, with a $c$ that depends on $\sigma_0$. Finitely many of them cover $\mathcal K$. If $\sigma_0=f^{(s)}$ almost everywhere on $\{f^{(s)}\ne0\}$, then for $\sigma$ near $\sigma_0$ the set in the theorem has measure below $\eta$, and there is nothing to prove.
@@ -429,7 +431,7 @@ By (8) with $m$, $n\{K_m(V)-K_m(V')\}\ge(\frac15-\frac18)\|q\|^2\ge g_0$ for sma
 * **Jumps at moderate $n$.** Is there a pilot that gets below twice the oracle's loss at $n=10^4$?
 * **No uniform rule** for $s\ge2$, and how much the best rule loses against a weak bend.
 * **The critical price** for lines and smooth splines.
-* **Theorem 5 for smooth splines**, already for continuous lines.
+* **Theorem 5 for knots of a fixed multiplicity** between $1$ and $s$. The proof seems to go through (**Conjecture**).
 * **A rule without a pilot for all $f$ at once:** $\beta$ and $\epsilon$ in Theorem 8 from the sample, without tuning a pilot on the way. And the same with singular points.
 * **Weak poles without the extra fraction** of a derivative in (2).
 * **The limit on the cells** for smooth splines of order $s\ge3$: the exact condition and the choice from the data. And what $\delta$ must be without a limit if $f^{(s)}$ has zeros.

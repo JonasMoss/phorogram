@@ -1,6 +1,6 @@
 # A sharp rule for smooth splines also knows the derivative
 
-*Written by an AI agent. No other agent has refereed it, and no human has read this. No literature search was made, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. Another AI agent refereed it and found that the theorem stands for all $s\ge2$. Its repairs are worked in, but have not been reread. No literature search was made, so nothing here is claimed to be new.*
 
 ## The answer
 
@@ -8,8 +8,7 @@
 
 | | Result | Status |
 |:--|:--|:--|
-| [Theorem A](#the-theorem) | Theorem 5 for smooth splines, $s=2$ | Paper, not refereed, self-contained |
-| [Theorem A](#the-theorem) | The same for $s\ge3$ | Paper, not refereed. Uses two known facts on B-splines, cited from memory |
+| [Theorem A](#the-theorem) | Theorem 5 for smooth splines of every order $s\ge2$ | Paper |
 | [Check](#numerical-check) | The algebra of Lemma 1 and of the two curves | Simulation |
 
 **The idea.** A change of knots in one window changes the fit everywhere. But we may first put a full break on each side of the window, and then the window is on its own. Three things make this work.
@@ -26,7 +25,7 @@ The setting is that of [learning](../../learning.md#setting) and [hindsight](../
 > $$|\{f^{(s)}\ne0,\ |\sigma-f^{(s)}|\ge\delta\}|\ge\eta\quad\Longrightarrow\quad E_{f^{(s)}}(V)+E_\sigma(V)\ge c\,n^{-\frac{2s}{2s+1}}.$$
 > *The same holds for $V\in\mathcal V_w$ with both infima over $\mathcal V_w$, if $wn^{1/(2s+1)}\to\infty$.*
 
-**Consequence.** The [corollary of Theorem 5](../../learning.md#4-a-rule-that-matches-the-oracle-knows-the-derivative) holds for smooth splines with the same proof, since that proof uses only the displayed inequality. So a sharp rule for continuous lines reveals $f''$ where it is not zero, given a compact set that contains it.
+**Consequence** (**Paper**). The [corollary of Theorem 5](../../learning.md#4-a-rule-that-matches-the-oracle-knows-the-derivative) holds for smooth splines with the same proof, since that proof uses only the displayed inequality. So a sharp rule for continuous lines reveals $f''$ where it is not zero, given a compact set that contains it.
 
 Theorem A does not need [Theorem 2 on hindsight](../../hindsight.md#2-the-limit), which is open for smooth splines with $s\ge3$.
 
@@ -50,21 +49,26 @@ Let $D=\hat g_V-f$, and $R=dZ-D\,dv$. So $\int v\,dR=0$ for $v\in V$. For a set 
 If $E_{f^{(s)}}(V)\ge n^{-2s/(2s+1)}$ there is nothing to prove. So from now on
 $$\int_0^{1/h_n}D^2\,dv\le C_0/h_n. \tag{A1}$$
 
-**Constants.** $C,c$ depend on $s$, $a_0$ and $C_T$ (Step 2) only, unless we say otherwise. The further constants are chosen in this order, and each may depend on the earlier ones:
+**Constants.** $C,c$ depend on $s$, $a_0$ and $C_T$ (Step 2) only, unless we say otherwise. We take $B_0\ge3$ and $\kappa\le\varkappa$. $A$ depends also on $C_0$ and $s_0$, and so on $f$. The $\varepsilon$ in Step 3 and the $\lambda_0$ in Step 4 are chosen between $H$ and $\kappa$. The further constants are chosen in this order, and each may depend on the earlier ones:
 $$C_T,\ B_0,\ q_1,\ \rho_1,\ C_8;\quad K,\ \eta_0,\ M,\ C_*;\quad L,\ \varkappa,\ \pi;\quad A,\ H,\ \kappa,\ \rho;\quad n .$$
 Here $\eta_0$ depends on $s$ and $a_0$ only.
 
 ### Step 1: the price of a break
 
-B-splines of $V$ belong to $s+1$ consecutive knots, where the ends of the interval count $s$ times. $\tilde N_i$ is the B-spline scaled to have norm one in $L^2$, and $\ell_i$ is the length of its support. Two facts, for all knots with multiplicities at most $s$:
+B-splines of $V$ belong to $s+1$ consecutive knots, where the ends of the interval count $s$ times. $\tilde N_i$ is the B-spline scaled to have norm one in $L^2$, and $\ell_i$ is the length of its support. Two facts, for all knots with multiplicities at most $s$ and $s\ge2$:
 
 * **(S)** $c_s\sum a_i^2\le\|\sum a_i\tilde N_i\|^2\le C_s\sum a_i^2$. So $|\tilde N_i|\le C\ell_i^{-1/2}$, and its total variation is at most $C\ell_i^{-1/2}$, since B-splines rise and then fall.
 * **(Q)** There is a linear map $Q$ from $L^2$ to $V$ with $\|G-QG\|_c\le C|c^*|^s\|G^{(s)}\|_{c^*}$ for every cell $c$, where $c^*$ is the union of the cells at most $s-1$ places from $c$.
 
-By (S) the Gram matrix $\Gamma$ of the $\tilde N_i$ has its spectrum in $[c_s,C_s]$, and it is a band matrix. So $|(\Gamma^{-1})_{ij}|\le Cq^{|i-j|}$ with a $q<1$ that depends on $s$ only, whatever the knots.
+By (S) the Gram matrix $\Gamma$ of the $\tilde N_i$ has its spectrum in $[c_s,C_s]$, and it is a band matrix with $\Gamma_{ij}=0$ for $|i-j|\ge s$. So $\Gamma=C_s(1-O)$ with $\|O\|\le1-c_s/C_s$. In the Neumann series for $\Gamma^{-1}$ only powers of at least $|i-j|/(s-1)$ reach the entry $(i,j)$. Hence $|(\Gamma^{-1})_{ij}|\le Cq^{|i-j|}$ with $q=(1-c_s/C_s)^{1/(s-1)}<1$, which depends on $s$ only, whatever the knots.
 
-*For $s=2$ all this is elementary.* If $\tilde N_i$ has the cells $h,h'$, its products with the two neighbours are at most $\frac12\sqrt{h/(h+h')}$ and $\frac12\sqrt{h'/(h+h')}$, with sum at most $2^{-1/2}$. So $\Gamma=1+O$ with $\|O\|\le2^{-1/2}$. This gives (S), and the Neumann series gives the decay with $q=2^{-1/2}$. In (Q) take the piecewise linear interpolant.
-*For $s\ge3$* (S) is de Boor's theorem on the condition of the B-spline basis (1973), see DeVore and Lorentz, *Constructive Approximation*, chapter 5. (Q) is the quasi-interpolant of de Boor and Fix (1973), with the dual functional of $\tilde N_i$ placed on the longest cell in its support. The decay is the theorem of Demko, Moss and Smith (1984) on inverses of band matrices.
+*Proof of (S) and (Q).* Let $N_i$ be the B-spline with $\sum N_i=1$, with the knots $t_i\le\dots\le t_{i+s}$ and support of length $\ell_i$, and let $I_i$ be the longest cell in the support. So $|I_i|\ge\ell_i/s$. A polynomial $p$ of degree below $s$ is $\sum_ip[t_{i+1},\dots,t_{i+s-1}]N_i$, where $p[\dots]$ is its polar form: symmetric, affine in each variable, and $p[x,\dots,x]=p(x)$. For a spline in $V$ the coefficient of $N_i$ is the polar form of its piece on any cell in the support.
+For $g\in L^2$ let $\lambda_i(g)$ be the polar form at $t_{i+1},\dots,t_{i+s-1}$ of the projection of $g$ on polynomials of degree below $s$ on $I_i$. All $t$'s are within $s|I_i|$ of $I_i$, so by scaling $|\lambda_i(g)|\le C|I_i|^{-1/2}\|g\|_{I_i}$.
+
+* (S): for $v=\sum a_iN_i$ we have $a_i=\lambda_i(v)$, so $a_i^2\ell_i\le C\|v\|_{I_i}^2$. Each cell lies in at most $s$ supports. Sum over $i$. The upper bound is clear, and $c\,\ell_i\le\|N_i\|^2\le\ell_i$.
+* (Q): let $Q g=\sum\lambda_i(g)N_i$. It keeps polynomials of degree below $s$. If $c$ lies in the support of $N_i$, then $|c|\le|I_i|$, so $\|Qg\|_c\le C\|g\|_{c^*}$. Apply this to $G$ minus its Taylor polynomial. $\square$
+
+*For $s=2$ this is elementary.* If $\tilde N_i$ has the cells $h,h'$, its products with the two neighbours are at most $\frac12\sqrt{h/(h+h')}$ and $\frac12\sqrt{h'/(h+h')}$, with sum at most $2^{-1/2}$. So $q=2^{-1/2}$.
 
 > **Lemma 1.** *Let $Y$ be a finite set of points inside cells of $V$, and $V^Y$ the space with full breaks added at $Y$. Let $e=\hat g_{V^Y}-\hat g_V$. For $y\in Y$ let $b_y$ be the vector of the numbers $\int\tilde N_i\,dR$ for the at most $2s$ B-splines of $V^Y$ that have $y$ among their knots. Let $\sigma\in L^2$, and $G$ with $G^{(s)}=\sigma-f^{(s)}$. Then $\|e\|^2\le C\sum_Y|b_y|^2$ and*
 > $$K_\sigma(V^Y)-K_\sigma(V)\le C\sum_{y\in Y}\Bigl(|b_y|^2+\sum_cq^{|c-y|}\bigl(\operatorname{mass}(c)+\|G-QG\|_c^2\bigr)\Bigr).$$
@@ -109,6 +113,7 @@ Let $\nu$ be the noise defined there. It is a polynomial of degree below $s$ on 
 (b) uses only what is outside the window. For Brownian motion (a) and the two parts of (b) are independent. By the Cameron–Martin formula (a) has probability at least $e^{-\|\nu\|^2/a_0}P(\sup_{[0,L]}|W|\le\varkappa)$, since this set is symmetric. So all three have probability at least $2\pi>0$, where $\pi$ depends on $K,L,\varkappa$, and not on $H$.
 
 *With probability tending to one at least $\pi N_w$ windows are good.* Let $\mathcal G$ be the set of paths with (a) and (b), and $F(Z)=(1-\operatorname{dist}(Z,\mathcal G)/\kappa)_+$ in the supremum norm. $Z$ on $U$ converges in law to Brownian motion, uniformly over the windows, and for two different windows the limits are independent. (If not, take a subsequence on which $f$ and $d$ at the windows converge.)
+In detail: the limits of finitely many values follow from Lindeberg's theorem, and the covariance of the noise in two disjoint windows is $O(h_n)$. Tightness in the supremum norm follows from $\mathbb E|Z(u)-Z(v)|^4\le C(|u-v|^2+\frac{|u-v|}{nh_n})$ for points on a grid, and monotonicity between them. $F$ is bounded and continuous, so its means and covariances converge along each such subsequence.
 So $\liminf\mathbb EF\ge2\pi$ uniformly, and the covariances of $F$ for two windows tend to zero uniformly. By Chebyshev's inequality the mean of $F$ over the windows is at least $\pi$ with probability tending to one. Windows with $F>0$ are good.
 
 **Tame windows.** This depends on $V$ and $\sigma$. A window is tame if for every interval $I$ with $U\subset I\subset I_j$
@@ -147,7 +152,7 @@ where the third term is absent for a long cell. This holds for $\sigma=f^{(s)}$ 
 
 *Lemma 2 for the sample.* $Z$ is only within $\kappa$ of $W$. The means in the proof change by at most $2\kappa$, which does not matter for cells above a length $\lambda_0$, if $\kappa\ll\sqrt{\lambda_0}$. In a tame window the mass is at most $AH$ and $\tau_k\le C_T(1+H)$, so for suitable $\lambda_0(A,H)$ it is impossible that all cells that meet $L+Y_k$ are shorter than $\lambda_0$. Hence Lemma 2 holds with $2\tau_k$, and $\kappa^2/\ell\le1$, if $\kappa$ is small given $A$ and $H$.
 
-*In ticks.* Between a cell that lies between ticks $i$ and $i+1$ and the tick $j$ on the same side there are at least $|i-j|/(B_0+2)-2$ knots. If it is on the other side there are more. And $L+Y_k$ lies within $B_0+2$ ticks of its tick, or before tick $0$. So with $q_1=q^{1/(B_0+2)}$ and $C'$ that depends on $B_0$
+*In ticks.* Between a cell that lies between ticks $i$ and $i+1$ and the tick $j$ on the same side there are at least $|i-j|/(B_0+2)-2$ knots. If it is on the other side there are more. And $L+Y_k$ lies within $3(B_0+2)$ ticks of its tick, or before tick $0$. So with $q_1=q^{1/(B_0+2)}$ and $C'$ that depends on $B_0$
 $$\operatorname{price}(y_j^-)+\operatorname{price}(y_j^+)\le C'\Bigl(T_j^-+T_j^++1+q_1^j\,m_0+\sum_{i\ge0}q_1^{|i-j|}\Delta_i\Bigr). \tag{A6}$$
 $T_j^\pm$ are the $T_k$ of the two ticks. Different ticks on a side have different $k$. The cells beyond tick $K_H$, up to distance $H/4$, count with weight at most $C'q_1^{K_H-j}$, and have mass at most $AH$.
 
@@ -191,13 +196,14 @@ By (A4) the parts of cells in this stretch that are longer than $M$ have total l
 So the mean price is at most some $C_*$, which depends on $M$ and $\eta_0$ but not on $L$. Take $y^+$ with at most this price, and $y^-$ in the same way on the left. Let $J=[y^-,y^+]$. Its length outside the window is at most $2\eta_0L+2M\le3\eta_0L$.
 
 **The gain.** Let $V^Y$ be $V$ with the two breaks. Then $K_m(V^Y)\le K_m(V)+CC_*$ by Lemma 1, and $\|e\|^2\le CC_*$. By (A10) $\|D\|^2_J\le2C_8L$. Since $\|q\|^2_{[0,L]}\ge c_sa_0^2K^2L$, for $K$ large and then $L$ large
-$$\|\hat g_{V^Y}-(f+q)\|_J\ge\|q\|_{[0,L]}-\|D\|_J-\|e\|-\text{tiny}\ge\tfrac34\|q\|_{[0,L]} .$$
+$$\|\hat g_{V^Y}-(f+q)\|_J\ge\tfrac{15}{16}\|q\|_{[0,L]}-\|e\|_J,\qquad\text{so}\qquad\|\hat g_{V^Y}-(f+q)\|_J^2\ge\tfrac9{16}\|q\|_{[0,L]}^2-4\|e\|_J^2 .$$
+Here we used $(x-y)_+^2\ge\frac34x^2-3y^2$.
 Let $V'$ have, between $y^-$ and $y^+$, separate pieces on the *odd* cells in $[0,L]$, and on cells of length between $1$ and $2$ outside.
 
 * On $[0,L]$ the noise $\nu$ acts like $q$. So the fit is the projection of $f+q$, up to noise of squared norm at most $C\varkappa^2L\le C$. Its squared distance to $f+q$ is at most $C(|a_j|+|d|)^2L+C\le CL$.
 * Outside, the fit has squared distance at most $CL$ to $f$, as in (A7). And $|q|\le C|d|L^s=CK|t_j-a_j|$ there, so $\|q\|^2\le C\eta_0K^2(t_j-a_j)^2L\le\frac1{32}\|q\|^2_{[0,L]}$ for a small $\eta_0$ that depends on $s$ only.
 
-So $K_m(V^Y)-K_m(V')\ge(\frac9{16}-\frac1{16})\|q\|^2_{[0,L]}-CL$, and
+So $K_m(V^Y)-K_m(V')\ge(\frac9{16}-\frac1{16})\|q\|^2_{[0,L]}-CL-4\|e\|_J^2$, and
 $$K_m(V)-K_m(V')\ge\tfrac12c_sa_0^2K^2L-CL-CC_*\ge1$$
 if $K$ is large, and then $L$ is large.
 
@@ -206,7 +212,7 @@ if $K$ is large, and then $L$ is large.
 There are at least $\frac\pi2N_w$ good and tame windows. Let $n_1$ and $n_2$ be the numbers in Case I and Case II.
 
 Change $V$ in all windows of Case I at once: first add all the breaks, then replace the pieces between each pair. In Lemma 1 the price is a sum over the breaks, and $\sum\|e\|^2_{J}\le\|e\|^2\le C\sum|b_y|^2$ over the different intervals $J$. The intervals $J\subset U$ are disjoint, and between breaks $K_\sigma$ is a sum. So the gains add up, and $nE_{f^{(s)}}(V)\ge n_1$.
-In the same way for Case II with $K_m$ and (A11), $n(E_{f^{(s)}}(V)+E_\sigma(V))\ge n_2$. So
+For Case II use $K_m$ and (A11), and add the breaks of all these windows at once. Now $e$ comes from all breaks together, so $\|e\|_J^2$ may be large for some windows. But only the sum over the windows matters, and $\sum_J4\|e\|_J^2\le C\sum_Y|b_y|^2\le Cn_2C_*$. So the gains add up to at least $n_2$ as in Step 5, and $n(E_{f^{(s)}}(V)+E_\sigma(V))\ge n_2$. So
 $$E_{f^{(s)}}(V)+E_\sigma(V)\ge\frac{\pi N_w}{4n}\ge\frac{c\,\pi s_0}{H}\,n^{-1+\frac1{2s+1}} .$$
 
 For $\mathcal V_w$ nothing changes. The new cells have length at most $2h_n<w$, and the other cells are only cut. And (A1) holds since $E_{f^{(s)}}$ within $\mathcal V_w$ small implies $nL(V)\le C_0/h_n$: the equal cells in Step 0 are in $\mathcal V_w$. $\square$
@@ -219,17 +225,13 @@ For $\mathcal V_w$ nothing changes. The new cells have length at most $2h_n<w$, 
 * **Clusters of knots.** They give no trouble, since breaks are put only into the longest cell of a unit, and the decay counts knots and not distance. A long cell does, as the decay does not see its length. Hence one tick per long cell, and (A4).
 * **Order $s=1$.** Lemma 2 is false there: the noise of a histogram may be zero at many cuts close together. The proof is for $s\ge2$ only. For $s=1$ there is the proof in Lean.
 
-**Least sure.** The bookkeeping in Step 4 (A6 to A10), and the uniform convergence in law for pairs of windows in Step 3, which is stated and not written out.
-
 ## Numerical check
 
 [Code](smooth-splines/check.py), [output](smooth-splines/check.txt) (**Simulation**). In the local model with random knots, whose gaps range from $0.01$ to $3$, and $s=2,3,4$: the numbers $b_i$ away from the break are zero up to rounding, $e$ decays at least like $0.73^{|i|}$, and for $\sigma=1.3\,f^{(s)}$ the change of $K_\sigma$ stays below the bound in Lemma 1 with $C=1$, weights $0.8^{|c-y|}$ and $|c|^{2s+1}$ in place of $\|G-QG\|_c^2$.
-For $s=2,3$ the even cells do not see $\nu$, and the odd cells see $q$. This tests the algebra, not the theorem.
+For $s=2,3$ the even cells do not see $\nu$, and the odd cells see $q$. This tests the algebra, not the theorem. For $s=4$ the bound is so generous that the test says nothing, and breaks were put only in cells longer than $0.1$.
 
 ## What is open
 
-* **A referee.** Nobody has checked this proof.
-* **Citations for $s\ge3$.** (S), (Q) and the theorem of Demko, Moss and Smith were cited from memory. They should be looked up, with the exact form for knots of multiplicity up to $s$.
 * **Other smoothness.** With knots of a fixed multiplicity between $1$ and $s$ the proof seems to go through for $s\ge2$, with zeros of $G_V$ counted with multiplicity. This was not checked in detail (**Conjecture**).
 * **The limit for smooth splines with $s\ge3$.** Lemma 1 has the decay that [Lemma 2 on hindsight](../../hindsight.md#proof-of-theorem-2) lacks for $s\ge3$. Whether it gives Theorem 2 there was not tried.
 * **The size of $c$.** The proof gives a very small constant.

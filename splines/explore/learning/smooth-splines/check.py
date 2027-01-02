@@ -1,5 +1,5 @@
 """Sanity checks for smooth-splines.md (local model, discretized white noise).
-A: break cost (Lemma 2): b_i = 0 off the break, decay of e, size against the bound.
+A: break cost (Lemma 1): b_i = 0 off the break, decay of e, size against the bound.
 B: the two-curve noise (Step 5): even cells do not see nu, odd cells see q.
 Run: python3 check.py   (about 20 seconds, one core)"""
 import os
