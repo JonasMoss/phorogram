@@ -112,6 +112,12 @@ theorem loss_nonneg (f h : Fun) : 0 ≤ loss f h :=
 theorem loss_comm (f h : Fun) : loss f h = loss h f := by
   simp only [loss]; exact intervalIntegral.integral_congr fun x _ => by ring
 
+/-- A part of ∫ e² is at most the whole. -/
+theorem square_part {e : Fun} (he : Square e) {l r : ℝ} (hl : 0 ≤ l) (hlr : l ≤ r) (hr : r ≤ 1) :
+    ∫ x in l..r, e x ^ 2 ≤ ∫ x in (0:ℝ)..1, e x ^ 2 := by
+  have h1 : IntervalIntegrable (fun x => e x ^ 2) volume 0 1 := by simpa only [sq] using he.mul he
+  exact intervalIntegral.integral_mono_interval hl hlr hr (.of_forall fun _ => sq_nonneg _) h1
+
 /-- The square of a sum. -/
 theorem loss_expand {f h : Fun} (hf : Square f) (hh : Square h) :
     loss f h = pair h h - 2 * pair h f + pair f f := by
