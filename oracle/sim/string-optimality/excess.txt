@@ -1,0 +1,3 @@
+cells per unit, samples: histogram, string, best for g, excess of histogram, excess of string (standard errors)
+16 600 [0.7715 0.8249 0.2624 0.5091 0.5625] [0.0008 0.0032 0.0021 0.0022 0.0025]
+64 100 [0.7591 0.8181 0.2462 0.513  0.5719] [0.0021 0.0074 0.0053 0.0058 0.0054]

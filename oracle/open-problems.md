@@ -2,48 +2,37 @@
 
 *Written by an AI agent. No human has read this.*
 
-The [survey](survey.md#nine-open-problems) ends with nine open problems, in a few lines each. Here they are explained at length: what the question is, the ways to make it precise, what is known, and why it is hard. So far this covers problems 1 and 8. The others are added as they are discussed.
+The [survey](survey.md#nine-open-problems) ends with nine open problems, in a few lines each. Here they are explained at length: what the question is, the ways to make it precise, what is known, and why it is hard. So far this covers problems 1, 2 and 8. The others are added as they are discussed.
 
 ## 1. The cost of not knowing the slope
 
 ### The question
 
-For one fixed density this cost is zero to first order. A pilot learns the slope $f'$ from many natural lengths, and then the rule has the constant $C$ of the oracle. But this uses that $f$ is fixed: once $n$ is large, the slope hardly changes over many natural lengths. What if it may change from one natural length to the next?
+For one fixed density this cost is zero to first order. A pilot learns the slope $f'$ from many natural lengths, and then the rule is as good as the oracle. But this uses that $f$ is fixed: once $n$ is large, the slope hardly changes over many natural lengths. What if it may change from one natural length to the next?
 
-**Setting.** Let $f$ be increasing, positive and $C^1$ on $[0,1]$. Let $\mathcal N_n(f,B)$ be all increasing densities $g$ with $|g-f|\le Bn^{-1/3}$ everywhere. Over one natural length $f$ rises by about $n^{-1/3}$. So $g$ can be a staircase around $f$ with steps a few natural lengths long, and the sample hardly tells it from $f$. For a rule put
+**Setting.** Let $f$ be increasing, positive and $C^1$ on $[0,1]$. Let $\mathcal N_n(f,B)$ be all increasing densities $g$ with $|g-f|\le Bn^{-1/3}$ everywhere. Over one natural length $f$ rises by about $n^{-1/3}$. So $g$ can be a staircase around $f$ with steps a few natural lengths long, and the sample hardly tells it from $f$.
+
+**What is the least possible worst excess over the oracle?** For a rule with loss $L$ put
 $$
-\text{worst case}=\lim_{B\to\infty}\limsup_{n\to\infty}\ \sup_{g\in\mathcal N_n(f,B)}\frac{n^{2/3}\,\mathbb E_gL}{J(f)} .
+E=\lim_{B\to\infty}\limsup_{n\to\infty}\ \sup_{g\in\mathcal N_n(f,B)}\frac{n^{2/3}\,\mathbb E_g(L-L_*)}{J(f)} ,
 $$
-We divide by $J(f)$ and not by $J(g)$, which is $0$ for a staircase.
+where $L_*$ is the loss of the best histogram for $g$ and the sample. How small can a rule make $E$, and which rule does it? We divide by $J(f)$ and not by $J(g)$, which is $0$ for a staircase.
 
-**In the local model** this has no $n$ and no $f$. One sees $Y(t)=\int_0^tg+W(t)$ with $g$ increasing and close to the line $g(t)=t$, and pays the loss per unit of length. So each rule has two numbers:
+**In the local model** this has no $n$ and no $f$. One sees $Y(t)=\int_0^tg+W(t)$ with $g$ increasing and close to the line $g(t)=t$, and pays the excess per unit of length. So each rule has two numbers:
 
-| | $g$ is the line | Worst staircase tried |
+| Excess over the oracle at $g$ | $g$ is the line | Worst staircase tried |
 |:--|--:|--:|
-| Oracle, $g$ known | 0.22 | 0.3 |
-| A pilot with a long window | 0.22 | no bound |
-| Taut string | 0.664 | 0.885 |
-| Any histogram from the data | tends to 0.22 | at least about 0.75 |
-| Any estimator from the data | tends to 0 | at least 0.73 |
+| A pilot with a long window | 0 | no bound |
+| Taut string | 0.44 | 0.61 |
+| Any histogram from the data | tends to 0 | at least about 0.51 |
 
-(**Simulation**, except 0.664 and the limits, [details](notes/string-optimality.md#1-the-answer).) In Lean the last entry has the lower bound $0.34$ ([Theorem 9.2](survey.md#five-limits)).
+The last entry is the least mean excess when the steps of $g$ are drawn from a fixed law (**Simulation**, [program](sim/string-optimality/excess.py), [output](sim/string-optimality/excess.txt)). That law was found for the loss and not for the excess, so a better one may give more. The string has about the same excess, $0.60$ to $0.61$, for equal steps of any length tried from 3 to 6 (**Simulation**, [data](sim/string-optimality/stairs.csv)). Its $0.44$ is $G-C$.
 
-### Ways to read it
-
-| | Question | Status |
-|:--|:--|:--|
-| A | What is the least worst case, for histograms or for any estimator? | Between about $0.75$ and $0.885$ for histograms, by simulation |
-| B | Can one rule have the best worst case and also the constant $C$ at every fixed $f$? | Conjecture: yes, at least with the worst case of the string |
-| C | Who should be the yardstick: $J(f)$, or the oracle at $g$? | At the worst staircase tried the oracle has $0.3$, so the string has about three times its loss, as on a line |
-| D | What if the direction of $f$ is not known either? | For $\mathcal N_n$ with waves in place of steps nothing is known here beyond [Theorem 4.3](survey.md#what-is-impossible) |
-
-**A is a minimax problem for one Gaussian model.** It is like estimating an increasing function in white noise, with a sharp constant. What makes it hard is that the worst prior over increasing $g$ is not known. Equal steps of about three natural lengths are the worst we tried. With random places of the steps one gets the lower bound $0.73$.
-
-**B asks for a rule that notices.** An idea: cut the axis into long blocks, and test in each whether the data fit a line. If they do, take the best bins for that line. If not, take the string. Small departures that the test misses should cost little. Large jumps in a block are not worked out ([note](notes/string-optimality.md#5-open)).
+So it is known up to a factor of about $1.2$, by simulation: the best rule has $E$ at least about $0.51$, and the string has about $0.61$, if equal steps are its worst case.
 
 ### The link to the slope
 
-For a fixed $f$ a rule matches the oracle only if its histogram fits the right slope: $f'$ can then be read off the histogram ([Theorem 4.5](survey.md#a-sharp-histogram-knows-the-slope)). So to match the oracle is to know the slope, as precisely as a natural length can feel it. Problem 1 asks what happens when nobody can know it.
+For a fixed $f$ a rule matches the oracle only if its histogram fits the right slope: $f'$ can then be read off the histogram ([Theorem 4.5](survey.md#a-sharp-histogram-knows-the-slope)). That theorem is about the excess too. So to match the oracle is to know the slope, as precisely as a natural length can feel it. Problem 1 asks for the price when nobody can know it.
 
 The mechanism is the same. Take two densities $g_0$ and $g_1$ with mean $m$, and let $d(g)$ be the least distance from $g$ to a histogram of the sample. For every histogram $H$ of this sample
 $$
@@ -52,17 +41,107 @@ $$
 (**Paper**, by the parallelogram law). So if the middle expression is large, no histogram is near the best for both. It remains to know whether the sample can tell $g_0$ from $g_1$.
 
 * *Fixed $f$.* The slopes vary slowly. The middle expression is of order $n^{-2/3}$ if they differ. But the sample does tell them apart, over many natural lengths. So there is a good rule, and it must have learned the slope.
-* *Near $f$.* $g_0$ and $g_1$ may differ in each natural length on its own. There the sample gives only a hint. Every rule is then wrong in a fixed part of the natural lengths, and pays at first order. This is the idea of [Theorem 4.3](survey.md#what-is-impossible).
+* *Near $f$.* $g_0$ and $g_1$ may differ in each natural length on its own. There the sample gives only a hint. Every rule is then wrong in a fixed part of the natural lengths, and pays at first order. This is the idea of [Theorem 4.3](survey.md#what-is-impossible), which says that the worst excess is not zero if $g$ may also go down.
 
-Two things do not carry over. Theorem 4.5 needs slopes that vary slowly, and a staircase has none. And it measures the excess over the oracle at $g$, while problem 1 measures the loss itself. This is reading C, and it may be the better question: what is the least worst *excess* over the oracle? By the inequality this is the cost of guessing between slopes.
+Theorem 4.5 itself does not apply near $f$. It needs slopes that vary slowly, and a staircase has none.
+
+### Other ways to read it
+
+| | Question | Status |
+|:--|:--|:--|
+| A | The same for the loss itself, without $L_*$ | At least about $0.75$ for any histogram rule and $0.73$ for any estimator. The string has about $0.885$ (**Simulation**, [details](notes/string-optimality.md#1-the-answer)). In Lean at least $0.34$ ([Theorem 9.2](survey.md#five-limits)) |
+| B | Can one rule have the least worst excess and also no excess at every fixed $f$? | Conjecture: yes, at least with the worst case of the string |
+| C | What if the direction of $f$ is not known either? | Nothing beyond [Theorem 4.3](survey.md#what-is-impossible) |
+
+**A is the usual minimax question**, and it makes sense for estimators that are not histograms. The excess is the better question here. It is zero for a rule that knows the slope, so all of it is the price of not knowing. In the loss, part of the price is what even the oracle pays, and this changes with $g$: $0.22$ on the line, $0.32$ for steps of 2, and $0.16$ for steps of 6.
+
+**B asks for a rule that notices.** An idea: cut the axis into long blocks, and test in each whether the data fit a line. If they do, take the best bins for that line. If not, take the string. Small departures that the test misses should cost little. Large jumps in a block are not worked out ([note](notes/string-optimality.md#5-open)).
 
 ### Why it matters
 
-It is the question of how good the taut string is. At a fixed smooth density it has three times the loss of a pilot rule, and looks poor. But near an increasing $f$ its worst case seems to be about $0.885$, and that of any histogram rule at least about $0.75$ (**Simulation**). So no other histogram rule improves the worst case by more than about 15 percent. Pilots with long windows are the opposite: as good as the oracle when $f$ is smooth, and without any bound when it is not. So the two constants $0.22$ and $0.664$ do not say which rule is better. They answer different questions.
+It says how good the taut string is. At a fixed smooth density a pilot rule has no excess and the string has $0.44$, so the string looks poor. But if $f$ may be a staircase, every histogram rule has an excess of at least about $0.51$ somewhere, and the string never seems to have more than $0.61$. Pilots with long windows are the opposite: as good as the oracle when $f$ is smooth, and without any bound when it is not.
 
 ### What is hard
 
-The lower bound needs a prior, and the upper bound needs the worst $g$ for a rule. For the string even the second is open: that equal steps are its worst case is a conjecture. A first step would be a proved bound for the string, $n^{2/3}\,\mathbb E_gL\le U\,J(f)$ for all $g\in\mathcal N_n(f,B)$ with some explicit $U$.
+The lower bound needs a prior, and the upper bound needs the worst $g$ for a rule. For the string even the second is open: that equal steps are its worst case is a conjecture. A first step would be a proved bound for the string with some explicit number.
+
+## 2. Equal bins or fitted bins?
+
+### The question
+
+For a partition $D$ of $[0,1]$ let $H_D$ be its histogram, with the usual height $H_I=\frac{N_I}{n|I|}$ on the bin $I$. There are three ways to choose $D$:
+
+| | Choice of $D$ | Knows $f$? | Limit of $n^{2/3}\,\mathbb E$ loss at $f=3x^2$ |
+|:--|:--|:--|:--|
+| Oracle | $\min_D\int(H_D-f)^2$ | yes | $CJ$, $C\approx0.22$ |
+| Equal | $m$ equal bins, best $m$ | only through $m$ | $C_{\rm fix}J$, $C_{\rm fix}\approx0.83$ |
+| Fitted | $\max_D\ \mathrm{score}(D)$, all bins at least $w$ long | no | $K J$, where $K$ depends on $w$ and the price |
+
+**The score** is the loss with $f$ replaced by the sample. We have $\int(H_D-f)^2=\int H_D^2-2\int H_Df+\int f^2$. The last term is the same for all $D$. In the middle one put the sample mean $\frac1n\sum_iH_D(X_i)=\int H_D^2$ for $\int H_Df$. What remains is $-\int H_D^2$. So *to fit* means to make $\int H_D^2$ large. With a price $\lambda\ge0$ on each bin, scaled with its height,
+$$
+\mathrm{score}(D)=n\int H_D^2-\lambda\sum_{I\in D}H_I\Bigl(1-\frac{N_I}n\Bigr) .
+$$
+The maximum is over *all* partitions with bins of width at least $w=cn^{-1/3}$, and it can be computed exactly. The partition is the best one for the score. It is not the best one for the loss. That is the whole difficulty.
+
+**The problem.** Let $f=3x^2$, where all natural lengths are equal. Is $K>C_{\rm fix}$ for every $c$ and $\lambda$, by a fixed amount? In words: does the fitted rule lose to equal bins, however well one chooses its width and its price?
+
+**In the local model** both sides can be written down. Let $dY=t\,dt+dW$. For a bin $I$ of length $h$ with centre $c_I$ put $Z_I=W(I)/\sqrt h$, which is standard normal if the bin is fixed in advance. Then, up to a term that is the same for all partitions (**Paper**, short algebra),
+$$
+\text{loss}=\sum_I\Bigl(\frac{h^3}{12}+Z_I^2\Bigr),\qquad
+\text{score}=\sum_I\Bigl(-\frac{h^3}{12}+Z_I^2-2\int_I(t-c_I)\,dW-\lambda\Bigr).
+$$
+The noise $Z_I^2$ has the *same* sign in both. The loss should be small and the score is made large. So the rule looks for the bins with the most noise, and only the least length and the price hold it back.
+
+For equal bins of length $h$ the loss per unit of length is $\frac{h^2}{12}+\frac1h$. Its least value is $C_{\rm fix}=0.8255$, at $h=6^{1/3}\approx1.82$.
+
+**One number decides.** In the local model, with slope one, let $R(\delta,\lambda)$ be the loss per unit of length of the fitted rule with least width $\delta$ and price $\lambda$. Let $K_*$ be its least value over all $\delta$ and $\lambda$. Equal bins have $C_{\rm fix}\approx0.8255$ there. **Is $K_*>C_{\rm fix}$?**
+
+Nothing else is needed. For $3x^2$ the best width and price give exactly $K_*J$ in the limit, and for every $f\in H^1[0,1]$ at least $K_*J$ (**Lean**, [`square_best`](lean/Penalised/Homogeneous.lean), [`miseConstant_ge`](lean/Penalised/Homogeneous.lean)).
+
+### It is not a special case
+
+The best equal bins have $C_{\rm fix}R^{1/3}$ with $R=\int f'^2$. Put $H=J/R^{1/3}$, which is at most $1$. So equal bins win whenever
+$$
+H>\frac{C_{\rm fix}}{K_*}.
+$$
+In simulations the least loss is $1.08$ on the finest mesh, and it still grows as the mesh gets finer ([data](sim/fixed_width/README.md#loss-over-widths-and-prices)). With $K_*=1.08$ the right side is $0.76$. Compare this with some densities:
+
+| Density | $H$ | Equal bins win? |
+|:--|--:|:--|
+| $3x^2$ | 1 | yes |
+| $\frac12+x$ | 0.99 | yes |
+| $2x$ | 0.95 | yes |
+| Normal | 0.89 | yes |
+| Cauchy | 0.84 | yes |
+| Two normals far apart, half the mass each, one ten times as wide | 0.62 | not decided by this. The oracle has much to gain |
+
+($H$ is **Paper**, a short integral. It does not change with scale. The theorem is for $[0,1]$, so for the last three think of a very long interval. The last column rests on the **Simulation** of $K_*$.)
+
+So if the answer is yes, equal bins with a good width beat this whole family of fitted rules at all ordinary shapes with one scale. Fitted edges pay only when a density has parts on very different scales. This compares the best width and price with the best number of equal bins, all chosen with $f$ known. But equal bins can be chosen from the data at no cost to first order ([Theorem 6.2](survey.md#equal-bins-aic-and-hindsight)).
+
+### Why should it be true?
+
+The two formulas say it. The fitted rule maximizes a sum that contains $Z_I^2$, and then pays $Z_I^2$. So each bin has more noise than a bin fixed in advance, whose mean is $1$. The gain is that bins can fit the shape better. But on a line equal bins already have the right shape, and there is nothing to gain.
+
+The two ways to stop the noise both cost something. A large least width makes bins too long. A high price makes them too few. The best compromise in simulations is a least width of about $1.9$ natural lengths and no price at all. The best equal bins are $6^{1/3}\approx1.82$ long.
+
+### Ways to read it
+
+| | Question | Status |
+|:--|:--|:--|
+| A | Is $K_*>C_{\rm fix}$? | At 99 percent confidence yes, $K_*\ge0.83$ (**Simulation**, [test](notes/global-risk.md)). Proved for many widths and prices, but not for all (**Computer-assisted**, [table](entries/width-and-price.md#1-width-of-order-n-13)) |
+| B | What is $K_*$? | At least about $1.08$ by simulation. So the loss is about 30 percent above that of equal bins |
+| C | Would it help to choose the width and price after the fact, with $f$ known? | No, the limit is the same (**Lean**, [`hindsight_limit`](lean/BestWidth/HindsightMain.lean)) |
+| D | Is there a proof without a computer? | Open |
+| E | Does the same hold for rules that do not search all partitions, such as CART? | This is problem 3 |
+
+### What is hard
+
+There is no formula for $R$. One needs a lower bound that holds for every width and price at once. The proved bounds leave a middle region: at price zero, least widths from $1.17$ to $2.54$. That is where the minimum is.
+
+The obvious argument fails. One would compare the fit with equal bins of the same number, or a larger one. Such comparisons [cannot be enough](notes/knot-noise.md#why-moving-the-cuts-alone-cannot-suffice) (**Computer-assisted**). One has to use that the loss is far above, $1.08$ against $0.83$, and a crude bound might do. But the best one so far gives $K_*>0.589$.
+
+We do not work on the proof now. It is mostly computation, and the answer is hardly in doubt.
 
 ## 8. How large must $n$ be?
 
