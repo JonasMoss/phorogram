@@ -184,7 +184,7 @@ width-and-price	proof	oracle/notes/response-hull.md	859	0
 width-and-price	proof	oracle/notes/response-pressure.md	1016	0
 width-and-price	deleted	oracle/PENALISED-CURVE-PLAN.md	964	0
 width-and-price	entry	oracle/entries/width-and-price.md	4366	1
-bin-number	entry	oracle/entries/bin-number.md	4867	0
+bin-number	entry	oracle/entries/bin-number.md	4888	0
 width-and-price	deleted	oracle/PENALISED-LEAN.md	722	0
 width-and-price	proof	oracle/notes/bin-response.md	1699	0
 width-and-price	keep	oracle/sim/homogeneous/check-banded-filter.py	1972	0
@@ -918,10 +918,10 @@ oracle-loss	keep	oracle/simplify/README.md	260	0
 oracle-loss	keep	oracle/simplify/few-theorems.md	5508	0
 oracle-loss	keep	oracle/simplify/map.md	296	0
 oracle-loss	keep	oracle/simplify/natural-length.md	2966	0
-oracle-loss	keep	oracle/simplify/other-views.md	2938	0
+oracle-loss	keep	oracle/simplify/other-views.md	3047	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
 roughness	keep	oracle/simplify/view-approximation.md	2708	0	
-survey	entry	oracle/survey.md	11815	1
+survey	entry	oracle/survey.md	11848	1
 roughness	keep	oracle/explore/sample-and-tree.md	1808	0	
 roughness	keep	oracle/reviews/approximation-referee.md	881	0	
 survey	keep	oracle/notes/survey-sources.md	10170	0
@@ -935,6 +935,7 @@ regular	keep	oracle/sim/regular/aic/kernel.py	317	0
 best-partition	entry	oracle/entries/best-partition.md	3849	0
 oracle-loss	keep	oracle/reviews/natural-length-referee.md	1488	0
 oracle-loss	keep	oracle/reviews/views-referee.md	1582	0
+oracle-loss	keep	oracle/reviews/novelty-views.md	905	0	
 oracle-loss	keep	oracle/reviews/rewritten-entries.md	1215	0
 oracle-loss	keep	oracle/reviews/survey-statements.md	2086	0
 survey	keep	oracle/reviews/survey-statements-2.md	1632	0
