@@ -992,7 +992,9 @@ freedom	keep	oracle/explore/few-cuts.cpp	361	0
 freedom	keep	oracle/explore/few-cuts.txt	367	0	
 freedom	keep	oracle/reviews/few-cuts-referee.md	1251	0	
 freedom	keep	oracle/reviews/few-cuts-referee.py	361	0	
-oracle-loss	keep	oracle/explore/quadratic-bound.md	2553	0	
+oracle-loss	keep	oracle/explore/quadratic-bound.md	2705	0	
 oracle-loss	keep	oracle/sim/quadratic-bound/check.cpp	1231	0	
 oracle-loss	keep	oracle/sim/quadratic-bound/output.txt	663	0	
 oracle-loss	keep	oracle/sim/quadratic-bound/run.sh	132	0	
+oracle-loss	keep	oracle/reviews/quadratic-bound-referee.md	1242	0	
+oracle-loss	keep	oracle/reviews/quadratic-bound-referee.py	408	0	
