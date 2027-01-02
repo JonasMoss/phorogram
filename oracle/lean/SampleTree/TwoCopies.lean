@@ -133,7 +133,7 @@ theorem two_copies (hθ : ∀ i, ∀ I ∉ W, θ i I = 0) (hE : ∀ i, dot W (θ
         2 * ((∑ i, ∑ j, Real.exp (2 * dot W (θ i) (θ j))) / (Fintype.card ι * X)) := by
       simp only [H]
       rw [integral_sub i12 i3, integral_sub (i1.const_mul _) (integrable_const _), integral_const_mul, integral_const_mul,
-        integral_div, e1, e2]
+        integral_const_mul, integral_div, e1, e2]
       simp
     have : (∑ i, ∑ j, Real.exp (2 * dot W (θ i) (θ j))) / (Fintype.card ι * X) ≤ Fintype.card ι := by
       rw [div_le_iff₀ (by positivity)]; linarith
