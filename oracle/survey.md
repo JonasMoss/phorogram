@@ -46,7 +46,7 @@ With equal bins the rules tie, and the difference is of second order. There hind
 
 The numbers $0.825$ and $0.664$ come from proofs, and $0.22$ is simulated. That $0.22$ stands for a constant which is the same for every density is proved.
 
-**A simple rule.** The pruned tree only cuts intervals into halves. A cut has to pay a price that follows the number of observations in the interval, and intervals with few observations are left alone. It gives up the constant, but it has the rate $n^{-2/3}$ for every tame density with $J<\infty$ ([Theorem 8.2](#8-rough-densities)).
+**A simple rule.** The pruned tree only cuts intervals into halves. A cut has to pay a price that follows the number of observations in the interval, and intervals with few observations are left alone. It gives up the constant, but it has the rate $n^{-2/3}$ for every tame density with $J<\infty$ ([Theorem 8.2](#8-rough-densities)). With a price that is higher where the interval is high for its width, no count has to be left alone. Then the rate holds with one constant over large classes of rough and unbounded densities, and no estimator of any kind has a better one there ([Theorem 8.5](#without-a-floor)).
 
 **Rough densities.** The limit $0.22\,J$ does not need a smooth $f$. It holds for the oracle, and for one rule that sees only the sample, for all densities of bounded variation, with any jumps, and at poles $x^{-\beta}$ with $\beta<\frac14$ ([Theorem 8.1](#8-rough-densities)). At such a pole equal bins no longer have the rate $n^{-2/3}$ ([Theorem 8.3](#8-rough-densities)). At a pole with $\beta\ge\frac14$ we have $J=\infty$, and free bins lose it too.
 
@@ -610,27 +610,11 @@ $$
 r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.
 $$
 
-The logarithm in the third line is real for this tree, already for $f\le2$, if the intervals in $V_p$ are dyadic (**Lean**, [`FlatRule.floor_log`](lean/Survey/FloorLog.lean)). Another rule has $Cn^{-2/3}$ there, again with $C$ depending only on $p$ and the bound for $V_p(f^2)$, and no estimator has a better rate (**Lean**, [`no_log`](lean/Survey/NoLog.lean)). It keeps the Haar coefficient of $I$ if
-$$
-(N^+-N^-)^2\ge192\Bigl(1+\log^+\frac N{n^{4/3}|I|^2}\Bigr)N.
-$$
-So the price rises only where $I$ is high and narrow. The estimate is a step function but not a histogram, and it can be negative ([proof in words](explore/addresses.md#5-an-upper-bound-for-every-density)).
-
 *In the first two parts $C$ depends on $f$. In the last $C$ and $k$ do not. No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
 
-The rule knows nothing about $f$, not even which part applies. In the first part it has the order of the best bins, without a logarithm, unless $f$ is piecewise constant. The third part also holds for $p=\frac23$, and there no estimator has a better rate in the worst case (**Lean**, [`log_needed`](lean/Survey/LogNeeded.lean)). The densities in the last part can have poles $x^{-\beta}$ with $\beta<\frac12$, where $J$ may be infinite. The constants are not known, and the $\lambda$ and $K$ of the theorem are far too large for practice. In simulations with $\lambda=6$ and $K=2$ no logarithm is seen for $f=\frac12+x$ (**Simulation**, [entry](entries/roughness.md#simulation)), but no theorem covers these values. The rate in the last part is not ours. The lower bound with the second exponent is by Birgé ([2014](https://doi.org/10.1007/s00440-013-0488-x)), and Sart ([2021](https://doi.org/10.1214/21-EJS1856)) has the rate up to logarithms on larger classes, with a similar rule over the same partitions. His price also follows the count, but has a logarithm ([comparison](entries/roughness.md#dyadic-trees)).
+The rule knows nothing about $f$, not even which part applies. In the first part it has the order of the best bins, without a logarithm, unless $f$ is piecewise constant. The third part also holds for $p=\frac23$, and there no estimator has a better rate in the worst case (**Lean**, [`log_needed`](lean/Survey/LogNeeded.lean)). For $p>\frac23$ [the floor can go](#without-a-floor), and the logarithm with it. The densities in the last part can have poles $x^{-\beta}$ with $\beta<\frac12$, where $J$ may be infinite. The constants are not known, and the $\lambda$ and $K$ of the theorem are far too large for practice. In simulations with $\lambda=6$ and $K=2$ no logarithm is seen for $f=\frac12+x$ (**Simulation**, [entry](entries/roughness.md#simulation)), but no theorem covers these values. The rate in the last part is not ours. The lower bound with the second exponent is by Birgé ([2014](https://doi.org/10.1007/s00440-013-0488-x)), and Sart ([2021](https://doi.org/10.1214/21-EJS1856)) has the rate up to logarithms on larger classes, with a similar rule over the same partitions. His price also follows the count, but has a logarithm ([comparison](entries/roughness.md#dyadic-trees)).
 
 *Idea.* On a tree the loss is a sum over the intervals. So the pruned tree loses at most a multiple of what the best tree costs, chosen with $f$ known, if that tree cuts only intervals with mass at least $\frac{2K\log n}n$ ([`flat_tree`](lean/Survey/FlatPrice.lean)). This holds for every $f\in L^2$. The price has no logarithm, so on the way down some cuts are made by chance. The floor on the counts keeps the sum of these small. What is left is to find one good tree for each $f$. Steps: [entry, section 6](entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates).
-
-**Why trees are enough.** A narrow spike among $2^m$ places has an address of $m$ bits. A tree needs about $m$ cuts to reach it. The sample needs about $m$ units of evidence to find it, because on the way down it sees nothing. So both pay the same. In white noise this is a theorem. Take a class of signals that is closed under shrinking the Haar coefficients and under swapping the halves of dyadic intervals. Then the least worst risk of any estimator is between two absolute multiples of the worst cost of the best tree (**Lean**, [`sample_tree`](lean/Survey/SampleTree.lean), [proof in words](explore/sample-and-tree.md)). For densities with $f\le M$ the same holds, with constants that depend only on $M$. There one only asks for the shrunken densities between $\frac12$ and $\frac32$ (**Lean**, [`sample_tree_density_upper`](lean/Survey/SampleTreeDensity.lean) and [`sample_tree_density_lower`](lean/Survey/SampleTreeDensity.lean), [proof in words](explore/sample-and-tree-densities.md)). The constants must grow with $M$ (**Paper**).
-
-*Without a bound on $f$* the loss is counted in $L^2$, but the evidence in relative entropy. A high spike then has much loss and little evidence. So a spike that can be in $2^m$ places is lost if its relative entropy to the base is below a constant times $m$, however high it is. This, the noise, and the intervals with less than about one observation each bound the risk from below, with absolute constants (**Paper**, [proofs](explore/addresses.md), checked by a second AI agent). Whether their sum is the right order for all such classes is open.
-
-*Idea of the lower bound.* Hide a part of the signal at random addresses. Two independent copies of it then rarely overlap. An estimate that is good from one sample would also predict a second sample well, better than is possible if the copies do not overlap.
-
-For a single density it is false. With one jump, at $\frac13$, a tree needs about $\log n$ cuts and loses order $\frac{\log n}n$, but two bins with a fitted edge lose order $\frac1n$. That address is as long, but every interval around the jump shows where to go next. So an address costs something only where the sample sees nothing.
-
-*Earlier work.* The upper bound is model selection as in Birgé and Massart ([2001](https://doi.org/10.1007/s100970100031), Theorem 2). For some smoothness classes Donoho ([1997](https://doi.org/10.1214/aos/1069362377), section 10) has the risk of the best tree as the minimax risk, up to constants. There addresses never matter. For classes closed under shrinking, Donoho ([1993](https://doi.org/10.1006/acha.1993.1008), Theorem 11) has the risk up to a logarithm as $\sup\sum_I\min(b_I^2,\sigma^2)$, the cost of the best terms without a tree. The theorem here says what becomes of that logarithm. Prasadan and Neykov ([2026](https://arxiv.org/abs/2412.03832)) give the risk in terms of local entropy. We have not found the lower bound for all classes with the two conditions ([search](reviews/novelty-sample-tree.md)).
 
 ### Poles
 
@@ -661,6 +645,45 @@ So equal bins are made for $H^1$, and free bins for everything down to $p=\frac2
 In the first row it is one and the same tree, with $\lambda=2500$ and $K=100$, for all $p\ge\frac23$, $M$ and $v$. It knows none of them. So up to constants a simple histogram rule is as good on these classes as any estimator, smooth ones included. *Idea.* Cut where the squared distance of $f$ from its mean is above $\frac1n$. By the bound on $V_p$ there are few such cuts on each level, and for $p>\frac23$ their numbers fall geometrically away from one level. At $p=\frac23$ all levels can count, and that is the logarithm.
 
 *Earlier work.* The rates of the first row are classical in form. That one dyadic histogram has them for all $p\ge\frac23$ follows from an inequality of Akakpo ([2012](https://arxiv.org/abs/1102.3108), Theorem 3 and Proposition 5) and a count of the cuts, though we have not found it stated. Sart ([2026](https://hal.science/hal-05497989), p. 24) has $n^{-2/3}$ for $p>\frac23$ with a wavelet rule. More is in the [literature check](reviews/novelty-sample-tree.md).
+
+### Without a floor
+
+The floor guards against cuts made by chance. But it also forbids some cuts that are real. Let $f\le2$ have many small steps down to $0$, each with fewer than $K\log n$ observations. Then no tree with the floor cuts there. So every such tree, whatever it does above the floor, has mean loss at least $\frac14\bigl(\frac{\log n}n\bigr)^{2/3}$ at some such $f$ for large $n$, and these $f$ have a common bound for $V_p(f^2)$ with dyadic intervals (**Lean**, [`floor_log`](lean/Survey/FloorLog.lean)). There is a better guard: drop the floor, and raise the price where $I$ is high for its width.
+
+**Theorem 8.5 (no floor, no logarithm)** (**Lean**, [`no_log_hist`](lean/Survey/NoLogHist.lean), and [`no_log`](lean/Survey/NoLog.lean) for the last sentence). *Take the tree of halves with the largest gain minus price, among all trees down to length $n^{-2}$, where the price of cutting $I$ is*
+$$
+960\Bigl(1+\log^+\frac N{n^{4/3}|I|^2}\Bigr)\frac N{n^2|I|}.
+$$
+*Let $p>\frac23$ and $W>0$. For every $n\ge1$ the mean loss of this histogram is at most $Cn^{-2/3}$ for all densities with $V_p(f^2)\le W$, where $C$ depends only on $p$ and $W$. No estimator of any kind has a better rate.*
+
+There is no bound on $f$ from above or below. So the first row of Theorem 8.4 holds for $p>\frac23$ without $f\le M$.
+
+*Why this price?* The fraction compares the height $\frac N{n|I|}$ with $n^{1/3}|I|$. At height $1$ and the usual width $n^{-1/3}$ it is $1$, and there the price is as before. Below that width each halving doubles the number of places where chance can look like a step. The logarithm in the price grows with the number of halvings, and pays for that.
+
+*Idea.* The tree is the best one for its score. So its loss is at most a multiple of the cost of any one tree chosen with $f$ known, plus the noise that the prices do not cover. This noise adds up to the order $n^{-2/3}$. A cheap tree cuts $I$ until it is too high for its width, compared with the roughness of $f^2$ seen on the way down. The costs of its cuts form a geometric sum, and little energy is left below ([proof in words](explore/addresses.md#a-histogram-with-this-rate)).
+
+Neither guard is best everywhere:
+
+| | Floor $K\log n$ | Raised price |
+|:--|:--|:--|
+| $V_p(f^2)\le W$, $p>\frac23$ | loses $(\log n)^{2/3}$ | $n^{-2/3}$, the best rate |
+| $f\le M$, $V_{2/3}(f)\le v$ | $\bigl(\frac{\log n}n\bigr)^{2/3}$, the best rate | not known |
+| Tame $f$ with $J<\infty$ | $n^{-2/3}$ | the same if $f$ is in a class above. Otherwise not known |
+| Pole $x^{-\beta}$, $\frac14<\beta<\frac12$ | loses a power of $\log n$ | not known. We expect a loss too |
+
+The number $960$ comes from the proof and is far too large for practice. We have not tried smaller ones.
+
+### Why trees are enough
+
+A narrow spike among $2^m$ places has an address of $m$ bits. A tree needs about $m$ cuts to reach it. The sample needs about $m$ units of evidence to find it, because on the way down it sees nothing. So both pay the same. In white noise this is a theorem. Take a class of signals that is closed under shrinking the Haar coefficients and under swapping the halves of dyadic intervals. Then the least worst risk of any estimator is between two absolute multiples of the worst cost of the best tree (**Lean**, [`sample_tree`](lean/Survey/SampleTree.lean), [proof in words](explore/sample-and-tree.md)). For densities with $f\le M$ the same holds, with constants that depend only on $M$. There one only asks for the shrunken densities between $\frac12$ and $\frac32$ (**Lean**, [`sample_tree_density_upper`](lean/Survey/SampleTreeDensity.lean) and [`sample_tree_density_lower`](lean/Survey/SampleTreeDensity.lean), [proof in words](explore/sample-and-tree-densities.md)). The constants must grow with $M$ (**Paper**).
+
+*Without a bound on $f$* the loss is counted in $L^2$, but the evidence in relative entropy. A high spike then has much loss and little evidence. So a spike that can be in $2^m$ places is lost if its relative entropy to the base is below a constant times $m$, however high it is. This, the noise, and the intervals with less than about one observation each bound the risk from below, with absolute constants (**Paper**, [proofs](explore/addresses.md), checked by a second AI agent). Whether their sum is the right order for all such classes is open.
+
+*Idea of the lower bound.* Hide a part of the signal at random addresses. Two independent copies of it then rarely overlap. An estimate that is good from one sample would also predict a second sample well, better than is possible if the copies do not overlap.
+
+For a single density it is false. With one jump, at $\frac13$, a tree needs about $\log n$ cuts and loses order $\frac{\log n}n$, but two bins with a fitted edge lose order $\frac1n$. That address is as long, but every interval around the jump shows where to go next. So an address costs something only where the sample sees nothing.
+
+*Earlier work.* The upper bound is model selection as in Birgé and Massart ([2001](https://doi.org/10.1007/s100970100031), Theorem 2). For some smoothness classes Donoho ([1997](https://doi.org/10.1214/aos/1069362377), section 10) has the risk of the best tree as the minimax risk, up to constants. There addresses never matter. For classes closed under shrinking, Donoho ([1993](https://doi.org/10.1006/acha.1993.1008), Theorem 11) has the risk up to a logarithm as $\sup\sum_I\min(b_I^2,\sigma^2)$, the cost of the best terms without a tree. The theorem here says what becomes of that logarithm. Prasadan and Neykov ([2026](https://arxiv.org/abs/2412.03832)) give the risk in terms of local entropy. We have not found the lower bound for all classes with the two conditions ([search](reviews/novelty-sample-tree.md)).
 
 ## 9. Where the picture ends
 
@@ -719,4 +742,4 @@ We ask how well a histogram estimates $f$, not which bins show a data set best.
 6. **Are equally spaced edges best?** In [Theorem 3.4](#3-the-oracle-after-the-data), zoom in on a line plus noise and allow $r$ edges per natural length. Is equal spacing best for every $r$? Is $\varphi$ decreasing? Equal spacing is best to first order for large $r$, and $\varphi(2r)<\varphi(r)$ (**Lean**, [entry](entries/oracle-loss.md#open)).
 7. **How random is the number of bins?** Let $f\in H^1[0,1]$ be constant on no interval. Is the variance of the number of bins of the best histogram at most $A_fn$, and is the number, centred and divided by its standard deviation, asymptotically normal? Both hold for [well-behaved densities](entries/best-partition.md#3-how-random-the-number-is) (**Lean**). This says how much the picture varies between samples.
 8. **How large must $n$ be?** At what rate does $n^{2/3}\,\mathbb EL_*$ approach $CJ$ in Theorem 3.1? If $f$ and $|f'|$ are bounded away from zero and $f'$ is Lipschitz, as for $\frac12+x$, the error is $O(n^{-1/6}\sqrt{\log n})$ (**Paper**, [Proposition 3](simplify/other-views.md#a-rate-in-theorem-31), checked by a second AI agent). The bound has no explicit constant, and the exponent is probably not the best. An explicit bound would say what the constants mean for a given sample.
-9. **No logarithm at any pole?** The floor $K(1+\log Z_I)$ of [section 8](#poles) gives a tree the rate of the oracle for most densities with strong poles. Does it for every tame density in $L^2$ that is not piecewise constant? One that is steep on one side only, next to a coarse dyadic point, [may be a problem](entries/roughness.md#a-floor-by-the-crowd). Then one simple rule would have the rate of the best bins at all these densities.
+9. **No logarithm at any pole?** The floor $K(1+\log Z_I)$ of [section 8](#poles) gives a tree the rate of the oracle for most densities with strong poles. Does it for every tame density in $L^2$ that is not piecewise constant? One that is steep on one side only, next to a coarse dyadic point, [may be a problem](entries/roughness.md#a-floor-by-the-crowd). Then one simple rule would have the rate of the best bins at all these densities. But this floor loses a logarithm on the classes of [Theorem 8.5](#without-a-floor) (**Paper**, [Proposition 8](explore/addresses.md#6-both-floors-lose-a-logarithm-here)). Is there one price that is right for both?
