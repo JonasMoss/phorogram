@@ -1,6 +1,6 @@
 # Choosing the knots after seeing the data
 
-*Written by an AI agent. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
+*Written by an AI agent. Another AI agent refereed the proofs, and its objections are worked in, but it has not reread the repairs. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
 
 ## The answer
 
@@ -10,7 +10,7 @@ How much better is that than the [best knots fixed before the data](knots.md)?
 * **Only by a constant factor.** The rate stays the same for every degree, also at poles, jumps and kinks.
 * **The factor is smaller for higher degree and for smoother pieces:** about 3.7 for histograms, 2.4 for separate lines, 2.0 for separate quadratics and 1.5 for continuous lines.
 * **The loss has a limit** of the same form as before the data, $C^*J_s\,n^{-2s/(2s+1)}$. We can prove this for separate pieces of any degree and for continuous lines.
-* **About $n^{1/(2s+1)}$ knots are enough, as before the data.** For lines, about 0.45 per natural length come within 2 percent of the best. That is 1.3 to 1.5 times as many as before the data. Histograms need three times as many.
+* **About $n^{1/(2s+1)}$ knots are enough, as before the data.** For lines, about 0.45 per natural length come within 2 percent of the best known. That is 1.3 to 1.5 times as many as before the data. Histograms need three times as many.
 
 | | Result | Status |
 |:--|:--|:--|
@@ -40,7 +40,7 @@ More knots never raise the first term, the **bias**, and never lower the second,
 
 ## 1. The rate does not change
 
-> **Theorem 1** (**Paper**). *Let $f\in H^s$ be a density that is not a polynomial of degree below $s$, or let $f$ have one [singular point](knots.md#singular-points) as in [Theorem 2 there](knots.md#singular-points). Then, for both families, $\mathbb EL_*$ has the same order as the mean loss of the best knots fixed before the data:*
+> **Theorem 1** (**Paper**). *Let $f\in H^s$ be a density that is not a polynomial of degree below $s$, or let $f$ have one [singular point](knots.md#singular-points), be in $H^s$ away from it, and have $f^{(s)}$ not zero almost everywhere. Then, for both families, $\mathbb EL_*$ has the same order as the mean loss of the best knots fixed before the data:*
 > $$n^{-\frac{2s}{2s+1}},\qquad n^{-\frac{2s}{2s+1}}\log n\ \text{ at }a=-\tfrac1{2s+2},\qquad n^{-\frac{1+2a}{1+a}}\ \text{ at a pole with }a<-\tfrac1{2s+2}.$$
 
 *Idea.* If the loss on an interval is very small, there are many knots, since a long gap has a large bias. At every knot the fit has to follow the data. Then the noise, integrated $s$ times, is close to a polynomial at a dense set of points. But it looks like
@@ -58,7 +58,7 @@ The limit exists, because blocks can be put side by side. $C^*$ depends on the f
 
 > **Theorem 2** (**Paper**). *Take separate pieces of any order $s$, or continuous lines. Let $f\in H^s$ be a density that is not a polynomial of degree below $s$. Then*
 > $$n^{2s/(2s+1)}\,\mathbb EL_*\to C^*J_s,\qquad 0<C^*<\infty.$$
-> *This also holds if $f$ has one singular point of order $a>-\frac1{2s+2}$, so at weak poles, jumps, kinks and zeros.*
+> *This also holds if $f$ has one singular point of order $a>-\frac1{2s+2}$, so a weak pole, jump, kink or zero, and is otherwise in $H^s$ with $f^{(s)}$ not zero almost everywhere.*
 
 *Idea.* Cut $[0,1]$ into blocks of $T$ natural lengths. From above, use the best knots in each block. From below, a block costs at least what it would cost if the knots next to its ends were free of noise. For separate pieces and for lines this changes the cost by less than $T$ in order. ([Proof](#proof-of-theorem-2))
 
@@ -106,11 +106,13 @@ So smoothness does not restrict an oracle that has enough knots. It only adds ch
 > 1. *For every $\eta>0$ there is a $\kappa$ such that $\mathbb EL_K\le(1+\eta)\,\mathbb EL_*$ for large $n$ if $K\ge\kappa\,n^{1/(2s+1)}$.*
 > 2. *If $K_n/n^{1/(2s+1)}\to0$, then $\mathbb EL_{K_n}/\mathbb EL_*\to\infty$.*
 
+For a step function and $s=1$ this would be false: one cut per jump is enough. Here $f^{(s)}=0$ away from the jumps, so it is excluded.
+
 *Proof.* Part 1 is the upper bound in the [proof of Theorem 2](#proof-of-theorem-2), which uses boundedly many knots in each block. Part 2: by [Lemma 2 of knots](knots.md#three-lemmas) the bias alone is at least $cK^{-2s}$. $\square$
 
 **In numbers** (Simulation). Knots per natural length:
 
-| | Best before the data | Within 2 percent, hindsight | Best, hindsight |
+| | Best before the data | Within 1 to 2 percent, hindsight | Best, hindsight |
 |:--|--:|--:|:--|
 | Histogram | 0.55 | 1.7 | no bound, [order $n^{2/3}$ bins in all](https://github.com/JonasMoss/phorogram/blob/main/oracle/entries/best-partition.md) |
 | Separate lines | 0.31 | 0.45 | about 0.6 |
@@ -129,7 +131,7 @@ The loss in the local model if the number is limited:
 **Why histograms differ.** A new cut in a histogram costs no noise if one random function is zero there, and a path like Brownian motion has very many zeros close together. For separate pieces of order $s$, $s$ functions have to be zero at once, and near a given cut this does not happen again. So the long lists of nearly
 free cuts are special to $s=1$.
 
-**Open.** Does a finite number of knots per natural length reach $C^*$ exactly? For separate lines this is a **Conjecture**. In the simulation the best number still grows, from 0.56 to 0.62 as the grid gets 64 times finer. The extra knots are worth almost nothing: a price of $0.03$ per cell holds the number at $0.52$ and raises the loss by $0.001$.
+**Open.** Does a finite number of knots per natural length reach $C^*$ exactly? For separate lines this is a **Conjecture**. In the simulation the best number still grows, from 0.56 to 0.62 as the grid gets 16 times finer. The extra knots are worth almost nothing: a price of $0.03$ per cell holds the number at $0.52$ and raises the loss by $0.001$.
 
 ## 4. A fixed list of allowed knots
 
@@ -140,12 +142,14 @@ Suppose the knots must come from an equally spaced list with $r$ places per natu
 | Histogram | 156% | 61% | 26% |
 | Separate lines | 64% | 24% | 10% |
 | Separate quadratics | 38% | 15% | 6% |
-| Continuous lines | 19% | 4% | 0% |
+| Continuous lines | 19% | 4% | 0%, by definition |
 
-**Continuous lines hardly notice the list.** Four places per natural length are enough. The reason is how the loss changes when a knot moves by $\delta$. If the fit jumps at the knot, the noise changes like Brownian motion, by about $\sqrt\delta$. If the fit is continuous there, the change is smooth to first order.
+For continuous lines the value at $r=16$ is the one we use for $C^*$, and the other entries have errors of about 2 points. Paired runs suggest about 2% at $r=4$.
+
+**Continuous lines hardly notice the list.** Four places per natural length cost only a few percent. The reason is how the loss changes when a knot moves by $\delta$. If the fit jumps at the knot, the noise changes like Brownian motion, by about $\sqrt\delta$. If the fit is continuous there, the change is smooth to first order.
 
 **Conjecture.** For separate pieces the excess has the order $r^{-1/2}$, as for histograms. For continuous lines it first falls like $r^{-3/2}$. But some best knots lie in merged pairs, where the fit jumps. Hence $r^{-1/2}$ should return for very long lists, with a small constant.
-The fitted exponents are 0.6 for histograms and separate lines, 0.7 for separate quadratics and 1.6 for continuous lines.
+The fitted exponents are 0.6 for histograms and separate lines, 0.7 for separate quadratics and 1.6 for continuous lines. The last one is from runs with a price of 0.1 per knot. Without a price the error of the search hides it.
 
 ## Proofs
 
@@ -153,7 +157,7 @@ Constants $c,C>0$ depend only on $s$ unless we say so. Write $\|\cdot\|_I$ for t
 
 ### Proof of Theorem 1
 
-The upper bound is clear, since $L_*$ is at most the loss of any fixed knots. The lower bound follows from a statement about one interval.
+The upper bound holds since $L_*$ is at most the loss of any fixed knots. For separate pieces take the same knots: the bias is not larger, and the noise still has the bound in [Lemma 1 of knots](knots.md#three-lemmas). The lower bound follows from a statement about one interval.
 
 > **Lemma 1.** *There are $c,\varepsilon,N_0>0$ that depend only on $s$ with the following property. Let $I\subset[0,1]$ have length $u$ and let $\varphi,d>0$ satisfy $d^2u^{2s+1}=\varphi/n$. Assume $\varphi\le f\le4\varphi$ on $I$, and $f^{(s)}=\psi+e$ on $I$ where $\psi$ has one sign, $|\psi|\ge d$ and $\int_Ie^2\le\varepsilon d^2u$.
 > Assume also $n\varphi u\ge N_0$ and $\varphi u\le1/N_0$. Then with probability at least $\frac12$, every choice of knots has $\int_I(\hat g-f)^2\ge c\,\varphi/n$.*
@@ -166,7 +170,7 @@ The upper bound is clear, since $L_*$ is at most the loss of any fixed knots. Th
 $$N(x)=\int_{x_0}^x\frac{(x-y)^{s-1}}{(s-1)!}\,\xi(dy),\qquad U(x)=\int_{x_0}^x\frac{(x-y)^{s-1}}{(s-1)!}D(y)\,dy.$$
 Take $s+1$ consecutive different knots in $I$. Their B-spline $B$ is in $V$ and is zero outside $I$. So $\int B\,D=\int B\,\xi$ by the definition of the fit. The two sides are, up to the same factor, the divided differences of $U$ and $N$ at these knots. So all divided differences of order $s$ of $N-U$ at consecutive knots are zero, and $N-U$ agrees at all knots in $I$ with one polynomial $p$ of degree below $s$.
 
-*Compare sizes.* $|U|\le u^{s-1/2}\lambda\le\sqrt\gamma\,\sigma$ with $\sigma=u^{s-1}\sqrt{\varphi u/n}$, which is also the size of $N$. So $N/\sigma$ is within $\sqrt\gamma$ of a polynomial of degree below $s$ at points whose gaps are at most $\eta u$.
+*Compare sizes.* $|U|\le u^{s-1/2}\lambda\le\sqrt\gamma\,\sigma$ with $\sigma=u^{s-1}\sqrt{\varphi u/n}$, which is also the size of $N$. So $N/\sigma$ is within $\sqrt\gamma$ of a polynomial of degree below $s$ at points whose gaps are at most $\eta u$. (For $s=1$ an observation at a knot may count on either side. This changes $N/\sigma$ by at most $(n\varphi u)^{-1/2}$.)
 
 *This is unlikely.* If the lemma were false, there would be $\gamma_i\to0$, $N_{0,i}\to\infty$ and matching $f$, $n$, $I$ for which it happens with probability at least $\frac12$. Rescale $I$ to $[0,1]$. The distribution functions of $f$ on $I$, divided by $\varphi u$, have slopes between 1 and 4. Along a subsequence they converge uniformly to some $\Lambda$. Then $N/\sigma$ converges in law, uniformly, to the
 $(s-1)$-fold integral $G$ of $W(\Lambda(x))$. Choose versions that converge almost surely. Polynomials of degree below $s$ that are bounded on a dense enough set of points lie in a compact set, so with probability at least $\frac12$ the limit $G$ is a polynomial. But $W\circ\Lambda$ is almost surely not a polynomial. $\square$
@@ -175,7 +179,7 @@ $(s-1)$-fold integral $G$ of $W(\Lambda(x))$. Choose versions that converge almo
 There are at least $cn^{1/(2s+1)}$ of them, for a $c$ that depends on $f$. At least half satisfy the condition on $e$. Each has expected loss at least $c/n$. So $\mathbb EL_*\ge cn^{-2s/(2s+1)}$.
 
 **At a pole.** Let $A_+>0$ and let $I_\delta=(x_0+\delta,x_0+2\delta)$ with small $\delta$. There $f$ is of the order $\varphi=c\,\delta^a$, and $|f^{(s)}|$ of the order $d=c\,\delta^{a-s}$, apart from a part $e$ that is small as in [the proof there](knots.md#theorem-2-lower-bounds). Let $K=n\delta^{1+a}$, which has the order of the expected number of observations in $I_\delta$.
-Lemma 1 wants $u=c\,\delta K^{-1/(2s+1)}$. This fits into $I_\delta$ about $cK^{1/(2s+1)}$ times, and $n\varphi u\ge cK^{2s/(2s+1)}$. So if $K$ is at least some constant $K_0$, the expected loss on $I_\delta$ is at least
+Lemma 1 wants $u=c\,\delta K^{-1/(2s+1)}$. This fits into $I_\delta$ about $cK^{1/(2s+1)}$ times. Since $\int_{I_\delta}e^2$ is small compared with $d^2\delta$, at least half of these intervals satisfy the condition on $e$. Also $n\varphi u\ge cK^{2s/(2s+1)}$. So if $K$ is at least some constant $K_0$, the expected loss on $I_\delta$ is at least
 $$c\,K^{1/(2s+1)}\,\frac{\delta^a}n .$$
 
 * *For $a<-\frac1{2s+2}$* take $K=K_0$. Then $\delta$ has the order $n^{-1/(1+a)}$, and the bound has the order $\delta^a/n$, which is $n^{-(1+2a)/(1+a)}$.
@@ -222,7 +226,7 @@ So $\mathbb Ec(T)/T$ and $\mathbb E\tilde c(T)/T$ have the same limit $C^*$. It 
 
 *Separate pieces.* Take $j=1$. The new cells that are not cells of $Z$ have length at most $\delta$. Their bias is at most $CT\delta^{2s}$.
 
-*Continuous lines.* Let $v$ and $r$ be as above, and $r_i=r(z_i)$. Here $|r|\le CT^2$. At a knot between two cells of length at most $\delta$, $r$ is orthogonal to the hat function. As before, now with a term for the curvature of $\tau$, $|r_i|\le\frac12\max(|r_{i-1}|,|r_{i+1}|)+C\delta^2$. So the walk shows that the $j$-th kept knots from either side have $|r_i|\le2^{2-j}CT^2+C\delta^2$.
+*Continuous lines.* Let $v$ and $r$ be as above, and $r_i=r(z_i)$. Here $|r|\le CT^2$. At a knot between two cells of length at most $\delta$, $r$ is orthogonal to the hat function. As before, now with a term for the curvature of $\tau$, $|r_i|\le\frac12\max(|r_{i-1}|,|r_{i+1}|)+C\delta^2$. So the numbers $(|r_i|-2C\delta^2)_+$ at least double along the walk, which shows that the $j$-th kept knots from either side have $|r_i|\le2^{2-j}CT^2+C\delta^2$.
 Let $w$ agree with $v$, except that it is a line between the two middle kept knots. There $|\tau-w|\le2^{2-j}CT^2+C\delta^2$. So the bias grows by at most $CT(2^{-2j}T^4+\delta^4)$. Take $\delta$ small and $j$ large. $\square$
 
 With fewer knots the noise does not grow, also in $V_0$. So with at most $K$ knots the infima $c$ and $\tilde c$ change by at most $\varepsilon$. This holds for every noise, not only for $dW$.
@@ -236,8 +240,8 @@ Rescale a good block to $[0,T]$, and divide the loss by $\varphi_j/n$. Then $f$ 
 $$\int_ID^2\ge\operatorname{dist}_I(f,V_I)^2+\|P_{V_0}\xi\|^2 .$$
 This is the relaxed cost of the block, for the sample. By Lemma 3 it is enough to take at most $K$ knots, up to an error $\varepsilon$. We claim that in the limit the infimum is at least $\tilde c(T)$ in law.
 
-Choose versions for which the noise converges almost surely, and nearly best knots $Z_n$ with at most $K$ elements. A subsequence converges to $Z\subset[0,T]$, where knots may have merged. The best approximations to $\tau$ converge to functions in the space of $Z$, where a knot counts as often as knots have merged there. So the limit of the bias is at least that of $Z$. Each B-spline of $Z$ is a limit in $L^1$ of
-B-splines $v_n$ of $Z_n$ with bounded variation. So the measures $dv_n$ converge weakly, and $\int v_n\xi=-\int\xi([0,x])\,dv_n(x)$ converges, since $W$ is continuous. So the limit of the noise is at least that of $Z$. The cost of a $Z$ with merged knots is a limit of costs of sets without, hence at least $\tilde c(T)$.
+Choose versions for which the noise converges almost surely, and nearly best knots $Z_n$ with at most $K$ elements. A subsequence converges to $Z\subset[0,T]$, where knots may have merged. The best approximations to $\tau$ converge to functions in the space of $Z$, where a knot counts as often as knots have merged there, but at most $s$ times. So the limit of the bias is at least that of $Z$. Each B-spline of $Z$ is a limit in $L^1$ of
+B-splines $v_n$ of $Z_n$ with bounded variation. So the measures $dv_n$ converge weakly, and $\int v_n\xi=-\int\xi([0,x])\,dv_n(x)$ converges, since $W$ is continuous. B-splines whose support shrinks to a point are left out, which only lowers the noise. So the limit of the noise is at least that of $Z$. The cost of a $Z$ with merged knots is a limit of costs of sets without, hence at least $\tilde c(T)$.
 
 By Fatou's lemma the expected loss on a good block is at least $(\mathbb E\tilde c(T)-o(1))\,\varphi_j/n$. Add the blocks. Their number in $G_j$ is $|G_j|/(Tu_j)$, and $\varphi_j/(nu_j)=n^{-2s/(2s+1)}(\varphi_j^sd_j)^{2/(2s+1)}$. So
 $$\liminf n^{2s/(2s+1)}\,\mathbb EL_*\ge\frac{\mathbb E\tilde c(T)-o(1)}T\,(J_s-o(1))\qquad\text{as }\eta,\varepsilon\to0.$$
@@ -246,8 +250,12 @@ Let $T\to\infty$. This did not use what $f$ is like outside $G$.
 **Upper bound.** Put full breaks at the ends of all good blocks. Inside a good block take the best of a finite list of knot sets for this sample. The losses for the sets in the list converge jointly in law to those in the model, with bounded second moments. So the mean of the least one converges. As the list grows, the limit decreases to $\mathbb Ec(T)$, since the cost is continuous in the knots. So the good blocks contribute at most
 $\frac{\mathbb Ec(T)+o(1)}T(J_s+o(1))\,n^{-2s/(2s+1)}$.
 
-On the rest take separate pieces on equal cells, with a density of cells $n^{1/(2s+1)}q$ where $q>0$ is constant on finitely many intervals. The mean loss there, times $n^{2s/(2s+1)}$, has a limit of at most $C\int(|f^{(s)}|^2q^{-2s}+fq)$ over the rest. The best step function $q$ makes this at most $C\int(f^s|f^{(s)}|)^{2/(2s+1)}+\eta$, which is $o(1)$ as $\eta\to0$.
-The bad blocks belong to the rest. With Proposition 3 the breaks are allowed for continuous lines too. Each block has boundedly many knots, which gives Theorem 4, part 1.
+*Bad blocks.* Let $T$ be an integer, and cut each bad block in $G_j$ into $T$ cells of length $u_j$, with separate pieces. The bad blocks are at most a share $\sqrt\eta$ of all, and $\int|f^{(s)}|^2$ over them is at most $C\sqrt\eta\,d_j^2|G_j|$. So their bias is at most $C\sqrt\eta\,u_j^{2s}d_j^2|G_j|$ and their noise at most
+$C\sqrt\eta\,\frac{|G_j|}{u_j}\frac{\varphi_j}n$. Both are $O(\sqrt\eta)$ times the share of $G_j$ in $J_s\,n^{-2s/(2s+1)}$. The piece left over at the end of $G_j$ is one more such block, which does not matter as $n\to\infty$.
+
+*Outside $G$*, which does not depend on $n$, take separate pieces on equal cells, with a density of cells $n^{1/(2s+1)}q$ where $q>0$ is constant on finitely many intervals. The mean loss there, times $n^{2s/(2s+1)}$, has a limit of at most $C\int(|f^{(s)}|^2q^{-2s}+fq)$. The best step function $q$ makes this at most $C\int(f^s|f^{(s)}|)^{2/(2s+1)}+\eta$, which is $o(1)$ as $\eta\to0$.
+
+With Proposition 3 the breaks are allowed for continuous lines too. Each block has boundedly many knots, which gives Theorem 4, part 1.
 
 **A singular point with $a>-\frac1{2s+2}$.** The lower bound holds as it stands. For the upper bound put breaks at distance $\epsilon$ from $x_0$, and use the above outside. Inside use $m$ graded cells on each side with [the rule](knots.md#singular-points), scaled to length $\epsilon$. By the same computation the bias is at most $C(\epsilon^{1+2a}+\epsilon^{2s})\,m^{-2s}$ and the noise at most
 $C\epsilon^{\min(a,0)}\frac mn$. Take $m=\epsilon^\gamma n^{1/(2s+1)}$ with $\gamma>\max(-a,0)$ and $2s\gamma<1+2a$. Such a $\gamma$ exists exactly because $a>-\frac1{2s+2}$. Then $n^{2s/(2s+1)}$ times the mean loss inside is at most $C\epsilon^{\gamma'}$ with $\gamma'>0$. Let $\epsilon\to0$. $\square$
