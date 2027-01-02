@@ -56,6 +56,13 @@ open scoped Nat Finset Topology
 #print axioms power_density
 #print axioms flat_error
 #print axioms limit_needed
+#print axioms window_bound
+#print axioms window_mean
+#print axioms exists_point
+#print axioms oracle_lower
+#print axioms separate_lower
+#print axioms smooth_lower
+#print axioms oneStep_beats
 
 noncomputable section
 variable {n s : ℕ} {X : Fin n → ℝ}
@@ -212,3 +219,48 @@ example (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) {η τ : ℝ} (hη : 0 ≤ η) (hη1
   simp only [loss, eval_mul, eval_C, eval_pow, eval_X] at h
   refine le_trans (le_of_eq ?_) h
   norm_num [Nat.factorial]; ring
+
+/-! ## No spline beats the rate, for the densities 1/2 + x and 3x² -/
+
+theorem line_not_const : ¬ ∃ p ∈ degreeLT ℝ 1, ∀ x ∈ Icc (0:ℝ) 1, 1/2 + x = p.eval x := by
+  rintro ⟨p, hp, h⟩
+  have hc := eq_C_of_natDegree_le_zero (natDegree_le_iff_coeff_eq_zero.mpr
+    ((degree_lt_iff_coeff_zero p 1).mp (mem_degreeLT.mp hp)))
+  have h0 := h 0 (by simp); have h1 := h 1 (by simp)
+  rw [hc, eval_C] at h0 h1
+  linarith
+
+/-- Histograms and the density 1/2 + x. -/
+example : ∃ c > 0, ∀ᶠ n : ℕ in atTop, ENNReal.ofReal (c * (n:ℝ) ^ (-(2 * (1:ℕ) / (2 * (1:ℕ) + 1)) : ℝ)) ≤
+    ∫⁻ X, ENNReal.ofReal (best (separateSpaces 1) (fun x => 1/2 + x) X) ∂sampling (fun x => 1/2 + x) n :=
+  separate_lower le_rfl line_density (ContDiff.hs le_rfl (by fun_prop)) line_not_const
+
+/-- The corrected pilot of the example for `oneStep_rate` beats the best histogram. -/
+example : ∃ K : ℕ → ℕ, (∀ n, 0 < K n) ∧ Tendsto (fun n : ℕ => (∫⁻ X, ENNReal.ofReal (loss (fun x => 1/2 + x)
+    (oneStep (pieces 1 (equalCuts (K n))) X fun x => 12 * (mean X id - 1/2) * x)) ∂sampling (fun x => 1/2 + x) n) /
+      ∫⁻ X, ENNReal.ofReal (best (separateSpaces 1) (fun x => 1/2 + x) X) ∂sampling (fun x => 1/2 + x) n)
+        atTop (𝓝 0) :=
+  oneStep_beats le_rfl line_density (ContDiff.hs le_rfl (by fun_prop)) line_not_const
+    (𝒱 := separateSpaces 1) ⟨_, ∅, by simp, rfl⟩ (fun _ ⟨Z, _, h⟩ => ⟨Z, h ▸ .pieces le_rfl Z, h.le⟩) (fun _ _ _ => ContDiff.hs le_rfl (by fun_prop)) line_pilot
+
+theorem square_density : Density fun x => 3 * x ^ 2 where
+  nonneg x _ := by positivity
+  mass := by rw [intervalIntegral.integral_const_mul, integral_pow]; norm_num
+
+theorem square_not_line : ¬ ∃ p ∈ degreeLT ℝ 2, ∀ x ∈ Icc (0:ℝ) 1, 3 * x ^ 2 = p.eval x := by
+  rintro ⟨p, hp, h⟩
+  have hc := eq_X_add_C_of_natDegree_le_one (natDegree_le_iff_coeff_eq_zero.mpr
+    ((degree_lt_iff_coeff_zero p 2).mp (mem_degreeLT.mp hp)))
+  have h0 := h 0 (by simp); have h1 := h 1 (by simp); have h2 := h (1/2) (by norm_num)
+  rw [hc] at h0 h1 h2
+  simp only [eval_add, eval_mul, eval_C, eval_X] at h0 h1 h2
+  linarith
+
+/-- Separate and continuous lines and the density 3x². -/
+example : ∃ c > 0, ∀ᶠ n : ℕ in atTop, ENNReal.ofReal (c * (n:ℝ) ^ (-(2 * (2:ℕ) / (2 * (2:ℕ) + 1)) : ℝ)) ≤
+    ∫⁻ X, ENNReal.ofReal (best (separateSpaces 2) (fun x => 3 * x ^ 2) X) ∂sampling (fun x => 3 * x ^ 2) n :=
+  separate_lower one_le_two square_density (ContDiff.hs one_le_two (by fun_prop)) square_not_line
+
+example : ∃ c > 0, ∀ᶠ n : ℕ in atTop, ENNReal.ofReal (c * (n:ℝ) ^ (-(2 * (2:ℕ) / (2 * (2:ℕ) + 1)) : ℝ)) ≤
+    ∫⁻ X, ENNReal.ofReal (best (smoothSpaces 2) (fun x => 3 * x ^ 2) X) ∂sampling (fun x => 3 * x ^ 2) n :=
+  smooth_lower one_le_two square_density (ContDiff.hs one_le_two (by fun_prop)) square_not_line
