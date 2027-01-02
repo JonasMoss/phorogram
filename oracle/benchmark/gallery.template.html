@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Benchmark densities</title>
+<meta name="claude:search" content="A gallery of 406 benchmark probability densities for histograms, in 18 problems. Pick a problem to see its densities as small plots with the factor that moves, then open one to see its numbers and the price of equal, dyadic and greedy bins as the sample size grows.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#5f5f5f,#a6a6a6);--rule:light-dark(#dedede,#3a3a3a);--band:light-dark(#0f2f57,#10233d);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624);--c:light-dark(#00b894,#00a888);--d:light-dark(#f2a600,#d28e05);--fill:light-dark(#257de01f,#338ced33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px max(16px,calc(50vw - 620px)) 20px}
+h1{font-size:34px;line-height:1.08;margin:0 0 8px;font-weight:600}header p{margin:0 0 16px;max-width:68ch;color:#d5e0ee}
+nav{display:flex;flex-wrap:wrap;gap:6px}nav a{color:#fff;text-decoration:none;padding:9px 12px;border-radius:6px;background:#ffffff1c;font-size:14px;line-height:1.3}nav a small{opacity:.75;font-size:13px}nav a[aria-current]{background:#fff;color:#0f2f57;font-weight:600}
+main{padding:22px max(16px,calc(50vw - 620px)) 60px}h2{font-size:25px;line-height:1.2;margin:0 0 4px;max-width:36ch;text-wrap:balance}h2+p{margin:0 0 20px;color:var(--soft)}h3{font-size:16px;margin:26px 0 10px;border-top:1px solid var(--rule);padding-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:18px 20px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:start;cursor:pointer}
+.k{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}.k svg{display:block;width:100%;height:auto;aspect-ratio:10/4.3;border-bottom:1px solid var(--soft)}.k:hover svg{background:var(--fill)}
+.k b{display:block;font-size:15px;margin-top:5px;overflow-wrap:anywhere}.k span{display:block;font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+path.f{fill:var(--fill);stroke:none}path.l{fill:none;stroke:var(--a);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+dialog{border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);padding:20px;width:min(960px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto}dialog::backdrop{background:#0008}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:start}.top h2{font-size:22px;overflow-wrap:anywhere}.x{min-width:44px;min-height:44px;text-align:center;border:1px solid var(--rule);border-radius:6px}
+.big{width:100%;height:auto;aspect-ratio:10/4.3;border-bottom:1px solid var(--soft);display:block}.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-bottom:14px}
+dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px 14px;margin:0 0 16px}dt{font-size:13px;color:var(--soft);line-height:1.3}dd{margin:0;font-weight:600}
+#chart{width:100%;height:230px;display:block}#chart text{font-size:13px;fill:var(--soft)}#chart .n{fill:var(--ink)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:13px;width:100%}td,th{padding:4px 7px;text-align:end;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}td:first-child,th:first-child{text-align:start}
+.key{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-inline-end:6px}
+</style></head><body>
+<header><h1>Benchmark densities</h1><p>406 densities for histograms in 18 problems. In each problem one thing moves, and the rest is held as still as possible. Version 0.9, not frozen. Choose a problem, then a density.</p><nav id="nav"></nav></header>
+<main id="main"></main>
+<dialog id="dlg" aria-labelledby="name"><div class="top"><div><h2 id="name"></h2><p id="why" style="margin:0 0 12px;color:var(--soft)"></p></div><button class="x" id="close" aria-label="Close">✕</button></div>
+<svg class="big" id="big" viewBox="0 0 1000 430" preserveAspectRatio="none" role="img"></svg><div class="ax" id="ax"></div><dl id="nums"></dl><h3 id="ct">Mean loss of other bins over that of the best bins fixed before the data</h3><svg id="chart" role="img" aria-label="Price against sample size. The table below has the numbers"></svg><div class="scroll"><table id="tab"></table></div></dialog>
+<script>
+/*DATA*/
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const dom={I:'[0, 1]',H:'[0, ∞)',R:'the whole line'},N=['10²','10²·⁵','10³','10³·⁵','10⁴','10⁴·⁵','10⁵','10⁵·⁵','10⁶'];
+const path=d=>{let s='M';for(let i=0;i<d.p.length;i+=2)s+=(i?'L':'')+d.p[i]+' '+(d.p[i+1]+14);return s};
+const draw=d=>{const l=path(d),e=d.p;return `<path class="f" d="${l}L${e[e.length-2]} 430L${e[0]} 430Z"/><path class="l" d="${l}"/>`};
+const val=(v,p)=>v==='-'||v===''?'':v==='inf'?'∞':p==='composite'?(v==='none'?'':'rough point at a '+({dyadic:'dyadic',rational:'rational',other:'general'})[v]+' place'):isNaN(v)?v:String(+(+v).toPrecision(4));
+function show(){
+ let h=location.hash.slice(1),k=P.findIndex(p=>p[0]===h);if(k<0)k=0;const [p,q,f]=P[k];
+ $('nav').innerHTML=P.map(([a])=>`<a href="#${a}"${a===p?' aria-current="page"':''}>${a} <small>${M[a].length}</small></a>`).join('');
+ const mix=p==='composite',S=mix?['']:[...new Set(M[p].map(r=>r[1]))];
+ $('main').innerHTML=`<h2>${q}</h2><p>What moves: ${f}</p>`+S.map(s=>`<section>${mix?'':`<h3>${esc(s)}</h3>`}<div class="grid">`+M[p].filter(r=>mix||r[1]===s).map(([i,fam,v,role,br])=>`<button class="k" data-i="${esc(i)}"><svg viewBox="0 0 1000 430" preserveAspectRatio="none" aria-hidden="true">${draw(D[i])}</svg><b>${esc(mix?fam:val(v,p)||i)}</b><span>${esc(i)}${mix&&val(v,p)?', '+val(v,p):''}${role==='near miss'?', near miss: '+esc(br):role==='control'?', control':''}</span></button>`).join('')+'</div></section>').join('');
+}
+const C=[['E','equal bins, typical','--a'],['Emin','equal bins, best number','--b'],['D','dyadic bins','--c'],['G','greedy cuts','--d']];
+const label={J:'J',Theta:'Θ',F:'F, price of equal widths',q:'flat mass q',turns:'turns',p:'p*',jumps:'jumps',u:'u',rho:'ρ',B:'B, for the number of bins',onset:'limit reached within 20% from n',tail:'tail'};
+let now=null;
+function chart(){
+ const d=D[now];if(!d)return;const g=C.filter(c=>d.r[c[0]]),s=$('chart');const on=g.length>0;for(const i of['ct','chart'])$(i).style.display=on?'':'none';
+ $('tab').innerHTML='<tr><th>n</th>'+N.map(n=>`<th>${n}</th>`).join('')+'</tr>'+g.map(c=>`<tr><td><i class="key" style="background:var(${c[2]})"></i>${c[1]}</td>`+d.r[c[0]].map(v=>`<td>${v}</td>`).join('')+'</tr>').join('')+(d.l?'<tr><td>best bins over the limit</td>'+d.l.map(v=>`<td>${v}</td>`).join('')+'</tr>':'')+'<tr><td>loss of the best bins</td>'+d.V.map(v=>`<td>${v}</td>`).join('')+'</tr>';
+ if(!on)return;const w=s.clientWidth||600,h=230,L=40,R=w<520?14:170,T=12,B=28,mx=Math.max(1.5,...g.flatMap(c=>d.r[c[0]]))*1.06,X=i=>L+i*(w-L-R)/8,Y=v=>T+(h-T-B)*(1-Math.log(Math.max(v,1))/Math.log(mx));
+ const tk=[1,1.5,2,3,5,10,20,50,100,300,1000].filter(v=>v<=mx),tt=tk.length>7?tk.filter(v=>v!==1.5&&v!==3):tk;
+ let o=tt.map(v=>`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L-7}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+[0,2,4,6,8].map(i=>`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${N[i]}</text>`).join('');
+ o+=g.map(c=>`<polyline points="${d.r[c[0]].map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="var(${c[2]})" stroke-width="2"/>`).join('');
+ if(R>100){const e=g.map(c=>({t:c[1],y:Y(d.r[c[0]][8])})).sort((a,b)=>a.y-b.y);for(let i=1;i<e.length;i++)e[i].y=Math.max(e[i].y,e[i-1].y+16);let m=h-B;for(let i=e.length-1;i>=0;i--){e[i].y=Math.min(e[i].y,m);m=e[i].y-16}o+=e.map(a=>`<text class="n" x="${X(8)+8}" y="${a.y+4}">${a.t}</text>`).join('')}
+ s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=o;
+}
+function open(i){now=i;const d=D[i];$('name').textContent=i;$('why').textContent=d.why+'. Domain: '+dom[d.d]+'.';$('big').innerHTML=draw(d);$('big').setAttribute('aria-label','The density '+i);
+ $('ax').innerHTML=`<span>${d.x[0]}</span><span>${d.t[1]?'cut off at height '+d.t[0]+', the top is '+(d.t[1]==='inf'?'infinite':d.t[1]):'top '+d.t[0]}</span><span>${d.x[1]}</span>`;
+ $('nums').innerHTML=Object.entries(label).filter(([k])=>d.n[k]!=null).map(([k,t])=>`<div><dt>${t}</dt><dd>${esc(d.n[k])}</dd></div>`).join('');$('dlg').showModal();chart()}
+document.addEventListener('click',e=>{const b=e.target.closest('.k');if(b)open(b.dataset.i);else if(e.target===$('dlg'))$('dlg').close()});$('close').addEventListener('click',()=>$('dlg').close());
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});const ro=new ResizeObserver(chart);ro.observe($('dlg'));show();
+}
+</script></body></html>
