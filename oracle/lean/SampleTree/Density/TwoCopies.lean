@@ -29,7 +29,7 @@ lemma Bd.dens (h : Bd g) : Bd (dens (n := n) g) := Bd.prod _ fun i => h.comp (me
 
 lemma int_dens (g : ℝ → ℝ) : ∫ X, dens (n := n) g X ∂units n = avg g ^ n := dens_integral
 
-lemma dens_mul (X : Fin n → ℝ) : dens g X * dens h X = dens (fun x => g x * h x) X := Finset.prod_mul_distrib.symm
+lemma prod_dens (X : Fin n → ℝ) : dens g X * dens h X = dens (fun x => g x * h x) X := Finset.prod_mul_distrib.symm
 
 /-- The mean of a sum over the sample, for the density g. -/
 lemma int_dens_sum (hg : Bd g) (h1 : avg g = 1) (hφ : Bd φ) :
@@ -69,7 +69,7 @@ lemma test_le (hφ : Bd φ) (h1 : ∀ x, |φ x| ≤ 1) :
 
 variable {ι : Type} [Fintype ι] [Nonempty ι] {θ : ι → ℝ → ℝ} {X E : ℝ}
 
-lemma log_step' {S l X N : ℝ} (hS : 0 < S) (hX : 0 < X) (hN : 0 < N) :
+lemma log_step_exp {S l X N : ℝ} (hS : 0 < S) (hX : 0 < X) (hN : 0 < N) :
     S * l ≤ S * (Real.log X - 2) + N * Real.exp l + S^2 / (N * X) := by
   have h1 := Real.log_le_sub_one_of_pos (show 0 < N * Real.exp l / S by positivity)
   have h2 := Real.log_le_sub_one_of_pos (show 0 < S / (N * X) by positivity)
@@ -105,7 +105,7 @@ lemma second_sample (hθ : ∀ i, Bd (θ i)) (hb : ∀ i x, |θ i x| ≤ 1/2) (h
   have hl : ∀ z, Real.exp (l z) = dens (fun x => Real.exp (φ x / 2 - m)) z := fun z => Real.exp_sum _ _
   have key := integral_mono (μ := units n) ((bS.mul bl).integrable _)
     ((((bS.mul (.const (Real.log X - 2))).add (bl.exp.smul (Fintype.card ι))).add (bS.sq.mul (.const (Fintype.card ι * X)⁻¹))).integrable _)
-    fun z => (log_step' (hS z) hX hN).trans_eq (by rw [div_eq_mul_inv])
+    fun z => (log_step_exp (hS z) hX hN).trans_eq (by rw [div_eq_mul_inv])
   have e1 : ∫ z, S z ∂units n = ∑ i, A i := by
     simp only [S]
     rw [integral_finsetSum _ fun i _ => ((bp i).smul _).integrable _]
@@ -121,7 +121,7 @@ lemma second_sample (hθ : ∀ i, Bd (θ i)) (hb : ∀ i x, |θ i x| ≤ 1/2) (h
     rw [integral_finsetSum _ fun j _ => (((bp i).mul (bp j)).smul _).integrable _]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [integral_const_mul]
-    simp only [p, dens_mul]
+    simp only [p, prod_dens]
     rw [int_dens]
     congr 2
     have : ∀ x, (1 + θ i x) * (1 + θ j x) = (1 + θ i x) + (θ j x + θ i x * θ j x) := fun x => by ring
@@ -232,7 +232,7 @@ theorem two_samples (hn : 1 ≤ n) (hm : ∀ i, Measurable (θ i)) (hb : ∀ i x
         rw [integral_finsetSum _ fun j _ => (((bp i).mul (bp j)).mul (.const _)).integrable _]
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [integral_mul_const]
-        simp only [p, dens_mul]
+        simp only [p, prod_dens]
         rw [int_dens]
         congr 2
         have : ∀ x, (1 + θ i x) * (1 + θ j x) = (1 + θ i x) + (θ j x + θ i x * θ j x) := fun x => by ring
