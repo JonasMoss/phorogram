@@ -935,6 +935,7 @@ regular	keep	oracle/sim/regular/aic/kernel.py	317	0
 best-partition	entry	oracle/entries/best-partition.md	3849	0
 oracle-loss	keep	oracle/reviews/natural-length-referee.md	1488	0
 oracle-loss	keep	oracle/reviews/views-referee.md	1582	0
+oracle-loss	keep	oracle/reviews/novelty-views.md	899	0	
 oracle-loss	keep	oracle/reviews/rewritten-entries.md	1215	0
 oracle-loss	keep	oracle/reviews/survey-statements.md	2086	0
 survey	keep	oracle/reviews/survey-statements-2.md	1632	0

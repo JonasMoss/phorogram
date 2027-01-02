@@ -181,6 +181,9 @@ loss is $\frac C3$, the optimism is $\frac{4C}3$, and the ratio is 4. If $Q(u)=|
 the optimism is $2C$, and the ratio is 2. With $C=\frac32$ the optimism is 3, and twice that is Ninomiya's 6. This needs jumps that shrink as $n$ grows. At a jump of fixed size the noise is not Brownian, and the ratio was below 2 in a [simulation](../oracle/reviews/fixed-count-cic-referee.md#findings). There the error of the cut, counted in observations, has a limit law, the place of the maximum of a two-sided random walk (Hinkley 1970 [O], [doi](https://doi.org/10.1093/biomet/57.1.1), pp. 2–3).
 (**Paper**, [AI-refereed](../oracle/reviews/fixed-count-cic-referee.md).)
 
+**Four without cuts** (2 January 2027). Watanabe (2010) [O, sections 2 to 5], [arXiv:1001.2957](https://arxiv.org/abs/1001.2957), (34)–(39), pp. 8–9: a smooth model with one parameter, whose loss is flat to fourth order. The mean loss exceeds its least value by $\frac Q2n^{-2/3}$, and the mean training loss is below it by $\frac{3Q}2n^{-2/3}$. So the gap is four times the excess. He does not state the ratio.
+Pimentel [O], [arXiv:1207.4469](https://arxiv.org/abs/1207.4469), Theorem 3, p. 3, proves the identity of Groeneboom and Janson by a derivative in the size of the parabola. The general factor $a/(a-1)$ was not found ([check](../oracle/reviews/novelty-views.md#2-the-factor-four)).
+
 ### Ye, Efron and Ninomiya
 
 *Read for one question: is the factor four known as a correction of AIC for fitted cuts on a slope?* We did not find it in these three papers.

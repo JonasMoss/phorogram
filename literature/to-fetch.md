@@ -19,6 +19,8 @@ The papers that mattered most for what we may call new have been read in their r
 | Paper | Link | Why |
 |:--|:--|:--|
 | Yao and Au (1989), Sankhyā A 51, 370–381 | none | Limit laws at true jumps. No DOI found |
+| Gray (2011), *Entropy and Information Theory*, 2nd edition, section 11.5, *Subadditive fidelity criteria* | [doi](https://doi.org/10.1007/978-1-4419-7970-4) | May contain "lists do as well as descriptions" for the local model |
+| Seung, Sompolinsky and Tishby (1992), *Statistical mechanics of learning from examples* | [doi](https://doi.org/10.1103/PhysRevA.45.6056) | May have the ratio of training to true error for other exponents |
 | Kim and Van Ryzin (1975), *Uniform consistency of a histogram density estimator and modal estimation* | [doi](https://doi.org/10.1080/03610917508548363) | Data-based histograms |
 
 ## Exploration: rough densities
