@@ -8,7 +8,7 @@ from build import CURVES, one
 from curves import NS
 import bench
 NEW = bench.read('v2/catalogue.json'); KEYS = [k for k in bench.read('numbers.tsv')[0] if k != 'id']
-g = lambda v: '' if v is None else '%.7g' % v if isinstance(v, float) else json.dumps(v) if isinstance(v, (list, tuple)) else str(v)
+g = lambda v: '' if v is None else '0' if isinstance(v, float) and 0 < v < 1e-200 else '%.7g' % v if isinstance(v, float) else json.dumps(v) if isinstance(v, (list, tuple)) else str(v)
 def w(name, head, R):
     with open(os.path.join(HERE, name), 'w') as f: f.write('\n'.join('\t'.join(r) for r in [head, *R]) + '\n')
 def hist():

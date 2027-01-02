@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(
 from parts import Density
 import parts2             # the kinds of version 2
 FILES = ['catalogue.json', 'members.tsv', 'numbers.tsv', 'curves.tsv', 'coverage.tsv', 'vectors.tsv', 'parts.py']
-FILES2 = ['catalogue.json', 'members.tsv', 'tags.tsv', 'units.tsv', 'knots.json', 'parts2.py', 'units.py', 'loss.py']
+FILES2 = ['catalogue.json', 'members.tsv', 'tags.tsv', 'units.tsv', 'knots.json', 'numbers.tsv', 'curves.tsv', 'parts2.py', 'units.py', 'loss.py']
 NS = 10**np.linspace(2, 6, 9)
 
 
@@ -34,10 +34,10 @@ def value(s):
 
 
 @functools.cache
-def numbers(id): return next({k: value(v) for k, v in r.items()} for r in read('numbers.tsv') if r['id'] == id)
+def numbers(id): return next({k: value(v) for k, v in r.items()} for r in read('numbers.tsv') + read('v2/numbers.tsv') if r['id'] == id)
 def curve(id, name):
     "V, E, Emin, D, G, ratio or s_n at n = 10^2, 10^2.5, ..., 10^6. None if it is not defined"
-    for r in read('curves.tsv'):
+    for r in read('curves.tsv') + read('v2/curves.tsv'):
         if r['id'] == id and r['curve'] == name: return np.array([float(x) for x in list(r.values())[2:]])
 def density(id): d = entry(id); return Density(d['domain'], *d['parts'])
 def entry(id):
