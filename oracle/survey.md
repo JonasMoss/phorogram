@@ -610,11 +610,15 @@ $$
 r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.
 $$
 
-The logarithm in the third line is real for this tree, already for $f\le2$, if the intervals in $V_p$ are dyadic (**Lean**, [`FlatRule.floor_log`](lean/Survey/FloorLog.lean)). Another rule has $Cn^{-2/3}$ there, again with $C$ depending only on $p$ and the bound for $V_p(f^2)$, and no estimator has a better rate (**Lean**, [`no_log`](lean/Survey/NoLog.lean)). It keeps the Haar coefficient of $I$ if
+The logarithm in the third line is real for this tree, already for $f\le2$, if the intervals in $V_p$ are dyadic (**Lean**, [`FlatRule.floor_log`](lean/Survey/FloorLog.lean)). It comes from the floor. Small steps that are real, but have too few observations, are never cut.
+
+**No floor, no logarithm** (**Lean**, [`no_log_hist`](lean/Survey/NoLogHist.lean) and [`no_log`](lean/Survey/NoLog.lean)). *Drop the floor, and let the price of a cut of $I$ be*
 $$
-(N^+-N^-)^2\ge192\Bigl(1+\log^+\frac N{n^{4/3}|I|^2}\Bigr)N.
+960\Bigl(1+\log^+\frac N{n^{4/3}|I|^2}\Bigr)\frac N{n^2|I|}.
 $$
-So the price rises only where $I$ is high and narrow. The estimate is a step function but not a histogram, and it can be negative ([proof in words](explore/addresses.md#5-an-upper-bound-for-every-density)).
+*For $p>\frac23$ and every $n\ge1$ the mean loss is then at most $Cn^{-2/3}$ for all densities with $V_p(f^2)\le W$, where $C$ depends only on $p$ and $W$. For $W>0$ no estimator has a better rate.*
+
+There is no bound on $f$ from above or below. The fraction compares the height $\frac N{n|I|}$ with $n^{1/3}|I|$. At height $1$ and the usual width $n^{-1/3}$ it is $1$. So the price rises only where $I$ is high for its width, where chance has many places to fool us ([proof in words](explore/addresses.md#a-histogram-with-this-rate)). The number $960$ comes from the proof and is far too large for practice. The class has poles $x^{-\beta}$ only for $\beta<\frac14$. For stronger poles we expect this price to lose a logarithm, as the floor does.
 
 *In the first two parts $C$ depends on $f$. In the last $C$ and $k$ do not. No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
 

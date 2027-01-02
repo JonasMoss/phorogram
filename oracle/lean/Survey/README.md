@@ -38,6 +38,7 @@ $J(f)=\int_0^1(f|f'|)^{2/3}$. The second half proves that these are the definiti
 | [RoughClassRule](RoughClassRule.lean) | `border_rate`, `equal_class_two` | [roughness](../../entries/roughness.md) |
 | [FlatClass](FlatClass.lean) | `flat_class`, `FlatBound.sharp_class` | [roughness](../../entries/roughness.md) |
 | [NoLog](NoLog.lean), the rule in [Defs](../NoLog/Defs.lean) | `no_log`, `no_log_upper`, `no_log_terms` | [addresses](../../explore/addresses.md#5-an-upper-bound-for-every-density) |
+| [NoLogHist](NoLogHist.lean) | `no_log_hist`, `SlowRule.rate` | [addresses](../../explore/addresses.md#5-an-upper-bound-for-every-density) |
 | [FloorLog](FloorLog.lean) | `floor_log`, `FlatRule.floor_log` | [addresses](../../explore/addresses.md#6-both-floors-lose-a-logarithm-here) |
 | [SampleTree](SampleTree.lean), definitions in [Defs](../SampleTree/Defs.lean) | `sample_tree`, `sample_tree_ball` | [sample and tree](../../explore/sample-and-tree.md) |
 | [SampleTreeDensity](SampleTreeDensity.lean), definitions in [Defs](../SampleTree/Density/Defs.lean) | `sample_tree_density_lower`, `sample_tree_density_upper`, `sample_tree_density_height`, `sample_tree_density_ball` | [sample and tree for densities](../../explore/sample-and-tree-densities.md) |

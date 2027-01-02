@@ -45,11 +45,17 @@ lemma Four.tilt_abs (h : Four f) (I : Node) : |tiltAt f I| ≤ 1 := by
   · have h1 := height_nonneg h.nonneg I
     rw [abs_div, abs_of_nonneg h1]; exact div_le_one_of_le₀ (h.step_abs I) h1
 
-/-- **The densities satisfy the hypotheses of the tree lemma.** Here a = n^(1/3). -/
-theorem flow (h : Dens f) (hn : 1 ≤ n) {a q L : ℝ} (ha : 0 < a) (ha3 : a^3 = n)
-    (hL2 : ∀ g : ℝ, 1 ≤ g → g^(2/3:ℝ) * (1 + Real.log g) ≤ L * g^q) :
+/-- The two bounds of `err_le`, for other numbers v than the risks of the steps. -/
+def Paid (f : ℝ → ℝ) (n : ℕ) (v : Node → ℝ) : Prop := ∀ I, ∀ x θ : ℝ, x = n * len I * height f I →
+  θ = (n:ℝ)^(4/3:ℝ) * len I ^ 2 → (n * len I)^2 * v I ≤ 8 * (price θ x * x) ∧
+    (n * len I)^2 * v I ≤ 4096 * ((n * len I * step I f)^2 + x * min 1 x * Real.exp (-price θ x/64))
+
+/-- **The densities satisfy the hypotheses of the tree lemma**, with any numbers v that have the two bounds of
+`err_le`. Here a = n^(1/3). -/
+theorem flow_of (h : Dens f) {a q L : ℝ} (ha : 0 < a) (ha3 : a^3 = n)
+    (hL2 : ∀ g : ℝ, 1 ≤ g → g^(2/3:ℝ) * (1 + Real.log g) ≤ L * g^q) {v : Node → ℝ} (hv : Paid f n v) :
     Flow q (20480 * L) (fun I => height f I / (len I * a)) (fun I => a^3 * len I * height f I) (tiltAt f)
-      (rel fun x => f x ^ 2) (fun I => a^2 * err f n I) := by
+      (rel fun x => f x ^ 2) (fun I => a^2 * v I) := by
   have hh := height_nonneg h.nonneg
   have hl := len_pos
   have R0 : ∀ I, 0 ≤ height f I / (len I * a) := fun I => div_nonneg (hh I) (mul_pos (hl I) ha).le
@@ -73,13 +79,13 @@ theorem flow (h : Dens f) (hn : 1 ≤ n) {a q L : ℝ} (ha : 0 < a) (ha3 : a^3 =
       rw [← ha3, ← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul ha.le]; norm_num
     have eR : y/θ = R := by rw [hy, hθ, hR, e4]; field_simp
     have ep : price θ y = 192 * (1 + Real.posLog R) := by rw [price, eR]
-    obtain ⟨r1, r2⟩ := err_le h.sqDens hn I (x := y) (by rw [hy, ha3]) hθ
+    obtain ⟨r1, r2⟩ := hv I y θ (by rw [hy, ha3]) hθ
     rw [← ha3] at r1 r2
     have hp := Real.posLog_nonneg (x := R)
     have R0 : 0 ≤ R := R0 I
-    have hc : ∀ t, (a^3 * len I)^2 * err f n I ≤ t → a^2 * err f n I ≤ t / (a^4 * len I ^ 2) := fun t ht => by
+    have hc : ∀ t, (a^3 * len I)^2 * v I ≤ t → a^2 * v I ≤ t / (a^4 * len I ^ 2) := fun t ht => by
       rw [le_div_iff₀ (by positivity)]; refine le_trans (le_of_eq ?_) ht; ring
-    refine bounds (R := R) (y := y) (b := a^2 * step I f ^ 2) (v := a^2 * err f n I) (G := rel (fun x => f x ^ 2) I)
+    refine bounds (R := R) (y := y) (b := a^2 * step I f ^ 2) (v := a^2 * v I) (G := rel (fun x => f x ^ 2) I)
       (ε := Real.exp (-price θ y/64)) (hL2 g hg) hg (rel_nonneg _ _) hG R0 (y0 I) (by positivity) (b1 I) ?_ ?_ ?_
       (Real.exp_pos _).le ?_ ?_
     · rw [hy, hR, by' I, ← sq_abs (step I f)]
@@ -123,65 +129,84 @@ theorem flow (h : Dens f) (hn : 1 ≤ n) {a q L : ℝ} (ha : 0 < a) (ha3 : a^3 =
     have h4 : y * R^3 * (1/4)^2 ≤ y * R^3 * tiltAt f I ^ 2 := by gcongr
     nlinarith
 
-/-- **The rate.** Only disjoint dyadic intervals are used. -/
-theorem rate {p W : ℝ} (hp : 2/3 < p) (hW : 0 ≤ W) : ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n → ∀ f, Dens f →
+theorem flow (h : Dens f) (hn : 1 ≤ n) {a q L : ℝ} (ha : 0 < a) (ha3 : a^3 = n)
+    (hL2 : ∀ g : ℝ, 1 ≤ g → g^(2/3:ℝ) * (1 + Real.log g) ≤ L * g^q) :
+    Flow q (20480 * L) (fun I => height f I / (len I * a)) (fun I => a^3 * len I * height f I) (tiltAt f)
+      (rel fun x => f x ^ 2) (fun I => a^2 * err f n I) :=
+  flow_of h ha ha3 hL2 fun I _ _ hx hθ => err_le h.sqDens hn I hx hθ
+
+/-- The root a = n^(1/3). -/
+lemma root (hn : 1 ≤ n) : ∃ a : ℝ, 1 ≤ a ∧ a^3 = n ∧ (n:ℝ)^(-(2/3:ℝ)) = 1/a^2 := by
+  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0:ℝ) ≤ n := by linarith
+  refine ⟨(n:ℝ)^(1/3:ℝ), Real.one_le_rpow hn1 (by norm_num), ?_, ?_⟩
+  · rw [← Real.rpow_natCast, ← Real.rpow_mul hn0]; norm_num
+  · rw [← Real.rpow_natCast, ← Real.rpow_mul hn0, one_div, ← Real.rpow_neg hn0]; norm_num
+
+lemma vsup_le {p W : ℝ} {G : Node → ℝ} (hV : ∀ S : Finset Node, (S : Set Node).Pairwise Apart → ∑ I ∈ S, G I ^ p * len I ≤ W)
+    (N : ℕ) : vsup N (fun I => len I * G I ^ p) ≤ W := by
+  obtain ⟨S, h1, h2⟩ := vsup_eq N fun I => len I * G I ^ p
+  rw [h2]; simpa only [mul_comm] using hV S h1
+
+/-- **The sum over the intervals.** Only disjoint dyadic intervals are used. -/
+theorem sum_rate {p W : ℝ} (hp : 2/3 < p) (hW : 0 ≤ W) : ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n → ∀ f, Dens f →
     (∀ S : Finset Node, (S : Set Node).Pairwise Apart → ∑ I ∈ S, rel (fun x => f x ^ 2) I ^ p * len I ≤ W) →
-    ∫⁻ X : Sample n, (∫⁻ x in Icc (0:ℝ) 1, ENNReal.ofReal ((noLog X x - f x)^2)) ∂samples f n ≤
-      ENNReal.ofReal (C * (n:ℝ)^(-(2/3:ℝ))) := by
+    ∀ v, Paid f n v → ∀ J, ∑ I ∈ words J, len I * v I ≤ C * (n:ℝ)^(-(2/3:ℝ)) := by
   set q := (p + 2/3)/2 with hq
   obtain ⟨L, hL, hL2⟩ := log_pay (q := q) (by rw [hq]; linarith)
   have hqp : q < p := by rw [hq]; linarith
   have hD : 0 < (2:ℝ)^(p-q) - 1 := sub_pos.2 (Real.one_lt_rpow one_lt_two (sub_pos.2 hqp))
   set K := 20480 * L with hK
   have hK0 : 0 < K := by positivity
-  refine ⟨960 * K + 960 * K / (2^(p-q) - 1) * W + (1+W)^2, by positivity, fun n hn f h hV => ?_⟩
-  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0:ℝ) < n := by linarith
-  obtain ⟨a, ha⟩ : ∃ a : ℝ, a = (n:ℝ)^(1/3:ℝ) := ⟨_, rfl⟩
-  have a1 : 1 ≤ a := by rw [ha]; exact Real.one_le_rpow hn1 (by norm_num)
+  refine ⟨960 * K + 960 * K / (2^(p-q) - 1) * W, by positivity, fun n hn f h hV v hv J => ?_⟩
+  obtain ⟨a, a1, a3, a2⟩ := root hn
   have a0 : 0 < a := by linarith
-  have a3 : a^3 = n := by rw [ha, ← Real.rpow_natCast, ← Real.rpow_mul hn0.le]; norm_num
-  have a2 : (n:ℝ)^(-(2/3:ℝ)) = 1/a^2 := by
-    rw [ha, ← Real.rpow_natCast, ← Real.rpow_mul hn0.le, one_div, ← Real.rpow_neg hn0.le]; norm_num
-  rw [risk_eq h.sqDens]
-  refine ENNReal.ofReal_le_ofReal ?_
-  set J := Nat.clog 2 (n^2) with hJ
+  have t1 := tree_sum hqp hK0 J (flow_of h a0 a3 hL2 hv) le_rfl
+  rw [a2, mul_one_div, le_div_iff₀ (by positivity), Finset.sum_mul]
+  refine le_trans (le_of_eq (Finset.sum_congr rfl fun I _ => ?_)) (t1.trans ?_)
+  · rw [len]; ring
+  · simp only [Real.one_rpow, mul_one]
+    refine add_le_add ?_ ?_
+    · have := psi_le_one (r := height f [] / (len [] * a) / 1) (y := a^3 * len [] * height f [])
+        (div_nonneg (div_nonneg (height_nonneg h.nonneg _) (mul_pos (len_pos _) a0).le) zero_le_one)
+      exact mul_le_of_le_one_right (by positivity) this
+    · exact mul_le_mul_of_nonneg_left (vsup_le hV J) (by positivity)
+
+/-- The energy of f below the intervals of length 2^(-J) ≤ 1/n². -/
+theorem rest_rate {p W : ℝ} (hp : 2/3 < p) (hn : 1 ≤ n) (h : Dens f)
+    (hV : ∀ S : Finset Node, (S : Set Node).Pairwise Apart → ∑ I ∈ S, rel (fun x => f x ^ 2) I ^ p * len I ≤ W)
+    {J : ℕ} (hJ : n^2 ≤ 2^J) : res J f ≤ (1+W)^2 * (n:ℝ)^(-(2/3:ℝ)) := by
+  obtain ⟨a, a1, a3, a2⟩ := root hn
+  have a0 : 0 < a := by linarith
+  have hW : 0 ≤ W := by simpa using hV ∅ (by simp)
   set G := rel fun x => f x ^ 2 with hG
-  have hVs : ∀ N, vsup N (fun I => len I * G I ^ p) ≤ W := fun N => by
-    obtain ⟨S, h1, h2⟩ := vsup_eq N fun I => len I * G I ^ p
-    rw [h2]; simpa only [mul_comm] using hV S h1
-  -- the intervals that the rule looks at
-  have t1 := tree_sum hqp hK0 J (flow h hn a0 a3 hL2) le_rfl
-  have t2 : ∑ I ∈ words J, len I * err f n I ≤ (960 * K + 960 * K / (2^(p-q) - 1) * W) / a^2 := by
-    rw [le_div_iff₀ (by positivity), Finset.sum_mul]
-    refine le_trans (le_of_eq (Finset.sum_congr rfl fun I _ => ?_)) (t1.trans ?_)
-    · rw [len]; ring
-    · simp only [Real.one_rpow, mul_one]
-      refine add_le_add ?_ ?_
-      · have := psi_le_one (r := height f [] / (len [] * a) / 1) (y := a^3 * len [] * height f [])
-          (div_nonneg (div_nonneg (height_nonneg h.nonneg _) (mul_pos (len_pos _) a0).le) zero_le_one)
-        exact mul_le_of_le_one_right (by positivity) this
-      · exact mul_le_mul_of_nonneg_left (hVs J) (by positivity)
-  -- the energy below
-  have t3 : res J f ≤ (1+W)^2 / a^2 := by
-    refine (rest_le J h.toFour).trans ?_
-    have hJ2 : ∀ I : Node, I.length = J → len I * a^6 ≤ 1 := fun I hI => by
-      have h1 : n^2 ≤ 2^J := Nat.le_pow_clog one_lt_two _
-      have h2 : ((n:ℝ))^2 ≤ 2^J := by exact_mod_cast h1
-      rw [len, hI, show a^6 = (a^3)^2 by ring, a3, one_div, inv_pow, inv_mul_le_iff₀ (by positivity), mul_one]
-      exact h2
-    have hlev : level J (fun I => len I * G I ^ p) ≤ W := (level_le_vsup J _).trans (hVs (J+1))
-    have hone : ∀ I : Node, len I * G I ^ p ≤ W := fun I => by
-      have := hV {I} (by simp)
-      rw [Finset.sum_singleton] at this; rw [mul_comm]; exact this
-    calc level J (fun I => len I * (len I * G I)) ≤ level J fun I => (1+W)/a^2 * (len I + len I * G I ^ p) :=
-          level_mono J fun I hI => by
-            have h1 := mul_le_mul_of_nonneg_left (below hp a1 (len_pos I) (hJ2 I hI) (rel_nonneg _ I) (hone I)) (len_pos I).le
-            exact h1.trans_eq (by ring)
-      _ = (1+W)/a^2 * (1 + level J fun I => len I * G I ^ p) := by rw [level_mul, level_add]; congr 2; exact level_len J
-      _ ≤ (1+W)/a^2 * (1 + W) := by gcongr
-      _ = _ := by ring
-  rw [a2, mul_one_div, add_div]
-  exact add_le_add t2 t3
+  rw [a2, mul_one_div]
+  refine (rest_le J h.toFour).trans ?_
+  have hJ2 : ∀ I : Node, I.length = J → len I * a^6 ≤ 1 := fun I hI => by
+    have h2 : ((n:ℝ))^2 ≤ 2^J := by exact_mod_cast hJ
+    rw [len, hI, show a^6 = (a^3)^2 by ring, a3, one_div, inv_pow, inv_mul_le_iff₀ (by positivity), mul_one]
+    exact h2
+  have hlev : level J (fun I => len I * G I ^ p) ≤ W := (level_le_vsup J _).trans (vsup_le hV (J+1))
+  have hone : ∀ I : Node, len I * G I ^ p ≤ W := fun I => by
+    have := hV {I} (by simp)
+    rw [Finset.sum_singleton] at this; rw [mul_comm]; exact this
+  calc level J (fun I => len I * (len I * G I)) ≤ level J fun I => (1+W)/a^2 * (len I + len I * G I ^ p) :=
+        level_mono J fun I hI => by
+          have h1 := mul_le_mul_of_nonneg_left (below hp a1 (len_pos I) (hJ2 I hI) (rel_nonneg _ I) (hone I)) (len_pos I).le
+          exact h1.trans_eq (by ring)
+    _ = (1+W)/a^2 * (1 + level J fun I => len I * G I ^ p) := by rw [level_mul, level_add]; congr 2; exact level_len J
+    _ ≤ (1+W)/a^2 * (1 + W) := by gcongr
+    _ = _ := by ring
+
+/-- **The rate.** Only disjoint dyadic intervals are used. -/
+theorem rate {p W : ℝ} (hp : 2/3 < p) (hW : 0 ≤ W) : ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n → ∀ f, Dens f →
+    (∀ S : Finset Node, (S : Set Node).Pairwise Apart → ∑ I ∈ S, rel (fun x => f x ^ 2) I ^ p * len I ≤ W) →
+    ∫⁻ X : Sample n, (∫⁻ x in Icc (0:ℝ) 1, ENNReal.ofReal ((noLog X x - f x)^2)) ∂samples f n ≤
+      ENNReal.ofReal (C * (n:ℝ)^(-(2/3:ℝ))) := by
+  obtain ⟨C, hC, H⟩ := sum_rate hp hW
+  refine ⟨C + (1+W)^2, by positivity, fun n hn f h hV => ?_⟩
+  rw [risk_eq h.sqDens, add_mul]
+  exact ENNReal.ofReal_le_ofReal (add_le_add (H n hn f h hV _ (fun I _ _ hx hθ => err_le h.sqDens hn I hx hθ) _)
+    (rest_rate hp hn h hV (Nat.le_pow_clog one_lt_two _)))
 
 end NoLog

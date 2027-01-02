@@ -198,6 +198,24 @@ A *fall* is a step of the path from $I$ with $|u_I|\ge\frac14$ to its lighter ha
 
 Smooth densities near $1$ with bumps of width $n^{-1/3}$ are in $\Theta_W$. So $n^{-2/3}$ is the minimax rate for each fixed $W>0$. This needs no $f\ge m>0$, as [part 2 of Theorem 10](../entries/roughness.md#the-rates) does.
 
+#### A histogram with this rate
+
+The estimator above is a step function, but it can be negative. A histogram does as well. Let the gain of a cut of $I$ be $\frac{D_I^2}{n^2|I|}$ and its price $5\,t_I\frac{N_I}{n^2|I|}$ with $t_I=192(1+\log^+\frac{N_I}{n^{4/3}|I|^2})$. Among all trees of dyadic intervals with $|I|\ge n^{-2}$ take one, $\widehat T$, with the largest sum of gain minus price. There is no floor. The bins are its leaves, with the heights $\frac{N_I}{n|I|}$.
+
+**Theorem 9** (**Lean**, [`no_log_hist`](../lean/Survey/NoLogHist.lean)). *Let $p>\frac23$ and $W\ge0$. There is $C$, which depends only on $p$ and $W$, such that for every $n\ge1$ the mean loss of this histogram is at most $Cn^{-2/3}$ for all densities with dyadic $V_p(f^2)\le W$.*
+
+*Proof.*
+
+* *One interval.* Let $a=\frac{D_I}{n|I|^{1/2}}$ be the sample's coefficient, $b=b_I$, $w$ the price, and $r=\bigl((a-b)^2-\frac25w\bigr)^+$ the noise that the price does not pay. Let $T$ be any tree chosen with $f$ known. Then
+$$(a1_{\widehat T}-b)^2\le(2w+2(a-b)^2)1_T+4b^21_{T^c}+5r+2\bigl((a^2-w)1_T-(a^2-w)1_{\widehat T}\bigr).$$
+This is checked in the four cases. Add over $I$. The last term adds up to at most $0$, since $\widehat T$ is best. So no bound for the random tree is needed.
+* *The unpaid noise.* $r$ has a mean of the same kind as one term in Theorem 6: at most $w_I$, and at most a constant times $b_I^2+\min(1,y_I)e^{-\tau_I/64}w_I$. The sum of these is at most $Cn^{-2/3}$, as in Theorem 7.
+* *A cheap tree with $f$ known.* Let $G_I=B_I(f^2)|I|^{-3/2}$. Let $g\ge1$ be, up to a factor of $2$, the largest $G$ on the path to $I$. Cut $I$ as long as $R_I\le g^{2/3}$.
+  * *Cuts.* While $g$ stays the same, the prices $\tau_Iw_I=|I|n^{-2/3}\tau_IR_I$ telescope, since $R$ of the halves has the mean $2R_I$. So they cost at most $C(1+\log g)g^{2/3}$ times the length where they start, times $n^{-2/3}$.
+  * *Stops.* If $R_I>g^{2/3}$, the energy in $I$ is at most $B_I(f)^2\le|I|n^{-2/3}\frac{G_I^2}{R_I^2}\le C|I|n^{-2/3}g^{2/3}$.
+  * *When $g$ doubles,* the new start is paid by $G_I^p|I|$. The sum of these over disjoint $I$ is at most $W$, and $(1+\log g)g^{2/3}$ is small against $g^p$.
+* *Few observations.* For $y_I<1$ the mean price is not of the order $\tau_Iw_I$. So $T$ leaves these $I$ alone. Their energy is paid by the sum in Theorem 7, where $S$ contains all of it. $\square$
+
 ### 6. Both floors lose a logarithm here
 
 **Proposition 8.** *Fix $K$ and $\lambda$. For each $p>0$ there are $W$ and densities $f_n\le3$ with dyadic $V_p(f_n^2)\le W$, such that the pruned tree with the floor $K\log n$, and also with the floor $K(1+\log Z_I)$, has mean loss at least $c(\frac{\log n}n)^{2/3}$ at $f_n$ for large $n$.*
