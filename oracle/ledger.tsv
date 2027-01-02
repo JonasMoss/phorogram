@@ -914,12 +914,13 @@ fitted-trees	keep	oracle/reviews/cart-width-referee.md	1821	0
 greedy	keep	oracle/reviews/greedy-one-bin-referee.md	1804	0
 greedy	keep	oracle/reviews/greedy-starts-referee.md	1877	0
 project	keep	oracle/lean/QUEUE.md	6277	0
-oracle-loss	keep	oracle/simplify/README.md	186	0
+oracle-loss	keep	oracle/simplify/README.md	260	0
 oracle-loss	keep	oracle/simplify/few-theorems.md	5508	0
 oracle-loss	keep	oracle/simplify/map.md	296	0
 oracle-loss	keep	oracle/simplify/natural-length.md	2966	0
 oracle-loss	keep	oracle/simplify/other-views.md	2458	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
+roughness	keep	oracle/simplify/view-approximation.md	2523	0	
 survey	entry	oracle/survey.md	11212	1
 survey	keep	oracle/notes/survey-sources.md	10170	0
 survey	keep	oracle/reviews/survey-text-2.md	1431	0
