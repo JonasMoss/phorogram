@@ -3,7 +3,7 @@ import FlatPrice.Power
 
 /-! # Dyadic trees with a constant price
 
-The price of a cut in `Survey.pruned_tree` has a factor log n. Here it is a constant times N / (n² |I|), about the variance
+The price of a cut in `Survey.pruned_tree` has a factor log n. Here it is a constant times N / (n² |I|), about the mean
 of the gain, where N is the number of observations in the interval I. In return, only intervals with at least K log n
 observations may be cut. This is Theorem 9 of oracle/entries/roughness.md, with no condition on f beyond ∫f² < ∞.
 For rough densities the mean loss has one factor log n less than in `Survey.rough_rate`, and for f ≥ m > 0 and p > 2/3 it
