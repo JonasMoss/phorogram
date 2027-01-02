@@ -1,6 +1,6 @@
 # The excess of a pilot whose slope error varies
 
-*Written by an AI agent. No human has read this, and no second agent has checked it. No literature search was done. It continues [the quadratic bound](quadratic-bound.md), called [Q] here, and uses its notation and its Lemmas 2 to 5.*
+*Written by an AI agent. No human has read this. A second AI agent has refereed section 1, Lemmas 1 to 6, Theorem 1, Corollaries 2 and 3 and the arithmetic in section 6, and found them correct ([report](../reviews/varying-slope-referee.md)). Its small additions are included. The plans in sections 6 and 9 are not proved. No literature search was done. It continues [the quadratic bound](quadratic-bound.md), called [Q] here, and uses its notation and its Lemmas 2 to 5.*
 
 ## The answer
 
@@ -27,11 +27,13 @@ A constant added to $d$ changes nothing, so $d$ may be centred in the window at 
 
 **The penalty.** Let $|P|$ be the number of bins, $0\le\omega\le\omega_0$ with a small absolute $\omega_0$, and let $P_{e,\omega}$ be the best partition for $S_e+\omega|P|$ on a mesh of width $\delta\le\delta_0$. No constant depends on $\delta$ or $\omega$. $P_e=P_{e,0}$.
 
-**[Q] with a penalty and a varying slope.** Lemmas 2, 3 and 4 of [Q] hold for $S_e+\omega|P|$ if $|e|\le\frac14$ in Lemma 2 and $|e|\le\eta_0$ in the others. I checked the changes:
+**[Q] with a penalty and a varying slope.** Lemmas 2, 3 and 4 of [Q] hold for $S_e+\omega|P|$ if $|e|\le\frac14$ in Lemma 2 and $|e|\le\eta_0$ in the others. The changes are these:
 
 * $|B_e|\le\eta B$ in each bin. Refining $P$ changes $B_e$ by at most $\eta$ times the fall of $B$, since $u\pm D_\psi$ is nondecreasing.
 * By parts $M_e(P)=-\int e\,(W-L_P)$, where $L_P$ joins the points of $W$ at the cuts by lines. So $|M_e(P)-M_e(P')|\le\eta\int|L_P-L_{P'}|$. This is the bound for trapezoids that [Q] uses.
-* The first comparison in Lemma 4 adds at most five cuts, which costs $5\omega_0$. The second does not add cuts. Cutting a long bin in Lemma 2 costs $3\omega_0$.
+* So in Lemma 2 four pieces lower $B+2B_e$ by at least $(1-2\cdot\frac14)\,0.077h^3\ge0.035h^3$, as before.
+* The first comparison in Lemma 4 adds at most five cuts, which costs $5\omega_0$. The second does not add cuts. It moves the two outer bins by $|n_1|$ and $|n_k|$, so there $B_e$ changes by at most $K\eta(|n_1|+|n_k|)$ and $M_e$ by at most $K\eta(v_1+v_k)$. Cutting a long bin in Lemma 2 costs $3\omega_0$.
+* The event $E$ depends only on $W$, and the score is a sum over bins. So two windows with the same $e$ have the same best bins between common cuts.
 
 For constant slopes the drift and the scale leave $|P|$ alone. So Theorem 1 of [Q], parts 1 and 2, and the bounds for $V_T'$ in its proof, also hold with $\omega|P|$ added to all scores.
 
@@ -62,7 +64,7 @@ $$
 $$
 N^e(P';\mathcal T\xi)-N^e(P;\mathcal T\xi)=(1-\theta)(\|a'\|^2-\|a\|^2)+\theta\|a-a'\|^2-\theta^2\|a-H_{P'}a\|^2 ,
 $$
-and the last norm is at most $\|a-a'\|$. Since $(1-\theta)\kappa=1$, the score $N^e+G$ at $\mathcal T\xi$ prefers $P$ to $P'$ by at least $(1-\theta)\theta\|a-a'\|^2$. At $\mathcal T\xi$ the heights differ by $(a-a')-\theta(a-H_{P'}a)$, at most $(1+\theta)\|a-a'\|$ in norm, and $(1-\theta)/(1+\theta)^2\ge\frac15$. So at $\mathcal T\xi$ the claim holds with $P_0=P$.
+and the last norm is at most $\|a-a'\|$. Since $(1-\theta)\kappa=1$, the score $N^e+G$ at $\mathcal T\xi$ prefers $P$ to $P'$ by at least $(1-\theta)\theta\|a-a'\|^2$. At $\mathcal T\xi$ the heights differ by $(a-a')-\theta(a-H_{P'}a)$, at most $(1+\theta)\|a-a'\|$ in norm, and $(1-\theta)/(1+\theta)^2\ge\frac15$. So at $\mathcal T\xi$ the claim holds with $P_0=P$. (The referee notes that $\frac\theta5$ can be replaced by $\theta$.)
 
 Hence the images of the sets $\{P^\kappa=P\}$ are disjoint up to null sets. On each, $\mathcal T$ is linear up to a shift. It shrinks $|P|$ coordinates by $1-\theta$. So the image has the probability
 $$
@@ -74,7 +76,7 @@ and the exponent is at least $-\theta\|d\|^2/3$. Sum over $P$. $\square$
 
 *Proof.* **Heights.** Merging two neighbours $I,J$ must not pay. This lowers $N^e$ by $\frac{|I||J|}{|I|+|J|}(a_I-a_J)^2$, raises $G$ by the same with the means of $g$, and saves a penalty. So $|a_I-a_J|\le2(m_J-m_I)$. Take a window of length $\ell=C\log\frac4r$, with $d$ centred there, and let $\Omega$ be the oscillation of $W$ in it. Lemma 2 of [Q] holds also for $\kappa\in[1,2]$, as cutting a bin lowers $G$. If the window meets no bin longer than $\ell/3$, its extreme cuts are at least $\ell/3$ apart, so some height is at most $K(\ell+\Omega)$, and then all are. So $W$ restricted to the cuts is Lipschitz with a constant $\lambda=K(\ell+\Omega)$. Outside an event of probability $K_mr^m$ we have $\lambda\le K\log^2\frac4r$ and no long bins. On it use $n\le T/r$.
 
-**Lipschitz sets are thin.** Let $Z$ be *any* set in the window on which $W$ is $\lambda$-Lipschitz, $\lambda\ge2$. Let $r_0=\lambda^{-4}$ and $r_{j+1}=\max(\lambda^2r_j^2,r)$. In a cell of length $r_j$ the values of $W$ on $Z$ lie within $\lambda r_j\le\sqrt{r_{j+1}}$ of one level. By the Markov property the number of cells of length $r_{j+1}$ in it where $W$ comes within $2\sqrt{r_{j+1}}$ of a given level has mean at most $K\sqrt{r_j/r_{j+1}}$ from every start, and so exceeds $2mK\sqrt{r_j/r_{j+1}}$ with probability at most $2^{-m}$. Take $m=C\log\frac4r$ and a union over cells and a grid of levels. So in each step the number of cells that $Z$ meets grows at most by the factor $K\sqrt{r_j/r_{j+1}}\log\frac4r$. The roots telescope. There are $J\le K+\log_2\log\frac4r$ steps, as $\lambda^2r_j$ is squared each time, and $(K\log\frac4r)^J\le K_\varepsilon r^{-\varepsilon}$. $\square$
+**Lipschitz sets are thin.** Let $Z$ be *any* set in the window on which $W$ is $\lambda$-Lipschitz, $\lambda\ge2$. Let $r_0=\lambda^{-4}$ and $r_{j+1}=\max(\lambda^2r_j^2,r)$. In a cell of length $r_j$ the values of $W$ on $Z$ lie within $\lambda r_j\le\sqrt{r_{j+1}}$ of one level. By the Markov property the number of cells of length $r_{j+1}$ in it where $W$ comes within $2\sqrt{r_{j+1}}$ of a given level has mean at most $K\sqrt{r_j/r_{j+1}}$ from every start, and so exceeds $2mK\sqrt{r_j/r_{j+1}}$ with probability at most $2^{-m}$. Take $m=C\log\frac4r$ and a union over cells and a grid of levels. Both are fixed before $W$ is seen, so $Z$ may depend on the path. So in each step the number of cells that $Z$ meets grows at most by the factor $K\sqrt{r_j/r_{j+1}}\log\frac4r$. The roots telescope. There are $J\le K+\log_2\log\frac4r$ steps, as $\lambda^2r_j$ is squared each time, and $(K\log\frac4r)^J\le K_\varepsilon r^{-\varepsilon}$. $\square$
 
 **Lemma 3 (the price of the penalty).** *For $T\ge C_\varepsilon\log\frac4\omega$ and $\kappa\in[1,2]$, $|e|\le\frac18$:*
 $$
@@ -120,7 +122,7 @@ Let $\Theta\le\frac12$ be the largest number with $\mathcal D\ge\frac\Theta5\eps
 $$
 \epsilon\le Ks\,\ell^{3/2}\Theta^{-1}+K(s\omega n\Theta^{-1})^{1/2}.
 $$
-On $\{\Theta\ge s\}$ use $\mathbb E[\Theta^{-1};\Theta\ge s]\le2+k\log\frac1s$, $\mathbb En\le k$ and Cauchy and Schwarz. On $\{\Theta<s\}$, of probability at most $sk$, use Hölder with a high moment of $\epsilon$. All moments of $\epsilon$ are at most powers of $\ell$, as $\|a_P\|^2\le\mathcal S(P)$. Insert in Lemma 4. $\square$
+On $\{\Theta\ge s\}$ use $\mathbb E[\Theta^{-1};\Theta\ge s]\le2+k\log\frac1s$, $\mathbb En\le k$ and Cauchy and Schwarz. On $\{\Theta<s\}$, of probability at most $sk$, use Hölder with a high moment of $\epsilon$. All moments of $\epsilon$ are at most powers of $\ell$, as $\|a_P\|^2\le(N^e+G+\omega|\cdot|)(P)$, which is at most the value at bins of length about $1$. For $a_{P'}$ use the same with $e'$, and $\|d-d'\|\le\ell^{3/2}$. Insert in Lemma 4. $\square$
 
 ## 5. Proof of Theorem 1
 
@@ -146,7 +148,7 @@ $$
 \limsup_{\delta\to0}\bigl|\mathbb E[Q_{\mathbf 1_J}(P^w_{q,\omega})-Q_{\mathbf 1_J}(P^w_{q',\omega})]\bigr|\le K(|q|+|q'|)|J|+L^Ke^{-c\sqrt L}.
 $$
 
-*Proof.* [Q], section 6, part 2, bounds $|V'_T(q)-V'_T(q')|$ on $[0,T]$ by $K((|q|+|q'|)T+e^{-c\sqrt T})$, where the limits of the meshes are differentiable. If $w$ has both margins, then by Lemma 3 of [Q] the mean in question is $m_\delta(q)|J|$ up to $L^Ke^{-c\sqrt L}$, as it is additive in $J$ and invariant under shifts. And $\frac12V_{T'}'(q)=T'm_\delta(q)+O(L^K+T'L^Ke^{-c\sqrt L})$ on a long $[0,T']$. Divide by $T'$, let $\delta\to0$ and then $T'\to\infty$. If $J$ is at an end, use $T'=|J|+2L$ or more, cut into a copy of $J$ at each end and a middle part. The two ends contribute the same by reflection, and the middle part has just been bounded. $\square$
+*Proof.* [Q], section 6, part 2, bounds $|V'_T(q)-V'_T(q')|$ on $[0,T]$ by $K((|q|+|q'|)T+e^{-c\sqrt T})$, where the limits of the meshes are differentiable. It holds for every $T\ge1$, since $V_T$ is concave in $q$ and continuous in $T$. Take the meshes $T/j!$ and let all ends of blocks and windows, and $T'$ below, be rational multiples of $T$. Then they are mesh points for large $j$. If $J=[0,T]$, the claim is this bound. If $w$ has both margins, then by Lemma 3 of [Q] the mean in question is $m_\delta(q)|J|$ up to $L^Ke^{-c\sqrt L}$, as it is additive in $J$ and invariant under shifts. And $\frac12V_{T'}'(q)=T'm_\delta(q)+O(L^K+T'L^Ke^{-c\sqrt L})$ on a long $[0,T']$. Divide by $T'$, let $\delta\to0$ and then $T'\to\infty$. If $J$ is at an end, use $T'=|J|+2L$ or more, cut into a copy of $J$ at each end and a middle part. The two ends contribute the same by reflection, and the middle part has just been bounded. $\square$
 
 (In (4) only countably many $t$ are exceptional if $e_0\ne0$. For them, and in the limit, use bounded convergence.)
 
@@ -192,9 +194,9 @@ There is no resonance, and the constant error is the worst. So $K\eta^2T$ for ev
 
 * **A time change that varies** (with $\tau'=(1+e)^{-2/3}$) leaves the term $\int_I(\frac{h^2}{12}-(u-m)^2)\,e$ per bin. It has mean zero if the law is stationary, but for rough $e$ no choice of $\tau$ removes it. Lemma 4 makes the time change unnecessary.
 * **Symmetry** removes the first order in the gradient only if $e$ has a continuous derivative. For $\beta\le2$ it has none.
-* **Counting bins.** With a bounded mean number of bins per length, $\omega$ would not be needed and Theorem 1 would give $\eta^2$ up to logarithms for all $e$. But in simulation the number grows from $1.36$ to $3.39$ as the mesh goes from $\frac18$ to $\frac1{512}$, about like $\delta^{-0.2}$. So it is probably infinite with all edges. This is where $\frac56$ comes from.
-* **Least certain:** that Lemmas 2 to 4 and part 2 of [Q] carry over with the penalty and with $e$. I checked the list in section 1, but did not write the proofs out again. Next comes Lemma 2, the passage through $\log\log$ scales.
+* **Counting bins.** With a bounded mean number of bins per length, $\omega$ would not be needed and Theorem 1 would give $\eta^2$ up to logarithms for all $e$. But in simulation the number grows from $1.36$ to $3.39$ as the mesh goes from $\frac18$ to $\frac1{512}$, about like $\delta^{-0.2}$. In fact it cannot be bounded uniformly in $\delta$ and $T$: then the price of the penalty at $e=0$ would be at most $KT\omega$, against [Theorem 2 on few cuts](few-cuts.md#theorem-2-free-knots-with-a-price-paper). This is where $\frac56$ comes from.
+* **Least certain** before the referee: that Lemmas 2 to 4 and part 2 of [Q] carry over with the penalty and with $e$, and the passage through $\log\log$ scales in Lemma 2. The referee wrote both out and found no gap.
 
 ## 9. Next step
 
-A referee, first for section 1 and Lemma 1. Then Lemma 1 for counts: shrinking the noise heights means moving observations between bins, and the cost is again one factor $1-\theta$ per bin. To reach $\eta^2$ for all $e$ one must bound the near-ties by something smaller than the number of bins. Any exponent below $\frac12$ in Lemma 2 would already raise $\frac56$.
+Lemma 1 for counts: shrinking the noise heights means moving observations between bins, and the cost is again one factor $1-\theta$ per bin. To reach $\eta^2$ for all $e$ one must bound the near-ties by something smaller than the number of bins. A better exponent in Lemma 2 is not the way. With any exponent below $\frac12$, Lemma 3 would contradict the lower bound $c_s\theta^{5/6+s}$ of [Theorem 2 on few cuts](few-cuts.md#theorem-2-free-knots-with-a-price-paper).
