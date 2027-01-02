@@ -1,0 +1,22 @@
+rule, largest regret over problems and n, where, and the geometric mean of the regrets
+  8 Bayesian blocks                9.58  domain 100000     3.09
+ 12 Taut string, fixed tube        9.83  first-cut 100000     2.16
+ 14 CART, pruned                   12.3  equal-choice 100000     3.67
+ 13 Taut string, pmden             25.7  tails 100000     2.28
+ 17 Smooth pilot                   31.3  place 100000     2.16
+  1 Freedman-Diaconis                61  modes 100000     5.61
+ 16 Dyadic tree, pruned             300  tails 100000     2.84
+  6 RMG, free                       365  tails 100000     3.95
+  7 RMG, equal or free              365  tails 100000     2.83
+ 15 CART, stopped                   366  tails 100000      4.5
+ 19 Shifted histogram               947  tails 100000     2.14  (average of histograms, not a candidate)
+ 18 Average of trees                973  tails 100000     1.43
+  2 Cross-validation                976  tails 100000     3.92
+ 20 Learned forest                  982  tails 100000     2.71  (average of histograms, not a candidate)
+  3 AIC                             986  tails 100000     4.02
+  4 Birge-Rozenholc                 986  tails 100000     3.77
+  9 Random irregular                995  tails 100000      4.2
+ 11 Least width, spline picks  1.03e+03  tails 100000     5.84
+ 10 Least width, AIC price     1.03e+03  tails 100000     9.88
+  5 Spline picks the number    1.04e+03  tails 100000     9.78
+advice: Bayesian blocks

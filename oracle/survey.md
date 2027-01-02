@@ -739,6 +739,21 @@ For $w=n^{-3/2}$ this is order $n^{-1/3}$ in place of $n^{-2/3}$, and $J$ is gon
 
 That is the number of people one can ask before a birthday repeats, if a year has $n$ days ([entry](entries/best-partition.md#2-what-is-in-the-bins)). The law is due to [Dwass (1974)](https://doi.org/10.2307/1426298), p. 361, who counts how often an empirical distribution function meets the true one.
 
+### All rules on the same samples
+
+How much of this can be seen at real sample sizes? We ran twenty rules on the same samples from 510 densities of a [benchmark](benchmark/README.md) in 20 problems, with settings and predictions fixed before the first run (**Simulation**, [entry](comparison/README.md)). Let $Q$ be the mean loss over the least mean loss of bins fixed before the data, with $f$ known.
+
+![Loss of each rule in each problem, at three sample sizes.](comparison/table.svg)
+
+*$Q$ for each problem and rule. Blue is below $1$: better than every partition fixed in advance. The references at the right know $f$.*
+
+* **Pilots can beat all fixed bins at $n=10^4$ already.** The closest histogram to an average of dyadic trees is the best single histogram in 15 of 20 problems there, and in 13 and 14 at $n=10^3$ and $10^5$.
+* **A pilot is as good as what it can see.** A smooth pilot on equal cells misses narrow bumps, jumps and poles, and then loses to cross-validation for equal bins.
+* **Heavy tails defeat every rule that divides the range of the sample evenly,** the average of trees too. There the taut string with a fixed tube is best, with $Q$ about $1.2$.
+* **Pruned CART stays at $Q$ between 2 and 5** in nearly all problems. So it loses to good bins fixed in advance.
+
+On 100 new densities with light tails, drawn after all choices were made, the average of trees had the least loss of the 18 single histograms at 99, for $n=10^4$ and $10^5$.
+
 ### What squared error leaves out
 
 Denby and Mallows ([2009](https://doi.org/10.1198/jcgs.2009.0002), section 5) point out that limits like these treat $f$ as nearly a line within each bin. So they do not see spikes as narrow as a bin, or single outliers. Squared error hardly counts such a spike if it holds few observations.
