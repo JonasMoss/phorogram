@@ -746,12 +746,13 @@ We ask how well a histogram estimates $f$, not which bins show a data set best.
 
 ### Nine open problems
 
-A [separate note](open-problems.md) explains them at more length, so far problems 1 and 8.
+A [separate note](open-problems.md) explains them at more length, so far problems 1, 2 and 8.
 
-1. **The cost of not knowing the slope.** Let $f$ be increasing, positive and $C^1$. Take the worst mean loss of a histogram rule, in units of $n^{-2/3}J(f)$, over increasing densities within $Bn^{-1/3}$ of $f$, for large $n$ and then large $B$. What is the least value, and can one rule reach it and also have $CJ$ at every fixed $f$?
-   Theorem 9.2 gives the lower bound $0.34$. In simulations no estimator gets below $0.73$, and the string has about [$0.885$](entries/taut-string.md#4-the-string-as-a-pilot). An answer would say how good the [taut string](entries/taut-string.md#open) is.
+1. **The cost of not knowing the slope.** Let $f$ be increasing, positive and $C^1$. Take the worst mean excess of a histogram rule over the oracle, in units of $n^{-2/3}J(f)$, over increasing densities within $Bn^{-1/3}$ of $f$, for large $n$ and then large $B$. What is the least value, and can one rule reach it and also have $CJ$ at every fixed $f$? The string has about $0.61$ at the worst staircases tried, and no histogram rule has less than about $0.51$ (**Simulation**, [details](open-problems.md#1-the-cost-of-not-knowing-the-slope)).
+  
+   For the loss itself Theorem 9.2 gives the lower bound $0.34$. In simulations no estimator gets below $0.73$, and the string has about [$0.885$](entries/taut-string.md#4-the-string-as-a-pilot). An answer would say how good the [taut string](entries/taut-string.md#open) is.
 2. **Equal bins or fitted bins?** Let $f=3x^2$, where all natural lengths are equal and equal bins reach $C_{\rm fix}J$. Does the limit in [Theorem 5.1](#5-the-fit-picks) exceed this by a fixed amount, for all widths $c$ and prices? Simulations say yes, and there are [proofs for some widths and prices](entries/width-and-price.md#1-width-of-order-n-13).
-   If so, choosing edges by their fit, with a least width and a price, does not pay when natural lengths are nearly equal.
+   If so, choosing edges by their fit, with a least width and a price, does not pay when natural lengths are nearly equal. The case is not special: if the constant is $1.08$ or more, as in simulations, equal bins win even for the shape of a normal density ([details](open-problems.md#2-equal-bins-or-fitted-bins)).
 3. **CART with central cuts.** Let CART cut only in the middle half of each bin, start from one bin, go on to widths far below $n^{-1/3}$, and prune with $f$ known. Is its limiting loss above $C_{\rm fix}J$? So far this is proved only for positive $C^1$ densities with $f'\ne0$ and growth from given blocks, twice the best bin width and cut once each, with a tiny excess (**Lean**, [entry](entries/fitted-trees.md#5-cuts-in-the-middle-half-against-equal-bins)).
    Simulations say 8 to 11 percent. This would show a popular method losing to bins fixed in advance.
 4. **Does greedy splitting have a constant?** Does $n^{2/3}$ times the loss in [Theorem 5.4](#fewer-cuts-on-offer) converge, or does it wave for ever with $\log n$? Simulations see no wave. In the local model, a rule that cuts only at midpoints [has one](entries/greedy.md#2-the-constant) (**Lean**). So $0.29$ may not be one number.
