@@ -259,11 +259,11 @@ Proved is only
 $$
 \frac a{q^2}\ \le\ C_q-C\ \le\ A\,\frac{(\log q)^5}{\sqrt q}\qquad(q\ge3)
 $$
-(**Lean**, the same theorem). So the exponent lies between $\frac12$ and $2$. A new argument lowers the $2$ to $\frac53$ (**Paper**, [Theorem 2 there](explore/few-cuts.md#proved-statements), not yet refereed). **What is it?**
+(**Lean**, the same theorem). So the exponent lies between $\frac12$ and $2$. A new argument lowers the $2$ to $\frac53$ (**Paper**, [Theorem 2 there](explore/few-cuts.md#proved-statements), [refereed](reviews/few-cuts-referee.md) by an AI agent). **What is it?**
 
 ### Two ways to count
 
-Both bounds have a simple reason. The truth depends on which one is nearer.
+Both bounds have a simple reason. The truth depends on which one is nearer. The second count has since been sharpened, see below.
 
 * **One edge at a time gives $\frac12$.** Fix a good edge and ask how close the tree can get to it. The nearest place is at a distance of about $\frac1q$ of the bin. Over this distance Brownian motion moves by about $q^{-1/2}$, and that is what the edge costs. The same happens for a list of edges fixed in advance. There $\frac12$ is the true exponent (**Lean**, [`menus_tail`](lean/Survey/Edges.lean)).
 * **All trees together give $2$.** With $N$ cuts there are at most $(4q)^N$ trees. So a tree can say where its edges are with about $\log(4q)$ nats per edge, and no more. To come within $\varepsilon$ of the best partition takes about $\frac12\log\frac1\varepsilon$ nats per edge. So $\varepsilon$ is at least of order $q^{-2}$.
@@ -282,7 +282,7 @@ The same places are good for detours, as extra cuts are nearly free there. So th
 
 | | Question | Status |
 |:--|:--|:--|
-| A | What is the exponent for $q$ equally spaced places? | Between $\frac12$ and $2$, or $\frac53$ if the new proof holds |
+| A | What is the exponent for $q$ equally spaced places? | Between $\frac12$ and $\frac53$ |
 | B | What is the best set of $q$ places? | Open, and not searched for |
 | C | What if the $q$ places are drawn at random for each bin? | For greedy splitting there is a constant for each $q$ (**Lean**, [Theorem 5 there](entries/greedy.md#5-random-candidate-cuts)). Its rate in $q$ is open too |
 | D | What if the best tree is not found with $f$ known, but by its fit? | Then more places also mean more noise, see [problem 2](#2-equal-bins-or-fitted-bins) |
