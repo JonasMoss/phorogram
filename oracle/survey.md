@@ -298,6 +298,20 @@ sample, and the larger of the two ratios. The least possible value of this, over
 *Idea.* With $n=1000$ and $b=0.01$ the slope is a tenth of its own standard error. Nobody can see its sign, so nobody beats one flat bin, which costs $b^2/12$. The oracle knows the sign. It cuts where the empirical and the true
 distribution function happen to agree. Such cuts add no noise, and they bring the loss down to about $b^2/60$, a fifth.
 
+### A sharp histogram knows the slope
+
+The rules above first estimate $f$ or $f'$. Is there a way around that? Not as far as the result goes: any histogram that matches the oracle fits the right slope, however it was found. Let $d$ be the distance in $L^2$ to the closest histogram of the sample. For a slope $s\in L^2[0,1]$ put $S(x)=\int_0^xs$ and
+$$
+D_s(H)=\|H-S\|^2-d(S)^2 .
+$$
+This is how far $H$ is from being the best histogram for a pilot with slope $s$. Adding a constant to $S$ changes nothing, so $D_{f'}(H)$ is the excess of $H$ over the oracle.
+
+**Theorem 4.5** (**Lean**, [`hindsight`](lean/SlopeNeeded/Rules.lean)). *Let $f\in H^1[0,1]$ be a density, and let a rule give histograms $H_n$ with $n^{2/3}\bigl(L(H_n)-L_*\bigr)\to0$ in probability. Let $\mathcal K\subset L^2[0,1]$ be compact with $f'\in\mathcal K$, and let $s_n$ minimize $D_s(H_n)$ over $s\in\mathcal K$. Then $s_n\to f'$ in measure on the set where $f'\ne0$, in probability.*
+
+Conversely a pilot whose slope tends to $f'$ in $L^2$ is enough, with a slowly growing bound on the bins. If $f'\ne0$ almost everywhere and the slopes stay in a compact set, it is also necessary (**Lean**, [`slope_iff`](lean/SlopeNeeded/Iff.lean), [entry](entries/attainment.md)).
+
+*Idea.* In some natural lengths the noise allows two good sets of edges, one for each of two slopes. No histogram is close to both lines there. Such places are rare, but they make up a fixed share.
+
 ## 5. The fit picks
 
 **What if there is no pilot?** Then each histogram is scored by its fit to the sample, and the best score wins. Most rules in use work like this. They chase noise. With a least bin width of order $n^{-1/3}$ they still have the rate $n^{-2/3}$. A price for each bin without such a width leaves a logarithm in the loss. The taut string has the constant $0.664$.

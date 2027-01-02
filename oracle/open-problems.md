@@ -41,6 +41,21 @@ We divide by $J(f)$ and not by $J(g)$, which is $0$ for a staircase.
 
 **B asks for a rule that notices.** An idea: cut the axis into long blocks, and test in each whether the data fit a line. If they do, take the best bins for that line. If not, take the string. Small departures that the test misses should cost little. Large jumps in a block are not worked out ([note](notes/string-optimality.md#5-open)).
 
+### The link to the slope
+
+For a fixed $f$ a rule matches the oracle only if its histogram fits the right slope: $f'$ can then be read off the histogram ([Theorem 4.5](survey.md#a-sharp-histogram-knows-the-slope)). So to match the oracle is to know the slope, as precisely as a natural length can feel it. Problem 1 asks what happens when nobody can know it.
+
+The mechanism is the same. Take two densities $g_0$ and $g_1$ with mean $m$, and let $d(g)$ be the least distance from $g$ to a histogram of the sample. For every histogram $H$ of this sample
+$$
+\bigl(\|H-g_0\|^2-d(g_0)^2\bigr)+\bigl(\|H-g_1\|^2-d(g_1)^2\bigr)\ \ge\ 2d(m)^2+\tfrac12\|g_0-g_1\|^2-d(g_0)^2-d(g_1)^2\ \ge0
+$$
+(**Paper**, by the parallelogram law). So if the middle expression is large, no histogram is near the best for both. It remains to know whether the sample can tell $g_0$ from $g_1$.
+
+* *Fixed $f$.* The slopes vary slowly. The middle expression is of order $n^{-2/3}$ if they differ. But the sample does tell them apart, over many natural lengths. So there is a good rule, and it must have learned the slope.
+* *Near $f$.* $g_0$ and $g_1$ may differ in each natural length on its own. There the sample gives only a hint. Every rule is then wrong in a fixed part of the natural lengths, and pays at first order. This is the idea of [Theorem 4.3](survey.md#what-is-impossible).
+
+Two things do not carry over. Theorem 4.5 needs slopes that vary slowly, and a staircase has none. And it measures the excess over the oracle at $g$, while problem 1 measures the loss itself. This is reading C, and it may be the better question: what is the least worst *excess* over the oracle? By the inequality this is the cost of guessing between slopes.
+
 ### Why it matters
 
 It is the question of how good the taut string is. At a fixed smooth density it has three times the loss of a pilot rule, and looks poor. But near an increasing $f$ its worst case seems to be about $0.885$, and that of any histogram rule at least about $0.75$ (**Simulation**). So no other histogram rule improves the worst case by more than about 15 percent. Pilots with long windows are the opposite: as good as the oracle when $f$ is smooth, and without any bound when it is not. So the two constants $0.22$ and $0.664$ do not say which rule is better. They answer different questions.
