@@ -259,7 +259,7 @@ Proved is only
 $$
 \frac a{q^2}\ \le\ C_q-C\ \le\ A\,\frac{(\log q)^5}{\sqrt q}\qquad(q\ge3)
 $$
-(**Lean**, the same theorem). So the exponent lies between $\frac12$ and $2$. **What is it?**
+(**Lean**, the same theorem). So the exponent lies between $\frac12$ and $2$. A new argument lowers the $2$ to $\frac53$ (**Paper**, [Theorem 2 there](explore/few-cuts.md#proved-statements), not yet refereed). **What is it?**
 
 ### Two ways to count
 
@@ -272,11 +272,17 @@ Can a tree do better than put each edge at the nearest place? Yes, with *detours
 
 So the question is how well trees use their freedom. The measured exponent, near $1$, says that detours help. But it may still change for larger $q$ (**Conjecture**, [heuristics](notes/split-rate.md#4-what-the-true-rate-might-be-heuristic)).
 
+**A sharper second count.** The count says more: *each cut* costs at least about $q^{-2}$. So the trees do no better than somebody with free cuts who pays $\theta=\kappa q^{-2}$ for each. Let $\Pi(\theta)$ be what this price costs per unit of length. Then $C_q-C\ge\frac12\Pi(\kappa q^{-2})$ (**Paper**, [Theorem 1 there](explore/few-cuts.md#proved-statements), read by a second AI agent). If a good partition had a bounded number of cuts per unit of length, $\Pi(\theta)$ would be of order $\theta$, and we would be back at $q^{-2}$.
+
+But good partitions like to have many cuts. Where the noise returns to the same level again and again, one can cut at each return. This adds no noise and lowers the bias. For such places the proof gets $\Pi(\theta)\ge c_s\theta^{5/6+s}$ for each $s>0$, and this is where $2\cdot\frac56=\frac53$ comes from.
+
+The same places are good for detours, as extra cuts are nearly free there. So the exponent may be $\frac53$ exactly (**Conjecture**). By a rough count this needs $q$ above about $70$. Then the measured slope near $1$ would say little about the limit.
+
 ### Ways to read it
 
 | | Question | Status |
 |:--|:--|:--|
-| A | What is the exponent for $q$ equally spaced places? | Between $\frac12$ and $2$ |
+| A | What is the exponent for $q$ equally spaced places? | Between $\frac12$ and $2$, or $\frac53$ if the new proof holds |
 | B | What is the best set of $q$ places? | Open, and not searched for |
 | C | What if the $q$ places are drawn at random for each bin? | For greedy splitting there is a constant for each $q$ (**Lean**, [Theorem 5 there](entries/greedy.md#5-random-candidate-cuts)). Its rate in $q$ is open too |
 | D | What if the best tree is not found with $f$ known, but by its fit? | Then more places also mean more noise, see [problem 2](#2-equal-bins-or-fitted-bins) |
