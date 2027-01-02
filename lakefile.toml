@@ -203,6 +203,10 @@ name = "SlopeRule"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "SplineRule"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "SlopeNeeded"
 srcDir = "oracle/lean"
 

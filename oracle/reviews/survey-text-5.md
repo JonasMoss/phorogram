@@ -46,6 +46,6 @@ Nothing was built.
 
 ## What remains
 
-* A second check of Proposition 10. It gives lower bounds only.
+* Proposition 10 gives lower bounds only. Another AI agent has since checked it line by line.
 * The credits to Sart, Akakpo, Donoho, and Birgé and Massart were compared with our [literature check](novelty-sample-tree.md), not with the papers.
 * Not opened: the proofs of Theorems 1 to 8 in addresses, and the entries behind open problems 2 to 4, 6 and 7.
