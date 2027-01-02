@@ -1,0 +1,31 @@
+# few-cuts price 1536 20
+h=1/1536 paths=20
+ theta  excess  se  knots/length  slope_excess slope_knots
+ 3.00e-01 2.951e-01  3.4e-03   0.719
+ 9.49e-02 1.248e-01  1.7e-03   1.003   0.747 -0.290
+ 3.00e-02 5.087e-02  8.6e-04   1.344   0.780 -0.254
+ 9.49e-03 1.998e-02  3.9e-04   1.741   0.812 -0.225
+ 3.00e-03 7.622e-03  1.7e-04   2.155   0.837 -0.185
+ 9.49e-04 2.796e-03  7.4e-05   2.598   0.871 -0.163
+ 3.00e-04 9.958e-04  3.2e-05   3.016   0.897 -0.129
+ 9.49e-05 3.450e-04  1.3e-05   3.366   0.921 -0.095
+ 3.00e-05 1.185e-04  5.0e-06   3.675   0.928 -0.076
+ 9.49e-06 4.062e-05  1.9e-06   3.977   0.930 -0.069
+ 3.00e-06 1.396e-05  7.3e-07   4.314   0.927 -0.071
+ 9.49e-07 4.840e-06  2.8e-07   4.686   0.920 -0.072
+ 3.00e-07 1.683e-06  1.1e-07   5.152   0.918 -0.082
+[exited with code 0]
+
+# few-cuts zeros
+length 1.000: cutting at the zeros is optimal in 176 of 200 bridges; (1-share)/length^1.5 = 0.12
+length 0.500: cutting at the zeros is optimal in 200 of 200 bridges; (1-share)/length^1.5 = -0.00
+length 0.250: cutting at the zeros is optimal in 200 of 200 bridges; (1-share)/length^1.5 = -0.00
+length 0.125: cutting at the zeros is optimal in 200 of 200 bridges; (1-share)/length^1.5 = -0.00
+
+# few-cuts detour
+q=200 g=2:  m=0 ends 1.0 hit 0.018 if spread 0.013;  m=1 ends 0.9 hit 0.025 if spread 0.024;  m=2 ends 0.4 hit 0.028 if spread 0.030;  m=3 ends 0.2 hit 0.030 if spread 0.032;
+q=200 g=8:  m=0 ends 1.0 hit 0.005 if spread 0.013;  m=1 ends 2.9 hit 0.043 if spread 0.050;  m=2 ends 4.6 hit 0.113 if spread 0.099;  m=3 ends 4.8 hit 0.143 if spread 0.132;
+q=200 g=16:  m=0 ends 1.0 hit 0.020 if spread 0.013;  m=1 ends 5.9 hit 0.065 if spread 0.087;  m=2 ends 16.7 hit 0.223 if spread 0.227;  m=3 ends 31.9 hit 0.323 if spread 0.324;
+q=400 g=2:  m=0 ends 1.0 hit 0.007 if spread 0.013;  m=1 ends 0.7 hit 0.015 if spread 0.023;  m=2 ends 0.3 hit 0.015 if spread 0.026;  m=3 ends 0.1 hit 0.018 if spread 0.027;
+q=400 g=8:  m=0 ends 1.0 hit 0.018 if spread 0.013;  m=1 ends 3.5 hit 0.068 if spread 0.057;  m=2 ends 6.0 hit 0.133 if spread 0.118;  m=3 ends 6.2 hit 0.180 if spread 0.158;
+q=400 g=16:  m=0 ends 1.0 hit 0.003 if spread 0.013;  m=1 ends 6.8 hit 0.060 if spread 0.096;  m=2 ends 22.4 hit 0.230 if spread 0.254;  m=3 ends 50.4 hit 0.305 if spread 0.345;
