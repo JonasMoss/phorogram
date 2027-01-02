@@ -147,8 +147,8 @@ The [benchmark](../benchmark/README.md) says it about the densities. In this stu
 Steps 1 and 2 are done. Step 3 runs on [Modal](modal_app.py) if a token is at hand, and otherwise with [`jobs.py`](jobs.py), about 12 hours on four cores. Raw output stays out of git. Its summaries go to `results/`.
 
 1. **Check.** In `oracle/comparison`, `python3 -c "import run; print(run.code())"` must print the hash in [SPEC.md](SPEC.md).
-2. **Modal.** Its client reads `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` from the environment and speaks only HTTP/2. In a cloud session the host `api.modal.com` must be allowed, and no network secret may be stored for it, since the proxy then opens the connection and speaks HTTP/1.1. Install with `pip install "modal[api-proxy-support]==1.7.1"`.
-3. **Trial.** Run one job both ways and compare the losses. Only the last digits may differ.
+2. **Modal.** Its client reads `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` from the environment and speaks only HTTP/2. In a cloud session the hosts `api.modal.com` and `input-plane.us-east.modal.com` must be allowed, and no network secret may be stored for the first, since the proxy then opens the connection and speaks HTTP/1.1. Set `MODAL_IMAGE_BUILDER_VERSION=2025.06` if the workspace has an older default. Install with `pip install "modal[api-proxy-support]==1.7.1"`.
+3. **Trial.** Done on 2 January 2027, on five files with all rules, at $n=10^3$ and $10^4$, with one run of `--vary`: all losses agree to $10^{-9}$. The number of bins differs in 9 cases, where two partitions have the same loss.
 4. **Runs.** `modal run modal_app.py --out OUT --parts 1a,1b,1c,1d,1e`, then `2a,2b,2c,2e`, then `va,vb` and `na,nb,nc`. Files that exist are skipped, so a stopped run can be started again.
 5. **Summaries.** `python3 summary.py main OUT 1a 1b ...`, with separate calls for the parts with other rules (`choice`) and other constants (`vary`). Then `judge.py`. Commit after each part.
 6. **Then** steps 5 and 6.
