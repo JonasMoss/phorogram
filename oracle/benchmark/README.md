@@ -2,7 +2,7 @@
 
 *Version 1.0.1, 2 January 2027. **Frozen.** Made by AI agents. The [log](#versions) says what has been checked. No human has read this.*
 
-**What it is.** 566 densities on $[0,1]$, $[0,\infty)$ and $\mathbb R$ with exact numbers about each, in 21 problems. It is made for simulations of histograms, and covers the ground where this project has theorems. No rule has been run on it.
+**What it is.** 566 densities on $[0,1]$, $[0,\infty)$ and $\mathbb R$ with exact numbers about each, in 21 problems. It is made for simulations of histograms, and covers the ground where this project has theorems. Twenty rules have been [run on it](../comparison/README.md), after it was frozen.
 
 **What favours us**, to have it said first:
 
