@@ -322,6 +322,8 @@ $$\mathbb EL\le C(M_n+F_n),\qquad F_n\le C(\log n)^{2/3}M_n.$$
 
 In Lean $\int f^4<\infty$ is a separate hypothesis of parts 1 and 2. On paper it is part of $V<\infty$.
 
+Part 2 is false without $f\ge m$, for this floor and for the [floor by the crowd](#a-floor-by-the-crowd): both can lose $(\log n)^{2/3}$, even with $f\le3$. Another rule needs no floor and no lower bound on $f$, and has the rate $n^{-2/3}$ over the whole class $V_p(f^2)\le W$. It keeps the Haar coefficients that stand out, at a price that grows slowly with the local height. The estimate is a step function, but not a histogram (**Paper**, [Theorem 7 and Proposition 8](../explore/addresses.md#5-an-upper-bound-for-every-density), checked by a second AI agent, the proposition less closely).
+
 **Poles** (**Lean**, [`flat_rule`](../lean/Survey/FlatRule.lean), and [`best_poles`](../lean/Survey/BestRate.lean) for the best bins). *For $f=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$ and large $n$ the mean loss of the pruned tree is at most of the order in the table. That of the best bins has the order given there.*
 
 | | $\beta<\frac14$ | $\beta=\frac14$ | $\beta>\frac14$ |
