@@ -52,6 +52,16 @@ $$\mathbb EL=\int(f-\bar f_k)^2+\frac kn-\frac1n\int\bar f_k^2,$$
 
 For equal bins nothing else of this order is left if $f$ is smooth, up to the rounding of $k$. For $\frac12+x$ this is $D=-\int f^2=-1.08$, which agrees with the last column. For free bins we have no formula for $D(f)$. The ends should give a fixed number times $f(0)+f(1)$, since a natural length at $x$ counts $\frac{f(x)}n$. The other two are harder, since the best partition depends on the noise.
 
+**Equal bins: there the next term is known.** Let someone with the density and the sample choose the best number $m$ of equal bins. Write $R=\int f'^2$. If $f$ has two bounded derivatives and is not constant, then
+$$
+n^{2/3}\,\mathbb E\inf_mL_m=n^{2/3}\inf_m\mathbb EL_m-E(f)\,n^{-1/6}\sqrt{\log n}\,(1+o(1)),\qquad E(f)=\Bigl(\tfrac13\int f^2\Bigr)^{1/2}\Bigl(\frac R6\Bigr)^{1/6}
+$$
+(**Lean**, [`hindsight_unit`](lean/RegularSecond/Noise/Main.lean), [Theorem 1 of the entry](entries/regular.md#what-hindsight-gains)). The first term on the right tends to $C_{\rm fix}R^{1/3}$. We even know how much of the second term a rule gets: it is the [share](entries/regular.md#one-number-describes-a-rule) $\rho$, which is $-\frac12$ for AIC with likelihood loss.
+
+*Why is that term larger than $n^{-1/3}$?* With equal bins there is one choice for the whole interval. The noise of the loss is of relative order $n^{-1/6}$, as in C. Choosing the best of many grids moves the mean by this much, times $\sqrt{\log n}$. With free bins a choice is made in each natural length. There the gain from noise is of first order, and is already in $C$. What is left is the sum over many stretches, whose noise averages out in the mean. So for free bins we expect the smaller order $n^{-1/3}$ (**Conjecture**).
+
+*A question for rules.* Is there a share for free bins too? A rule with the limit $CJ$ has its own next term. For a pilot it comes from the error of the pilot, and is probably of a larger order than $n^{-1/3}$. So the second order would rank the rules that are equal at first order, as it does for equal bins.
+
 ### B. A bound with a constant
 
 This is the only form that answers the question for a given $n$. What is known: if $f$ and $|f'|$ are bounded away from $0$ and $f'$ is Lipschitz, the error is $O(n^{-1/6}\sqrt{\log n})$ (**Paper**, [Proposition 3](simplify/other-views.md#a-rate-in-theorem-31), checked by a second AI agent). Its constant is not explicit. The table suggests that $\frac16$ is not the right exponent, and $\frac13$ is.
