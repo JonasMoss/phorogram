@@ -1,6 +1,6 @@
 # Choosing the knots after seeing the data
 
-*Written by an AI agent. Another AI agent refereed the proofs, and its objections are worked in, but it has not reread the repairs. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
+*Written by an AI agent. Another AI agent refereed the proofs, apart from that of Theorem 1 (a), which is in Lean, and its objections are worked in, but it has not reread the repairs. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
 
 ## The answer
 
@@ -14,7 +14,8 @@ How much better is that than the [best knots fixed before the data](knots.md)?
 
 | | Result | Status |
 |:--|:--|:--|
-| [Theorem 1](#1-the-rate-does-not-change) | The same rate as free knots before the data | Paper |
+| [Theorem 1 (a)](#1-the-rate-does-not-change) | For $f\in H^s$ the oracle and the best knots fixed before the data both have the order $n^{-2s/(2s+1)}$ | Lean |
+| [Theorem 1 (b)](#1-the-rate-does-not-change) | At a singular point too they have the same order | Paper |
 | [Theorem 2](#2-the-limit) | The limit $C^*J_s$ | Paper |
 | [The constants](#2-the-limit) | The factors above | Simulation |
 | [Proposition 3](#continuous-pieces-can-copy-separate-ones) | Smooth splines are at least as good as separate pieces | Paper |
@@ -23,7 +24,7 @@ How much better is that than the [best knots fixed before the data](knots.md)?
 
 For $s=1$ most of this is in **Lean**, see [the best partition](https://github.com/JonasMoss/phorogram/blob/main/oracle/entries/oracle-loss.md).
 
-This is a benchmark and not an estimator, since it uses $f$. When a rule can come close is in the [outline](outline.md#5-learning-the-knots-from-the-sample).
+This is a benchmark and not an estimator, since it uses $f$. A rule that sees only the sample can match it in the limit, see [learning the knots](learning.md).
 
 ## Setting
 
@@ -40,11 +41,17 @@ More knots never raise the first term, the **bias**, and never lower the second,
 
 ## 1. The rate does not change
 
-> **Theorem 1** (**Paper**). *Let $f\in H^s$ be a density that is not a polynomial of degree below $s$, or let $f$ have one [singular point](knots.md#singular-points), be in $H^s$ away from it, and have $f^{(s)}$ not zero almost everywhere. Then, for both families, $\mathbb EL_*$ has the same order as the mean loss of the best knots fixed before the data:*
+> **Theorem 1.** *Take separate pieces or smooth splines of any order $s\ge1$.*
+>
+> **(a)** (**Lean**, [`separate_order` and `smooth_order`](../oracle/lean/SplineRule/Upper.lean)) *Let $f\in H^s$ be a density that is not a polynomial of degree below $s$. Let $\mathcal V$ be the family, for all finite sets of knots in $(0,1)$, and $L_V$ the loss of the fit in $V$. Then there are $c,C>0$ that depend on $f$ and $s$, with*
+> $$c\,n^{-\frac{2s}{2s+1}}\le\mathbb EL_*\le\inf_{V\in\mathcal V}\mathbb EL_V\le C\,n^{-\frac{2s}{2s+1}}\qquad\text{for all large }n.$$
+> *Equal knots reach the last bound, for both families* ([`equal_upper`](../oracle/lean/SplineRule/Upper.lean)).
+>
+> **(b)** (**Paper**) *Let $f$ have one [singular point](knots.md#singular-points), be in $H^s$ away from it, and have $f^{(s)}$ not zero almost everywhere. Then $\mathbb EL_*$ has the same order as the mean loss of the best knots fixed before the data:*
 > $$n^{-\frac{2s}{2s+1}},\qquad n^{-\frac{2s}{2s+1}}\log n\ \text{ at }a=-\tfrac1{2s+2},\qquad n^{-\frac{1+2a}{1+a}}\ \text{ at a pole with }a<-\tfrac1{2s+2}.$$
 
 *Idea.* If the loss on an interval is very small, there are many knots, since a long gap has a large bias. At every knot the fit has to follow the data. Then the noise, integrated $s$ times, is close to a polynomial at a dense set of points. But it looks like
-an integrated Brownian motion, which is not a polynomial. So each natural length costs at least a constant times $f/n$, whatever the knots. ([Proof](#proof-of-theorem-1))
+an integrated Brownian motion, which is not a polynomial. So each natural length costs at least a constant times $f/n$, whatever the knots. For (a) one fixed test function is enough to see this. ([Proof of (a)](#proof-of-theorem-1-a), [proof of (b)](#proof-of-theorem-1-b))
 
 **Places first, hindsight second.** Where equal knots lose the rate, well placed knots before the data win all of it back. Hindsight then adds only a constant.
 
@@ -155,9 +162,37 @@ The fitted exponents are 0.6 for histograms and separate lines, 0.7 for separate
 
 Constants $c,C>0$ depend only on $s$ unless we say so. Write $\|\cdot\|_I$ for the norm in $L^2(I)$.
 
-### Proof of Theorem 1
+### Proof of Theorem 1 (a)
 
-The upper bound holds since $L_*$ is at most the loss of any fixed knots. For separate pieces take the same knots: the bias is not larger, and the noise still has the bound in [Lemma 1 of knots](knots.md#three-lemmas). The lower bound follows from a statement about one interval.
+This is the proof in Lean. The constants depend on $f$, and no limit theorem is used. The middle inequality is clear.
+
+**From above: equal knots.** Cut $[0,1]$ into $K$ blocks of $2s$ equal cells. By Taylor's formula
+$$f(y)=p(y)+(-1)^s\int_y^1\frac{(t-y)^{s-1}}{(s-1)!}f^{(s)}(t)\,dt$$
+with a polynomial $p$ of degree below $s$. In each block replace the measure $f^{(s)}dt$ by point masses at $s$ of the knots, with the same moments of order $0,\dots,s-1$. This gives a smooth spline $v$.
+The kernel, as a function of $t$, is zero or a polynomial of degree below $s$ on each block that does not contain $y$. So only the block of $y$ adds to the error, and ([`exists_spline`](../oracle/lean/SplineRule/Upper.lean))
+$$\int(f-v)^2\le(1+s(2s)^s)^2K^{-2s}\int(f^{(s)})^2 .$$
+The mean square of the noise is at most $2s^3K/n$, as in [Proposition 6 on learning](learning.md#5-the-pilot-is-better-than-the-spline), since smooth splines are separate pieces too. Take $K$ of the order $n^{1/(2s+1)}$.
+
+The rest is the lower bound.
+
+**One window.** Let $[l,l+u]$ be an interval where $\mu\le f\le F$ and $f^{(s)}$ is close to a number $D\ne0$ in mean square. Cut it into $q$ intervals of length $\Lambda$, and each of these into $2s$ blocks of length $\delta$. Let $h$ be the fit and $\lambda^2=\int_l^{l+u}(h-f)^2$.
+
+*A block without a knot.* There $h$ is a polynomial of degree below $s$, so $\lambda^2\ge B=c\,D^2\delta^{2s+1}$ ([`long_cell`](../oracle/lean/SplineRule/Window.lean)).
+
+*A knot in every block.* Let $G$ be the $s$-fold integral of $dF_n-h\,dx$ from 0. It is zero at every knot, see [Lemma 1 on learning](learning.md#3-only-the-derivative-of-order-s-matters).
+
+1. In each of the $q$ intervals, the first integral of $dF_n-h\,dx$ differs from its value at the start by at most $S+\sqrt u\,\lambda$, where $S$ is the largest noise $|\int_\beta^x\xi|$ from the start $\beta$ of one of them to a point $x$ in it. So $G$ is within $\Lambda^{s-1}(S+\sqrt u\,\lambda)$ of a polynomial of degree below $s$.
+2. That polynomial is small at $s$ separated knots, so it is small everywhere, and so is $G$ ([`gap_small`](../oracle/lean/SplineRule/Window.lean)).
+3. Let $w(x)=(x-l)^s(x-l-u)^s$ on the window and 0 outside. Integrate by parts $s$ times: $\int w\,(dF_n-h\,dx)=\pm\int G\,w^{(s)}$. This gives ([`window_bound`](../oracle/lean/SplineRule/Window.lean))
+$$\Bigl|\int w\,\xi\Bigr|\le u^{2s}\bigl((1+K)\sqrt u\,\lambda+KS\bigr),\qquad K=(s+1)!\,(1+s(2s)^s).$$
+
+*Take means.* The variable $\int w\,\xi$ does not depend on the knots, and its mean square is at least $c\,u^{4s}\cdot\mu u/n$. The intervals are short, so $S$ is small compared with $\sqrt{u/n}$ when $q$ is large: $\mathbb ES^2\le C\,\frac un\,q^{-1/2}$, from fourth moments. So first take $q$ large and then $nB$ large. Both cases are then in one bound, with the fourth moment of $\int w\,\xi$ for the first, and the mean of $\lambda^2$ is at least $c/n$ for the best knots ([`window_mean`](../oracle/lean/SplineRule/WindowMean.lean)).
+
+**Many windows.** There is a point $x_0$ with $f(x_0)>0$ and $f^{(s)}(x_0)\ne0$ where $f^{(s)}$ is close to its value in mean square. For if $f^{(s)}=0$ almost everywhere where $f>0$, it is so everywhere, because almost everywhere on $\{f=0\}$ all derivatives are zero. Then $f$ is a polynomial. Put windows of length $u=An^{-1/(2s+1)}$ next to each other around $x_0$. At least a fixed share of them satisfy the condition on $f^{(s)}$, and there are of the order $n^{1/(2s+1)}$. Add their costs. $\square$
+
+### Proof of Theorem 1 (b)
+
+The order of the best fixed knots is [Theorem 2 on knots](knots.md#2-equal-against-free-knots), and $L_*$ is at most the loss of any fixed knots. For separate pieces take the same knots: the bias is not larger, and the noise still has the bound in [Lemma 1 of knots](knots.md#three-lemmas). The lower bound follows from a statement about one interval.
 
 > **Lemma 1.** *There are $c,\varepsilon,N_0>0$ that depend only on $s$ with the following property. Let $I\subset[0,1]$ have length $u$ and let $\varphi,d>0$ satisfy $d^2u^{2s+1}=\varphi/n$. Assume $\varphi\le f\le4\varphi$ on $I$, and $f^{(s)}=\psi+e$ on $I$ where $\psi$ has one sign, $|\psi|\ge d$ and $\int_Ie^2\le\varepsilon d^2u$.
 > Assume also $n\varphi u\ge N_0$ and $\varphi u\le1/N_0$. Then with probability at least $\frac12$, every choice of knots has $\int_I(\hat g-f)^2\ge c\,\varphi/n$.*
@@ -175,7 +210,7 @@ Take $s+1$ consecutive different knots in $I$. Their B-spline $B$ is in $V$ and 
 *This is unlikely.* If the lemma were false, there would be $\gamma_i\to0$, $N_{0,i}\to\infty$ and matching $f$, $n$, $I$ for which it happens with probability at least $\frac12$. Rescale $I$ to $[0,1]$. The distribution functions of $f$ on $I$, divided by $\varphi u$, have slopes between 1 and 4. Along a subsequence they converge uniformly to some $\Lambda$. Then $N/\sigma$ converges in law, uniformly, to the
 $(s-1)$-fold integral $G$ of $W(\Lambda(x))$. Choose versions that converge almost surely. Polynomials of degree below $s$ that are bounded on a dense enough set of points lie in a compact set, so with probability at least $\frac12$ the limit $G$ is a polynomial. But $W\circ\Lambda$ is almost surely not a polynomial. $\square$
 
-**Smooth densities, and $a>-\frac1{2s+2}$.** There is a set of positive measure, away from the singular point, where $f>0$ and $f^{(s)}\ne0$. Around a Lebesgue point of $f^{(s)}$ there, in the $L^2$ sense, take a small interval where $f$ is almost constant and cut it into intervals of the length $u$ in Lemma 1, with $\psi$ constant.
+**A weak singular point, $a>-\frac1{2s+2}$.** There is a set of positive measure, away from the singular point, where $f>0$ and $f^{(s)}\ne0$. Around a Lebesgue point of $f^{(s)}$ there, in the $L^2$ sense, take a small interval where $f$ is almost constant and cut it into intervals of the length $u$ in Lemma 1, with $\psi$ constant.
 There are at least $cn^{1/(2s+1)}$ of them, for a $c$ that depends on $f$. At least half satisfy the condition on $e$. Each has expected loss at least $c/n$. So $\mathbb EL_*\ge cn^{-2s/(2s+1)}$.
 
 **At a pole.** Let $A_+>0$ and let $I_\delta=(x_0+\delta,x_0+2\delta)$ with small $\delta$. There $f$ is of the order $\varphi=c\,\delta^a$, and $|f^{(s)}|$ of the order $d=c\,\delta^{a-s}$, apart from a part $e$ that is small as in [the proof there](knots.md#theorem-2-lower-bounds). Let $K=n\delta^{1+a}$, which has the order of the expected number of observations in $I_\delta$.
@@ -266,7 +301,7 @@ $C\epsilon^{\min(a,0)}\frac mn$. Take $m=\epsilon^\gamma n^{1/(2s+1)}$ with $\ga
 * **Hindsight helps strictly.** That $C^*$ is smaller than the constant before the data is **Simulation** here. For histograms it follows from constants in Lean.
 * **The exact best number of knots**, and whether a finite number per natural length reaches $C^*$.
 * **The excess for a list of allowed knots**: the exponents $\frac12$ and $\frac32$.
-* **Lean.** Nothing here is in Lean for $s\ge2$. The explicit bound for separate lines is the easiest start, since it needs only the histogram constant. Then Lemma 1.
+* **Lean.** For $s\ge2$ only Theorem 1 (a) is done. Next would be Proposition 3, and the explicit bound for separate lines, which needs only the histogram constant.
 
 ## Earlier work
 

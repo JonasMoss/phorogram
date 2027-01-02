@@ -22,7 +22,7 @@ Each entry covers one topic and can be read alone.
 | [Histogram trees grown from the data](entries/fitted-trees.md) | When CART has the rate $n^{-2/3}$, and why pruning cannot repair its cuts |
 | [The taut string histogram](entries/taut-string.md) | A rule without a pilot, with a risk constant that beats every partition fixed before the data |
 
-The [survey](survey.md) puts these results and the literature together. All sections are written.
+The [survey](survey.md) puts these results and the literature together. All sections are written. Its open problems are [explained in a note](open-problems.md).
 
 **Proofs in Lean** are in [lean/](lean/), one library per topic. [COUNT-LEAN.md](COUNT-LEAN.md) and, for rules without a pilot,
 [INTRINSIC-LEAN.md](INTRINSIC-LEAN.md) say what is proved under which name and how to check it.

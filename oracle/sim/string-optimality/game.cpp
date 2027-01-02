@@ -48,6 +48,7 @@ int main(int c, char** v){
         for(int j=0;j<J;j++){ int r=l+j+1; if(r<0||r>=NL) continue; float e=em[t*NL+r]*be[r*A]; const float* w=&pt[j*A]; for(int i=0;i<A;i++) x[i]+=e*w[i]; }
         for(int i=0;i<A;i++) mx=max(mx,(double)x[i]); }
       float iz=1/mx; for(auto& x:bn) x*=iz; swap(be,bn); }
+    if(getenv("ORACLE")) for(int t=0;t<n;t++){ m[t]=K[t]*D; var[t]=0; }   // then column 2 is the best partition for g, on the same data
     // integrals of the posterior mean, and the allowed cuts
     int nf=n*sub, cell=FINE/Q; auto I1=[&](const V& P,const V& f,int i){ int t=i/sub; return P[t]+(t<n?f[t]*(i-t*sub)/FINE:0.); };
     V P1(n+1), P2(n+1), sq(n), g(n); for(int t=0;t<n;t++){ sq[t]=m[t]*m[t]; g[t]=K[t]*D; P1[t+1]=P1[t]+m[t]/M; P2[t+1]=P2[t]+sq[t]/M; }
