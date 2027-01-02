@@ -671,3 +671,8 @@ globs = ["NumberPrice.+"]
 name = "FixedLink"
 srcDir = "oracle/lean"
 globs = ["FixedLink.+"]
+
+[[lean_lib]]
+name = "SampleTree"
+srcDir = "oracle/lean"
+globs = ["SampleTree.+"]

@@ -12,7 +12,7 @@ We observe $y_I=b_I+\sigma Z_I$ for all dyadic $I\subset[0,1]$, with independent
 $$A(b)=\min_T\Bigl\{\sum_{I\notin T}b_I^2+\sigma^2|T|\Bigr\}.$$
 The minimum exists, since there are finitely many trees of each size.
 
-**Theorem** (**Paper**). *Let $\Theta\ne\emptyset$ be a set of square summable $b$ such that*
+**Theorem** (**Lean**, [`sample_tree`](../lean/Survey/SampleTree.lean), with the constants $\frac1{261}$ and $184$; the proof below has others). *Let $\Theta\ne\emptyset$ be a set of square summable $b$ such that*
 
 * *(i) if $b\in\Theta$ and $|b'_I|\le|b_I|$ for all $I$, then $b'\in\Theta$;*
 * *(ii) if $b\in\Theta$ and we swap all coefficients below the left half of some $I$ with those below the right half, the halves included, the result is in $\Theta$.*
@@ -26,6 +26,8 @@ $$\tfrac1{700}\sup_\Theta A\le R\le205\,\sup_\Theta A.$$
 
 * *Without (ii).* Let $\sigma=1$ and let $b$ have one coefficient $b_J^2=m$, at depth $m$. The $b'$ with $|b'_I|\le|b_I|$ satisfy (i). Here $A(b)=m$, but $J$ is known, and the risk of $y_J$ is $1$.
 * *Without (i).* Let $\sigma^2=\frac1n$ with $n=2^k$. Let $f$ jump from $0$ to $1$ at $\frac13$. In each dyadic interval around $\frac13$ the jump is a third from one end. So $b_I^2=c|I|$ there, and $b_I=0$ elsewhere. Let $\Theta$ be all results of swaps. A swap moves the path and keeps the sizes. We have $A\ge c'\frac{\log n}n$. But least squares over the $2^k$ paths down to depth $k$, with $0$ below, has risk $O(\frac1n)$. Indeed a wrong path that leaves the right one at depth $j$ loses at most $C2^{-j}$. There are at most $2^{k-j}$ such paths, and each wins with probability at most $e^{-c''2^{k-j}}$. So the risk is at most $\frac Cn+C\sum_j2^{-j}2^{k-j}e^{-c''2^{k-j}}=O(\frac1n)$.
+
+*The proof in Lean* is shorter in the lower bound. One induction on the depth takes the place of Hall's theorem, the chains, and the two parts inside and outside the best tree. Each subtree hides what its visible coefficients do not pay for. The upper bound uses least squares over trees of bounded size, and that estimator depends on $\sup_\Theta A$. The one below does not, except when $\sup_\Theta A<\sigma^2$. That both conditions are needed is **Paper**.
 
 ## Upper bound
 
@@ -86,7 +88,7 @@ This step is the same for both $F$. We have chains of lengths $m_i$ that receive
 
 *What a swap does.* The swaps at $I_1,\dots,I_m$ choose the way down from $I_1$. So the interval $J$ below the chain, with everything in it, lands on each of the $2^m$ intervals at depth $m$ below $I_1$ with probability $2^{-m}$. The other intervals there are empty.
 
-**The second moment.** Let $P_s$ be the law of $\sqrt s\,\theta+Z$, and $P_0$ that of $Z$. Let $\theta,\theta'$ be independent copies. The second moment of $\frac{dP_s}{dP_0}$ under $P_0$ is $\mathbb Ee^{s\langle\theta,\theta'\rangle}$. Take $s=2$. For $I\in F$ let $x_I$ be the logarithm of the same mean for the part of $F$ from $I$ down, when in both copies this part starts at the same place.
+**Two copies.** Let $\theta,\theta'$ be independent copies. We bound $\mathbb Ee^{2\langle\theta,\theta'\rangle}$. For $I\in F$ let $x_I$ be the logarithm of the same mean for the part of $F$ from $I$ down, when in both copies this part starts at the same place.
 
 * *$I$ outside the chains.* The children are at the same places in both copies, and their parts are independent. So $x_I=2b'^2_I+\sum x_{I'}$ over the children $I'$ in $F$.
 * *$I$ the first node of a chain of length $m$ over $J$.* With probability $2^{-m}$ both copies put $J$ at the same place. Otherwise they are disjoint, and the product is $0$. So $x_I=\log(1-2^{-m}+2^{-m}e^{x_J})$.
@@ -99,10 +101,15 @@ This step is the same for both $F$. We have chains of lengths $m_i$ that receive
 * *$I$ first in a chain over $J$.* The chain receives $a\le m$, so $e_J=a+e_I$. Let $u=2c_0e_I+r_J\ge0$. By induction $x_J\le2c_0a+u$. Hence
 $$x_I\le\log\bigl(1-2^{-m}+2^{-m}e^{2c_0a}e^u\bigr)\le u+\log\bigl(1+2^{-m}e^{2c_0a}\bigr)\le u+2^{-m}2^{m/2}.\qquad\square$$
 
-Nothing is sent above a root. The separate trees of $F$ are independent, and their $x$ add. So the logarithm $x$ of the whole second moment is at most $\sum_i2^{-m_i/2}$, which is at most the number of chains. By step 2, $x\le2s$.
+Nothing is sent above a root. The separate trees of $F$ are independent, and their $x$ add. So the logarithm $x$ of the whole mean $\mathbb Ee^{2\langle\theta,\theta'\rangle}$ is at most $\sum_i2^{-m_i/2}$, which is at most the number of chains. By step 2, $x\le2s$.
 
-**The risk.** Let $\mathrm{mmse}(s)$ be the Bayes risk for $\theta$ from $\sqrt s\,\theta+Z$. It does not increase in $s$. The mutual information is $\frac12\int_0^s\mathrm{mmse}$ ([Guo, Shamai and Verdú 2005](https://doi.org/10.1109/TIT.2005.844072)), and it is also $\frac s2E-\mathrm{KL}(P_s,P_0)$. By Jensen's inequality $\mathrm{KL}(P_2,P_0)\le x$. So
-$$R\ge\mathrm{mmse}(1)\ge\int_1^2\mathrm{mmse}=E-2\,\mathrm{KL}(P_2,P_0)+2\,\mathrm{KL}(P_1,P_0)\ge E-2x\ge E-4s.$$
+**The risk.** Let $y,y'$ be two observations of the same $\theta$, each with its own noise of size 1. Let $P$ be their joint law, $P_0$ that of pure noise, and $L(y,y')$ the density of $P$ with respect to $P_0$. Then $\mathbb E_{P_0}L^2=\mathbb Ee^{2\langle\theta,\theta'\rangle}=e^x$, as above. Let $m(y)$ be any estimate from $y$ alone, zero where $\theta$ is always zero, and with finite risk. Put
+$$g(y,y')=\exp\bigl(\langle m(y),y'\rangle-\tfrac12\|m(y)\|^2\bigr).$$
+Given $y$, this is a density of $y'$, so $\mathbb E_{P_0}g=1$. Jensen's inequality, used twice, gives
+$$\mathbb E_P\log g\le\mathbb E_P\log L+\log\mathbb E_P\frac gL\le\log\mathbb E_PL+0=x.$$
+Given $\theta$ and $y$, the mean of $y'$ is $\theta$. So
+$$\mathbb E_P\log g=\mathbb E\bigl(\langle m,\theta\rangle-\tfrac12\|m\|^2\bigr)=\tfrac12E-\tfrac12\mathbb E\|m-\theta\|^2.$$
+Hence the risk of $m$ is at least $E-2x\ge E-4s$, and so $R\ge E-4s$.
 With $E=c_0\sum a_i$ this is
 $$\sum_ia_i\le\frac{R+4s}{c_0}.\tag{1}$$
 
