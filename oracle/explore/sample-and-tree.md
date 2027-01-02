@@ -86,7 +86,7 @@ This step is the same for both $F$. We have chains of lengths $m_i$ that receive
 
 *What a swap does.* The swaps at $I_1,\dots,I_m$ choose the way down from $I_1$. So the interval $J$ below the chain, with everything in it, lands on each of the $2^m$ intervals at depth $m$ below $I_1$ with probability $2^{-m}$. The other intervals there are empty.
 
-**The second moment.** Let $P_s$ be the law of $\sqrt s\,\theta+Z$, and $P_0$ that of $Z$. Let $\theta,\theta'$ be independent copies. The second moment of $\frac{dP_s}{dP_0}$ under $P_0$ is $\mathbb Ee^{s\langle\theta,\theta'\rangle}$. Take $s=2$. For $I\in F$ let $x_I$ be the logarithm of the same mean for the part of $F$ from $I$ down, when in both copies this part starts at the same place.
+**Two copies.** Let $\theta,\theta'$ be independent copies. We bound $\mathbb Ee^{2\langle\theta,\theta'\rangle}$. For $I\in F$ let $x_I$ be the logarithm of the same mean for the part of $F$ from $I$ down, when in both copies this part starts at the same place.
 
 * *$I$ outside the chains.* The children are at the same places in both copies, and their parts are independent. So $x_I=2b'^2_I+\sum x_{I'}$ over the children $I'$ in $F$.
 * *$I$ the first node of a chain of length $m$ over $J$.* With probability $2^{-m}$ both copies put $J$ at the same place. Otherwise they are disjoint, and the product is $0$. So $x_I=\log(1-2^{-m}+2^{-m}e^{x_J})$.
@@ -99,10 +99,15 @@ This step is the same for both $F$. We have chains of lengths $m_i$ that receive
 * *$I$ first in a chain over $J$.* The chain receives $a\le m$, so $e_J=a+e_I$. Let $u=2c_0e_I+r_J\ge0$. By induction $x_J\le2c_0a+u$. Hence
 $$x_I\le\log\bigl(1-2^{-m}+2^{-m}e^{2c_0a}e^u\bigr)\le u+\log\bigl(1+2^{-m}e^{2c_0a}\bigr)\le u+2^{-m}2^{m/2}.\qquad\square$$
 
-Nothing is sent above a root. The separate trees of $F$ are independent, and their $x$ add. So the logarithm $x$ of the whole second moment is at most $\sum_i2^{-m_i/2}$, which is at most the number of chains. By step 2, $x\le2s$.
+Nothing is sent above a root. The separate trees of $F$ are independent, and their $x$ add. So the logarithm $x$ of the whole mean $\mathbb Ee^{2\langle\theta,\theta'\rangle}$ is at most $\sum_i2^{-m_i/2}$, which is at most the number of chains. By step 2, $x\le2s$.
 
-**The risk.** Let $\mathrm{mmse}(s)$ be the Bayes risk for $\theta$ from $\sqrt s\,\theta+Z$. It does not increase in $s$. The mutual information is $\frac12\int_0^s\mathrm{mmse}$ ([Guo, Shamai and Verdú 2005](https://doi.org/10.1109/TIT.2005.844072)), and it is also $\frac s2E-\mathrm{KL}(P_s,P_0)$. By Jensen's inequality $\mathrm{KL}(P_2,P_0)\le x$. So
-$$R\ge\mathrm{mmse}(1)\ge\int_1^2\mathrm{mmse}=E-2\,\mathrm{KL}(P_2,P_0)+2\,\mathrm{KL}(P_1,P_0)\ge E-2x\ge E-4s.$$
+**The risk.** Let $y,y'$ be two observations of the same $\theta$, each with its own noise of size 1. Let $P$ be their joint law, $P_0$ that of pure noise, and $L(y,y')$ the density of $P$ with respect to $P_0$. Then $\mathbb E_{P_0}L^2=\mathbb Ee^{2\langle\theta,\theta'\rangle}=e^x$, as above. Let $m(y)$ be any estimate from $y$ alone, zero where $\theta$ is always zero, and with finite risk. Put
+$$g(y,y')=\exp\bigl(\langle m(y),y'\rangle-\tfrac12\|m(y)\|^2\bigr).$$
+Given $y$, this is a density of $y'$, so $\mathbb E_{P_0}g=1$. Jensen's inequality, used twice, gives
+$$\mathbb E_P\log g\le\mathbb E_P\log L+\log\mathbb E_P\frac gL\le\log\mathbb E_PL+0=x.$$
+Given $\theta$ and $y$, the mean of $y'$ is $\theta$. So
+$$\mathbb E_P\log g=\mathbb E\bigl(\langle m,\theta\rangle-\tfrac12\|m\|^2\bigr)=\tfrac12E-\tfrac12\mathbb E\|m-\theta\|^2.$$
+Hence the risk of $m$ is at least $E-2x\ge E-4s$, and so $R\ge E-4s$.
 With $E=c_0\sum a_i$ this is
 $$\sum_ia_i\le\frac{R+4s}{c_0}.\tag{1}$$
 
