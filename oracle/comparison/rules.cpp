@@ -45,8 +45,9 @@ void splinecount(const S&s,Out&o){D n=s.n;auto g=solve(s.y,ceil(pow(n,.25)-1e-9)
   eachk(s,ks,[&](int k,const Vi&N){D v=0,p=0;for(int j=0;j<k;j++){D q=g.F((j+1.)/k),a=N[j]/n;v+=a*(a-2*(q-p));p=q;}v*=k;if(v<best)best=v,kb=k;});s.equal(kb,o);}
 
 // ------------------------------------------------------------------------------------------------ fits
-// The program `histogram`, type irregular or combined, penalty B, greedy search. Cuts just after observations, the first one halfway to the next
-void rmg(const S&s,bool combined,Out&o){const V&z=s.z;int K=z.size();V g={s.a};Vi N={0};if(K>1){g.push_back((z[0]+z[1])/2);N.push_back(s.c[1]);for(int i=1;i<K-1;i++)g.push_back(z[i]),N.push_back(s.c[i+1]);}g.push_back(s.b);N.push_back(s.n);
+// The program `histogram`, type irregular or combined, penalty B, greedy search. The first cut is halfway between the two smallest observations, the others are 1e-7 of the range after an observation. An end that is not known is moved out by the same step
+void rmg(const S&s,bool combined,Out&o){const D eps=1e-7;const V&y=s.y;long m=s.n;V g={s.dom==2?-eps:0.};Vi N={0};if(m>1){g.push_back((y[0]+y[1])/2);for(long i=1;i<m;i++)if(y[i]+eps>g.back())g.push_back(y[i]+eps);}
+  if(s.dom==0){if(m>1)g.pop_back();while(g.back()>=1)g.pop_back();g.push_back(1);}if(g[1]<=g[0])g.erase(g.begin()+1);for(size_t j=1;j<g.size();j++)N.push_back(j+1==g.size()?m:upper_bound(y.begin()+N[j-1],y.end(),g[j])-y.begin());
   int G=g.size()-1;D n=s.n;auto L=[&](int i,int j)->D{D m=N[j]-N[i],w=g[j]-g[i];return m>0?m*log(m/w/n):0;};Vi b;int most=ceil(min(max(100.,pow((D)G,1./3)),(D)G));
   if(G>most){b={0,G};V inc(G+1,-BIG);auto up=[&](int i,int j){D old=L(i,j),A=g[i],Bb=g[j];int a=N[i],e=N[j];const D*gp=&g[0];const int*Np=&N[0];D*I=&inc[0];for(int k=i+1;k<j;k++){D m=Np[k]-a,q=e-Np[k];I[k]=(m>0?m*ln(max(m,.5)/(gp[k]-A)/n):0)+(q>0?q*ln(max(q,.5)/(Bb-gp[k])/n):0)-old;}};up(0,G);
     while((int)b.size()<most+1){int k=max_element(inc.begin(),inc.end())-inc.begin();if(inc[k]<=0)break;auto it=lower_bound(b.begin(),b.end(),k);int j=*it,i=*(it-1);b.insert(it,k);inc[k]=-BIG;up(i,k);up(k,j);}}
@@ -54,8 +55,8 @@ void rmg(const S&s,bool combined,Out&o){const V&z=s.z;int K=z.size();V g={s.a};V
   int M=b.size()-1;vector<V>W(M+1,V(M+1)),A(M+1,V(M+1,-BIG));vector<Vi>P(M+1,Vi(M+1,0));for(int i=0;i<M;i++)for(int j=i+1;j<=M;j++)W[j][i]=L(b[i],b[j]);A[0][0]=0;
   for(int d=1;d<=M;d++)for(int j=d;j<=M;j++)for(int i=d-1;i<j;i++){D v=A[d-1][i]+W[j][i];if(v>A[d][j])A[d][j]=v,P[d][j]=i;}
   D best=-BIG,lc=0;int db=1;for(int d=1;d<=M;d++){if(d>1)lc+=log((n-d+1)/(d-1));D v=A[d][M]-lc-(d-1)-pow(log((D)d),2.5);if(v>best)best=v,db=d;}
-  if(combined){D br=-BIG;int kb=1;Vi ks;for(int k:menu(s.n))if(k<=1000)ks.push_back(k);eachk(s,ks,[&](int k,const Vi&C){D v=0;for(int m:C)if(m)v+=m*log(m*(D)k/s.w/n);v-=k-1+pow(log((D)k),2.5);if(v>br)br=v,kb=k;});if(br>=best){s.equal(kb,o);return;}}
-  Vi r;for(int d=db,j=M;d>=0;d--){r.push_back(b[j]);j=P[d][j];}reverse(r.begin(),r.end());o.e={g[r[0]]};for(size_t i=1;i<r.size();i++)o.bin(g[r[i]],(N[r[i]]-N[r[i-1]])/n/(g[r[i]]-g[r[i-1]]));}
+  if(combined){D br=-BIG;int kb=1;Vi ks;for(int k:menu(s.n))if(k<=1000)ks.push_back(k);eachk(s,ks,[&](int k,const Vi&C){D v=0;for(int m:C)if(m)v+=m*log(m*(D)k/n);v-=k-1+pow(log((D)k),2.5);if(v>br)br=v,kb=k;});if(br>=best){s.equal(kb,o);return;}}
+  Vi r;for(int d=db,j=M;d>=0;d--){r.push_back(b[j]);j=P[d][j];}reverse(r.begin(),r.end());o.e={s.a+s.w*g[r[0]]};for(size_t i=1;i<r.size();i++){D e=s.a+s.w*g[r[i]];o.bin(e,(N[r[i]]-N[r[i-1]])/n/(e-o.e.back()));}}
 // Bayesian blocks for events, as astropy. Exact: a start that loses now with its price unpaid can never win later. 32 ends are done together, which saves traffic to the memory
 void blocks(const S&s,Out&o,D p0){const V&z=s.z;int K=z.size();V g(K+1);g[0]=s.a;g[K]=s.b;for(int i=1;i<K;i++)g[i]=(z[i-1]+z[i])/2;D n=s.n,price=4-log(73.53*p0*pow(n,-.478));V B(K+1);Vi P(K+1,0);B[0]=0;V cb={0},cg={g[0]},cn={0};Vi ci={0};const int T=32,Z=512;D r[Z];
   auto look=[&](int j,int from,int to,D&best,int&arg){D gj=g[j],nj=s.c[j];const D*b=&cb[0]+from,*h=&cg[0]+from,*N=&cn[0]+from;int m=to-from;for(int i=0;i<m;i++){D q=nj-N[i];r[i]=b[i]+q*ln(q/(gj-h[i]));}D v=-BIG;for(int i=0;i<m;i++)v=max(v,r[i]);if(v>best){int i=0;while(r[i]<v)i++;best=v;arg=from+i;}};

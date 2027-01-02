@@ -3,6 +3,7 @@
     python3 check.py originals      # needs R with the packages histogram 0.0-25 and ftnonpar 0.1-88, and astropy. R_LIBS and ASTROPY_PYTHON say where they are
     python3 check.py slow
     python3 check.py parts          # splines, kernels, the string, trees and averages
+    python3 check.py notes 1000     # mean losses against the table in notes/practical-first-estimate.md, made with other code and other samples. Also with 10000
 
 All densities here are outside the benchmark."""
 import json, math, os, subprocess, sys, tempfile
@@ -48,7 +49,7 @@ for i in range(int(sys.argv[2])): np.savetxt(f'{sys.argv[1]}/{i}.bb', bayesian_b
     for i, ((d, n, s), x) in enumerate(zip(cases, X)):
         rd = lambda k: [np.array(l.split(), float) for l in open(f'{tmp}/{i}.{k}')]
         for k, rule in (('irregular', 6), ('combined', 7)):
-            e, h = rd(k); o = fit(rule, x, 'R'); same(f'rule {rule} and histogram()', (o[0], o[1] * 0 + 1), (e, h * 0 + 1), 3e-7)     # the program moves cuts by 1e-7 of the range, so only the edges can agree
+            e, h = rd(k); o = fit(rule, x, 'R'); same(f'rule {rule} and histogram()', o, (e, h), 1e-9)
         same('rule 8 and bayesian_blocks()', fit(8, x, 'R'), hist(x, np.loadtxt(f'{tmp}/{i}.bb')))
         same('rule 13 and pmden(), the sample alone', fit(13, x, 'R'), rd('pmden0'))
         if x[0] > 0 and x[-1] < 1: same('rule 13 and pmden(), with 0 and 1', fit(13, x, 'I'), rd('pmden1'))
@@ -203,6 +204,23 @@ def parts():
             e, h = fit(102, x, dom, table=(t, m.cdf(t), 0 * t)); near('best equal bins, slow', (h * (h * np.diff(e) - 2 * np.diff(m.cdf(e)))).sum(), min(v), 1e-5)
 
 
+def notes():
+    from tags import Table, tags
+    n = int(sys.argv[2]); R = {1000: 400, 10000: 100}[n]; z = 1.25 + .9 * .33
+    E = {'slope': (TEST['line'], {1000: (.16, .19, 2.19, 1.01), 10000: (.21, .21, 2.58, 1.05)}), 'normal': (Density('I', [1, 'normcut', {'m': .5, 's': .15}]), {1000: (.18, .31, 2., 1.11), 10000: (.23, .28, 2.4, 1.06)}),
+         'jumps': (Density('I', [1.25 / z, 'lines', {'x': [0, 1], 'left': [1, 1.5]}], [.9 * .33 / z, 'uniform', {}, .31, .33]), {1000: (.42, 3.3, 2.37, 4.1), 10000: (.3, 2.25, 1.88, 1.92)}),
+         'box': (Density('I', [.98, 'lines', {'x': [0, 1], 'left': [.5, 1.5]}], [.02, 'uniform', {}, .3717, .005]), {1000: (.69, 7.7, 4.9, 6.31), 10000: (.49, 2.55, 3.29, 3.29)})}
+    from run import tables
+    for d, (m, old) in E.items():
+        t = np.arange(2**20) / 2**20 + 2.**-21; J = np.mean((m.pdf(t) * abs(m.dpdf(t)))**(2 / 3)); f2 = tags(m, Table(m))['f2']; tab = tables(m, n)[0]; L = np.zeros((R, 4))
+        for i in range(R):
+            x = np.sort(m.sample(n, [11, n, i]))
+            for j, k in enumerate((101, 18, 6, 7)): L[i, j] = m.loss(*fit(k, x, 'I', table=tab if k > 100 else None), f2) * n**(2 / 3) / J
+        # the program for the note had a least width 1/n for RMG, which the package does not have
+        for j, k in enumerate(('best partition', 'average of trees', 'RMG free', 'RMG equal or free')):
+            a, se = L[:, j].mean(), L[:, j].std() / math.sqrt(R); print(f'   {d} {n} {k}: {a:.2f} ({se:.2f}), in the note {old[n][j]:.2f}'); sharp = se < .1 * a; r = RESULT.setdefault('means as in the note, up to 3 standard errors of the difference and rounding' if sharp else 'standard error above 10 percent, so no comparison', [0, 0]); r[0] += abs(a - old[n][j]) < 3 * 1.5 * se + .01 if sharp else 1; r[1] += 1
+
+
 if __name__ == '__main__':
-    for what in sys.argv[1:] or ['slow', 'parts']: {'originals': originals, 'slow': slow, 'parts': parts}[what]()
+    for what in sys.argv[1:2] or ['slow', 'parts']: {'originals': originals, 'slow': slow, 'parts': parts, 'notes': notes}[what]()
     for k, (a, b) in RESULT.items(): print(f'{k}: {a} of {b}' + ('' if a == b else '   <--'))
