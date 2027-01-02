@@ -15,14 +15,14 @@ Let $\varepsilon=n^{-1/(2s+1)}$. So the oracle's loss has the order $\varepsilon
 
 | | Result | Status |
 |:--|:--|:--|
-| [Theorem 1](#1-the-limit-is-needed) | A limit is needed, separate pieces, every sample | Paper |
+| [Theorem 1](#1-the-limit-is-needed) | A limit is needed, separate pieces, every sample | Lean |
 | [Theorem 2](#1-the-limit-is-needed) | The same for smooth splines of every order | Paper |
 | [Theorem 3](#2-the-exact-trade-off) | What a given cap and error can cost at least | Paper, separate pieces and continuous lines |
 | [Theorem 4](#2-the-exact-trade-off) | When no limit is needed | Paper, separate pieces, $f^{(s)}$ of one sign with $0<a\le\lvert f^{(s)}\rvert\le A$ |
 | [Theorem 5](#3-the-limit-from-the-data) | The limit from the data | Paper, separate pieces and continuous lines |
 | [Numbers](#4-numbers) | Separate lines, three sample sizes | Simulation |
 
-For $s=1$, Theorem 1 is in **Lean** ([`flat_loss`, `cap_needed`](../../../oracle/lean/SlopeRule/CapNeeded.lean)), and so is a [different limit from the data](../../../oracle/notes/knot-density-slope.md#2-a-consistent-slope-is-enough).
+For $s=1$ a [different limit from the data](../../../oracle/notes/knot-density-slope.md#2-a-consistent-slope-is-enough) is in **Lean**.
 
 ## Setting
 
@@ -41,11 +41,11 @@ On an interval of length $h$ a polynomial of degree $s$ with $f^{(s)}=a$ has squ
 
 ## 1. The limit is needed
 
-> **Theorem 1** (**Paper**, separate pieces). *Let $f\in H^s$, $0<\eta<1$, and let $\sigma=0$ on $[0,\eta]$ and $\sigma=f^{(s)}$ elsewhere. For every sample and every near minimizer $V$ of $K_\sigma$ up to $\tau$ over all cuts,*
+> **Theorem 1** (**Lean**, separate pieces, [`flat_far`, `flat_loss`](../../../oracle/lean/SplineRule/CapNeeded.lean)). *Let $f\in L^2$, $0<\eta<1$, and let $\sigma\in L^2$ be $0$ on $[0,\eta]$, and anything elsewhere. For every sample in $[0,1)$ and every near minimizer $V$ of $K_\sigma$ up to $\tau$ over all cuts,*
 > $$L(V)\ge\tfrac12\inf\bigl\{\operatorname{dist}_J(f)^2:\ J\subset[0,\eta],\ |J|\ge\tfrac\eta2\bigr\}-\tau ,$$
 > *where $\operatorname{dist}_J$ is the distance in $L^2(J)$ from polynomials of degree below $s$. If $f$ is a polynomial of degree $s$ with $f^{(s)}=a$, this is $L(V)\ge\frac12b_sa^2(\eta/2)^{2s+1}-\tau$.*
 
-For $s=1$, $a=2$ this is the bound $\eta^3/48-\tau$ in Lean.
+For $s=1$, $a=2$ this is the bound $\eta^3/48-\tau$ for [histograms](../../../oracle/lean/SlopeRule/CapNeeded.lean), and for lines and $f=3x^2$ it is $\eta^5/1280-\tau$. Near minimizers exist for every $\sigma\in L^2$ and $\tau>0$ ([`exists_near`](../../../oracle/lean/SplineRule/CapNeeded.lean)).
 
 *Proof.* Let $p$ be the last cut of $V$ in $[0,\eta]$, where $0$ counts as a cut. Remove all cuts in $(0,p)$ and call the result $V'$. If $p=0$, nothing changes. A cell that crosses $\eta$ is not touched.
 
@@ -57,7 +57,7 @@ One of $[0,p]$ and $[p,\eta]$ has length at least $\eta/2$. Call it $J$. It lies
 
 The argument also works for any list of allowed cuts, since it only removes cuts.
 
-> **Corollary.** *Let $f(x)=(s+1)x^s$, $\eta_n=n^{-\theta}$ with $0<\theta<\frac{2s}{(2s+1)^2}$, and $\tau_n=O(n^{-2s/(2s+1)})$. Then $\|\sigma_n-f^{(s)}\|^2=(s+1)!^2\,\eta_n\to0$, but $n^{2s/(2s+1)}L(V_n)\to\infty$ for all near minimizers up to $\tau_n$, uniformly over the samples.*
+> **Corollary** (**Lean** for $\theta=\frac s{(2s+1)^2}$, [`limit_needed`](../../../oracle/lean/SplineRule/CapNeeded.lean), otherwise **Paper**). *Let $f(x)=(s+1)x^s$, $\eta_n=n^{-\theta}$ with $0<\theta<\frac{2s}{(2s+1)^2}$, and $\tau_n=O(n^{-2s/(2s+1)})$. Then $\|\sigma_n-f^{(s)}\|^2=(s+1)!^2\,\eta_n\to0$, but $n^{2s/(2s+1)}L(V_n)\to\infty$ for all near minimizers up to $\tau_n$, uniformly over the samples.*
 
 **Smooth splines.** Here one cannot merge cells in one place and leave the rest alone. Instead compare with one good competitor.
 
@@ -236,4 +236,4 @@ Let $j_0\to\infty$, then $\epsilon\to0$. The first part tends to $C^*J_s$ as in 
 * **The exact condition without a limit for a general $f$.** The proof of Theorem 4 suggests the largest value of $\sum_J|J|^{2s}\|\sigma-f^{(s)}\|_J^2$ over disjoint intervals on which $\operatorname{dist}_J(f)^2$ is at most a constant times $|J|^{2s}\|\sigma-f^{(s)}\|_J^2$.
 * **The size of the excess** when $R_n$ is small but does not tend to zero. If its first term is the smaller one, it is between $cR_n$ and $C\sqrt{R_n}$ times the oracle's loss.
 * **A limit from the data without a reference pilot** that has a good level by itself.
-* **Lean.** Theorem 1 is the easiest next step. It is the proof of `flat_loss` with projections on polynomials in place of means.
+* **Lean** for Theorem 2. Its proof needs only one competitor and a bound on the mean of its noise.

@@ -39,6 +39,15 @@ open scoped Nat Finset
 #print axioms oneStep_loss
 #print axioms exists_close
 #print axioms oneStep_bound
+#print axioms integral_parts
+#print axioms poly_far
+#print axioms exists_near
+#print axioms merge_crit
+#print axioms flat_far
+#print axioms flat_loss
+#print axioms power_density
+#print axioms flat_error
+#print axioms limit_needed
 
 noncomputable section
 variable {n s : ℕ} {X : Fin n → ℝ}
@@ -126,3 +135,21 @@ example (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) :
         (noise (pieces 2 (equalCuts 4)) X fun x => 1/2 + x) :=
   oneStep_bound one_le_two (by norm_num) hX (ContDiff.hs one_le_two (by fun_prop))
     (ContDiff.hs one_le_two (by fun_prop))
+
+/-! ## A limit on the cells is needed, for separate lines and the density 3x² -/
+
+/-- Near minimizers exist for the wrong derivatives that are used. -/
+example (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (a η : ℝ) {τ : ℝ} (hτ : 0 < τ) : ∃ V, Near s (flat a η) X V τ :=
+  exists_near hX (flat_square a η) hτ
+
+/-- The second derivative of 3x² is 6. Let `d` be 0 up to η and 6 after. All near minimizers, at every sample, have
+loss at least η⁵/1280 - τ. -/
+example (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) {η τ : ℝ} (hη : 0 ≤ η) (hη1 : η ≤ 1) {V : Submodule ℝ Fun}
+    (hV : Near 2 (fun x => if x < η then 0 else 6) X V τ) :
+    η ^ 5 / 1280 - τ ≤ ∫ x in (0:ℝ)..1, (fit V X x - 3 * x ^ 2) ^ 2 := by
+  have h := flat_loss one_le_two hX (P := C 3 * Polynomial.X ^ 2) (natDegree_C_mul_X_pow_le _ _) hη hη1
+    (fun x hx => by simp [hx.2]) hV
+  rw [polyConst_two, coeff_C_mul, coeff_X_pow_self] at h
+  simp only [loss, eval_mul, eval_C, eval_pow, eval_X] at h
+  refine le_trans (le_of_eq ?_) h
+  norm_num [Nat.factorial]; ring

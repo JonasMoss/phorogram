@@ -20,7 +20,7 @@ The [oracle with hindsight](hindsight.md) picks the knots that are best for this
 | [Theorem 2](#2-pilots-that-are-good-enough) | For $f\in H^s$ a cross-validated pilot matches the oracle | Paper |
 | [Theorem 3](#2-pilots-that-are-good-enough) | With singular points, a pruned tree matches it, or comes within a power of $\log n$ | Paper |
 | [Theorem 4](#3-only-the-derivative-of-order-s-matters) | What a pilot must know, from the level of $f$ to $f^{(s)}$ | Paper |
-| [The limit on the cells](#3-only-the-derivative-of-order-s-matters) | It is needed, how tight it must be, and how the sample can choose it | Paper |
+| [The limit on the cells](#3-only-the-derivative-of-order-s-matters) | It is needed, how tight it must be, and how the sample can choose it | Paper, the need in Lean for separate pieces |
 | [Theorem 5](#4-a-rule-that-matches-the-oracle-knows-the-derivative) | A rule that matches the oracle knows $f^{(s)}$ | Paper |
 | [Proposition 6](#5-the-pilot-is-better-than-the-spline) | Whoever can estimate $f^{(s)}$ can beat the spline | Paper, the bound for one sample in Lean |
 | [Proposition 7](#6-rules-without-a-pilot) | Rules without a pilot have an implied one | Lean |
@@ -118,9 +118,9 @@ This is the interpolation inequality $\kappa_w(e)\le Cw^\sigma\|e\|_{H^\sigma}$.
 
 **A poor pilot can be good enough.** Take the smooth spline of order $s+1$ on $q$ equal cells, with $q$ about $\log n$. For $f\in H^s$ its derivative of order $s$ converges to $f^{(s)}$ in $L^2$. So it gives the oracle's constant if $\beta_n$ grows slowly. But its own loss is usually only a power of $1/\log n$, far worse than that of the spline it helps to choose.
 
-**The limit on the cells** (**Paper**, with proofs in [a note of its own](explore/learning/cap.md)). Write $\delta=\|g^{(s)}-f^{(s)}\|$.
+**The limit on the cells** (**Paper**, if we do not say otherwise, with proofs in [a note of its own](explore/learning/cap.md)). Write $\delta=\|g^{(s)}-f^{(s)}\|$.
 
-* *It is needed for every $s$.* Let $f$ be a polynomial of degree $s$, and let the pilot have $g^{(s)}=0$ on a stretch of length $\eta$ at an end of $[0,1]$ and be right elsewhere. Without a limit, all best choices of knots have a loss of order at least $\eta^{2s+1}$. This holds for every sample with separate pieces, and with probability tending to one for smooth splines if $\eta^{2s+1}n^{2s/(2s+1)}\to\infty$. For $s=1$ and $f=2x$ it is in **Lean** ([`cap_needed`](../oracle/lean/SlopeRule/CapNeeded.lean)).
+* *It is needed for every $s$.* Let $f$ be a polynomial of degree $s$, and let the pilot have $g^{(s)}=0$ on a stretch of length $\eta$ at an end of $[0,1]$ and be right elsewhere. Without a limit, all best choices of knots have a loss of order at least $\eta^{2s+1}$. This holds for every sample with separate pieces, and with probability tending to one for smooth splines if $\eta^{2s+1}n^{2s/(2s+1)}\to\infty$. For separate pieces of every order this is in **Lean** ([`flat_loss`, `limit_needed`](../oracle/lean/SplineRule/CapNeeded.lean)).
 * *The condition $\beta_n^s\delta\to0$ is exact* for $\beta_n\le n^{1/(2s+1)^2}$, for separate pieces and continuous lines. If $\beta_n^s\delta_n$ does not tend to zero, some pilot with error at most $\delta_n$ misses the oracle's constant. So no limit that depends on $n$ alone serves all consistent pilots.
 * *Sometimes no limit is needed:* for separate pieces if $f^{(s)}$ has one sign, $|f^{(s)}|$ lies between two positive constants, and $\delta=o(n^{-s/(2s+1)^2})$.
 * *The sample can choose it.* Compare $g$ with a second pilot that has a good level, and take the largest $\beta$ for which they agree well enough. Then every pilot with $\mathbb E\delta^2\to0$ gives the oracle's constant, for separate pieces and continuous lines. But the second pilot alone would do too.
@@ -436,7 +436,7 @@ By (8) with $m$, $n\{K_m(V)-K_m(V')\}\ge(\frac15-\frac18)\|q\|^2\ge g_0$ for sma
 * **Weak poles without the extra fraction** of a derivative in (2).
 * **The limit on the cells** for smooth splines of order $s\ge3$: the exact condition and the choice from the data. And what $\delta$ must be without a limit if $f^{(s)}$ has zeros.
 * **Fractional order of the spline itself.** What if the pieces are spanned by a fractional power, and $f^{(s)}$ is replaced by a fractional derivative? Nothing here covers this, since such a derivative is not local. Some bounds are in [an older note](notes/fractional-phorograms.md).
-* **Lean.** For $s\ge2$ only Propositions 1 and 7, Lemma 1 and the bound in Proposition 6 are done. The means in Proposition 6 and the need for a limit on the cells are the easiest next steps. Theorem 5 could follow the Lean proof for histograms.
+* **Lean.** For $s\ge2$ only Propositions 1 and 7, Lemma 1, the bound in Proposition 6 and the need for a limit on the cells of separate pieces are done. The means in Proposition 6 are the easiest next step. Theorem 5 could follow the Lean proof for histograms.
 
 ## Earlier work
 
