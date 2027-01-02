@@ -1,0 +1,7 @@
+Loss of the rule / loss of the oracle (ratio of means). g''=0 on [0,eta], eta=n^-0.08. Caps in units n^-1/5. In brackets the standard error of the rule, in the same units.
+f=3x^2 n=10000 eta=0.48: cap 1: 1.59 (0.08); cap 2: 1.52 (0.06); cap 4: 13.99 (0.07); cap 8: 39.28 (0.74); no cap (=6): 39.28 (0.74); cap from data: 1.52 (mean beta 1.00; with the true f'' 1.64); reference pilot, no cap: 1.47
+f=3x^2 n=100000 eta=0.40: cap 1: 1.55 (0.06); cap 2: 1.46 (0.05); cap 4: 8.37 (0.04); cap 8: 83.06 (0.87); no cap (=10): 83.06 (0.87); cap from data: 1.46 (mean beta 1.00; with the true f'' 2.54); reference pilot, no cap: 1.22
+f=3x^2 n=1000000 eta=0.33: cap 1: 1.57 (0.05); cap 2: 1.36 (0.04); cap 4: 6.04 (0.04); cap 8: 160.74 (0.19); no cap (=16): 230.89 (1.58); cap from data: 1.36 (mean beta 1.00; with the true f'' 2.92); reference pilot, no cap: 1.10
+f=1+cos(2 pi x)/2 n=10000 eta=0.48: cap 1: 1.45 (0.05); cap 2: 3.16 (0.05); cap 4: 23.02 (0.44); cap 8: 24.55 (0.51); no cap (=6): 24.55 (0.51); cap from data: 3.16 (mean beta 1.00; with the true f'' 1.00); reference pilot, no cap: 2.32
+f=1+cos(2 pi x)/2 n=100000 eta=0.40: cap 1: 1.36 (0.03); cap 2: 2.55 (0.04); cap 4: 7.38 (0.03); cap 8: 7.81 (0.05); no cap (=10): 7.81 (0.05); cap from data: 2.55 (mean beta 1.00; with the true f'' 1.00); reference pilot, no cap: 1.65
+f=1+cos(2 pi x)/2 n=1000000 eta=0.33: cap 1: 1.34 (0.03); cap 2: 2.00 (0.03); cap 4: 17.45 (0.05); cap 8: 41.64 (0.02); no cap (=16): 41.64 (0.02); cap from data: 2.00 (mean beta 1.00; with the true f'' 1.00); reference pilot, no cap: 1.72

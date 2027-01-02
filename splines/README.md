@@ -1,6 +1,6 @@
 # How many knots, and where?
 
-**Start here:** [How many knots, and where, before seeing the data](knots.md), and then [choosing the knots after seeing the data](hindsight.md). These two entries replace the plan below. What is left to do is in the [outline](outline.md).
+**Start here:** [How many knots, and where, before seeing the data](knots.md), then [choosing the knots after seeing the data](hindsight.md), and then [learning the knots from the sample](learning.md). These three entries replace the plan below. What is left to do is in the [outline](outline.md).
 
 [First draft (PDF)](paper/main.pdf) · [LaTeX and replication guide](paper/README.md) · [Local papers](../literature/README.md) · [Huang and Studden comparison](paper/prior-art.md)
 

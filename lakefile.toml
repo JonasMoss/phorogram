@@ -203,6 +203,10 @@ name = "SlopeRule"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "SplineRule"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "SlopeNeeded"
 srcDir = "oracle/lean"
 
@@ -675,6 +679,11 @@ globs = ["NumberPrice.+"]
 name = "FixedLink"
 srcDir = "oracle/lean"
 globs = ["FixedLink.+"]
+
+[[lean_lib]]
+name = "NoLog"
+srcDir = "oracle/lean"
+globs = ["NoLog.+"]
 
 [[lean_lib]]
 name = "SampleTree"

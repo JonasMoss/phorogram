@@ -1,0 +1,1 @@
+errors {'theta': 2e-15, 'rho': 1.7e-16, 'norm': 1.1e-16}  least value of |(1-Q)g|^2 - x^2 th/(1-th): -6.0e-17

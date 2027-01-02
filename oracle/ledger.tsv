@@ -7,7 +7,7 @@ best-partition	deleted	oracle/notes/unit-interval-plan.md	1626	0
 project	keep	oracle/AGENTS.md	179	0
 project	keep	oracle/COUNT-LEAN.md	16958	1
 project	keep	oracle/INTRINSIC-LEAN.md	3038	0
-project	keep	oracle/README.md	1071	0
+project	keep	oracle/README.md	1079	0
 project	keep	oracle/note/bin-table.tex	113	0
 project	keep	oracle/note/cv-density.tex	124	0
 project	keep	oracle/note/cv-table.tex	61	0
@@ -284,7 +284,7 @@ width-and-price	keep	oracle/sim/homogeneous/strip-test.cpp	582	0
 width-and-price	keep	oracle/sim/homogeneous/strip-validation.txt	12288	0
 width-and-price	keep	oracle/verify_gap.py	3470	0
 fixed-bins	entry	oracle/entries/fixed-bins.md	3465	0
-roughness	entry	oracle/entries/roughness.md	11774	0
+roughness	entry	oracle/entries/roughness.md	11814	0
 fixed-bins	keep	oracle/note/fixed-bin/.gitattributes	0	0
 fixed-bins	proof	oracle/note/fixed-bin/README.md	7498	52
 fixed-bins	keep	oracle/note/fixed-bin/check.py	400	0
@@ -718,7 +718,7 @@ best-partition	deleted	oracle/notes/wip/gridh1-lower.md	237	0
 best-partition	proof	oracle/notes/wip/no-jump.md	4954	0
 best-partition	proof	oracle/notes/wip/paper-grid.md	1366	0
 best-partition	proof	oracle/notes/wip/sample-to-limit.md	4915	0
-oracle-loss	entry	oracle/entries/oracle-loss.md	6033	0
+oracle-loss	entry	oracle/entries/oracle-loss.md	6324	0
 oracle-loss	deleted	oracle/notes/grid-excess-lower.md	2176	0	oracle/notes/many-knots-rate.md section 5.5 (Lean menu_excess_ranges)
 oracle-loss	proof	oracle/notes/grid-excess-upper.md	2197	0
 oracle-loss	proof	oracle/notes/bin-budget.md	5963	0
@@ -922,14 +922,16 @@ oracle-loss	keep	oracle/simplify/natural-length.md	2966	0
 oracle-loss	keep	oracle/simplify/other-views.md	3069	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
 roughness	keep	oracle/simplify/view-approximation.md	2708	0	
-survey	entry	oracle/survey.md	12276	1
+survey	entry	oracle/survey.md	13386	1
 roughness	keep	oracle/explore/sample-and-tree.md	1985	0	
 roughness	keep	oracle/reviews/approximation-referee.md	881	0	
 roughness	keep	oracle/reviews/novelty-sample-tree.md	1118	0	
+survey	keep	oracle/open-problems.md	7259	0	
 survey	keep	oracle/notes/survey-sources.md	10170	0
 survey	keep	oracle/reviews/survey-text-2.md	1431	0
 survey	keep	oracle/reviews/survey-text-3.md	550	0
 survey	keep	oracle/reviews/survey-text-4.md	666	0
+survey	keep	oracle/reviews/survey-text-5.md	697	0
 regular	proof	oracle/lean/RegularSecond/AIC/Example.lean	483	0
 regular	keep	oracle/sim/regular/aic/ramp.py	318	0
 regular	keep	oracle/sim/regular/aic/ramp.csv	4	0
@@ -943,7 +945,7 @@ oracle-loss	keep	oracle/reviews/survey-statements.md	2086	0
 survey	keep	oracle/reviews/survey-statements-2.md	1632	0
 oracle-loss	keep	oracle/reviews/survey-text.md	771	0
 best-partition	keep	oracle/reviews/rewritten-entries-2.md	1064	0
-oracle-loss	keep	oracle/explore/README.md	370	0	
+oracle-loss	keep	oracle/explore/README.md	384	0	
 oracle-loss	keep	oracle/explore/which-densities.md	5100	0	
 oracle-loss	keep	oracle/explore/rule-for-rough-densities.md	3540	0	
 oracle-loss	keep	oracle/explore/square.md	6795	0	
@@ -979,5 +981,6 @@ oracle-loss	keep	oracle/benchmark/cards/waves.md	584	0
 oracle-loss	keep	oracle/benchmark/cards/modes.md	322	0	
 oracle-loss	keep	oracle/benchmark/cards/natural.md	317	0	
 roughness	keep	oracle/explore/sample-and-tree-densities.py	941	0	
-roughness	keep	oracle/explore/addresses.md	4383	0	
+roughness	keep	oracle/explore/addresses.md	5677	0	
 roughness	keep	oracle/explore/addresses.py	537	0	
+oracle-loss	keep	oracle/explore/second-order.md	3272	0	
