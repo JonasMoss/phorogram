@@ -69,9 +69,30 @@ The lower bound needs a prior, and the upper bound needs the worst $g$ for a rul
 
 ### The question
 
-Take a rule that lets the data choose the edges. Every bin must have width at least $w=cn^{-1/3}$, each bin costs a price $\lambda$, and the best fit wins. It may use edges of any kind, also equally spaced ones. Can it lose to plain equal bins?
+For a partition $D$ of $[0,1]$ let $H_D$ be its histogram, with the usual height $H_I=\frac{N_I}{n|I|}$ on the bin $I$. There are three ways to choose $D$:
 
-It can, because the best fit is not the least loss. The question is whether it *always* loses where equal bins are ideal. That is where all natural lengths are equal, as for $f=3x^2$.
+| | Choice of $D$ | Knows $f$? | Limit of $n^{2/3}\,\mathbb E$ loss at $f=3x^2$ |
+|:--|:--|:--|:--|
+| Oracle | $\min_D\int(H_D-f)^2$ | yes | $CJ$, $C\approx0.22$ |
+| Equal | $m$ equal bins, best $m$ | only through $m$ | $C_{\rm fix}J$, $C_{\rm fix}\approx0.83$ |
+| Fitted | $\max_D\ \mathrm{score}(D)$, all bins at least $w$ long | no | $K J$, where $K$ depends on $w$ and the price |
+
+**The score** is the loss with $f$ replaced by the sample. We have $\int(H_D-f)^2=\int H_D^2-2\int H_Df+\int f^2$. The last term is the same for all $D$. In the middle one put the sample mean $\frac1n\sum_iH_D(X_i)=\int H_D^2$ for $\int H_Df$. What remains is $-\int H_D^2$. So *to fit* means to make $\int H_D^2$ large. With a price $\lambda\ge0$ on each bin, scaled with its height,
+$$
+\mathrm{score}(D)=n\int H_D^2-\lambda\sum_{I\in D}H_I\Bigl(1-\frac{N_I}n\Bigr) .
+$$
+The maximum is over *all* partitions with bins of width at least $w=cn^{-1/3}$, and it can be computed exactly. The partition is the best one for the score. It is not the best one for the loss. That is the whole difficulty.
+
+**The problem.** Let $f=3x^2$, where all natural lengths are equal. Is $K>C_{\rm fix}$ for every $c$ and $\lambda$, by a fixed amount? In words: does the fitted rule lose to equal bins, however well one chooses its width and its price?
+
+**In the local model** both sides can be written down. Let $dY=t\,dt+dW$. For a bin $I$ of length $h$ with centre $c_I$ put $Z_I=W(I)/\sqrt h$, which is standard normal if the bin is fixed in advance. Then, up to a term that is the same for all partitions (**Paper**, short algebra),
+$$
+\text{loss}=\sum_I\Bigl(\frac{h^3}{12}+Z_I^2\Bigr),\qquad
+\text{score}=\sum_I\Bigl(-\frac{h^3}{12}+Z_I^2-2\int_I(t-c_I)\,dW-\lambda\Bigr).
+$$
+The noise $Z_I^2$ has the *same* sign in both. The loss should be small and the score is made large. So the rule looks for the bins with the most noise, and only the least length and the price hold it back.
+
+For equal bins of length $h$ the loss per unit of length is $\frac{h^2}{12}+\frac1h$. Its least value is $C_{\rm fix}=0.8255$, at $h=6^{1/3}\approx1.82$.
 
 **One number decides.** In the local model, with slope one, let $R(\delta,\lambda)$ be the loss per unit of length of the fitted rule with least width $\delta$ and price $\lambda$. Let $K_*$ be its least value over all $\delta$ and $\lambda$. Equal bins have $C_{\rm fix}\approx0.8255$ there. **Is $K_*>C_{\rm fix}$?**
 
@@ -100,7 +121,7 @@ So if the answer is yes, equal bins with a good width beat this whole family of 
 
 ### Why should it be true?
 
-The fitted rule takes edges where the data look best, and such edges sit next to chance clusters. So each bin gets more noise than a bin fixed in advance. The gain is that bins can fit the shape better. But on a line equal bins already have the right shape, and there is nothing to gain.
+The two formulas say it. The fitted rule maximizes a sum that contains $Z_I^2$, and then pays $Z_I^2$. So each bin has more noise than a bin fixed in advance, whose mean is $1$. The gain is that bins can fit the shape better. But on a line equal bins already have the right shape, and there is nothing to gain.
 
 The two ways to stop the noise both cost something. A large least width makes bins too long. A high price makes them too few. The best compromise in simulations is a least width of about $1.9$ natural lengths and no price at all. The best equal bins are $6^{1/3}\approx1.82$ long.
 
