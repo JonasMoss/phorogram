@@ -14,7 +14,7 @@ from math import comb
 from numpy.polynomial import Polynomial, legendre
 from scipy.fft import dct
 from scipy.interpolate import BSpline
-from scipy.linalg import solve_triangular, solveh_banded
+from scipy.linalg import cho_factor, cho_solve, solveh_banded
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..')]
 from parts import INF
 from curves import NS, V as bins, grid
@@ -28,45 +28,57 @@ def clean(x): x = np.unique(x); x = x[(np.abs(x) < 1e40) & ((x == 0) | (np.abs(x
 
 
 def mesh(m, t, M):
-    "the edges of version 1, and quantiles of each part, so that narrow parts get their share"
-    q = np.linspace(0, 1, max(8, 400 // len(m.base)) + 1)[1:-1]; return clean(np.r_[grid(m, t, M), m.quantiles(q)])
+    "the edges of version 1, and quantiles of each part, so that narrow parts get their share, and places beside each part"
+    q = np.linspace(0, 1, max(8, 400 // len(m.base)) + 1)[1:-1]; near = np.array([.05, .1, .2, .35, .5, .75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 9, 14]); E = [grid(m, t, M), m.quantiles(q)]
+    if len(m.base) <= 40:
+        for w, b, l, g in m.parts(): a, z = np.sort(l + g * b.ppf(np.array([1e-9, 1 - 1e-9]) if np.isfinite(b.hi - b.lo) else np.array([.01, .99]))); E += [a - (z - a) * near, z + (z - a) * near]
+    x = clean(np.concatenate(E)); x = x[(x >= m.lo) & (x <= m.hi)]
+    if m.domain == 'I': return x
+    c, w = np.median(x), 1 / t.I(t.f**2); far = w * 1.4**np.arange(0, 1 + np.log(max(x[-1] - c, c - x[0], 2 * w) / w) / np.log(1.4)); y = np.r_[c - far, c + far]; return clean(np.r_[x, y[(y > x[0]) & (y < x[-1])]])
+
+
+def value(m, c, d):
+    "f at c + d, where d may be far below the last digit of c"
+    return sum(w * b.pdf((c - l) / g + d / g) / abs(g) for w, b, l, g in m.parts())
 
 
 class Cells:
-    "f on fine cells: nodes X (one row per cell), weights times f, and moments about the left edge of each cell"
-    def __init__(s, m, x):
-        s.x = x; a, b = x[:-1], x[1:]; w = b - a; sp = np.array(m.special()); near = lambda y: np.abs(sp[np.clip(np.searchsorted(sp, y), 0, len(sp) - 1)] - y) <= 4e-16 * np.abs(y) if len(sp) else y != y
-        L = near(a) | near(np.nextafter(a, -INF)); R = (near(b) | near(np.nextafter(b, -INF))) & ~L; q = 12; W = np.tile(W8, (len(a), 1)); W[L | R] = q * X8**(q - 1) * W8
-        U = np.tile(X8, (len(a), 1)); U[L] = X8**q; s.X = a[:, None] + w[:, None] * U; s.X[R] = b[R][:, None] - w[R][:, None] * X8**q; U[R] = 1 - X8**q
-        f = m.pdf(s.X.ravel()).reshape(U.shape); f = np.where(np.isfinite(f), f, 0); S = (f * W).sum(1) * w; p = np.diff(m.cdf(x)); fix = np.where(S > 0, p / np.where(S > 0, S, 1), 1)
-        bad = (np.abs(fix - 1) > .2) & (p > 1e-13)
+    "f on fine cells: nodes X (one row per cell), weights times f, and moments about the left edge of each cell. Cells that `old` has too are copied"
+    def __init__(s, m, x, old=None):
+        s.x = x; a, b = x[:-1], x[1:]; s.X, s.fw, s.mom = np.empty((len(a), 8)), np.empty((len(a), 8)), np.empty((7, len(a))); new = np.ones(len(a), bool); s.sp = old.sp if old else np.array(m.special())
+        if old: k = np.clip(np.searchsorted(old.x, a), 0, len(old.x) - 2); new = (old.x[k] != a) | (old.x[k + 1] != b); k = k[~new]; s.X[~new], s.fw[~new], s.mom[:, ~new] = old.X[k], old.fw[k], old.mom[:, k]
+        if new.any(): s.X[new], s.fw[new], s.mom[:, new] = s.fill(m, a[new], b[new])
+    def fill(s, m, a, b):
+        w = b - a; sp = s.sp; near = lambda y: (np.abs(sp[np.clip(np.searchsorted(sp, y), 0, len(sp) - 1)] - y) <= 4e-16 * np.abs(y)) | (np.abs(sp[np.clip(np.searchsorted(sp, y) - 1, 0, len(sp) - 1)] - y) <= 4e-16 * np.abs(y)) if len(sp) else y != y
+        L = near(a); R = near(b) & ~L; q = 12; W = np.tile(W8, (len(a), 1)); W[L | R] = q * X8**(q - 1) * W8; U = np.tile(X8, (len(a), 1)); U[L] = X8**q; X = a[:, None] + w[:, None] * U; X[R] = b[R][:, None] - w[R][:, None] * X8**q; U[R] = 1 - X8**q
+        if len(sp): k = np.clip(np.searchsorted(sp, a), 1, max(len(sp) - 1, 1)) if len(sp) > 1 else np.ones(len(a), int); o = np.where(a - sp[k - 1] < sp[np.minimum(k, len(sp) - 1)] - b, sp[k - 1], sp[np.minimum(k, len(sp) - 1)])
+        else: o = np.zeros(len(a))
+        d = (a - o)[:, None] + w[:, None] * U; d[R] = (b - o)[R][:, None] - w[R][:, None] * X8**q; f = value(m, o[:, None], d); f = np.where(np.isfinite(f), f, 0); S = (f * W).sum(1) * w; p = m.cdf(b) - m.cdf(a); fix = np.where(S > 0, p / np.where(S > 0, S, 1), 1); bad = (np.abs(fix - 1) > .2) & (p > 1e-13)
         if bad.any(): raise ValueError(f'the nodes miss mass in {bad.sum()} cells, the first at {a[bad][0]}')
-        s.fw = f * W * w[:, None] * np.where(np.abs(fix - 1) < .2, fix, 1)[:, None]; s.mom = np.array([(s.fw * (w[:, None] * U)**k).sum(1) for k in range(7)])
+        fw = f * W * w[:, None] * np.where(np.abs(fix - 1) < .2, fix, 1)[:, None]; return X, fw, np.array([(fw * (w[:, None] * U)**k).sum(1) for k in range(7)])
 
 
 def costs(c, idx, d, span=None):
-    "for pieces between the edges idx[i] < idx[i+1+j]: sum t^2, and sum int p^2 f. Lists of arrays, one per left edge"
-    T, Z = [], []; x = c.x
-    for i, a in enumerate(idx[:-1]):
-        J = idx[i + 1:] if span is None else idx[i + 1:i + 1 + span]; D = x[a:J[-1]] - x[a]; w = x[J] - x[a]; pw = [np.ones(len(D))]
-        for _ in range(2 * d): pw.append(pw[-1] * D)
-        mu = np.array([np.cumsum(sum(comb(k, j) * pw[k - j] * c.mom[j, a:J[-1]] for j in range(k + 1)))[J - a - 1] / w**k for k in range(2 * d + 1)])
-        T.append(sum((PHI[j] @ mu[:j + 1])**2 for j in range(d + 1)) / w); Z.append(sum(SQ[j] @ mu[:2 * j + 1] for j in range(d + 1)) / w)
+    "for pieces between the edges idx[i] and idx[i+1+j], in row i and column j: sum t^2, and sum int p^2 f"
+    x = c.x[idx]; a, b = idx[0], idx[-1]; n = len(idx) - 1; span = min(span or n, n); K = range(2 * d + 1); D = c.x[a:b] - np.repeat(x[:-1], np.diff(idx)); shift = lambda D, M: [sum(comb(k, j) * D**(k - j) * M[j] for j in range(k + 1)) for k in K]
+    one = np.add.reduceat(np.array(shift(D, c.mom[:, a:b])), idx[:-1] - a, axis=1); T, Z = np.zeros((n, span)), np.zeros((n, span)); S = np.zeros((2 * d + 1, n))               # one: moments of each interval about its left edge
+    for l in range(span):
+        m = n - l; S = S[:, :m] + shift(x[l:n] - x[:m], one[:, l:]); w = x[l + 1:] - x[:m]; mu = S / w**np.arange(2 * d + 1)[:, None]; T[:m, l] = sum((PHI[j] @ mu[:j + 1])**2 for j in range(d + 1)) / w; Z[:m, l] = sum(SQ[j] @ mu[:2 * j + 1] for j in range(d + 1)) / w
     return T, Z
 
 
 def path(T, Z, price, free, shrink=0.):
     "least sum of price Z - (1+shrink) T over all ways from the first edge to the last. `free` ends may be left out. Also the edges used"
-    M = len(T) + 1; D = np.full(M, INF); D[0] = 0.; B = np.full(M, -1)
-    for i in range(M - 1):
+    n, span = T.shape; C = price * Z - (1 + shrink) * T; D = np.full(n + 1, INF); D[0] = 0.; B = np.full(n + 1, -1)
+    for i in range(n):
         if free[0] and D[i] >= 0: D[i] = 0.; B[i] = -1
-        v = D[i] + price * Z[i] - (1 + shrink) * T[i]; s = slice(i + 1, i + 1 + len(v)); up = v < D[s]; D[s] = np.where(up, v, D[s]); B[s] = np.where(up, i, B[s])
-    j = int(D.argmin()) if free[1] else M - 1; out = [j]
+        k = min(span, n - i); v = D[i] + C[i, :k]; s = D[i + 1:i + 1 + k]; up = v < s; s[up] = v[up]; B[i + 1:i + 1 + k][up] = i
+    j = int(D.argmin()) if free[1] else n; out = [j]
     while B[out[-1]] >= 0: out.append(int(B[out[-1]]))
     return D[j], out[::-1]
 
 
-PRICES = np.r_[1 / NS, 10.**-np.arange(1, 8.6, .25)]
+PRICES = np.r_[1 / NS, 10.**-np.arange(1, 10.3, .15)]            # smooth splines want their knots closer together than separate pieces do, so this goes far below 1e-6
 
 
 def separate(m, c0, d, f2, free, rounds=3):
@@ -79,7 +91,7 @@ def separate(m, c0, d, f2, free, rounds=3):
             k = np.searchsorted(grain, use); E = [use]
             for s in (-2, -1, 0, 1):
                 a, b = grain[np.clip(k + s, 0, len(grain) - 1)], grain[np.clip(k + s + 1, 0, len(grain) - 1)]; E += [a, b] + ([a + (b - a) * q for q in (.25, .5, .75)] if s in (-1, 0) else [])
-            E += [use[:-1] + np.diff(use) * q for q in (.2, .35, .5, .65, .8)]; E = clean(np.concatenate(E)); x = clean(np.r_[c0.x, E]); c = Cells(m, x); E = E[np.isin(E, x)]
+            E += [use[:-1] + np.diff(use) * q for q in (.2, .35, .5, .65, .8)]; E = clean(np.concatenate(E)); x = clean(np.r_[c0.x, E]); c = Cells(m, x, c0); E = E[np.isin(E, x)]
             new, q = path(*costs(c, np.searchsorted(x, E), d, 60), price, free, shrink); gain = best - new
             if gain > 0: best, use = new, E[q]
             grain = x
@@ -90,19 +102,24 @@ def separate(m, c0, d, f2, free, rounds=3):
 
 # ---------------------------------------------------------------- splines with free knots
 class Splines:
-    "knots have to be edges of the cells of c. Otherwise the quadrature is wrong"
-    def __init__(s, c, d, f2): s.x = c.x; s.X, s.fw, s.d, s.f2, s.seen = c.X.ravel(), c.fw.ravel(), d, f2, {}
+    "knots have to be edges of the cells of c"
+    def __init__(s, c, d, f2):
+        s.x, s.mom, s.d, s.f2, s.seen = c.x, c.mom, d, f2, {}; s.u = (np.arange(d + 1) + .5) / (d + 1); s.inv = np.linalg.inv(np.vander(s.u, d + 1, increasing=True)); k = np.arange(2 * d + 1); s.hilbert = 1 / (1. + k)
     def snap(s, e): e = np.asarray(e, float); j = np.clip(np.searchsorted(s.x, e), 1, len(s.x) - 1); return np.unique(np.where(e - s.x[j - 1] < s.x[j] - e, s.x[j - 1], s.x[j]))
     def loss(s, edges, cuts, open_=(False, False)):
         "for all n. The ends are cuts, or with `open_` the spline meets 0 smoothly there"
         key = (tuple(edges), tuple(cuts), open_)
         if key not in s.seen:
-            d, e = s.d, np.asarray(edges); t = np.r_[[e[0]] * d, np.sort(np.r_[e, np.repeat([q for q in cuts if e[0] < q < e[-1]], d)]), [e[-1]] * d]; top = np.nextafter(e[-1], -INF); w = np.diff(e)[:, None]
-            y = np.clip((e[:-1, None] + w * X8).ravel(), e[0], top); keep = slice(d * open_[0], len(t) - d - 1 - d * open_[1]); inside = (s.X >= e[0]) & (s.X <= e[-1])
-            if keep.stop <= keep.start: s.seen[key] = np.full(len(NS), INF); return s.seen[key]
-            B = BSpline.design_matrix(y, t, d).toarray()[:, keep] * np.sqrt((w * W8).ravel())[:, None]; g = np.linalg.norm(B, axis=0); R = np.linalg.qr(B / g, mode='r')
-            P = solve_triangular(R, (BSpline.design_matrix(np.clip(s.X[inside], e[0], top), t, d).toarray()[:, keep] / g).T, trans='T', check_finite=False); f = s.fw[inside]; th = P @ f; b = th @ th
-            s.seen[key] = s.f2 - b + ((P**2 @ f).sum() - b) / NS
+            d, e = s.d, np.asarray(edges); N = len(e) - 1; J = np.searchsorted(s.x, e); w = np.diff(e); a, b = J[0], J[-1]; D = s.x[a:b] - np.repeat(e[:-1], np.diff(J)); at = J[:-1] - a; pw = [1.]
+            for _ in range(2 * d): pw.append(pw[-1] * D)
+            mu = np.array([np.add.reduceat(sum(comb(k, j) * pw[k - j] * s.mom[j, a:b] for j in range(k + 1)), at) / w**k for k in range(2 * d + 1)])                             # moments of f in the place u in [0,1] of each interval
+            t = np.r_[[e[0]] * d, np.sort(np.r_[e, np.repeat([q for q in cuts if e[0] < q < e[-1]], d)]), [e[-1]] * d]; n = len(t) - d - 1; B = BSpline.design_matrix((e[:-1, None] + w[:, None] * s.u).ravel(), t, d)
+            col = B.indices.reshape(N, d + 1, d + 1)[:, 0]; C = np.einsum('ju,iur->irj', s.inv, B.data.reshape(N, d + 1, d + 1)); rhs = np.zeros(n); G = np.zeros((n, n)); A = np.zeros((n, n))      # C: the B-splines r on interval i, as polynomials in u
+            np.add.at(rhs, col, np.einsum('irj,ji->ir', C, mu[:d + 1])); q = np.arange(d + 1)[:, None] + np.arange(d + 1); ij = (np.repeat(col, d + 1, 1).ravel(), np.tile(col, (1, d + 1)).ravel())
+            np.add.at(G, ij, (np.einsum('irj,isk,jk->irs', C, C, s.hilbert[q], optimize=True) * w[:, None, None]).ravel()); np.add.at(A, ij, np.einsum('irj,isk,jki->irs', C, C, mu[q], optimize=True).ravel())
+            k = slice(d * open_[0], n - d * open_[1])
+            if k.stop <= k.start: s.seen[key] = np.full(len(NS), INF); return s.seen[key]
+            g = 1 / np.sqrt(np.diag(G)[k]); F = cho_factor(G[k, k] * g * g[:, None], check_finite=False); r = rhs[k] * g; y = r @ cho_solve(F, r, check_finite=False); s.seen[key] = s.f2 - y + (np.trace(cho_solve(F, A[k, k] * g * g[:, None], check_finite=False)) - y) / NS
         return s.seen[key]
 
 
@@ -132,7 +149,7 @@ def improve(S, e, cuts, o, k, R):
 def spline(m, c, d, f2, free, P, edges, few=5):
     "U_d, and for each n the knots and cuts (None if separate pieces are best)"
     x = c.x; E = np.unique(np.concatenate([q for q in edges if len(q) <= 60] or [x[:1]])); j = np.clip(np.searchsorted(x, E), 1, len(x) - 1); a, b = x[j - 1], x[j]
-    S = Splines(Cells(m, clean(np.concatenate([x, E, *(a + (b - a) * q for q in (.25, .5, .75)), *(np.interp(j + q, np.arange(len(x)), x) for q in (-1.5, .5))]))), d, f2); jumps, sides = rough(m); R = np.array(sorted({x for x, *_ in jumps} | {x for x, sd, e, v in sides if e <= d})); R = R[(R > c.x[0]) & (R < c.x[-1])] if len(R) else R; cand = []
+    S = Splines(Cells(m, clean(np.concatenate([x, E, *(a + (b - a) * q for q in (.25, .5, .75)), *(np.interp(j + q, np.arange(len(x)), x) for q in (-1.5, .5))])), c), d, f2); jumps, sides = rough(m); R = np.array(sorted({x for x, *_ in jumps} | {x for x, sd, e, v in sides if e <= d})); R = R[(R > c.x[0]) & (R < c.x[-1])] if len(R) else R; cand = []
     R = S.snap(R) if len(R) else R; opens = [(a, b) for a in {False, free[0]} for b in {False, free[1]}]
     for e in edges:
         e = S.snap(e)
