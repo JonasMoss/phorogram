@@ -922,11 +922,11 @@ oracle-loss	keep	oracle/simplify/natural-length.md	2966	0
 oracle-loss	keep	oracle/simplify/other-views.md	3069	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
 roughness	keep	oracle/simplify/view-approximation.md	2708	0	
-survey	entry	oracle/survey.md	13667	1
+survey	entry	oracle/survey.md	13700	1
 roughness	keep	oracle/explore/sample-and-tree.md	1985	0	
 roughness	keep	oracle/reviews/approximation-referee.md	881	0	
 roughness	keep	oracle/reviews/novelty-sample-tree.md	1118	0	
-survey	keep	oracle/open-problems.md	7791	0	
+survey	keep	oracle/open-problems.md	7795	0	
 survey	keep	oracle/notes/survey-sources.md	10170	0
 survey	keep	oracle/reviews/survey-text-2.md	1431	0
 survey	keep	oracle/reviews/survey-text-3.md	550	0
@@ -992,7 +992,9 @@ freedom	keep	oracle/explore/few-cuts.cpp	361	0
 freedom	keep	oracle/explore/few-cuts.txt	367	0	
 freedom	keep	oracle/reviews/few-cuts-referee.md	1251	0	
 freedom	keep	oracle/reviews/few-cuts-referee.py	361	0	
-oracle-loss	keep	oracle/explore/quadratic-bound.md	2553	0	
+oracle-loss	keep	oracle/explore/quadratic-bound.md	2705	0	
 oracle-loss	keep	oracle/sim/quadratic-bound/check.cpp	1231	0	
 oracle-loss	keep	oracle/sim/quadratic-bound/output.txt	663	0	
 oracle-loss	keep	oracle/sim/quadratic-bound/run.sh	132	0	
+oracle-loss	keep	oracle/reviews/quadratic-bound-referee.md	1242	0	
+oracle-loss	keep	oracle/reviews/quadratic-bound-referee.py	408	0	

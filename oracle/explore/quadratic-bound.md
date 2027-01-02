@@ -1,6 +1,6 @@
 # The excess of a pilot is quadratic
 
-*Written by an AI agent. No human has read this, and no second agent has checked it. No literature search was done. It proves most of item 1 of [the second-order note](second-order.md#6-the-theorem-to-aim-for), section 6.*
+*Written by an AI agent. No human has read this. A second AI agent has checked the proofs in sections 2 to 6 and found them correct after small repairs, which are made here ([report](../reviews/quadratic-bound-referee.md)). The conjecture in section 7 and the plans in section 10 are not proved. No literature search was done. It proves most of item 1 of [the second-order note](second-order.md#6-the-theorem-to-aim-for), section 6.*
 
 ## The answer
 
@@ -59,11 +59,11 @@ $$
 
 ## 4. Long bins and distant noise
 
-From here $|\eta|\le\eta_0$ and $|q|\le\eta_0$, $|p-1|\le3\eta_0$ for a small absolute $\eta_0$, except that Lemma 2 needs only $p\in[\frac12,2]$, $|q|\le\frac14$. A *window* is a mesh interval $w$, with its own best partition. $I_x^w$ is its bin that contains $x$ ($x$ not on the mesh).
+From here $|\eta|\le\eta_0$ and $|q|\le\eta_0$, $|p-1|\le3\eta_0$ for a small absolute $\eta_0$, except that Lemma 2 needs only $p\in[0.45,2]$, $|q|\le0.3$. This covers $p=1+2\eta$, $q=\eta$ for $|\eta|$ slightly above $\frac14$. A *window* is a mesh interval $w$, with its own best partition. $I_x^w$ is its bin that contains $x$ ($x$ not on the mesh).
 
 **Lemma 2.** *If $\delta\le\frac1{32}$, then $\Pr(|I_x^w|\ge h)\le Ke^{-ch^3}$ for $h\ge1$, uniformly in $w$.*
 
-*Proof.* Let $h=|I_x^w|\ge1$ and let $O$ be the oscillation of $W$ on the bin. Cut it into four mesh pieces of lengths in $[\frac7{32}h,\frac9{32}h]$. This lowers $pB$ by at least $0.038h^3$, raises $N$ by at most $19O^2/h$ and $2qM$ by at most $4|q|hO\le hO$. As the bin was best, $O\ge h^2/100$. For $h\in[2^j,2^{j+1}]$ this has probability at most $Ke^{-c8^j}$. Sum over $j$. $\square$
+*Proof.* Let $h=|I_x^w|\ge1$ and let $O$ be the oscillation of $W$ on the bin. Cut it into four mesh pieces of lengths in $[\frac7{32}h,\frac9{32}h]$. This lowers $pB$ by at least $0.035h^3$, raises $N$ by at most $19O^2/h$ and $2qM$ by at most $4|q|hO\le1.2hO$. As the bin was best, $O\ge h^2/100$. For $h\in[2^j,2^{j+1}]$ this has probability at most $Ke^{-c8^j}$. Sum over $j$. $\square$
 
 Let $\varphi_x^w$ be $|I|^2/12$ or $M_I/|I|$ for $I=I_x^w$. Then $B$ or $M$ is $\int_w\varphi_x^wdx$. As $|M_I|\le|I|O$, Lemma 2 bounds all moments of $\varphi_x^w$. In particular $\mathbb E|B|,\mathbb E|M|\le KT$ for $T\ge1$.
 
@@ -92,7 +92,7 @@ Shift $z$ to $0$ and let $W(0)=0$. Here $h$ is a level of $W$, not a length. Fix
 $$
 N\le2h^2+\upsilon(1+X^3+Y^3),\qquad B\le\tfrac16+\tfrac{X^3+Y^3}{48}+\upsilon(1+X^3+Y^3).
 $$
-Here $\upsilon$ is as small as we like by the choice above. In $2q(M_P-M_{P'})$ only the trapezoids count, as $\int W$ cancels. If $-D$ is the lowest value of $W$ at a cut of $P$, then $N_P\ge4(D-\varepsilon(2+X+Y))_+^2/(2+X+Y)$. So $|2q(M_P-M_{P'})|\le\upsilon(1+X^3+Y^3+N_P)$. Also $12B_P\ge X^3+Y^3+(\text{cubes of bins inside }[-1,1])$, as $(x+y)^3\ge x^3+y^3$. So $S(P)-S(P')$ is at least
+Here $\upsilon$ is as small as we like by the choice above. In $2q(M_P-M_{P'})$ only the trapezoids count, as $\int W$ cancels. If $-D$ is the lowest value of $W$ at a cut of $P$, then $N_P\ge4(D-\varepsilon(2+X+Y))_+^2/(2+X+Y)$. So $|2q(M_P-M_{P'})|\le\upsilon(1+X^3+Y^3+N_P)$. Also $12B_P\ge X^3+Y^3+12\kappa$, where $12\kappa$ is the sum of the cubes of the lengths $|I\cap[-1,1]|$, as $(x+y)^3\ge x^3+y^3$. So $S(P)-S(P')$ is at least
 $$
 (1-\upsilon)N_P+(\tfrac1{16}-\upsilon)(X^3+Y^3)+\kappa-\tfrac16-2h^2-\upsilon .
 $$
@@ -104,7 +104,7 @@ Both are impossible. So *there are cuts $n_1<\dots<n_k$ in $|u|\le\tau$, and no 
 
 **The neighbours are higher.** Let $l'\le-1+\tau$ be the cut before $n_1$, and $A=W(l')$. Then $A>h/4$. This is clear if $l'=l_0$. Otherwise $A\le h/4$ would give $N_P\ge(h/2)^2/(5h^{2/3})=h^{4/3}/20>3h^2$. The same on the right.
 
-**Second comparison.** Replace $n_1,\dots,n_k$ by the one cut $0$. Put $v_i=-W(n_i)\ge\Lambda|n_i|$. The bin from $l'$ has length between $1-2\tau$ and $1.1$, and $A\le2h$. Its noise falls by at least $2Av_1/1.1-8h^2|n_1|$ and $pB$ rises by at most $0.4|n_1|$. In total this gains at least $v_1(0.45h-1/\Lambda)\ge0.2\,hv_1$. The same with $v_k$ on the right. The bins between the $n_i$ had $N,B\ge0$. The trapezoids change by at most $K(v_1+v_k)$, since $n_k-n_1\le(v_1+v_k)/\Lambda$, so $2qM$ rises by at most $K\eta_0(v_1+v_k)\le0.1\,h(v_1+v_k)$. So the score falls unless $v_1=v_k=0$, that is $n_1=n_k=0$. As $P$ is best, $0$ is a cut of $P$. $\square$
+**Second comparison.** Replace $n_1,\dots,n_k$ by the one cut $0$. Put $v_i=-W(n_i)\ge\Lambda|n_i|$. The bin from $l'$ has length between $1-2\tau$ and $1.1$, and $A\le2h$. Its noise falls by at least $2Av_1/1.1-8h^2|n_1|$ and $pB$ rises by at most $0.4|n_1|$. In total this gains at least $v_1(0.45h-1/\Lambda)\ge0.2\,hv_1$. The same with $v_k$ on the right. The bins between the $n_i$ had $N,B\ge0$. All cuts of $P$ in $[l_0,r_0]$ have $|W|\le2h$, as $N_P\le3h^2$ bounds $D$. So the trapezoids change by at most $K(v_1+v_k)$, also when some $v_i$ between is larger than $v_1+v_k$, since $n_k-n_1\le(v_1+v_k)/\Lambda$, so $2qM$ rises by at most $K\eta_0(v_1+v_k)\le0.1\,h(v_1+v_k)$. So the score falls unless $v_1=v_k=0$, that is $n_1=n_k=0$. As $P$ is best, $0$ is a cut of $P$. $\square$
 
 ## 6. Proof of Theorem 1
 
@@ -113,17 +113,17 @@ $$
 \tfrac12|V_T'(0)-V_T'(\eta)|\le|F(T)-a^{-1}F(Ta^{2/3})|+K|\eta|T .\tag{3}
 $$
 
-**Part 1.** $|F(T)|\le KT$. The number of cells is the same for all $T$, so $\int_{T_0}^{2T_0}a^{-1}F(Ta^{2/3})\,dT=a^{-5/3}\int F$ over $[a^{2/3}T_0,2a^{2/3}T_0]$. This differs from $\int_{T_0}^{2T_0}F$ by at most $K|\eta|T_0^2$. Since the sign of $V_T'(0)-V_T'(\eta)$ does not depend on $T$, the mean of (3), without absolute values inside, is at most $K|\eta|T_0$. Let $N_0\to\infty$ and use Fatou: derivatives of concave functions converge where the limit is differentiable, and the other $\eta$ follow by monotonicity.
+**Part 1.** $|F(T)|\le KT$. The number of cells is the same for all $T$, so $\int_{T_0}^{2T_0}a^{-1}F(Ta^{2/3})\,dT=a^{-5/3}\int F$ over $[a^{2/3}T_0,2a^{2/3}T_0]$. This differs from $\int_{T_0}^{2T_0}F$ by at most $K|\eta|T_0^2$. Since the sign of $V_T'(0)-V_T'(\eta)$ does not depend on $T$, the mean of (3), without absolute values inside, is at most $K|\eta|T_0$. Let $N_0\to\infty$ and use Fatou: derivatives of concave functions converge where the limit is differentiable, and the other $\eta$ follow by monotonicity, from values slightly farther from $0$.
 
-*No kink at 0.* Part 1 for $\pm\eta$ shows that the mean over $T$ of $V_T'(0-)-V_T'(0+)$ is $0$, with all edges. So $V_T$ is differentiable at $0$ for almost every $T$.
+*No kink at 0.* A bound on $X_T$ alone does not exclude a kink. But we have just bounded the mean over $T$ of $|V_T'(0)-V_T'(\pm\eta)|$ on each mesh. Add the two bounds and refine the mesh: with all edges the mean of $V_T'(-\eta)-V_T'(\eta)$ is at most $K|\eta|T_0$ for almost every small $\eta$. It is at least the mean of $V_T'(0-)-V_T'(0+)$, which is therefore $0$. So $V_T$ is differentiable at $0$ for almost every $T$.
 
 **Part 2.** On one mesh of width $\delta$, for $T<T'\le2T$,
 $$
 |F(T')-F(T)|\le K(T'-T)+Ke^{-c\sqrt T} .\tag{4}
 $$
-Indeed $F=\int_0^T\mathbb E\varphi_x\,dx$. For $x\le T/2$ compare the windows $[0,T]$ and $[0,T']$ by Lemma 3. Compare the points at the same distance $\le T/2$ from the right end in the same way. What is left has length $T'-T$. Now let $\delta\to0$. For almost every $T$, $F$ tends to $\frac12V_T'(0)$ on every refining sequence of meshes, so (4) holds in the limit for almost all $T,T'$ with rational $T'/T$. Use it in (3) for $T'=Ta^{2/3}$, with $a^{2/3}$ from the dense set of rational values. This gives $|V_T'(0)-V_T'(\eta)|\le K(|\eta|T+e^{-c\sqrt T})$ for almost every $T$, and by monotonicity for all $|\eta|\le\eta_0$. Since $V_T(\eta)$ is continuous in $T$, $X_T$ satisfies the bound for every $T$.
+Indeed $F=\int_0^T\mathbb E\varphi_x\,dx$. For $x\le T/2$ compare the windows $[0,T]$ and $[0,T']$ by Lemma 3. Compare the points at the same distance $\le T/2$ from the right end in the same way. What is left has length $T'-T$. Now let $\delta\to0$. For almost every $T$, $F$ tends to $\frac12V_T'(0)$ on every refining sequence of meshes, so (4) holds in the limit for almost all $T,T'$ with rational $T'/T$. Use it in (3) for $T'=Ta^{2/3}$, with $a^{2/3}$ from the dense set of rational values. (If $T'<T$, exchange them. $T'$ may be slightly below $1$, which changes only constants, here and above.) This gives $|V_T'(0)-V_T'(\eta)|\le K(|\eta|T+e^{-c\sqrt T})$ for almost every $T$, and by monotonicity for all $|\eta|\le\eta_0$. Since $V_T(\eta)$ is continuous in $T$, $X_T$ satisfies the bound for every $T$.
 
-**Part 3.** $V_T$ is subadditive in $T$, so $V_T/T\to v$, and part 2 gives $|v'(0)-v'(\eta)|\le K|\eta|$ and $x\le K\eta^2$. For the lower bound let $G(p,q)$ be the limit of $\frac1T\mathbb E\min S_{p,q}$. It is concave, and even in $q$, because $W\to-W$ changes only the sign of $M$. So $G(p,q)\le G(p,0)=Cp^{1/3}$ and
+**Part 3.** $V_T$ is subadditive in $T$ and $|V_T|\le KT$, so $V_T/T\to v$. Part 2 for $\pm\eta$ gives $v'(-\eta)-v'(\eta)\le K|\eta|$ in the limit. So $v$ has no kink at $0$, $|v'(0)-v'(\eta)|\le K|\eta|$ and $x\le K\eta^2$. For the lower bound let $G(p,q)$ be the limit of $\frac1T\mathbb E\min S_{p,q}$. It is concave, and even in $q$, because $W\to-W$ changes only the sign of $M$. So $G(p,q)\le G(p,0)=Cp^{1/3}$ and
 $$
 v(\eta)\le C(1+2\eta)^{1/3},\qquad v(0)=C .
 $$
