@@ -68,6 +68,11 @@ open scoped Nat Finset Topology
 #print axioms equal_upper
 #print axioms separate_order
 #print axioms smooth_order
+#print axioms fit_tendsto
+#print axioms smooth_span
+#print axioms cluster_tendsto
+#print axioms smooth_copies
+#print axioms smooth_best_le
 
 noncomputable section
 variable {n s : ℕ} {X : Fin n → ℝ}
@@ -285,3 +290,12 @@ example : ∃ C > 0, ∃ K : ℕ → ℕ, ∀ n, 0 < n → ∀ V ∈ ({pieces 2 
 
 example := smooth_order one_le_two square_density (ContDiff.hs one_le_two (by fun_prop)) square_not_line
 example := separate_order le_rfl line_density (ContDiff.hs le_rfl (by fun_prop)) line_not_const
+
+/-! ## Smooth splines copy separate pieces -/
+
+/-- Two separate lines that meet at 1/2, for the density 3x². Two knots for a continuous line are enough, for any
+sample. -/
+example (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) {ε : ℝ} (hε : 0 < ε) : ∃ Z : Finset ℝ, (∀ z ∈ Z, z ∈ Ioo (0:ℝ) 1) ∧ #Z ≤ 2 ∧
+    loss (fun x => 3 * x ^ 2) (fit (smooth 2 Z) X) < loss (fun x => 3 * x ^ 2) (fit (pieces 2 {1/2}) X) + ε :=
+  smooth_copies (s := 2) (Z := {1/2}) one_le_two (by norm_num) hX
+    (by fun_prop : Continuous fun x : ℝ => 3 * x ^ 2).continuousOn.square hε
