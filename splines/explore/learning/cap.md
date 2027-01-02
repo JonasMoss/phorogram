@@ -1,6 +1,6 @@
 # The limit on the cell lengths
 
-*Written by an AI agent. No human has read this, and no other agent has refereed it. The literature was not searched, so nothing here is claimed to be new.*
+*Written by an AI agent. No human has read this. Another AI agent refereed it and found no error in the theorems. Its objections are worked in, but these repairs have not been reread. The literature was not searched, so nothing here is claimed to be new.*
 
 A rule gets an estimate $\sigma$ of $f^{(s)}$ and picks the knots that minimize $K_\sigma$ ([Lemma 1](../../learning.md#3-only-the-derivative-of-order-s-matters)). Does it need a limit on the lengths of the cells? How slowly must the limit grow? Can the sample choose it?
 
@@ -8,17 +8,17 @@ A rule gets an estimate $\sigma$ of $f^{(s)}$ and picks the knots that minimize 
 
 Let $\varepsilon=n^{-1/(2s+1)}$. So the oracle's loss has the order $\varepsilon^{2s}$. Cells have length at most $w=\beta\varepsilon$, and $\delta=\|\sigma-f^{(s)}\|$.
 
-* **The limit is needed for every $s$**, for separate pieces and for smooth splines. If $\sigma$ is wrongly zero on a stretch of length $\eta$, every near minimizer has a loss of order at least $\eta^{2s+1}$, even if $f$ is a polynomial of degree $s$.
-* **The condition $\beta^s\delta\to0$ of Theorem 4 in [learning](../../learning.md) is exact** for caps up to $\beta=n^{1/(2s+1)^2}$: if it fails, some $\sigma$ with this error gives a rule that does not match the oracle. This holds for every density $f\in H^s$ that is not a polynomial of degree below $s$.
-* **Larger caps.** If $|f^{(s)}|$ is bounded and bounded away from zero, no limit is needed as soon as $\delta=o(n^{-s/(2s+1)^2})$, and this is exact too (separate pieces). If $f^{(s)}$ has a zero, $\delta$ may have to be smaller.
-* **No limit that depends on $n$ alone works for all consistent $\sigma$. A limit from the data does.** Compare $\sigma$ with a second pilot that has a good level. This gives the oracle's constant for every $f\in H^s$ and every consistent $\sigma$, for separate pieces of any order and for continuous lines.
+* **The limit is needed for every $s$**, for separate pieces and for smooth splines. Let $f$ be a polynomial of degree $s$, and let $\sigma$ be wrongly zero on a stretch of length $\eta$ at an end of $[0,1]$. Then every near minimizer has a loss of order at least $\eta^{2s+1}$. For other $f$ and smooth splines we use a different wrong $\sigma$.
+* **The condition $\beta^s\delta\to0$ of Theorem 4 in [learning](../../learning.md) is exact** for caps up to $\beta=n^{1/(2s+1)^2}$: if it fails, some $\sigma$ with this error gives a rule that does not match the oracle. This holds for separate pieces and continuous lines, and for every density $f\in H^s$ that is not a polynomial of degree below $s$.
+* **Larger caps.** If $f^{(s)}$ has one sign and $|f^{(s)}|$ is bounded and bounded away from zero, no limit is needed as soon as $\delta=o(n^{-s/(2s+1)^2})$, and this is exact too (separate pieces). If $f^{(s)}$ has a zero, $\delta$ may have to be smaller.
+* **No limit that depends on $n$ alone works for all consistent $\sigma$. A limit from the data does.** Compare $\sigma$ with a second pilot that has a good level. This gives the oracle's constant for every $f\in H^s$ that is not a polynomial of degree below $s$, and every $\sigma$ with $\mathbb E\|\sigma-f^{(s)}\|^2\to0$, for separate pieces of any order and for continuous lines.
 
 | | Result | Status |
 |:--|:--|:--|
 | [Theorem 1](#1-the-limit-is-needed) | A limit is needed, separate pieces, every sample | Paper |
 | [Theorem 2](#1-the-limit-is-needed) | The same for smooth splines of every order | Paper |
 | [Theorem 3](#2-the-exact-trade-off) | What a given cap and error can cost at least | Paper, separate pieces and continuous lines |
-| [Theorem 4](#2-the-exact-trade-off) | When no limit is needed | Paper, separate pieces, $0<a\le\lvert f^{(s)}\rvert\le A$ |
+| [Theorem 4](#2-the-exact-trade-off) | When no limit is needed | Paper, separate pieces, $f^{(s)}$ of one sign with $0<a\le\lvert f^{(s)}\rvert\le A$ |
 | [Theorem 5](#3-the-limit-from-the-data) | The limit from the data | Paper, separate pieces and continuous lines |
 | [Numbers](#4-numbers) | Separate lines, three sample sizes | Simulation |
 
@@ -33,7 +33,7 @@ $$K_\sigma(V)=\|\hat g_V-g_\sigma\|^2+\text{terms without }V. \tag{1}$$
 So we may use the distance to $g_\sigma$ as the criterion, and may choose the polynomial of degree below $s$ in $g_\sigma$ freely.
 $V$ is a *near minimizer up to $\tau$* over a class if $K_\sigma(V)\le\inf K_\sigma+\tau$.
 
-**Full breaks.** By [Proposition 3 on hindsight](../../hindsight.md#continuous-pieces-can-copy-separate-ones) smooth splines with knots that tend to a cut have fits that converge in $L^2$ to the fit with a full break there. So for smooth splines too, $\inf K_\sigma$ and $L_*$ are at most their values at any separate pieces, also within $\mathcal V_w$. We use separate pieces as competitors for both families.
+**Full breaks.** By [Proposition 3 on hindsight](../../hindsight.md#continuous-pieces-can-copy-separate-ones) smooth splines with knots that tend to a cut have fits that converge in $L^2$ to the fit with a full break there. So for smooth splines too, $\inf K_\sigma$ and $L_*$ are at most their values at any separate pieces. The same holds within $\mathcal V_w$, if the cells are a little shorter than $w$. We use separate pieces as competitors for both families.
 
 **One polynomial piece.** Let $q_0(t)=\frac{t^s}{s!}$ minus its projection on polynomials of degree below $s$ on $[0,1]$, and
 $$b_s=\int_0^1q_0^2=\frac{(s!)^2}{(2s)!^2\,(2s+1)}\qquad\bigl(b_1=\tfrac1{12},\ b_2=\tfrac1{720}\bigr).$$
@@ -81,7 +81,7 @@ $$\|\hat g_{V'}-g\|^2\le\|r\|^2-2\langle r,q\rangle+\|q\|^2+o_P(\eta^{2s+1})\le\
 $$\sqrt{L(V)}\ge\|f-g\|-\|\hat g_V-g\|\ge(1-o_P(1))\frac{b_sa^2\eta^{2s+1}}{2\|r\|}.$$
 In 1 this gives $L(V)\ge(\frac14-o_P(1))\,b_s\binom{2s}s^{-2}a^2\eta^{2s+1}$, since $b_s(s!)^2(2s+1)=\binom{2s}s^{-2}$. In 2 the order is the same. $\square$
 
-**Merged knots are not the reason** (sketch only). In 1, take simple knots at $\eta,\eta+\varepsilon,\eta+2\varepsilon,\dots$ and none in $(0,\eta)$. Let $F$ be $f$ with its projection in place of $f$ on $[0,\eta]$. A local quasi-interpolant, with the functionals of the first $s$ B-splines taken from $[0,\eta]$, reproduces $F$ on $[0,\eta]$, and has an error of at most $C|a|\eta^s$ on a stretch of length $C\varepsilon$ after $\eta$ and of $C\varepsilon^s$ elsewhere.
+**Merged knots are not the reason** (**Conjecture**, with a sketch of a proof). In 1, take simple knots at $\eta,\eta+\varepsilon,\eta+2\varepsilon,\dots$ and none in $(0,\eta)$. Let $F$ be $f$ with its projection in place of $f$ on $[0,\eta]$. A local quasi-interpolant, with the functionals of the first $s$ B-splines taken from $[0,\eta]$, reproduces $F$ on $[0,\eta]$, and has an error of at most $C|a|\eta^s$ on a stretch of length $C\varepsilon$ after $\eta$ and of $C\varepsilon^s$ elsewhere.
 So the distance of this space from $f$ is $b_sa^2\eta^{2s+1}(1+o(1))$. On $[0,\eta]$ the projection is a polynomial, so by Pythagoras it is close to the best one there. The proof then goes through as before.
 
 ## 2. The exact trade-off
@@ -126,7 +126,10 @@ As $\liminf\nu^2>0$, with probability tending to one $2\rho x\ge2\nu^2$, so $x^2
 *Proof.* 1. If $\beta_n^s\delta_n\to0$ use Theorem 4 of [learning](../../learning.md#3-only-the-derivative-of-order-s-matters). If not, $\beta_n^s\delta_n\ge\kappa$ along a subsequence. There $\delta_n^{2s+1}\ge\kappa^{2s+1}\beta_n^{-s(2s+1)}\ge\kappa^{2s+1}n^{-s/(2s+1)}$, so $R_n\ge\min(\kappa,\kappa^{2s+1})^2$. Theorem 3 holds along subsequences.
 2. Take $\delta_n=\max(\beta_n^{-s/2},\varepsilon^{s/(4s+2)})$. Then $R_n\to\infty$. $\square$
 
-**The cost in between.** If $R_n$ stays near a small constant $\kappa^2$, the excess is at least $c\kappa^2$ of the oracle's loss. The comparison in Theorem 4 of learning gives at most a multiple of $\kappa$. The true power is open.
+* *Smooth splines of every order* in part 2. The proof of Theorem 3 gives $x^2-2\rho x\le-3\nu^2+O_P(1)$ if we use $Y_n\ge0$ and a competitor with equal cells outside $I$. As $\nu^2\to\infty$, $L(V)\ge cR_n\varepsilon^{2s}$, and no limit for the oracle is needed.
+* *An estimate, not only a function.* The $\sigma_n$ in part 2 is made from $f$. To get an estimate that is consistent for every density and fails at this $f$: use $\sigma_n$ if some consistent estimate of the density is within $t_n$ of $f$, with $t_n\to0$ slowly, and otherwise any consistent derivative.
+
+**The cost in between.** If the first term in $R_n$ is the smaller one and $R_n$ stays near a small constant $\kappa^2$, the excess is at least $c\kappa^2$ of the oracle's loss. The comparison in Theorem 4 of learning gives at most a multiple of $\kappa$. The true power is open.
 
 **When no limit is needed.** In the range $\beta_n>n^{1/(2s+1)^2}$ the second term in $R_n$ may be the smaller one. It is then also enough, if $f^{(s)}$ has no zeros.
 
@@ -145,7 +148,7 @@ $$K_\sigma(V_{\mathcal J})-K_\sigma(V)=\sum_{J\in\mathcal J}\Bigl\{\|u\|^2-2\int
 By Taylor's formula $\gamma$ is within $h^s\|e\|_J$ of a polynomial of degree below $s$ on $J$. So $2|\int_Ju\gamma|\le2\sqrt{T_J}(\|Qf\|+\|Q\xi\|)\le\frac14\|Qf\|^2+\|Q\xi\|^2+5T_J$, and
 $$K_\sigma(V_{\mathcal J})-K_\sigma(V)\le\sum_{J\in\mathcal J}\bigl\{2\|Q\xi\|^2-\tfrac34\|Qf\|^2+5T_J\bigr\}. \tag{2}$$
 
-*The bias of a long cell.* Testing with the derivative of order $s$ of a bump on $J$ gives $\operatorname{dist}_J(f)^2\ge ca^2h^{2s+1}$, since $f^{(s)}$ has one sign. After the cut the squared bias is at most $CA^2H^{2s}h\le CA^2M^{-2s}h^{2s+1}$. Choose $M$ so large that this is at most half of the former. Then $\|Qf\|_J^2\ge\frac c2a^2h^{2s+1}$.
+*The bias of a long cell.* (If $f^{(s)}$ has $k$ changes of sign, a cell of length $h$ contains a part of length $h/(k+1)$ with one sign, and the proof still works.) Testing with the derivative of order $s$ of a bump on $J$ gives $\operatorname{dist}_J(f)^2\ge ca^2h^{2s+1}$, since $f^{(s)}$ has one sign. After the cut the squared bias is at most $CA^2H^{2s}h\le CA^2M^{-2s}h^{2s+1}$. Choose $M$ so large that this is at most half of the former. Then $\|Qf\|_J^2\ge\frac c2a^2h^{2s+1}$.
 
 *Good and bad long cells.* Call $J$ good if $5T_J\le\frac14\|Qf\|_J^2$. Cut the good cells only. Since $V$ is a near minimizer, (2) gives $\sum_{\rm good}\|Qf\|^2\le2\tau_n+4X$.
 A bad cell has $\frac c2a^2h^{2s+1}\le\|Qf\|^2<20\,h^{2s}\|e\|_J^2$, so $h\le C\|e\|_J^2\le C\hat\delta^2$, and $h\le w_n$. Hence
@@ -161,7 +164,7 @@ By (2), in which good cells now contribute at most $2\|Q\xi\|^2$, $K_\sigma(V')\
 $$L(V')\le(1+\epsilon)\inf_{\mathcal V_{MH}}L+C_\epsilon\bigl((MH)^{2s}\hat\delta^2+N^2+\tau'\bigr),\qquad\mathbb EN^2\le\frac C{nMH}.$$
 Take means and let $n\to\infty$ with $B$ fixed. Then $\limsup\varepsilon^{-2s}\,\mathbb EL(V)\le(1+\epsilon)\limsup\varepsilon^{-2s}\,\mathbb E\inf_{\mathcal V_{MB\varepsilon}}L+C_\epsilon/B$. As $B\to\infty$ the first part tends to $(1+\epsilon)C^*J_s$, since the oracle's constant is reached within any error with cells of length at most a constant times $\varepsilon$. Let $\epsilon\to0$. The lower bound is the oracle's. $\square$
 
-**Half a derivative more is enough.** Suppose $f$ is as in Theorem 4 and $\hat\delta\le Cn^{-\alpha/(2s+1+2\alpha)}$. This is the usual rate for $f^{(s)}$ if $f$ has $\alpha$ more derivatives, which we do not prove here. Then no limit is needed if $\alpha>\frac{s(2s+1)}{4s^2+2s+1}$. This is $\frac37$ for histograms and $\frac{10}{21}$ for lines.
+**Half a derivative more is enough.** Suppose $f$ is as in Theorem 4 and $(\mathbb E\hat\delta^{4s+2})^{1/(4s+2)}\le Cn^{-\alpha/(2s+1+2\alpha)}$. This is the usual rate for $f^{(s)}$ if $f$ has $\alpha$ more derivatives, which we do not prove here. Then no limit is needed if $\alpha>\frac{s(2s+1)}{4s^2+2s+1}$. This is $\frac37$ for histograms and $\frac{10}{21}$ for lines.
 
 **If $f^{(s)}$ has a zero,** longer stretches can be wrong at the same $\delta$. Let $f=c(1+x^{s+\gamma})$ with $\gamma\ge0$, and $\sigma=0$ on $[0,S]$, $\sigma=f^{(s)}$ elsewhere. Then $\delta^2$ has the order $S^{2\gamma+1}$. Every interval $J\subset[0,S]$ of length at least $S/2$ has a part of length at least $S/4$ where $x\ge S/4$ and $f^{(s)}\ge cS^\gamma$. So by Theorem 1 all near minimizers over all cuts have $L(V)\ge cS^{2s+1+2\gamma}-\tau$.
 So without a limit one needs
@@ -174,7 +177,7 @@ By part 2 of the corollary the limit has to look at $\sigma$. It needs something
 $$\mathbb E\|g_0-f\|^2=o(n^{-2s/(2s+1)})\qquad\text{for every density }f\in H^s. \tag{3}$$
 The cross-validated fit of order $s+1$ on equal cells in [Theorem 2 of learning](../../learning.md#2-pilots-that-are-good-enough) has this property. For $v\in L^2$ let
 $$\tilde\kappa_w(v)^2=\min_{u\in H^s}\bigl\{w^{2s}\|u^{(s)}\|^2+\|v-u\|^2\bigr\}.$$
-This is a smoothing spline problem, so it is computed by solving one linear system. It does not change if a polynomial of degree below $s$ is added to $v$. For the $\kappa_w$ of [learning](../../learning.md#3-only-the-derivative-of-order-s-matters), $\tilde\kappa_w\le\kappa_w\le\sqrt2\,\tilde\kappa_w$.
+This is a smoothing spline problem. On a grid it is one linear system. It does not change if a polynomial of degree below $s$ is added to $v$. For the $\kappa_w$ of [learning](../../learning.md#3-only-the-derivative-of-order-s-matters), $\tilde\kappa_w\le\kappa_w\le\sqrt2\,\tilde\kappa_w$.
 
 **The rule.** Let $\sigma$ be any estimate of $f^{(s)}$, and
 $$\hat\beta=\max\bigl\{2^j:\ j=0,\ \text{or }2^j\varepsilon\le\tfrac1{8s}\text{ and }2^j\,\tilde\kappa_{2^j\varepsilon}(g_\sigma-g_0)\le\varepsilon^s\bigr\}.$$
@@ -193,7 +196,7 @@ $$\varepsilon^{-2s}\,\mathbb E\hat\kappa^2\le4\,\mathbb E\bigl[\hat\beta^{-2}1_{
 *The comparison* in the [proof of Theorem 4 of learning](../../learning.md#proof-of-theorem-4) holds on every sample, for every $w\le\frac1{8s}$ with its own $N_w$. So for $0<\epsilon<1$
 $$L(V)\le(1+\epsilon)\inf_{\mathcal V_{\hat w}}L+C_\epsilon(\hat\kappa^2+N_{\hat w}^2+\tau_n). \tag{4}$$
 
-*The noise.* $N_w^2=\frac Cw\sum_BD_B^2$ over blocks $B$ of length between $4sw$ and $8sw$, with $D_B$ the largest $|\xi(J)|$ over intervals $J\subset B$. With $p_B=\int_Bf$ we have $\mathbb ED_B^4\le C\bigl(\frac{p_B^2}{n^2}+\frac{p_B}{n^3}\bigr)$. By Minkowski's inequality, and since there are at most $n$ blocks,
+*The noise.* $N_w^2=\frac Cw\sum_BD_B^2$ over blocks $B$ of length between $4sw$ and $8sw$, with $D_B$ the largest $|\xi(J)|$ over intervals $J\subset B$. With $p_B=\int_Bf$ we have $\mathbb ED_B^4\le C\bigl(\frac{p_B^2}{n^2}+\frac{p_B}{n^3}\bigr)$. Indeed, let $N_B$ be the number of observations in $B$. Given $N_B$ they are a sample from $f/p_B$ on $B$. So $D_B\le2\bigl(\frac{N_B}nS+|\frac{N_B}n-p_B|\bigr)$, where $S$ is the largest error of their empirical distribution function, and $\mathbb E[S^4\mid N_B]\le C/N_B^2$ by the Dvoretzky–Kiefer–Wolfowitz inequality. This gives $\mathbb ED_B^4\le Cn^{-4}\bigl(\mathbb EN_B^2+\mathbb E(N_B-np_B)^4\bigr)$, and $N_B$ is binomial. By Minkowski's inequality, and since there are at most $n$ blocks,
 $$\bigl(\mathbb EN_w^4\bigr)^{1/2}\le\frac Cw\sum_B\Bigl(\frac{p_B}n+\frac{p_B^{1/2}}{n^{3/2}}\Bigr)\le\frac C{nw}.$$
 Fix $j_0$. By the Cauchy–Schwarz inequality for $j<j_0$, and by adding up the means for $j\ge j_0$,
 $$\mathbb EN_{\hat w}^2\le\sum_{j<j_0}\mathbb P(\hat\beta=2^j)^{1/2}\frac C{nw_j}+\sum_{j\ge j_0}\frac C{nw_j}\le\varepsilon^{2s}\bigl(o(1)+C2^{-j_0}\bigr).$$
@@ -203,14 +206,16 @@ $$\limsup\varepsilon^{-2s}\,\mathbb EL(V)\le(1+\epsilon)\limsup\varepsilon^{-2s}
 Let $j_0\to\infty$, then $\epsilon\to0$. The first part tends to $C^*J_s$ as in the proof of Theorem 4 above. The lower bound is the oracle's. $\square$
 
 * **One rule from the sample alone.** Take $\sigma$ from the smooth spline of order $s+1$ on about $\log n$ equal cells, which is [consistent for every $f\in H^s$](../../learning.md#proof-of-theorem-4). But the reference pilot alone already gives such a rule, without any limit, by Theorem 2 of learning. So Theorem 5 is not needed to know that one rule serves all $f$. It says that *any* consistent derivative can be made safe.
-* **Another safeguard.** Pick $V$ from $\sigma$ in any way. Keep it only if $\|\hat g_V-g_0\|^2\le\inf_{V'}\|\hat g_{V'}-g_0\|^2+\tau_n$, and otherwise take a near minimizer for $g_0$. By Proposition 1 this has the oracle's constant whatever $\sigma$ is, even if $\sigma$ is not consistent. It needs no limit, but nothing here says how often $V$ is kept.
+* **Consistency in probability is enough** with a small change: if $j=0$ also fails the test, use $g_0$ in place of $g_\sigma$. Then $\hat\kappa\le\sqrt2\,\varepsilon^s+d$ always, and the rest of the proof is as before.
 * **For histograms** this is a second limit from the data. The one in [Theorem 2 there](../../../oracle/notes/knot-density-slope.md#2-a-consistent-slope-is-enough) estimates the energy of $f'$ in the high frequencies. Here the level of $g_0$ does that job. The cosine series in that proof does not carry over directly to $s\ge2$, since $f'$ need not be zero at the ends.
 * **Smooth splines with $s\ge3$.** The proof shows that the rule is at least as good, in the limit, as the best knots in $\mathcal V_{j\varepsilon}$ for every fixed $j$. That these come within any factor $1+\epsilon$ of $L_*$ is not proved.
-* **A constant factor.** $\hat\beta$ can be replaced by $c\hat\beta$ in the limit and $\varepsilon^s$ by $c'\varepsilon^s$ in the condition, with fixed $c,c'>0$. The proof is the same.
+* **A constant factor.** $\hat\beta$ can be replaced by $c\hat\beta$ in the limit and $\varepsilon^s$ by $c'\varepsilon^s$ in the condition, with fixed $c,c'>0$, if all caps stay below $\frac1{8s}$. The proof is the same.
 
 ## 4. Numbers
 
 **Simulation**, separate lines with cuts on a grid of 800 places, 200 samples ([code](cap/cap.cpp), [output](cap/cap.txt)). Here $\sigma=0$ on $[0,\eta]$ with $\eta=n^{-0.08}$, and $\sigma=f''$ elsewhere. The entry is the mean loss divided by that of the oracle on the same grid. The caps are in units $n^{-1/5}$.
+
+**The last column is not exactly the rule of Theorem 5.** That rule allows caps of at most $\frac1{8s}=\frac1{16}$. So for $n$ below $32^5\approx3\cdot10^7$ it has $\hat\beta=1$ always, and is a fixed cap. The simulation allows caps up to $1$, and uses the cap $2\hat\beta\varepsilon$ both in the test and for the cells.
 
 | $f$ | $n$ | cap 1 | 2 | 4 | 8 | none | from the data, $2\hat\beta$ |
 |:--|--:|--:|--:|--:|--:|--:|--:|
@@ -222,13 +227,13 @@ Let $j_0\to\infty$, then $\epsilon\to0$. The first part tends to $C^*J_s$ as in 
 | $1+\frac12\cos2\pi x$ | $10^6$ | 1.3 | 2.0 | 17 | 42 | 42 | 2.0 |
 
 * **Without a limit the rule collapses**, as the theorems say. For $3x^2$ the ratio grows by a factor of 2.1 and 2.8, and $n^{4/5}\eta^5$ grows by 2.5 each time. For the other density the ratio goes up and down. We have not looked into why.
-* **The rule for $\hat\beta$ sees the bad stretch.** The mean of $\hat\beta$ was 1.00 in all six cases. Given the true $f''$ it chose 1.6 to 2.9 on average for $3x^2$, but 1 for the other density, where the reference pilot is not good enough. So for real $n$ the constant in front decides, as for histograms.
+* **The cap from the data was always the smallest one.** $\hat\beta$ was $1.00$ on average in all six cases, so the last column is the column for cap $2$. This does not test how the rule adapts. Given the true $f''$ it chose $1.6$ to $2.9$ on average for $3x^2$, so there it does react to the bad stretch. For the other density it chose $1$ also with the true $f''$.
 * **The reference pilot alone**, without a limit, has 1.5, 1.2 and 1.1 for $3x^2$, and 2.3, 1.7 and 1.7 for the other density.
 
 ## What is open
 
 * **Smooth splines in Theorem 4**, and all smooth splines with $s\ge3$ in Theorems 3 and 5. For the latter the [limit of the oracle's loss](../../hindsight.md#what-is-open) is missing. Theorem 2 covers them.
 * **The exact condition without a limit for a general $f$.** The proof of Theorem 4 suggests the largest value of $\sum_J|J|^{2s}\|\sigma-f^{(s)}\|_J^2$ over disjoint intervals on which $\operatorname{dist}_J(f)^2$ is at most a constant times $|J|^{2s}\|\sigma-f^{(s)}\|_J^2$.
-* **The size of the excess** when $R_n$ is small but does not tend to zero: between $cR_n$ and $C\sqrt{R_n}$ times the oracle's loss.
+* **The size of the excess** when $R_n$ is small but does not tend to zero. If its first term is the smaller one, it is between $cR_n$ and $C\sqrt{R_n}$ times the oracle's loss.
 * **A limit from the data without a reference pilot** that has a good level by itself.
 * **Lean.** Theorem 1 is the easiest next step. It is the proof of `flat_loss` with projections on polynomials in place of means.
