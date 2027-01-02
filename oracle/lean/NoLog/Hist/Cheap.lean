@@ -66,7 +66,7 @@ lemma energy_height (h : Four f) (I : Node) : energy f I * height f I ^ 2 ≤ en
     rw [energy_cons, energy_cons, half_sq, height_cons]; exact this
 
 /-- The densities satisfy the hypotheses of `cheap_tree`. -/
-theorem costs (h : Dens f) {a q L : ℝ} (ha : 0 < a) (hL : 1 ≤ L)
+theorem costs (h : Dens f) {a q L : ℝ} (ha : 0 < a)
     (hL2 : ∀ g : ℝ, 1 ≤ g → g^(2/3:ℝ) * (1 + Real.log g) ≤ L * g^q) :
     Costs q (5952 * L) (fun I => height f I / (len I * a)) (rel fun x => f x ^ 2)
       (fun I => 5952 * (1 + Real.posLog (height f I / (len I * a))) * (height f I / (len I * a)))
@@ -138,7 +138,7 @@ theorem cheap_rate {p W : ℝ} (hp : 2/3 < p) (hW : 0 ≤ W) : ∃ C : ℝ, 0 < 
   refine ⟨K * 5 + 5 * K / (2^(p-q) - 1) * W, by positivity, fun n hn f h hV N => ?_⟩
   obtain ⟨a, a1, a3, a2⟩ := root hn
   have a0 : 0 < a := by linarith
-  obtain ⟨T, hT, hb⟩ := cheap_tree hqp hK0 N (costs h a0 hL hL2) le_rfl
+  obtain ⟨T, hT, hb⟩ := cheap_tree hqp hK0 N (costs h a0 hL2) le_rfl
   refine ⟨T, hT, ?_⟩
   rw [a2, mul_one_div, le_div_iff₀ (by positivity), Finset.sum_mul]
   refine le_trans (le_of_eq (Finset.sum_congr rfl fun I _ => ?_)) (hb.trans ?_)
