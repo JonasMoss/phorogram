@@ -10,7 +10,7 @@ in a space `V`: h = g + ĝ_V - P_V g.
 * `exists_close`: a function in H^s is close to separate pieces of order `s` on `K` equal cells.
 * `oneStep_bound`: the loss of h is at most K^(-2s) ‖g^(s) - f^(s)‖² + ‖Pξ‖².
 
-The mean of ‖Pξ‖² and the choice of `K` are not here. -/
+The mean of ‖Pξ‖² is in Noise.lean, and the choice of `K` in OneStepMean.lean. -/
 
 open MeasureTheory Set Polynomial Filter
 open scoped Nat Finset

@@ -191,11 +191,6 @@ theorem merge_crit (hs : 1 ≤ s) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (hc : c �
 
 /-! ## Every near minimizer is bad -/
 
-theorem square_part {e : Fun} (he : Square e) {l r : ℝ} (hl : 0 ≤ l) (hlr : l ≤ r) (hr : r ≤ 1) :
-    ∫ x in l..r, e x ^ 2 ≤ ∫ x in (0:ℝ)..1, e x ^ 2 := by
-  have h1 : IntervalIntegrable (fun x => e x ^ 2) volume 0 1 := by simpa only [sq] using he.mul he
-  exact intervalIntegral.integral_mono_interval hl hlr hr (.of_forall fun _ => sq_nonneg _) h1
-
 /-- **Every near minimizer has a long cell, or is close to a fit with one.** -/
 theorem flat_far (hs : 1 ≤ s) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (hf : Square f) (hη : 0 ≤ η) (hη1 : η ≤ 1)
     (hd : ∀ x ∈ Ico 0 η, d x = 0) (hV : Near s d X V τ) :

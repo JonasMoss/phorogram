@@ -2,8 +2,8 @@ import SplineRule
 
 /-! Audit of the spline rules. Run with `lake env lean oracle/lean/SplineRuleCheck.lean`. -/
 
-open MeasureTheory Set Polynomial SplineRule
-open scoped Nat Finset
+open MeasureTheory Set Polynomial Filter SplineRule
+open scoped Nat Finset Topology
 
 #print axioms FitSpace.exists_represents
 #print axioms FitSpace.pieces
@@ -39,6 +39,14 @@ open scoped Nat Finset
 #print axioms oneStep_loss
 #print axioms exists_close
 #print axioms oneStep_bound
+#print axioms point_le
+#print axioms pieces_le
+#print axioms exists_basis
+#print axioms rest_sq
+#print axioms noise_mean
+#print axioms oneStep_mean
+#print axioms exists_cells
+#print axioms oneStep_rate
 #print axioms integral_parts
 #print axioms poly_far
 #print axioms exists_near
@@ -135,6 +143,57 @@ example (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) :
         (noise (pieces 2 (equalCuts 4)) X fun x => 1/2 + x) :=
   oneStep_bound one_le_two (by norm_num) hX (ContDiff.hs one_le_two (by fun_prop))
     (ContDiff.hs one_le_two (by fun_prop))
+
+/-! ## Proposition 6 for the density 1/2 + x and a pilot made from the sample
+
+The mean of the density is 7/12. The pilot for `s = 1` is the line with slope 12(X̄ - 1/2), where X̄ is the sample
+mean. This slope has mean 1 and variance at most 144/n. -/
+
+theorem line_density : Density fun x => 1/2 + x where
+  nonneg x hx := by linarith [hx.1]
+  mass := by
+    rw [intervalIntegral.integral_add (by simp) (by simp)]; simp; norm_num
+
+theorem line_pilot : Tendsto (fun n => ∫⁻ X, ENNReal.ofReal (loss (iteratedDeriv 1 fun x => 1/2 + x)
+    (iteratedDeriv 1 fun x => 12 * (mean X id - 1/2) * x)) ∂sampling (fun x => 1/2 + x) n) atTop (𝓝 0) := by
+  have hsq : Square fun x : ℝ => 1/2 + x := (by fun_prop : Continuous fun x : ℝ => 1/2 + x).continuousOn.square
+  have := law_prob line_density hsq
+  have h12 : pair (fun x => 1/2 + x) id = 7/12 := by
+    have e : ∀ x : ℝ, (1/2 + x) * id x = 1/2 * x + x ^ 2 := fun x => by simp; ring
+    simp only [pair, e]
+    rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _), intervalIntegral.integral_const_mul, integral_id,
+      integral_pow]
+    norm_num
+  have hl (n : ℕ) (X : Fin n → ℝ) : loss (iteratedDeriv 1 fun x => 1/2 + x)
+      (iteratedDeriv 1 fun x => 12 * (mean X id - 1/2) * x) = 144 * rest X (fun x => 1/2 + x) id ^ 2 := by
+    have d1 : iteratedDeriv 1 (fun x : ℝ => 1/2 + x) = fun _ => 1 := by
+      rw [iteratedDeriv_one]; funext x; simp
+    have d2 : iteratedDeriv 1 (fun x : ℝ => 12 * (mean X id - 1/2) * x) = fun _ => 12 * (mean X id - 1/2) := by
+      rw [iteratedDeriv_one]; funext x; simp
+    rw [d1, d2, rest, h12]; simp [loss]; ring
+  have hm : MemLp (id : ℝ → ℝ) 2 (law fun x => 1/2 + x) := by
+    refine MemLp.of_bound measurable_id.aestronglyMeasurable 1 ?_
+    filter_upwards [law_ae _] with x hx
+    rw [id, Real.norm_eq_abs, abs_le]; constructor <;> linarith [hx.1, hx.2]
+  set M := ∫ x, (id x : ℝ) ^ 2 ∂law fun x => 1/2 + x
+  have h0 : Tendsto (fun n : ℕ => ENNReal.ofReal (144 * (M / n))) atTop (𝓝 0) := by
+    have := ENNReal.tendsto_ofReal ((tendsto_const_div_atTop_nhds_zero_nat M).const_mul 144)
+    simpa using this
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h0 (.of_forall fun _ => zero_le) ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  obtain ⟨h1, h2⟩ := rest_sq line_density hsq hn hm
+  simp only [hl]
+  rw [← ofReal_integral_eq_lintegral_ofReal (h1.const_mul 144) (.of_forall fun _ => by positivity),
+    integral_const_mul]
+  gcongr
+
+example : ∃ K : ℕ → ℕ, (∀ n, 0 < K n) ∧ Tendsto (fun n : ℕ =>
+    ENNReal.ofReal ((n:ℝ) ^ (2 * (1:ℕ) / (2 * (1:ℕ) + 1) : ℝ)) * ∫⁻ X, ENNReal.ofReal (loss (fun x => 1/2 + x)
+      (oneStep (pieces 1 (equalCuts (K n))) X fun x => 12 * (mean X id - 1/2) * x))
+        ∂sampling (fun x => 1/2 + x) n) atTop (𝓝 0) :=
+  oneStep_rate le_rfl line_density (ContDiff.hs le_rfl (by fun_prop))
+    (fun _ _ _ => ContDiff.hs le_rfl (by fun_prop)) line_pilot
 
 /-! ## A limit on the cells is needed, for separate lines and the density 3x² -/
 
