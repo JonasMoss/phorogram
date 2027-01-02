@@ -633,15 +633,17 @@ For $\beta\ge\frac14$ equal bins have half the exponent of free bins, even if th
 
 So far the limits were for one $f$ at a time. Now fix $M>1$ and $v>0$, and take all densities with $f\le M$ and $V_p(f)\le v$. Here the roughness is that of $f$ itself. For $p=2$ these are densities in $H^1$, and for $p=1$ all densities of bounded variation are in such a class.
 
-**Theorem 8.4 (rates for classes)** (**Lean**, [`class_rate`](lean/Survey/RoughClassUpper.lean), [`border_rate`](lean/Survey/RoughClassRule.lean), [`best_class`](lean/Survey/RoughClassBest.lean), [`equal_class`](lean/Survey/RoughClassEqual.lean) and [`equal_class_two`](lean/Survey/RoughClassRule.lean)). *The worst mean loss over the class has the order*
+**Theorem 8.4 (rates for classes)** (**Lean**, [`flat_class`](lean/Survey/FlatClass.lean), [`best_class`](lean/Survey/RoughClassBest.lean), [`equal_class`](lean/Survey/RoughClassEqual.lean) and [`equal_class_two`](lean/Survey/RoughClassRule.lean)). *The worst mean loss over the class has the order*
 
 | | $p=2$ | $p=1$ | $\frac23<p<1$ | $p=\frac23$ |
 |:--|:-:|:-:|:-:|:-:|
-| The best estimator of any kind | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ | $\bigl(\frac{\log n}n\bigr)^{2/3}$ |
+| The pruned tree, and the best estimator of any kind | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ | $\bigl(\frac{\log n}n\bigr)^{2/3}$ |
 | Oracle, any bins, before or after the data | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ | $n^{-2/3}$ |
 | Equal bins, one number for the class | $n^{-2/3}$ | $n^{-1/2}$ | $n^{-p/(p+1)}$ | $n^{-2/5}$ |
 
-So equal bins are made for $H^1$, and free bins for everything down to $p=\frac23$. There the sample no longer shows where the bins should be, and even the best estimator falls behind the oracle. In the first row one estimator, not a histogram, has the rate for all $p>\frac23$, $M$ and $v$ at once, and at $p=\frac23$ the pruned tree has it. Whether the pruned tree has it for $p>\frac23$ without a logarithm is open.
+So equal bins are made for $H^1$, and free bins for everything down to $p=\frac23$. There the sample no longer shows where the bins should be, and even the best estimator falls behind the oracle.
+
+In the first row it is one and the same tree, with $\lambda=2500$ and $K=100$, for all $p\ge\frac23$, $M$ and $v$. It knows none of them. So up to constants a simple histogram rule is as good on these classes as any estimator, smooth ones included. *Idea.* Cut where the squared distance of $f$ from its mean is above $\frac1n$. By the bound on $V_p$ there are few such cuts on each level, and for $p>\frac23$ their numbers fall geometrically away from one level. At $p=\frac23$ all levels can count, and that is the logarithm.
 
 ## 9. Where the picture ends
 

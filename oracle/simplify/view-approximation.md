@@ -100,9 +100,9 @@ So a chain of $m$ silent levels is an address of $m$ bits, and it costs the same
 
 ### Payoff 2. The pruned tree needs no logarithm for bounded classes
 
-After Theorem 8.4 the survey says that this is open for $p>\frac23$.
+This is now in Theorem 8.4 of the survey.
 
-**Claim** (**Paper**). *Let $\frac23<p<1$, $M>1$, $v>0$, and let $\lambda$ and $K$ be as in Theorem 8.2. For $n\ge\max(M,2)$ the pruned tree has, for all densities with $f\le M$ and $V_p(f)\le v$,*
+**Claim** (**Lean** for the rate, [`flat_class`](../lean/Survey/FlatClass.lean); **Paper** for the explicit bound). *Let $\frac23<p<1$, $M>1$, $v>0$, and let $\lambda$ and $K$ be as in Theorem 8.2. For $n\ge\max(M,2)$ the pruned tree has, for all densities with $f\le M$ and $V_p(f)\le v$,*
 $$\mathbb EL\le C_p\Bigl\{M^{2/3}v^{2/(3p)}n^{-2/3}+\frac{1+M}n+v\,M^{2-2p}\Bigl(\frac{2K\log n}n\Bigr)^p\Bigr\}.$$
 *So the rate is $n^{-2/3}$. For $p\ge1$ use $V_q\le V_p^{q/p}$ with some $q\in(\frac23,1)$.*
 
@@ -130,4 +130,4 @@ This separates what is old from what hindsight adds.
 
 ## What is uncertain
 
-The full proof of payoff 1 was written by its referee and checked line by line by another AI agent. I made only a small search and do not claim that any is new. If payoff 2 holds, two places change: the sentence after Theorem 8.4 in the survey, and the one below the table in [the entry](../entries/roughness.md#2-the-usual-classes-are-steps-on-one-scale). Petrushev (1988) was open to me only on its first two pages. Burchard (1977), section 3, is cited through [our notes](../explore/which-densities.md#earlier-work).
+The full proof of payoff 1 was written by its referee and checked line by line by another AI agent. I made only a small search and do not claim that any is new. Petrushev (1988) was open to me only on its first two pages. Burchard (1977), section 3, is cited through [our notes](../explore/which-densities.md#earlier-work).
