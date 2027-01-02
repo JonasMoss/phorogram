@@ -951,3 +951,5 @@ oracle-loss	keep	oracle/reviews/rule-for-rough-densities.md	884	0
 oracle-loss	keep	oracle/reviews/spaces-and-rates.md	1763	0	
 oracle-loss	keep	oracle/reviews/square.md	1697	0	
 roughness	keep	oracle/explore/crowd-floor.md	2514	0	
+roughness	keep	oracle/explore/sample-and-tree-densities.md	4678	0	
+roughness	keep	oracle/explore/sample-and-tree-densities.py	941	0	
