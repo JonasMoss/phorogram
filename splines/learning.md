@@ -1,6 +1,6 @@
 # Learning the knots from the sample
 
-*Written by an AI agent. Another AI agent refereed the proofs and found no error in them, and its objections to the wording are worked in. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
+*Written by an AI agent. Other AI agents refereed the proofs and found no error in Theorem 5, and their objections are worked in, but not reread. No human has read this. The literature check was a short search, so nothing here is claimed to be new.*
 
 ## The answer
 
@@ -9,7 +9,7 @@ The [oracle with hindsight](hindsight.md) picks the knots that are best for this
 * **Yes, for one density at a time.** First make a *pilot*, a good estimate $g$ of $f$ with any method. Then take the spline that is closest to $g$, with its heights still from the sample. If the loss of the pilot is of smaller order than the oracle's, the rule loses nothing in the limit.
   Such pilots exist for every density in $H^s$ that is not a polynomial of degree below $s$, also with jumps and kinks. At a weak pole we need a little more smoothness elsewhere, and any fraction of a derivative will do.
 * **Only the derivative $f^{(s)}$ matters**: $f'$ for histograms, $f''$ for lines. The pilot may be wrong by any polynomial of degree below $s$, and it may be a bad estimate of $f$. It is enough that its derivative of order $s$ is consistent, at any speed. Between "good level, no derivative" and "good derivative, no level" there is a whole scale of conditions, one for each fractional order.
-* **This one derivative cannot be avoided.** From the separate pieces of *any* rule that matches the oracle one can read off $f^{(s)}$, also if the rule never computed a pilot. And whoever has $f^{(s)}$ can, with one more step, beat the oracle's spline.
+* **This one derivative cannot be avoided.** Take the sample and the separate pieces of *any* rule that matches the oracle, also one that never computed a pilot. Given a compact set that contains $f^{(s)}$, one can read it off wherever it is not zero. And whoever has $f^{(s)}$ can, with one more step, beat the oracle's spline.
   So for smooth $f$ learned knots are for those who want a spline with few pieces for its own sake.
 * **The knots should not be chosen by how well they fit the data.** With a price per piece, and the best price for the density, the loss was 4 to 8 times the oracle's for lines.
 * **It takes many observations.** For separate lines and smooth $f$ the rule has 1.3 to 1.5 times the loss of the oracle at $n=10^5$, and 2 to 2.5 times at $n=10^3$. At a jump it is still 3 times at $n=10^6$.
@@ -126,13 +126,14 @@ Let $E_\sigma(V)=K_\sigma(V)-\inf K_\sigma$ for $\sigma\in L^2$, with the infimu
 
 > **Theorem 5** (**Paper**, separate pieces of any order). *Let $f\in H^s$ be a density and $\mathcal K\subset L^2[0,1]$ compact. For all $\delta,\eta>0$ there is a $c>0$ such that with probability tending to one the following holds for all cuts $V$ and all $\sigma\in\mathcal K$:*
 > $$|\{f^{(s)}\ne0,\ |\sigma-f^{(s)}|\ge\delta\}|\ge\eta\quad\Longrightarrow\quad E_{f^{(s)}}(V)+E_\sigma(V)\ge c\,n^{-\frac{2s}{2s+1}}.$$
+> *The same holds for $V\in\mathcal V_w$ with both infima over $\mathcal V_w$, if $wn^{1/(2s+1)}\to\infty$.*
 
 So no cuts are nearly best for $f^{(s)}$ and for a wrong derivative too. Call a rule *sharp* if $n^{2s/(2s+1)}(L(V)-L_*)\to0$ in probability.
 
 > **Corollary.** *Let $V_n$ come from a sharp rule, whatever it computes, and let $f^{(s)}\in\mathcal K$.*
 >
 > 1. *Let $\hat\sigma_n\in\mathcal K$ minimize $\sigma\mapsto E_\sigma(V_n)$, up to $o(n^{-2s/(2s+1)})$. Then $\hat\sigma_n\to f^{(s)}$ in measure on $\{f^{(s)}\ne0\}$, in probability.*
-> 2. *If the rule fits to a pilot with derivative $\hat\sigma_n\in\mathcal K$, so that $n^{2s/(2s+1)}E_{\hat\sigma_n}(V_n)\to0$ in probability, then $\hat\sigma_n$ converges in the same sense.*
+> 2. *If the rule fits to a pilot with derivative $\hat\sigma_n\in\mathcal K$, so that $n^{2s/(2s+1)}E_{\hat\sigma_n}(V_n)\to0$ in probability, with the infimum over all cuts or over $\mathcal V_w$ as above and $V_n\in\mathcal V_w$, then $\hat\sigma_n$ converges in the same sense.*
 > 3. *If $f^{(s)}\ne0$ almost everywhere, the convergence is in $L^2$.*
 
 *Proof.* In 1, $E_{\hat\sigma_n}(V_n)\le E_{f^{(s)}}(V_n)+o(n^{-2s/(2s+1)})$, and the right side is $o(n^{-2s/(2s+1)})$ in probability. So both terms in Theorem 5 are too small unless $\hat\sigma_n$ is close to $f^{(s)}$. The same for 2. On a compact set convergence in measure gives convergence in $L^2$. $\square$
@@ -151,7 +152,7 @@ So no cuts are nearly best for $f^{(s)}$ and for a wrong derivative too. Call a 
 | Histogram | 22 | 0.95 | 0.11 | 0.07 | 0.28 | 0.59 | 0.97 |
 | Separate lines | 46 | 0.44 | 0.05 | 0.03 | 0.09 | 0.19 | 0.29 |
 
-Lines forgive more than histograms, and too much curvature is better than too little. At $t\le\frac12$ there is a collapse: without noise the criterion is $(1-2t)\|P\tau\|^2$ with $\tau=x^s/s!$, so fewer pieces always look better. Only the limit on the cells stops this.
+Lines forgive more than histograms, and too much curvature is better than too little. At $t\le\frac12$ there is a collapse. Without noise the criterion is $(1-2t)\|P\tau\|^2$ with $\tau=x^s/s!$. So for $t<\frac12$ fewer pieces always look better, and at $t=\frac12$ all cuts tie and the noise decides. Only the limit on the cells stops this.
 
 ## 5. The pilot is better than the spline
 
@@ -165,7 +166,7 @@ Take $K_n=\varepsilon_nn^{1/(2s+1)}$, rounded up, with $\varepsilon_n\to0$ so sl
 
 If $f$ is not a polynomial of degree below $s$, then $\mathbb EL_*$ has the exact order $n^{-2s/(2s+1)}$. So the mean loss of $h$ is of smaller order than that of the best spline of order $s$ for the sample, with one linear step and no search for knots. The choice of $K_n$ needs a bound on the speed at which $g^{(s)}$ converges.
 
-**Together with Theorem 5: every sharp rule gives away something better than itself.** Let $f^{(s)}\ne0$ almost everywhere and $f^{(s)}\in\mathcal K$. Take the separate pieces of any sharp rule, read off $\hat\sigma_n$ as in the corollary, and integrate it $s$ times to get $g$. Since $\mathcal K$ is bounded, $\mathbb E\|\hat\sigma_n-f^{(s)}\|^2\to0$, and Proposition 6 applies (**Paper**). One has to know $\mathcal K$ for this.
+**Together with Theorem 5: every sharp rule gives away something better than itself.** Let $f^{(s)}\ne0$ almost everywhere and $f^{(s)}\in\mathcal K$. Take the separate pieces of any sharp rule, read off $\hat\sigma_n$ as in the corollary, and integrate it $s$ times to get $g$. Since $\mathcal K$ is bounded, $\mathbb E\|\hat\sigma_n-f^{(s)}\|^2\to0$, and Proposition 6 applies (**Paper**). One has to know $\mathcal K$ for this, and for $K_n$ a bound on the speed of $\hat\sigma_n$.
 
 **When is it still worth learning the knots?**
 
@@ -339,7 +340,7 @@ So for each $\varepsilon\in(0,1)$ we have $L(V)\le(1+\varepsilon)L(V')+C_\vareps
 This follows [the proof for histograms](../oracle/notes/slope-necessary.md). Write $h_n=n^{-1/(2s+1)}$.
 
 **One wrong derivative at a time.** It is enough to find for each $\sigma_0\in\mathcal K$ a neighbourhood in $L^2$ in which the theorem holds, with a $c$ that depends on $\sigma_0$. Finitely many of them cover $\mathcal K$. If $\sigma_0=f^{(s)}$ almost everywhere on $\{f^{(s)}\ne0\}$, then for $\sigma$ near $\sigma_0$ the set in the theorem has measure below $\eta$, and there is nothing to prove.
-Otherwise there is a point $x_*$ with $f(x_*)>0$, $a=f^{(s)}(x_*)\ne0$ and $t=\sigma_0(x_*)\ne a$ that is a Lebesgue point, in the $L^2$ sense, of both functions. (Almost everywhere on $\{f=0\}$ we have $f^{(s)}=0$.) For each $\rho>0$ there is an interval $I_*$ around $x_*$ where $|f/f(x_*)-1|\le\rho$ and the means of $|f^{(s)}-a|^2$ and $|\sigma_0-t|^2$ are at most $\rho^4$. The neighbourhood is $\int_{I_*}|\sigma-\sigma_0|^2\le\rho^4|I_*|$.
+Otherwise there is a point $x_*$ with $f(x_*)>0$, $a=f^{(s)}(x_*)\ne0$ and $t=\sigma_0(x_*)\ne a$ that is a Lebesgue point, in the $L^2$ sense, of both functions. (Almost everywhere on $\{f=0\}$ we have $f^{(s)}=0$.) For each $\rho\in(0,\frac12]$ there is an interval $I_*$ around $x_*$ where $|f/f(x_*)-1|\le\rho$ and the means of $|f^{(s)}-a|^2$ and $|\sigma_0-t|^2$ are at most $\rho^4$. The neighbourhood is $\int_{I_*}|\sigma-\sigma_0|^2\le\rho^4|I_*|$.
 
 **Local units.** Near a point $x_0\in I_*$ write $x=x_0+vh_n$ and measure heights in units $h_n^s$. Derivatives of order $s$ keep their value, and $n\int(\cdot)^2dx$ becomes $\int(\cdot)^2dv$. Let $Z(v)$ be the mass of $\xi$ between $x_0$ and $x$, divided by $h_n^{s+1}$. Its variance is close to $f(x_*)|v|$. Let $\Phi$ be $f$ in these units.
 
@@ -361,8 +362,8 @@ Let $\zeta(v)=\int_0^v\nu$. It is zero outside $[0,L]$. Test with the powers of 
 
 1. $A_1$, for the growth of $Z$ in (b) below. It depends on $f(x_*)$ only.
 2. $B$ large, depending on $A_1$ and $a$. Then $L\ge C_sB$.
-3. $d=\pm K_s|a|N^{-s}$ with a large constant $K_s$, and $N$ so large that $|d|\le|t-a|$ and $|\zeta|\le C K_s|a|L^{s+1}/N\le1$, and that $d^2L^{2s+1}$ is as small as needed below.
-4. $\varkappa$ small. This fixes the chance of a good window. Then the distance $H$ of the windows, and at last $\rho$ small.
+3. $d=\pm K_s|a|N^{-s}$ with a large constant $K_s$, and $N$ so large that $|d|\le|t-a|$ and $|\zeta|\le C K_s|a|L^{s+1}/N\le1$, and that $d^2L^{2s+1}$ and the share $C/N$ of $\|q\|^2$ from a cell of length $Ch$ are as small as needed below.
+4. $\varkappa$ small. This fixes the chance of a good window. Then the distance $H\ge2(L+2B)$ of the windows, and at last $\rho$ small.
 
 **Good windows.** The window at $x_0$ is *good* if
 
@@ -373,7 +374,7 @@ It is *regular* if the mean of $|f^{(s)}-a|^2$ is at most $\rho^2$ over each int
 
 Place windows in the middle third of $I_*$ at distances $Hh_n$. Their number is $W\ge cn^{1/(2s+1)}$.
 
-* *Regular.* By the maximal inequality and Markov's inequality all but a share $C_L\rho^2$ of the windows are regular, for all $\sigma$ in the neighbourhood.
+* *Regular.* By the maximal inequality and Markov's inequality all but a share $C_{L,H}\rho^2$ of the windows are regular, for all $\sigma$ in the neighbourhood.
 * *Good.* There is a $\pi>0$ that depends on the constants up to $\varkappa$ only, such that with probability tending to one at least $\pi W$ windows are good. To see this, use a Poisson process as in Step 2 above, at the cost of a factor $C\sqrt n$. There $Z$ has independent increments and is close to a Brownian motion with variance $f(x_*)$ per unit. So (a) has probability at least some $2\pi_0>0$, and it is independent of (b).
   By Bernstein's inequality (b) fails for some $v\ge y$ with probability at most $Ce^{-c\sqrt y}$. So for $A_1$ large, (b) holds for $v\le H/4$ with probability at least $\frac12$. These events use disjoint stretches for different windows, hence are independent. At least $\frac12\pi_0W$ windows have them, outside an event of probability $e^{-cW}$. Next, (b) fails for some $v$ between $H/4$ and $n^{\theta}$, for a small $\theta$, on a share of at most $\frac14\pi_0$ of the windows if $H$ is large.
   For windows at distances above $4n^\theta$ these events are independent, so Hoeffding's inequality in each of $Cn^\theta$ groups gives an exception of probability $\exp(-cn^{1/(2s+1)-\theta})$ up to a power of $n$. Beyond $n^\theta$ the chance of any failure is at most $ne^{-cn^{\theta/2}}$. All this is small compared with $n^{-1/2}$.
@@ -391,7 +392,7 @@ Let 1 fail. Let $p$ be the last cut in $[-B,0]$ and $p'$ the first in $[L,L+B]$.
 *From $\Phi$.* Let $V'$ have even cells between $p$ and $p'$, continued outside $[0,L]$ with the same length, without the cuts that are within $h$ of $p$ or $p'$. Its cells have length between $h$ and $Ch$. There $|\hat g_{V'}-\Phi|\le C(|a|h^s+\varkappa/h+\rho L^s)$. We have $|a|h^s=|d|L^s/K_s$. So for $K_s$ large and then $\varkappa,\rho$ small, the squared norm on $[p,p']$ is at most $\frac1{16}\|q\|^2$. By (8) with $m=f^{(s)}$ and $M=\Phi$ the gain is at least $(\frac14-\frac1{16})\|q\|^2\ge g_0$. This is case 2.
 
 *From $\Phi+q$.* Let $V'$ have odd cells in $[0,L]$, and cells of length $2h$ outside as before. On $[0,L]$, $\hat g_{V'}$ is close to $\Phi+q$ in the same way. On $[p,0]$ and $[L,p']$ it is close to $\Phi$, and there $|q|\le C|d|L^s$, so the distance to $\Phi+q$ contributes at most $CBd^2L^{2s}$, a small share of $\|q\|^2$ if $L/B$ is large. If $p$ is within $h$ of $0$, or $p'$ of $L$, one cell reaches over this end. It has length at most $Ch$ and error at most $C|d|L^s$, which is small too.
-By (8) with $m$, $n\{K_m(V)-K_m(V')\}\ge(\frac14-\frac18)\|q\|^2\ge g_0$. Since $K_m=(1-\vartheta)K_{f^{(s)}}+\vartheta K_\sigma$ up to terms without $V$, one of the two falls by at least $g_0/n$. This is case 2 or 3.
+By (8) with $m$, $n\{K_m(V)-K_m(V')\}\ge(\frac15-\frac18)\|q\|^2\ge g_0$ for small $\rho$, as $e_1$ is small. Since $K_m=(1-\vartheta)K_{f^{(s)}}+\vartheta K_\sigma$ up to terms without $V$, one of the two falls by at least $g_0/n$. This is case 2 or 3.
 
 **Long cells.** *If case 1 holds for $W_1$ good and regular windows, then $E_{f^{(s)}}(V)\ge g_0W_1/n$.* Let $I$ be a cell of $V$ as in case 1, of local length $\lambda\ge B$. It is the long cell for at most $2\lambda/H+2$ windows. We cut it so that $nL$ falls by more than $g_0(2\lambda/H+2)$. Different cells do not interfere.
 
@@ -399,7 +400,7 @@ By (8) with $m$, $n\{K_m(V)-K_m(V')\}\ge(\frac14-\frac18)\|q\|^2\ge g_0$. Since 
 
 *If not,* $I$ covers at least a sixth of $I_*$, for large $n$. Let $Q\subset I\cap I_*$ be an interval of length $c|I_*|$ whose distance from the ends of $I$ is at least $\frac14|Q|$. Cut $I$ at the ends and in the middle of $Q$. The bias falls by at least $ca^2|Q|^{2s+1}$, in the original units, for small $\rho$. With probability tending to one $|\xi(J)|\le n^{-1/2}\log n$ for all intervals $J$, so the new noise is at most $\frac{C\log^2n}{n|Q|}$. So $nL$ falls by at least $cn$, and there are only $O(n^{1/(2s+1)})$ windows.
 
-**End of the proof.** Take the good and regular windows, at least $\frac\pi2W$. Let $W_1,W_2,W_3$ be the numbers in the three cases. The changes in different windows do not interfere, so $E_{f^{(s)}}(V)\ge\frac{g_0}n\max(W_1,W_2)$ and $E_\sigma(V)\ge\frac{g_0}nW_3$. The sum is at least $\frac{g_0}{3n}\cdot\frac\pi2W\ge cn^{-1+1/(2s+1)}=cn^{-2s/(2s+1)}$. $\square$
+**End of the proof.** Take the good and regular windows, at least $\frac\pi2W$. Let $W_1,W_2,W_3$ be the numbers in the three cases. The changes in different windows do not interfere, so $E_{f^{(s)}}(V)\ge\frac{g_0}n\max(W_1,W_2)$ and $E_\sigma(V)\ge\frac{g_0}nW_3$. The sum is at least $\frac{g_0}{3n}\cdot\frac\pi2W\ge cn^{-1+1/(2s+1)}=cn^{-2s/(2s+1)}$. With a limit $w$ on the cells nothing changes: the new cells in a window are short, and long cells are only cut. And $L(V)-\inf_{\mathcal V_w}L\le L(V)-L_*$. $\square$
 
 ## What is open
 
