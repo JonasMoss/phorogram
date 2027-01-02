@@ -104,7 +104,7 @@ def tags(m, tab=None):
     Th, B = t.I(t.theta), t.I(t.b)
     for (w, b, l, g) in m.parts():            # the far tail of (p-1)/(y log^p y), where quadrature stops too early
         if isinstance(b.tail, tuple):
-            q = b.tail[1]; X = np.log(t.x[t.w * t.b > 0] / abs(g)); X = X[-1] + (X[-1] - X[-2]) / 2; c = w * (q - 1); far = lambda a, z: z**(1 - a) / (a - 1) if a > 1 else INF
+            q = b.tail[1]; Y = np.sort((t.x[t.w * t.b > 0] - l) / g)[-2:]; X = np.log(Y); X = X[1] + (X[1] - X[0]) / 2; c = w * (q - 1); far = lambda a, z: z**(1 - a) / (a - 1) if a > 1 else INF
             Th = Th + c**(1 / 3) * (far(q / 3, X) + (2 * q / 3) * X**(-q / 3) / (q / 3)) if q > 3 else INF
             B = B + c**(2 / 3) * (far(2 * q / 3, X) + (q / 3) * X**(-2 * q / 3) / (2 * q / 3)) if q > 1.5 else INF
     J = 0. if Jfin and J < 1e-12 else J; R = t.I(t.g**2) if H1 else INF; flat = float((t.w * t.f)[(t.g == 0) & (np.abs(t.x) < 1e50)].sum()); n_t = turns(np.r_[0. if m.lo == -INF else t.f[0], t.f, 0. if m.hi == INF else t.f[-1]])

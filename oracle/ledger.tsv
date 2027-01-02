@@ -945,3 +945,7 @@ oracle-loss	keep	oracle/reviews/square.md	1697	0
 oracle-loss	keep	oracle/benchmark/PLAN.md	1649	0	
 roughness	keep	oracle/explore/crowd-floor.md	2514	0	
 oracle-loss	keep	oracle/benchmark/cards/onset.md	250	0	
+oracle-loss	keep	oracle/benchmark/cards/flat.md	522	0	
+oracle-loss	keep	oracle/benchmark/cards/stationary.md	290	0	
+oracle-loss	keep	oracle/benchmark/cards/first-cut.md	519	0	
+oracle-loss	keep	oracle/benchmark/cards/few-cuts.md	565	0	

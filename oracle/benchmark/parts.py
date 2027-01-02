@@ -153,6 +153,16 @@ def beta(a, b):
     "the beta density, a > 0, b >= 1"
     c = np.exp(-sp.betaln(a, b)); pts = [(0., 1, a - 1 if a != 1 else 1.), (1., -1, b - 1 if b != 1 else 1.)]
     return Base(lambda t: c * t**(a - 1) * (1 - t)**(b - 1), lambda t: sp.betainc(a, b, t), lambda u: sp.betaincinv(a, b, u), pts=pts)
+@kind
+def ripple(b, a, c, r, k):
+    """the line 1 + b (t-1/2) on [0,1] plus a local ripple a sin(pi k s) cos(pi s/2)^2 with s = (t-c)/r in [-1,1], k a whole number.
+    The ripple has 2k bends of width r/k, adds no mass, and leaves f' continuous"""
+    q = np.pi; w = [(k, .5), (k + 1, .25)] + [(k - 1, .25)] * (k > 1); S = lambda t: np.where(np.abs(t.real - c) < r, (t - c) / r, 1.)
+    G = lambda s: sum(v * (np.cos(q * j) - np.cos(q * j * s)) / (q * j) for j, v in w)
+    F = lambda t: t + b * t * (t - 1) / 2 + a * r * G(S(t)); pdf = lambda t: 1 + b * (t - .5) + a * sum(v * np.sin(q * j * S(t)) for j, v in w) * (np.abs(t.real - c) < r)
+    o = Base(pdf, F, lambda u: bisect(F, u, 0., 1.), pts=[(0., 1, 1.), (1., -1, 1.)], mesh=np.linspace(c - r, c + r, 4 * k + 1))
+    if not 0 < c - r < c + r < 1 or min(1 - abs(b) / 2, o._pdf(np.linspace(c - r, c + r, 400 * k)).min()) < 0: raise ValueError('ripple: negative density or too wide')
+    return o
 
 
 # ---------------------------------------------------------------- on the half-line
@@ -184,6 +194,11 @@ def logtail(p):
     L = lambda t: np.log(t + np.e)
     return Base(lambda t: (p - 1) / ((t + np.e) * L(t)**p), lambda t: -np.expm1((1 - p) * np.log(L(t))), lambda u: np.exp(np.minimum(np.exp(-np.log1p(-u) / (p - 1)), 700)) - np.e,
                 0., INF, [(0., 1, 1.)], tail=('log', float(p)))
+@kind
+def folded(c):
+    "the absolute value of a normal variable with mean c and standard deviation 1. Its slope at 0 is zero"
+    k = 1 / np.sqrt(2 * np.pi); F = lambda t: sp.ndtr(t - c) - sp.ndtr(-t - c)
+    return Base(lambda t: k * (np.exp(-(t - c)**2 / 2) + np.exp(-(t + c)**2 / 2)), F, lambda u: bisect(F, u, 0., c + 40.), 0., INF, [(0., 1, 2.)], mesh=[c] if c > 0 else [], tail='lighter')
 
 
 # ---------------------------------------------------------------- on the line

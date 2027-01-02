@@ -7,8 +7,8 @@ from tags import Table, tags
 import curves as C
 
 PARAMS = dict(lines=dict(x=[0, .3, 1], left=[1, 2, .5]), uniform={}, steps=dict(x=[0, .2, 1], y=[1, 3]), zigzag=dict(q=1, r=.6), power=dict(e=.3), purepole=dict(b=.4), pole=dict(b=.45), cusp=dict(e=.3), bump={},
-              wave=dict(k=3, a=.9), expcut=dict(r=5), normcut=dict(m=.3, s=.2), rise=dict(c=.5, s=.01), bend=dict(c=.5, d=.1, m=4, slope=1, shape='inflection'), beta=dict(a=2, b=3), gamma=dict(a=.7), weibull=dict(k=2), halfnormal={},
-              lognormal=dict(s=1.5), lomax=dict(a=.5), loglogistic=dict(c=2), logtail=dict(p=4), normal={}, student=dict(v=2), logistic={}, subbotin=dict(a=.7))
+              wave=dict(k=3, a=.9), expcut=dict(r=5), normcut=dict(m=.3, s=.2), rise=dict(c=.5, s=.01), bend=dict(c=.5, d=.1, m=4, slope=1, shape='inflection'), beta=dict(a=2, b=3), ripple=dict(b=1, a=.3, c=.6, r=.2, k=3),gamma=dict(a=.7), weibull=dict(k=2), halfnormal={},
+              lognormal=dict(s=1.5), lomax=dict(a=.5), loglogistic=dict(c=2), logtail=dict(p=4), folded=dict(c=1.2), normal={}, student=dict(v=2), logistic={}, subbotin=dict(a=.7))
 
 
 def close(a, b, tol, what): assert abs(a - b) <= tol * max(abs(b), 1e-300), (what, a, b)
