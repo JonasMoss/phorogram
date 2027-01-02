@@ -430,7 +430,7 @@ if $f'\ne0$ throughout. Only the error of the *slope* counts, and it counts squa
 
 For $f$ with two derivatives, and $f'\ne0$, a good pilot then has an excess of order $n^{-2/5}$. This is less than $n^{-1/3}$. So good pilots share the term $D(f)$ with the oracle, and the excess ranks them. This turns the second order for rules into a known kind of problem: how well can one estimate $f'$?
 
-What is proved (**Paper**): only the slope error within bins matters, and there is no linear term in the local model ([Propositions 1 and 2](explore/second-order.md#1-what-is-proved)). Also, a pilot with less than half the true slope fails completely (Proposition 3).
+What is proved (**Paper**): only the slope error within bins matters, and there is no linear term in the local model ([Propositions 1 and 2](explore/second-order.md#1-what-is-proved)). Also, a pilot with less than half the true slope fails completely (Proposition 3). And in the local model the excess is indeed quadratic: for a pilot of slope $1+\eta$, $|\eta|\le\frac14$, it is between $c\eta^2$ and $K\eta^2$ per unit of length on long intervals ([Theorem 1 there](explore/quadratic-bound.md#2-results), not yet refereed). The idea is an identity. Adding a drift to the noise turns the pilot into the oracle for a line with slope $1+\eta$, and a change of scale turns this into the oracle for slope $1$.
 
 **For which densities?** There are two kinds of statement here. The expansion with $D(f)$ is about *one* fixed density. What a rule can do is a question about a *class*, as for one fixed $f$ one could always take $g=f$.
 
@@ -488,5 +488,5 @@ Perhaps the limit of each rule is far away, but their order is right much earlie
 
 There are two targets:
 
-1. **For rules, the better one.** Let $\beta>\frac74$. Is there a rule from the sample with $\sup_{f\in\mathcal F_\beta}\mathbb E_f(L-L_*)=o(\frac1n)$, for the class $\mathcal F_\beta$ in A? It would agree with the oracle even beyond the next term. One needs only an upper bound, quadratic in the slope error, and not the expansion. The first step is the local model: the excess of a pilot with slope $1+\eta$ should be at most $K\eta^2$ per unit of length.
+1. **For rules, the better one.** Let $\beta>\frac74$. Is there a rule from the sample with $\sup_{f\in\mathcal F_\beta}\mathbb E_f(L-L_*)=o(\frac1n)$, for the class $\mathcal F_\beta$ in A? It would agree with the oracle even beyond the next term. One needs only an upper bound, quadratic in the slope error, and not the expansion. The first step, a pilot with the wrong constant slope in the local model, seems done (A). The next is a slope error that varies from place to place ([what is missing](explore/quadratic-bound.md#10-next-step)).
 2. **For the oracle.** Does the expansion in A hold, with this $D(f)$? This is harder. The very short bins stand in the way, as in B.

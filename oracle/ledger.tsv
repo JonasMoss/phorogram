@@ -926,7 +926,7 @@ survey	entry	oracle/survey.md	13667	1
 roughness	keep	oracle/explore/sample-and-tree.md	1985	0	
 roughness	keep	oracle/reviews/approximation-referee.md	881	0	
 roughness	keep	oracle/reviews/novelty-sample-tree.md	1118	0	
-survey	keep	oracle/open-problems.md	7711	0	
+survey	keep	oracle/open-problems.md	7791	0	
 survey	keep	oracle/notes/survey-sources.md	10170	0
 survey	keep	oracle/reviews/survey-text-2.md	1431	0
 survey	keep	oracle/reviews/survey-text-3.md	550	0
@@ -983,7 +983,7 @@ oracle-loss	keep	oracle/benchmark/cards/natural.md	317	0
 roughness	keep	oracle/explore/sample-and-tree-densities.py	941	0	
 roughness	keep	oracle/explore/addresses.md	5677	0	
 roughness	keep	oracle/explore/addresses.py	537	0	
-oracle-loss	keep	oracle/explore/second-order.md	3272	0	
+oracle-loss	keep	oracle/explore/second-order.md	3275	0	
 greedy	keep	oracle/explore/greedy-wave.md	3248	0	
 greedy	keep	oracle/explore/greedy-wave.py	292	0	
 greedy	keep	oracle/explore/greedy-wave.cpp	129	0	
@@ -992,3 +992,7 @@ freedom	keep	oracle/explore/few-cuts.cpp	361	0
 freedom	keep	oracle/explore/few-cuts.txt	367	0	
 freedom	keep	oracle/reviews/few-cuts-referee.md	1251	0	
 freedom	keep	oracle/reviews/few-cuts-referee.py	361	0	
+oracle-loss	keep	oracle/explore/quadratic-bound.md	2553	0	
+oracle-loss	keep	oracle/sim/quadratic-bound/check.cpp	1231	0	
+oracle-loss	keep	oracle/sim/quadratic-bound/output.txt	663	0	
+oracle-loss	keep	oracle/sim/quadratic-bound/run.sh	132	0	
