@@ -4,7 +4,7 @@ import StringBins.Count
 
 /-! # The number of bins of the taut string
 
-A remark after Theorem 5.4 of oracle/survey.md. The constant `G` is in TautString.lean, and `natural f` in Curves.lean:
+A remark after Theorem 5.5 of oracle/survey.md. The constant `G` is in TautString.lean, and `natural f` in Curves.lean:
 there are n^(1/3) ∫ `natural f` natural lengths in [0,1]. -/
 
 open MeasureTheory Set Filter

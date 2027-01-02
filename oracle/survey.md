@@ -88,24 +88,13 @@ n^{2/3}\int_0^1(H-f)^2\;\approx\;\int_0^1\theta f\;\psi\bigl(r(x)\bigr)\,dx. \qq
 $$
 If $\psi$ is one number $K$, the right side is $KJ$, since $\theta f=(f|f'|)^{2/3}$. This is where $J$ comes from. For $\frac12+x$ we get $J=0.990$. In this survey a rule is described by its curve $\psi$ or its number $K$.
 
-**What is proved.** Formula (1) has two halves. That a rule really has a local cost is a limit theorem, and each rule needs its own. They follow in the next sections. The other half is a change of units. Let $c(a,b,s)$ be the limiting cost per unit of $x$ where the slope is $a$, the density is $b$, and the rule has $sn^{1/3}$ of its resource per unit of $x$.
+**What is proved.** That a rule really has a local cost is a limit theorem, and each rule needs its own. They follow in the next sections. Once $\psi$ is known, the rest of (1) is a change of units (**Lean**, [`one_formula`](lean/Survey/Formula.lean), for $f\in H^1[0,1]$). Where $f$ is flat there is an extra term for the noise. It is zero for the oracle, which can use one long bin there ([all the curves](entries/oracle-loss.md#one-formula)).
 
-**Theorem 1.1 (one formula)** (**Lean**, [`one_formula`](lean/Survey/Formula.lean)). *Let $f$ be a density in $H^1[0,1]$. Suppose that $c(a,b,s)=\theta b\,\psi(s/\theta)$ with $\theta=(a^2/b)^{1/3}$, for all $a,b,s>0$. Let
-$s(x)>0$ for almost all $x$, and let $c(|f'|,f,s)$ be integrable. Then, with $r=s/\theta$,*
-$$
-\int_0^1c(|f'|,f,s)\,dx=\int_{f'\ne0}\theta f\,\psi(r)\,dx+\int_{f'=0}c(0,f,s)\,dx .
-$$
-
-Here $H^1[0,1]$ means that $f$ is the integral of a derivative with $\int f'^2<\infty$. Corners and zeros are allowed, jumps are not. The last term is the noise that a rule pays on flat stretches. It is zero for the oracle, which
-can use one long bin there. The theorem proves no limit for any histogram. Its use is that only $\psi$ has to be found for each new rule
-([all of them](entries/oracle-loss.md#one-formula)).
+Here $H^1[0,1]$ means that $f$ is the integral of a derivative with $\int f'^2<\infty$. Corners and zeros are allowed, jumps are not.
 
 **Other losses.** With a weight $v$ in the loss, $\int v(H-f)^2$, each natural length counts $v$ times as much and nothing else changes. For the best partition of the sample this is proved for every continuous $v>0$
 (**Lean**, [`weighted_loss`](lean/Survey/Formula.lean)). With $v=1/f$ every natural length counts the same. For likelihood, where the loss is close to
 $\frac12\int(H-f)^2/f$, one expects the same, but it is proved [for some rules only](simplify/natural-length.md).
-
-**What squared error leaves out.** Denby and Mallows ([2009](https://doi.org/10.1198/jcgs.2009.0002), section 5) point out that limits like these treat $f$ as nearly a line within each bin. So they do not see spikes as narrow as a bin, or single outliers. Squared error hardly counts such a spike if it holds few observations.
-We ask how well a histogram estimates $f$, not which bins show a data set best.
 
 ## 2. The oracle before the data
 
@@ -241,14 +230,6 @@ least. An oracle with a list has to move *every* edge, and over a short distance
 So the oracle needs a real choice in every natural length, or at least in a fixed share of them. Changes of bin width have the same threshold (**Lean**, [`oracle_gap_iff`](lean/PseudoRegular/Critical.lean), see [freedom](entries/freedom.md)).
 The number of equal bins is a single choice, and [section 6](#6-picking-among-few) shows how little it gives.
 
-**Cuts that stay.** Let the oracle build a tree. It starts with one bin, always makes the cut that lowers the true loss most, never takes a cut back, and stops where no cut helps.
-
-**Theorem 3.6 (greedy cuts)** (**Lean**, [`one_bin`](lean/Survey/Greedy.lean)). *Let $f$ be continuous and made of finitely many pieces. On each piece $f$ is constant, or it is $C^1$ inside with $f'\ne0$ and $|f'|$ behaves like a power $|x-e|^{\alpha-1}$, $\alpha\ge1$, at each end $e$. Then there is a number
-$A_f$ such that every greedy rule with a measurable loss has $\mathbb E L\le A_fn^{-2/3}$ for all $n\ge1$. Such rules exist.*
-
-The loss is about $0.29\,n^{-2/3}J$ (**Simulation**), 1.3 times the best. Splitting does not stop too early: where $f$ is monotone, no further cuts can improve a bin at which it has stopped (**Lean**, [`stuck`](lean/Survey/Greedy.lean)).
-The trouble is old edges in the wrong places ([greedy splitting](entries/greedy.md)).
-
 ## 4. A pilot picks
 
 **Can a rule that sees only the sample do as well as the oracle?** Yes, to first order, and the recipe is short. First estimate the density, by any good method. This estimate $g$ is the **pilot**. Then
@@ -377,6 +358,14 @@ $$
 The cure is to offer fewer cuts. Let every offered cut leave a fixed share of the width on both sides, as halving does. Then a fixed price per bin is enough for the rate $n^{-2/3}$, if it is above a bound that depends on that share and on the bounds of $f$. This holds for least widths far below $n^{-1/3}$, down to $a\log n/n$ for any fixed $a>0$, on which the price then depends too
 (**Lean**, [`high_price`](lean/Survey/TreePrices.lean), for $f\in H^1[0,1]$, and with likelihood also $f$ bounded away from zero).
 
+**Is it the greed?** Not by itself. Let an oracle, which knows $f$, build a tree in the same greedy way. It starts with one bin, always makes the cut that lowers the true loss most, never takes a cut back, and stops where no cut helps.
+
+**Theorem 5.4 (greedy cuts)** (**Lean**, [`one_bin`](lean/Survey/Greedy.lean)). *Let $f$ be continuous and made of finitely many pieces. On each piece $f$ is constant, or it is $C^1$ inside with $f'\ne0$ and $|f'|$ behaves like a power $|x-e|^{\alpha-1}$, $\alpha\ge1$, at each end $e$. Then there is a number
+$A_f$ such that every greedy rule with a measurable loss has $\mathbb E L\le A_fn^{-2/3}$ for all $n\ge1$. Such rules exist.*
+
+The loss is about $0.29\,n^{-2/3}J$ (**Simulation**), 1.3 times the best. Splitting does not stop too early: where $f$ is monotone, no further cuts can improve a bin at which it has stopped (**Lean**, [`stuck`](lean/Survey/Greedy.lean)).
+The trouble is old edges in the wrong places ([greedy splitting](entries/greedy.md)).
+
 ### A price on turns: the taut string
 
 One fitted rule searches all partitions without a least width, and for many densities it still beats all bins fixed in advance. Draw a tube of radius $\varepsilon$ around the empirical distribution function and pull a string tight through it, from $(0,0)$ to $(1,1)$. Its straight pieces
@@ -392,7 +381,7 @@ A staircase that only goes up costs the same with ten steps as with a thousand. 
 
 *A simulated sample with $n=200$ and $\varepsilon=0.06$, from a density with two peaks. The histogram has the bins of the string and the usual heights. At peaks, dips and ends these differ from the slope of the string.*
 
-**Theorem 5.4 (taut string)** (**Lean**, [`string_risk`](lean/Survey/TautString.lean), [`string_constant`](lean/Survey/TautString.lean), [`string_rule`](lean/Survey/TautString.lean)). *Let $f\in H^1[0,1]$ be a density, and let $[0,1]$ be a finite union of intervals on which $f$ is monotone. Let $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. The histogram $H$ with the
+**Theorem 5.5 (taut string)** (**Lean**, [`string_risk`](lean/Survey/TautString.lean), [`string_constant`](lean/Survey/TautString.lean), [`string_rule`](lean/Survey/TautString.lean)). *Let $f\in H^1[0,1]$ be a density, and let $[0,1]$ be a finite union of intervals on which $f$ is monotone. Let $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. The histogram $H$ with the
 bins of the string, where an observation at an edge counts for the bin in which the string is steeper, has*
 $$
 n^{2/3}\,\mathbb E\int(H-f)^2\;\to\;G\int_0^1(f|f'|)^{2/3},\qquad0.6635<G<0.6645 .
@@ -648,6 +637,11 @@ For $w=n^{-3/2}$ this is order $n^{-1/3}$ in place of $n^{-2/3}$, and $J$ is gon
 
 That is the number of people one can ask before a birthday repeats, if a year has $n$ days ([entry](entries/best-partition.md#2-what-is-in-the-bins)). The law is due to [Dwass (1974)](https://doi.org/10.2307/1426298), p. 361, who counts how often an empirical distribution function meets the true one.
 
+### What squared error leaves out
+
+Denby and Mallows ([2009](https://doi.org/10.1198/jcgs.2009.0002), section 5) point out that limits like these treat $f$ as nearly a line within each bin. So they do not see spikes as narrow as a bin, or single outliers. Squared error hardly counts such a spike if it holds few observations.
+We ask how well a histogram estimates $f$, not which bins show a data set best.
+
 ### Eight open problems
 
 1. **The cost of not knowing the slope.** Let $f$ be increasing, positive and $C^1$. Take the worst mean loss of a histogram rule, in units of $n^{-2/3}J(f)$, over increasing densities within $Bn^{-1/3}$ of $f$, for large $n$ and then large $B$. What is the least value, and can one rule reach it and also have $CJ$ at every fixed $f$?
@@ -656,7 +650,7 @@ That is the number of people one can ask before a birthday repeats, if a year ha
    If so, choosing edges by their fit, with a least width and a price, does not pay when natural lengths are nearly equal.
 3. **CART with central cuts.** Let CART cut only in the middle half of each bin, start from one bin, go on to widths far below $n^{-1/3}$, and prune with $f$ known. Is its limiting loss above $C_{\rm fix}J$? So far this is proved only for positive $C^1$ densities with $f'\ne0$ and growth from given blocks, twice the best bin width and cut once each, with a tiny excess (**Lean**, [entry](entries/fitted-trees.md#5-cuts-in-the-middle-half-against-equal-bins)).
    Simulations say 8 to 11 percent. This would show a popular method losing to bins fixed in advance.
-4. **Does greedy splitting have a constant?** Does $n^{2/3}$ times the loss in [Theorem 3.6](#3-the-oracle-after-the-data) converge, or does it wave for ever with $\log n$? Simulations see no wave. In the local model, a rule that cuts only at midpoints [has one](entries/greedy.md#2-the-constant) (**Lean**). So $0.29$ may not be one number.
+4. **Does greedy splitting have a constant?** Does $n^{2/3}$ times the loss in [Theorem 5.4](#fewer-cuts-on-offer) converge, or does it wave for ever with $\log n$? Simulations see no wave. In the local model, a rule that cuts only at midpoints [has one](entries/greedy.md#2-the-constant) (**Lean**). So $0.29$ may not be one number.
 5. **What is a choice of cuts worth?** Let trees cut each bin only at $q$ equally spaced fractions, and take the best tree for the sample, with $f$ known. How fast does its constant fall to $C$ as $q$ grows? The excess is at least of order $q^{-2}$ and at most of order $q^{-1/2}$, up to logarithms (**Lean**, [`equal_cuts`](lean/Survey/EqualFractions.lean)). Simulations suggest $q^{-1}$.
    This tells how many candidates a tree needs.
 6. **Are equally spaced edges best?** In [Theorem 3.4](#3-the-oracle-after-the-data), zoom in on a line plus noise and allow $r$ edges per natural length. Is equal spacing best for every $r$? Is $\varphi$ decreasing? Equal spacing is best to first order for large $r$, and $\varphi(2r)<\varphi(r)$ (**Lean**, [entry](entries/oracle-loss.md#open)).
