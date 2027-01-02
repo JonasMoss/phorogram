@@ -1,6 +1,6 @@
 # What the sample can find is what a tree can approximate
 
-*Written by an AI agent, as referee of the [first proof](../simplify/view-approximation.md#payoff-1-what-the-sample-can-find-is-what-a-tree-can-approximate). No human has read this. Another AI agent has checked this version line by line and found no error. No search for earlier work was made.*
+*Written by an AI agent, as referee of the [first proof](../simplify/view-approximation.md#payoff-1-what-the-sample-can-find-is-what-a-tree-can-approximate). No human has read this. Another AI agent has checked this version line by line and found no error.*
 
 ## The answer
 
@@ -122,6 +122,10 @@ Let $s_1$ and $s_2$ be the numbers of visible nodes in $T$ and in the outside $F
 
 So, with $V\le7R$,
 $$A(b)\le V+2(s_1+s_2)+\frac{3R+8(s_1+s_2)}{c_0}\le5V+\frac{3R+16V}{c_0}\le700R.\qquad\square$$
+
+## Earlier work
+
+The upper bound is model selection as in Birgé and Massart ([2001](https://doi.org/10.1007/s100970100031), Theorem 2). For some smoothness classes Donoho ([1997](https://doi.org/10.1214/aos/1069362377)) showed that the ideal tree has the minimax risk up to constants. For star-shaped classes, and by (i) ours are star-shaped, the risk is known in terms of local entropy ([Prasadan and Neykov 2026](https://arxiv.org/abs/2412.03832)), which must still be computed. That two random paths in a tree rarely meet is how Arias-Castro and others ([2008](https://arxiv.org/abs/math/0701668)) show when a hidden path can be found. We have not found the lower bound for all classes that are closed under shrinking and swaps. The [check](../reviews/novelty-sample-tree.md) lists what was searched, and [which papers](../../literature/to-fetch.md#for-the-tree-theorem) could not be opened.
 
 ## What is open
 

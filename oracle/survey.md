@@ -619,6 +619,8 @@ The rule knows nothing about $f$, not even which part applies. In the first part
 
 For a single density it is false. With one jump, at $\frac13$, a tree needs about $\log n$ cuts and loses order $\frac{\log n}n$, but two bins with a fitted edge lose order $\frac1n$. That address is as long, but every interval around the jump shows where to go next. So an address costs something only where the sample sees nothing.
 
+*Earlier work.* The upper bound is model selection as in Birgé and Massart ([2001](https://doi.org/10.1007/s100970100031), Theorem 2). For some smoothness classes Donoho ([1997](https://doi.org/10.1214/aos/1069362377), section 10) has the risk of the best tree as the minimax risk, up to constants. There addresses never matter. For classes closed under shrinking, Prasadan and Neykov ([2026](https://arxiv.org/abs/2412.03832)) give the risk in terms of local entropy. We have not found the lower bound for all classes with the two conditions ([search](reviews/novelty-sample-tree.md)).
+
 ### Poles
 
 **Theorem 8.3 (poles)** (**Lean**, [`best_poles`](lean/Survey/BestRate.lean), [`equal_poles`](lean/Survey/Poles.lean), [`flat_rule`](lean/Survey/FlatRule.lean) and [`pole_order`](lean/Survey/PoleOrder.lean)). *Let $f(x)=(1-\beta)x^{-\beta}$ with $0<\beta<\frac12$. The mean loss has the following order.*
@@ -646,6 +648,8 @@ So far the limits were for one $f$ at a time. Now fix $M>1$ and $v>0$, and take 
 So equal bins are made for $H^1$, and free bins for everything down to $p=\frac23$. There the sample no longer shows where the bins should be, and even the best estimator falls behind the oracle.
 
 In the first row it is one and the same tree, with $\lambda=2500$ and $K=100$, for all $p\ge\frac23$, $M$ and $v$. It knows none of them. So up to constants a simple histogram rule is as good on these classes as any estimator, smooth ones included. *Idea.* Cut where the squared distance of $f$ from its mean is above $\frac1n$. By the bound on $V_p$ there are few such cuts on each level, and for $p>\frac23$ their numbers fall geometrically away from one level. At $p=\frac23$ all levels can count, and that is the logarithm.
+
+*Earlier work.* The rates of the first row are classical in form. That one dyadic histogram has them for all $p\ge\frac23$ follows from an inequality of Akakpo ([2012](https://arxiv.org/abs/1102.3108), Theorem 3 and Proposition 5) and a count of the cuts, though we have not found it stated. Sart ([2026](https://hal.science/hal-05497989), p. 24) has $n^{-2/3}$ for $p>\frac23$ with a wavelet rule. More is in the [literature check](reviews/novelty-sample-tree.md).
 
 ## 9. Where the picture ends
 

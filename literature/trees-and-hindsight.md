@@ -167,6 +167,23 @@ Not found: $C$ or its Brownian form, factor one over all partitions, and a limit
 
 One doubt about Vu and Watson, which no human has checked: in the worked example for their main assumption, the number of cuts in a block seems to depend on the size of the tree, while the induction in their proof seems to need one number.
 
+## Minimax risk and trees
+
+*Search of 2 January 2027 by an AI agent. The verdicts and the closest results are in [the novelty check](../oracle/reviews/novelty-sample-tree.md). This is the rest.*
+
+Citing papers, screened by title in Semantic Scholar: all that cite Akakpo (2012), Autin, Freyermuth and von Sachs (2011) and Neykov (2022), and 150 of 189 that cite Cohen, Dahmen, Daubechies and DeVore (2001). In OpenAlex: those that cite Arias-Castro et al. (2008), by key words, and about 200 of 480 that cite Donoho (1993). Then OpenAlex refused access. Papers that cite Birgé and Massart (2001) were not screened.
+
+* Soni and Haupt (2013), [arXiv:1306.4391](https://arxiv.org/abs/1306.4391) **O**: finding the support of a vector that is sparse on a tree. Estimation has only an upper bound and is deferred, pp. 25–27.
+* Jia and Polyanskiy, [arXiv:2507.16734](https://arxiv.org/abs/2507.16734) **O**: relates testing and estimation over convex orthosymmetric sets. No trees.
+* Raskutti, Wainwright and Yu, [arXiv:0910.2042](https://arxiv.org/abs/0910.2042) **O**: Corollary 1, (22): over $\ell_q$ balls with $0<q\le1$ the risk is of order $(\log n/n)^{1-q/2}$. At $q=\frac23$ this is our $(\log n/n)^{2/3}$.
+* Castillo and Ročková, [arXiv:1910.07635](https://arxiv.org/abs/1910.07635) **O**: Theorem 2: Bayesian trees lose a real logarithm in sup norm. It comes from the prior, not from the class.
+* Castillo and Mismer, [arXiv:1911.12106](https://arxiv.org/abs/1911.12106) **O**: Theorem 2: Pólya trees in sup norm, for Hölder densities bounded below.
+* Agapiou, Castillo and Egels, [arXiv:2505.15543](https://arxiv.org/abs/2505.15543) **O**: only $p\ge1$, and logarithms are not tracked.
+* Van der Pas and Ročková, [arXiv:1708.00078](https://arxiv.org/abs/1708.00078) **A**: nearly minimax for step functions.
+* Krishnamurthy, [arXiv:1506.07902](https://arxiv.org/abs/1506.07902) **A**: recovery from a finite collection.
+
+**O** here means that the cited statement was read, not the whole paper.
+
 ## Opened, and not close to ours
 
 * Breiman (1996), *Some properties of splitting criteria*, [doi](https://doi.org/10.1007/BF00117831): for classification with no limit on the possible splits, the Gini criterion sends the largest class to one side and entropy balances the two sides (sections 2 and 3). Nothing on ordered values or end cuts.

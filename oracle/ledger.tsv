@@ -284,7 +284,7 @@ width-and-price	keep	oracle/sim/homogeneous/strip-test.cpp	582	0
 width-and-price	keep	oracle/sim/homogeneous/strip-validation.txt	12288	0
 width-and-price	keep	oracle/verify_gap.py	3470	0
 fixed-bins	entry	oracle/entries/fixed-bins.md	3465	0
-roughness	entry	oracle/entries/roughness.md	11442	0
+roughness	entry	oracle/entries/roughness.md	11471	0
 fixed-bins	keep	oracle/note/fixed-bin/.gitattributes	0	0
 fixed-bins	proof	oracle/note/fixed-bin/README.md	7498	52
 fixed-bins	keep	oracle/note/fixed-bin/check.py	400	0
@@ -921,9 +921,10 @@ oracle-loss	keep	oracle/simplify/natural-length.md	2966	0
 oracle-loss	keep	oracle/simplify/other-views.md	3047	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
 roughness	keep	oracle/simplify/view-approximation.md	2708	0	
-survey	entry	oracle/survey.md	11848	1
-roughness	keep	oracle/explore/sample-and-tree.md	1808	0	
+survey	entry	oracle/survey.md	11986	1
+roughness	keep	oracle/explore/sample-and-tree.md	1916	0	
 roughness	keep	oracle/reviews/approximation-referee.md	881	0	
+roughness	keep	oracle/reviews/novelty-sample-tree.md	918	0	
 survey	keep	oracle/notes/survey-sources.md	10170	0
 survey	keep	oracle/reviews/survey-text-2.md	1431	0
 survey	keep	oracle/reviews/survey-text-3.md	550	0
