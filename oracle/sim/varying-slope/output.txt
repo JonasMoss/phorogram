@@ -1,0 +1,49 @@
+shrink: best partition changed 0 of 400; 20351 competitors, least D-theta/5*eps^2 = 1.58e-05
+edge: 1143 pairs; max b/(l^1.5 eps)=0.098 (proof 52); max |dQ|/(l^1.5 eps)=0.260; max |dB_psi|/dB=1.100 (proof 1.333)
+tie: theta 0.200  P/theta = 1.983  (bound: bins at larger kappa, about 15.4 at kappa 1)
+tie: theta 0.100  P/theta = 2.163  (bound: bins at larger kappa, about 15.4 at kappa 1)
+tie: theta 0.050  P/theta = 2.253  (bound: bins at larger kappa, about 15.4 at kappa 1)
+tie: theta 0.025  P/theta = 2.133  (bound: bins at larger kappa, about 15.4 at kappa 1)
+count: mesh 1/8 bins per length 1.359 (0.009); by length 2^j: -3:0.1041 -2:0.3088 -1:0.5866 0:0.3230 1:0.0367
+count: mesh 1/16 bins per length 1.608 (0.011); by length 2^j: -4:0.0617 -3:0.1905 -2:0.4872 -1:0.5833 0:0.2547 1:0.0303
+count: mesh 1/32 bins per length 1.909 (0.013); by length 2^j: -5:0.0450 -4:0.1172 -3:0.3317 -2:0.6458 -1:0.5252 0:0.2211 1:0.0231 2:0.0002
+count: mesh 1/64 bins per length 2.188 (0.015); by length 2^j: -6:0.0291 -5:0.0736 -4:0.1934 -3:0.5020 -2:0.7013 -1:0.4580 0:0.2086 1:0.0216
+count: mesh 1/128 bins per length 2.534 (0.018); by length 2^j: -7:0.0189 -6:0.0481 -5:0.1278 -4:0.3319 -3:0.6870 -2:0.6895 -1:0.4130 0:0.1970 1:0.0209
+count: mesh 1/256 bins per length 2.874 (0.038); by length 2^j: -8:0.0109 -7:0.0281 -6:0.0724 -5:0.2172 -4:0.5318 -3:0.7948 -2:0.6021 -1:0.3964 0:0.2010 1:0.0198
+count: mesh 1/512 bins per length 3.391 (0.099); by length 2^j: -9:0.0141 -8:0.0219 -7:0.0672 -6:0.1406 -5:0.3406 -4:0.7875 -3:0.8891 -2:0.5703 -1:0.3500 0:0.1875 1:0.0219
+excess: eta 0.100 kind 0 period  1.00  X/(eta^2 T)=2.443 (0.035)  E eps/eta=9.98
+excess: eta 0.100 kind 1 period 16.00  X/(eta^2 T)=1.549 (0.023)  E eps/eta=9.44
+excess: eta 0.100 kind 1 period  8.00  X/(eta^2 T)=0.893 (0.013)  E eps/eta=8.55
+excess: eta 0.100 kind 1 period  4.00  X/(eta^2 T)=0.312 (0.005)  E eps/eta=6.66
+excess: eta 0.100 kind 1 period  2.00  X/(eta^2 T)=0.070 (0.001)  E eps/eta=4.28
+excess: eta 0.100 kind 1 period  1.00  X/(eta^2 T)=0.011 (0.000)  E eps/eta=2.25
+excess: eta 0.100 kind 1 period  0.50  X/(eta^2 T)=0.001 (0.000)  E eps/eta=0.97
+excess: eta 0.100 kind 2 period  8.00  X/(eta^2 T)=2.055 (0.031)  E eps/eta=9.92
+excess: eta 0.100 kind 2 period  4.00  X/(eta^2 T)=1.586 (0.026)  E eps/eta=9.41
+excess: eta 0.100 kind 2 period  2.00  X/(eta^2 T)=1.079 (0.019)  E eps/eta=8.63
+excess: eta 0.100 kind 2 period  1.00  X/(eta^2 T)=0.656 (0.013)  E eps/eta=7.44
+excess: eta 0.100 kind 2 period  0.25  X/(eta^2 T)=0.185 (0.005)  E eps/eta=5.35
+excess: eta 0.050 kind 0 period  1.00  X/(eta^2 T)=2.459 (0.046)  E eps/eta=15.40
+excess: eta 0.050 kind 1 period 16.00  X/(eta^2 T)=1.549 (0.031)  E eps/eta=13.75
+excess: eta 0.050 kind 1 period  8.00  X/(eta^2 T)=0.869 (0.017)  E eps/eta=12.11
+excess: eta 0.050 kind 1 period  4.00  X/(eta^2 T)=0.312 (0.007)  E eps/eta=8.99
+excess: eta 0.050 kind 1 period  2.00  X/(eta^2 T)=0.068 (0.002)  E eps/eta=5.57
+excess: eta 0.050 kind 1 period  1.00  X/(eta^2 T)=0.011 (0.000)  E eps/eta=2.64
+excess: eta 0.050 kind 1 period  0.50  X/(eta^2 T)=0.001 (0.000)  E eps/eta=1.04
+excess: eta 0.050 kind 2 period  8.00  X/(eta^2 T)=1.998 (0.038)  E eps/eta=14.52
+excess: eta 0.050 kind 2 period  4.00  X/(eta^2 T)=1.614 (0.036)  E eps/eta=13.68
+excess: eta 0.050 kind 2 period  2.00  X/(eta^2 T)=1.153 (0.027)  E eps/eta=12.50
+excess: eta 0.050 kind 2 period  1.00  X/(eta^2 T)=0.675 (0.018)  E eps/eta=10.76
+excess: eta 0.050 kind 2 period  0.25  X/(eta^2 T)=0.188 (0.007)  E eps/eta=7.22
+excess: eta 0.025 kind 0 period  1.00  X/(eta^2 T)=2.371 (0.069)  E eps/eta=21.74
+excess: eta 0.025 kind 1 period 16.00  X/(eta^2 T)=1.551 (0.045)  E eps/eta=18.99
+excess: eta 0.025 kind 1 period  8.00  X/(eta^2 T)=0.866 (0.026)  E eps/eta=16.32
+excess: eta 0.025 kind 1 period  4.00  X/(eta^2 T)=0.310 (0.011)  E eps/eta=11.49
+excess: eta 0.025 kind 1 period  2.00  X/(eta^2 T)=0.067 (0.003)  E eps/eta=6.43
+excess: eta 0.025 kind 1 period  1.00  X/(eta^2 T)=0.011 (0.001)  E eps/eta=2.99
+excess: eta 0.025 kind 1 period  0.50  X/(eta^2 T)=0.001 (0.000)  E eps/eta=1.07
+excess: eta 0.025 kind 2 period  8.00  X/(eta^2 T)=1.970 (0.056)  E eps/eta=20.34
+excess: eta 0.025 kind 2 period  4.00  X/(eta^2 T)=1.619 (0.050)  E eps/eta=18.97
+excess: eta 0.025 kind 2 period  2.00  X/(eta^2 T)=1.108 (0.037)  E eps/eta=16.67
+excess: eta 0.025 kind 2 period  1.00  X/(eta^2 T)=0.642 (0.026)  E eps/eta=13.94
+excess: eta 0.025 kind 2 period  0.25  X/(eta^2 T)=0.184 (0.009)  E eps/eta=8.41

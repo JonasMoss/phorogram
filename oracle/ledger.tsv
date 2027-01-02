@@ -998,3 +998,7 @@ oracle-loss	keep	oracle/sim/quadratic-bound/output.txt	663	0
 oracle-loss	keep	oracle/sim/quadratic-bound/run.sh	132	0	
 oracle-loss	keep	oracle/reviews/quadratic-bound-referee.md	1242	0	
 oracle-loss	keep	oracle/reviews/quadratic-bound-referee.py	408	0	
+oracle-loss	keep	oracle/explore/varying-slope.md	2700	0	
+oracle-loss	keep	oracle/sim/varying-slope/check.cpp	470	0	
+oracle-loss	keep	oracle/sim/varying-slope/output.txt	658	0	
+oracle-loss	keep	oracle/sim/varying-slope/run.sh	38	0	
