@@ -195,7 +195,7 @@ theorem window_mean (hs : 1 ≤ s) (hd : Density f) (hf : Hs s f) (hn : 0 < n) (
       rw [← pow_mul]; exact h5
     set Q := (c1 * u)⁻¹ * rest X f v ^ 2
     have hQ : g X = Q - Q ^ 2 / (4 * B) - (c1 * u)⁻¹ * (2 * K ^ 2) * (2⁻¹ * (τ + τ⁻¹ * Y X)) := by
-      simp only [g, Q]; congr 2; rw [mul_inv, mul_inv]; ring
+      simp only [g, Q]; congr 2; field_simp
     rw [hQ]
     have h0 : 0 ≤ (c1 * u)⁻¹ * (2 * K ^ 2) := by positivity
     refine two_cases hB (mul_nonneg h0 (Real.sqrt_nonneg (Y X))) (mul_le_mul_of_nonneg_left hS4 h0) ?_
