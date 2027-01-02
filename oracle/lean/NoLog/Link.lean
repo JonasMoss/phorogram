@@ -5,7 +5,7 @@ import Survey.RoughRate
 /-! # The roughness of f² on the dyadic intervals
 
 `rel g I` is the standard deviation of g on I, divided by |I|. With g = f² it bounds the step of f at I times the mean of f
-over I (`step_height`), and the sum of |I| rel^p over disjoint dyadic intervals is at most V_p (`vsup_le`). The energy of f
+over I (`step_height`), and the sum of |I| rel^p over disjoint dyadic intervals is at most V_p (`family_le`). The energy of f
 below the intervals of length 2^(-N) is at most the sum of their |I|² rel (`rest_le`). -/
 
 open MeasureTheory Set
@@ -178,11 +178,9 @@ lemma apart_le {I J : Node} (h : Apart I J) : start I + len I ≤ start J ∨ st
       · right; linarith
 
 /-- **Disjoint dyadic intervals** have a sum of at most V. -/
-theorem vsup_le {p V : ℝ} (hV : ∀ S, Disjoint01 S → roughSum p g S ≤ V) (N : ℕ) :
-    vsup N (fun I => (1/2:ℝ)^I.length * rel g I ^ p) ≤ V := by
+theorem family_le {p V : ℝ} (hV : ∀ S, Disjoint01 S → roughSum p g S ≤ V) {S : Finset Node}
+    (hS : (S : Set Node).Pairwise Apart) : ∑ I ∈ S, rel g I ^ p * len I ≤ V := by
   classical
-  obtain ⟨S, hS, e⟩ := vsup_eq N fun I => (1/2:ℝ)^I.length * rel g I ^ p
-  rw [e]
   have sep : ∀ I ∈ S, ∀ J ∈ S, I ≠ J → Disjoint (Ioc (start I) (start I + len I)) (Ioc (start J) (start J + len J)) :=
     fun I hI J hJ hne => by
       rw [Ioc_disjoint_Ioc]
@@ -205,7 +203,6 @@ theorem vsup_le {p V : ℝ} (hV : ∀ S, Disjoint01 S → roughSum p g S ≤ V) 
       exact sep I hI J hJ fun e => hne (by rw [e])⟩
   rw [roughSum, Finset.sum_image inj] at h1
   refine le_trans (le_of_eq (Finset.sum_congr rfl fun I _ => ?_)) h1
-  simp only [add_sub_cancel_left]
-  rw [mul_comm]; rfl
+  simp only [add_sub_cancel_left]; rfl
 
 end NoLog
