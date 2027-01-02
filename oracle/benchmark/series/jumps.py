@@ -25,3 +25,5 @@ def rows():
     for z in Z: yield row(f'jump-size-{z}', 'size', z, battlement([PLACE], z / noise(1), 1.), f'one jump of {z} noise units: where do free bins begin to see it?')
     yield use('jumps-line-1', 'size', round(noise(SUM), 1))
     yield row('jumps-none', 'control', 0, battlement([PLACE], 0., 1.), 'the line without a jump', role='control')
+    yield row('jump-and-cusp', 'on a line', 1, Density('I', [.8, *ramp(1.)[1:]], [.1, 'cusp', dict(e=1.), PLACE, .25], [.05, 'cusp', dict(e=.35), 7**-.5, .2], [.05, 'cusp', dict(e=.35), 7**-.5, .2, True]),
+              'one jump, and a cusp beside it', role='near miss', breaks='no cusp')

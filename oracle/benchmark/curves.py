@@ -59,7 +59,7 @@ def equal_open(m, t, tg, Vn, origins=16):
     "on R: mean over origins. On [0,inf): mean over widths in [h/1.2, h], and the least over single widths"
     f2 = tg['f2']; v = np.linspace(-5, 5, 161); e = np.exp(np.pi / 2 * np.sinh(v)); we = (v[1] - v[0]) * np.pi / 2 * np.cosh(v) * e
     def beyond(x, sd):
-        with np.errstate(all='ignore'): L = 1 + abs(x); return float(np.nansum(L * we * m.pdf(x + sd * L * e)**2))
+        with np.errstate(all='ignore'): L = 1 + np.abs(x)[:, None]; return float(np.nansum(L * we * m.pdf(x[:, None] + sd * L * e)**2)) / O
     with np.errstate(all='ignore'): y = np.minimum(np.nan_to_num(t.w * t.g**2, posinf=1e300), 1e300); up, dn = np.cumsum(y), np.cumsum(y[::-1])[::-1]
     sp = m.special(); line = m.lo == -INF; O = origins if line else 1; step = 1.025 if not line else 1.05; q = np.sort(m.quantiles(np.array([.1, .9]))); h = min(2 * (q[-1] - q[0]), 20 / f2)
     hs, S = [], []; best = np.full(len(NS), INF); typical = INF
@@ -69,9 +69,9 @@ def equal_open(m, t, tg, Vn, origins=16):
         if sp: A, B = min(A, sp[0]), max(B, sp[-1])
         B = max(B, A + h); i0 = np.floor(A / h) - 1 if line else 0.; i1 = np.ceil(B / h) + 1
         if i1 - i0 > 4e6: break
-        k = np.arange(i0, i1 + 1); s = 0.
+        k = np.arange(i0, i1 + 1); o = np.arange(O) / O; s = beyond((k[-1] + o) * h, 1) + (beyond((k[0] + o) * h, -1) if line else 0.)
         for o in range(O):
-            x = (k + o / O) * h; p = np.diff(m.cdf(x)); s += (float(p @ p) / h + beyond(x[-1], 1) + (beyond(x[0], -1) if line else 0.)) / O
+            x = (k + o / O) * h; p = np.diff(m.cdf(x)); s += float(p @ p) / h / O
         hs.append(h); S.append(s); best = np.minimum(best, f2 + 1 / (NS * h) - (1 + 1 / NS) * s)
         now = best[-1] if line or len(hs) < 9 else np.mean(f2 + 1 / (NS[-1] * np.array(hs[-9:])) - (1 + 1 / NS[-1]) * np.array(S[-9:])); typical = min(typical, now) if len(hs) >= 9 else INF
         if 1 / (NS[-1] * h) > 2 * typical: break

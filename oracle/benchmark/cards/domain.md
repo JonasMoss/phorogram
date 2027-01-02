@@ -3,7 +3,7 @@
 * **Question.** What does it cost not to know where the density ends?
 * **Factor.** $r=f(\text{end})/\int f^2$, which has no units: $\frac18,\frac14,\frac12,1,1.3$. Each density comes twice, with its own domain and with the domain $\mathbb R$. The result is the ratio of the two losses of one rule on the same sample.
 * **Families.** `wave`: one period of $1-\cos2\pi(x+\phi)$ on $[0,1]$. The shift $\phi$ sets the height of both ends. `fold`: $|N(c,1)|$ on $[0,\infty)$, where $c$ sets the height at $0$. So one family has two jumps on $\mathbb R$, the other has one.
-* **Held fixed.** In `wave` everything known to the plan: $J$, $\Theta$, $F=1.18$, $B$, $u$ and $\rho$ do not change at all, since the wave only moves around a circle. In `fold` $F$ is $1.12$ to $1.25$.
+* **Held fixed.** In `wave` all numbers that do not depend on the place: $J$, $\Theta$, $F=1.18$, $B$, $u$ and $\rho$ do not change at all, since the wave only moves around a circle. In `fold` $F$ is $1.12$ to $1.25$.
 * **Control.** $r=0$ for the wave, $r=0.001$ for the fold.
 * **Range of $n$.** All. At $r=\frac18$ the price shows only from $n=10^5$ on.
 * **Expected.**

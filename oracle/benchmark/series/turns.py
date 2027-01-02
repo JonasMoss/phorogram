@@ -18,3 +18,4 @@ def rows():
     yield row('updown-t0', 'control', 0, fit(lambda b: Density('I', ramp(b)), T, [1.6]), 'the straight line with the same number of natural lengths: no turn', role='control')
     for t in ZIGZAG: yield row(f'updown-t{t}', 'zigzag', t, fit(lambda s: zigzag(t, s), T, [1.8]), 'up and down with one slope and sharp corners: F is near 1, since the natural length hardly varies')
     for t in WAVE: yield row(f'wave-t{t}', 'wave', t, fit(lambda a: wave(t, a), T, [1. / t]), 'a cosine wave: round turns, where the natural length is long')
+    for r in (2., 3.): yield row(f'endless-{r:g}', 'endless', r, Density('I', [1., 'zigzag', dict(q=1., r=r, amp=1.)]), 'in H^1, with infinitely many turns: corners at 1/k, and swings of order k^-r', role='near miss', breaks='finitely many turns')

@@ -1,0 +1,168 @@
+# A benchmark set of densities
+
+*Version 0.9, 2 January 2027. **Not frozen.** Made by AI agents. The [log](#versions) says what has been checked. No human has read this.*
+
+**What it is.** 406 densities on $[0,1]$, $[0,\infty)$ and $\mathbb R$ with exact numbers about each, in 18 problems. It is made for simulations of histograms, and covers the ground where this project has theorems. No rule has been run on it.
+
+**What favours us**, to have it said first:
+
+* The loss is $\int(H-f)^2$, which is the loss of our theorems.
+* The densities belong to classes that we cover with some result. Other classes are missing.
+* Most densities come with a known domain.
+* We made the set, and we have rules of our own. The [rules of use](#rules-of-use) are there for this reason.
+
+It was designed from our questions. It does not extend, contain or replace the sets of Marron and Wand, of Jones and Henderson, or anyone else's.
+
+## The problems
+
+Each problem is an experiment: one factor moves, and the rest is held as still as possible. Its **card** says what the factor is, what moves along, which result is expected and with what status, and which rules should lose. A density can serve in several problems.
+
+| Problem | What moves | Rows |
+|:--|:--|--:|
+| [`onset`](cards/onset.md) | natural lengths per monotone piece: how nearly uniform $f$ is | 16 |
+| [`equal-vs-free`](cards/equal-vs-free.md) | $F$, the price of equal widths | 13 |
+| [`equal-choice`](cards/equal-choice.md) | $u$ and $\rho$, which decide how well cross-validation and AIC choose the number of equal bins | 23 |
+| [`turns`](cards/turns.md) | number of turns | 15 |
+| [`hidden`](cards/hidden.md) | width of a ripple that a pilot may miss | 11 |
+| [`flat`](cards/flat.md) | probability $q$ of the flat pieces | 25 |
+| [`stationary`](cards/stationary.md) | order of a single point with $f'=0$ | 8 |
+| [`first-cut`](cards/first-cut.md) | what the first cut gains | 12 |
+| [`few-cuts`](cards/few-cuts.md) | how nearly two partitions into few bins tie | 16 |
+| [`poles`](cards/poles.md) | order $\beta$ of a pole | 23 |
+| [`roughness`](cards/roughness.md) | $p^*$, at equal difficulty | 20 |
+| [`jumps`](cards/jumps.md) | number and height of jumps | 17 |
+| [`place`](cards/place.md) | place of one rough point | 17 |
+| [`tails`](cards/tails.md) | the tail | 19 |
+| [`domain`](cards/domain.md) | what it costs not to know the domain | 24 |
+| [`unbounded`](cards/unbounded.md) | six of the problems above, on $[0,\infty)$ and $\mathbb R$ | 48 |
+| [`trap`](cards/trap.md) | $f$ changes with $n$, so that no rule can do well | 56 |
+| [`composite`](cards/composite.md) | several features at once | 65 |
+
+Every row has a role. A *series* row has a value of the factor and obeys the condition of its problem. A *control* lacks the feature. A *near miss* breaks exactly one condition of a theorem. A *composite* has several features.
+
+The 56 densities of `trap` are marked special. They change with $n$, have to be asked for, and enter no average.
+
+## How to use it
+
+```python
+from bench import select, density, numbers, curve
+
+for r in select('poles', series='end'):        # the rows, with id and value of the factor
+    m = density(r['id'])
+    x = m.sample(1000, [1, 7])                 # the same sample on every machine. The seed is a list of integers
+    f2 = numbers(r['id'])['f2']                # the integral of f^2
+    m.loss(edges, heights, f2)                 # the exact loss of a histogram, over all of R
+    curve(r['id'], 'V')                        # the least mean loss of bins fixed before the data, at the nine n
+```
+
+| File | Content |
+|:--|:--|
+| [`catalogue.json`](catalogue.json) | each density as a mixture of parts: weight, kind, parameters, place, scale, mirrored or not |
+| [`members.tsv`](members.tsv) | one row for each density and problem |
+| [`numbers.tsv`](numbers.tsv), [`curves.tsv`](curves.tsv) | the numbers and curves of the next section |
+| [`coverage.tsv`](coverage.tsv) | the theorems against the densities |
+| [`vectors.tsv`](vectors.tsv) | $f$, $f'$ and the distribution function at some places, to check an implementation in another language |
+| [`gallery.html`](gallery.html) | a picture of each density |
+| [`bench.py`](bench.py) | the functions above |
+| [`parts.py`](parts.py), [`tags.py`](tags.py), [`curves.py`](curves.py) | the parts, the numbers, the curves |
+| [`series/`](series), [`cards/`](cards) | the recipe and the card of each problem |
+
+To make it again: `python3 test.py` (seconds), `python3 build.py` (two minutes), `python3 cover.py`, `python3 vectors.py`, `python3 gallery.py`. With names of problems `build.py` prints a report and writes nothing. [`cards.py`](cards.py) gives two numbers on the cards that are not in the tables.
+
+## The numbers
+
+**They belong to a density together with its declared domain.** On $[0,\infty)$ the exponential density is smooth. On $\mathbb R$ it has a jump.
+
+### Rough points
+
+The basic data are the special points $x_0$ of $f$. Let $d=|x-x_0|$. On each side either $f\sim c\,d^e$ or $f-c_0\sim c\,d^e$ with $c_0>0$, and the derivatives behave as the formula says. A pole of order $\beta$ has $e=-\beta$, a kink $e=1$, a smooth peak $e=2$. Jumps are stored as such. What follows is decided by these points, never by numerical integration. On a bounded domain, with finitely many of them and $f\in C^2$ elsewhere:
+
+| Property | Holds if |
+|:--|:--|
+| $f\in L^2$ | all $e>-\frac12$ |
+| $J<\infty$ | all $e>-\frac14$ |
+| Bounded variation | no pole |
+| $f\in H^1$ | no jump, and all $e>\frac12$ |
+| Condition (S) of [Theorem 6.1](../survey.md#equal-bins-aic-and-hindsight) | no jump, and all $e\ge1$ |
+
+Let $p^*=\sup\{p:V_p(f^2)<\infty\}$, see [the entry](../entries/roughness.md#setting). On unbounded domains it is taken over bounded intervals. Each point gives a value, and the least one counts:
+
+| Point | $p^*$ | Is $V_{p^*}$ finite? |
+|:--|:--|:--|
+| Cusp $c_0+c\,d^e$, $0<e<1$, $c_0>0$ | $\frac1{1-e}$ | no |
+| Zero $d^e$, $0<e<\frac12$ | $\frac1{1-2e}$ | no |
+| Jump | $1$ | yes |
+| Pole of order $\beta<\frac14$ | $\frac1{1+2\beta}$ | no |
+| Pole of order $\beta\ge\frac14$ | none | |
+| Endless zigzag with corners at $k^{-q}$ and swings of order $k^{-r}$ on a positive background, $r<q+1$ | $\frac q{q+1-r}$ | no |
+| Anything smoother | $\infty$ | |
+
+Endless zigzags are in $H^1$ if $p^*>2$, and meet (S) if $r>q+\frac32$. The code cuts them at 2000 corners. Their tags are those of the endless density.
+
+### Numbers from the natural length
+
+Let $\theta=(f'^2/f)^{1/3}$, so the natural length is $\ell=\theta^{-1}n^{-1/3}$ ([survey](../survey.md#1-the-natural-length)).
+
+| Number | Formula | Why |
+|:--|:--|:--|
+| $J$ | $\int\theta f$ | the least loss is about $CJn^{-2/3}$, with $C\approx0.22$ for the best bins for the sample |
+| $\Theta$ | $\int\theta$ | $S_n=\Theta n^{1/3}$ is the number of natural lengths |
+| $F$ | $(\int f'^2)^{1/3}/J$ | the limiting price of equal bins. $F\ge1$, with equality if $\lvert(\sqrt f)'\rvert$ is constant |
+| $q$ | $P(f'(X)=0)$ | flat mass. $F\ge(1-q)^{-2/3}$ |
+| $u$ | $\int ff'^2/(\int f'^2\int f^2)$ | the constant of cross-validation, [Theorem 6.2](../survey.md#equal-bins-aic-and-hindsight) |
+| $\rho$ | $\bigl(\int\frac{f'^2}f/\int f'^2\bigr)^{1/3}$ | AIC aims at $\rho$ times the best number of equal bins ([entry](../entries/regular.md#aic-and-cross-validation)) |
+| $s_n$ | $S_n$ over the number of monotone pieces | natural lengths per monotone piece |
+| $B$ | $\int(f\lvert f'\rvert)^{1/3}$ | the number of bins, [Theorem 7.1](../survey.md#7-what-the-best-histogram-looks-like) |
+| $M_n$ | $\int\min\{f^2,n^{-2/3}(f\lvert f'\rvert)^{2/3}\}$ | the order of the loss if $J=\infty$ |
+
+If $x$ is rescaled by $\sigma$, then $J$ becomes $J/\sigma$, and $F$, $\Theta$, $q$, $u$, $\rho$ and $B$ stay. If $f\notin H^1$, then $u$ and $\rho$ are empty and $F=\infty$, and if $J$ is $0$ or $\infty$, $F$ is empty.
+
+The tables also have $\min f$, the number of turns, the jumps with their places and heights, the share of the bias of one bin that the best cut and the best two cuts remove, and the tail: a power $a$ for $x^{-1-a}$, `["log", p]` for $x^{-1}\log^{-p}x$, `between` for log-normal, `exponential`, or `lighter`. *Tame* means, roughly, given by one of the usual formulas on finitely many pieces ([definition](../entries/best-partition.md#setting)).
+
+### Curves
+
+At $n=10^2,10^{2.5},\dots,10^6$, computed without simulation:
+
+* **$V_n$**: the least mean loss over partitions fixed before the data. On unbounded domains there are finitely many bounded bins, and $H=0$ elsewhere.
+* **$E_n$**: a *typical* equal grid. On $[0,1]$ it is the least over $m$ of the average mean loss over $m\le k\le1.2m$ bins. On $\mathbb R$ it is the average over 16 origins, and on $[0,\infty)$ over widths in $[h/1.2,h]$.
+* **$E_n^{\min}$**: the least over single numbers of bins, or widths on $[0,\infty)$. It is the reference for rules that choose the number. At jumps it can be much lower than $E_n$, since [the best number can fit a jump](../entries/roughness.md#2-the-usual-classes-are-steps-on-one-scale).
+* **$D_n$**: the best dyadic partition fixed before the data, on $[0,1]$. The reference for dyadic trees.
+* **$G_n$**: greedy cuts with $f$ known, stopped at the best moment, on $[0,1]$. The reference for CART.
+* **`ratio`**: $V_n$ over its limit $0.8255Jn^{-2/3}$. If $J=\infty$ it is $V_n/M_n$, where $M_n$ gives only the order.
+* **The onset**: the least listed $n$ from which on all listed ratios are within 20 percent of $1$.
+
+**A gap in our theory.** For partitions fixed before the data, the limit $0.8255J$ is proved on $[0,1]$ only. On $[0,\infty)$ and $\mathbb R$ it is a **Conjecture** with a [sketch](../entries/oracle-loss.md#open).
+
+**Accuracy.** Integrals: about $10^{-6}$, by double exponential quadrature between the rough points. $V_n$: about $10^{-3}$, by dynamic programming over thousands of edges. Poles with $0.24<\beta<0.25$ or $0.25<\beta<0.26$ are not used, since $J$ or $V_n/M_n$ is out of reach there. Quantiles of log tails are cut at $e^{700}$, see [`tails`](cards/tails.md).
+
+## Coverage
+
+[`cover.py`](cover.py) compares the conditions of our theorems with the numbers. It fails unless
+
+* each theorem has densities from at least two kinds of formulas inside its conditions,
+* each condition that can fail alone has a near miss that breaks only this one,
+* each density meets the conditions of a theorem with a limit or a rate. "Every $f\in L^2$" does not count. Piecewise constant densities and `trap` are exempt,
+* each pair of levels on the [card of the composites](cards/composite.md) has two densities from different families.
+
+[`coverage.tsv`](coverage.tsv) also lists the theorems that are exempt, such as those about one density. Within a series no two densities have all curves and the factor within 5 percent of each other. `build.py` checks this.
+
+## Rules of use
+
+1. Version 1.0 will be frozen, with a hash, before any rule is run on the set. Later changes get a new version and a line in the log. Nothing is removed because of a result.
+2. A study reports all densities of its problem, and every exclusion. It averages within a series first. It never averages over the whole set, nor raw losses.
+3. Nobody tunes a rule on this set.
+4. All rules see the same samples.
+5. Conclusions that hang on a threshold, such as the 20 percent in the onset, are also given at half and at double.
+6. **Unknown domain.** There are three tracks: the true domain, $\mathbb R$, and the range of the sample. Rules are compared within a track. The price of ignorance is a paired ratio for one rule across tracks.
+
+## Left out
+
+* **A random population.** An average over chosen densities depends on who chose them. An average over draws from a stated law would mean something, but the law needs its own thought.
+* Rounded data, real data, densities outside $L^2$, and poles on $[0,\infty)$ and $\mathbb R$.
+* Densities made against one given rule. They come in only if they can be constructed for that rule.
+
+## Versions
+
+| Version | Date | What |
+|:--|:--|:--|
+| 0.9 | 2 January 2027 | First full set. Five AI agents reviewed two drafts of the plan. Four agents built the series, and a fifth made the core, the composites and the table of coverage |

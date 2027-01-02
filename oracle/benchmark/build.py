@@ -71,7 +71,9 @@ if __name__ == '__main__':
     for x in near_copies(members, N): print('near copies:', *x)
     if not want:
         with open(os.path.join(HERE, 'catalogue.json'), 'w') as f: f.write('{\n' + ',\n'.join(f'{json.dumps(i)}: {json.dumps(d)}' for i, d in dens.items()) + '\n}\n')
-        w = lambda name, head, R: open(os.path.join(HERE, name), 'w').write('\n'.join('\t'.join(r) for r in [head, *R]) + '\n')
+        
+        def w(name, head, R):
+            with open(os.path.join(HERE, name), 'w') as f: f.write('\n'.join('\t'.join(r) for r in [head, *R]) + '\n')
         w('members.tsv', ['problem', 'id', 'role', 'series', 'value', 'breaks'], [[r['problem'], r['id'], r['role'], r['series'], show(r['value']), r['breaks'] or ''] for r in members])
         keys = [k for k in N[next(iter(N))] if k not in CURVES + ['sequence']]; keys += [k for k in ('one_cut', 'two_cuts') if k not in keys]
         g = lambda v: '' if v is None else '%.7g' % v if isinstance(v, float) else json.dumps(v) if isinstance(v, (list, tuple)) else str(v)

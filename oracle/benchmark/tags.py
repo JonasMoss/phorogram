@@ -52,17 +52,16 @@ def breaks(m):
     for w, b, l, g in m.parts(): B |= {float(l + g * t) for t in b.mesh}
     B |= {float(q) for q in m.quantiles(np.array([.1, .5, .9]))}
     q = m.quantiles(np.linspace(.0005, .9995, 300)); q = np.unique(np.r_[q[np.abs(q) < 1e280], sorted(B)]); mid = q[:-1] + .4871 * np.diff(q); h = m.at(mid, 0.)[1]
+    cells = []
     for i in np.nonzero(h[1:] * h[:-1] < 0)[0]:
-        lo, hi, x = mid[i], mid[i + 1], q[i + 1]; cells = [(lo, hi)]
-        if x in B: e = 1e-9 * (hi - lo); cells = [(lo, x - e), (x + e, hi)]           # the change may be at the break itself, as at a kink
-        for lo, hi in cells:
-            a = m.at(lo, 0.)[1]
-            if a * m.at(hi, 0.)[1] >= 0: continue
-            for _ in range(60):
-                x = (lo + hi) / 2
-                if m.at(x, 0.)[1] * a > 0: lo = x
-                else: hi = x
-            B.add((lo + hi) / 2)
+        lo, hi, x = mid[i], mid[i + 1], q[i + 1]; e = 1e-9 * (hi - lo)
+        cells += [(lo, x - e), (x + e, hi)] if x in B else [(lo, hi)]                 # the change may be at the break itself, as at a kink
+    if cells:
+        sign = lambda x: np.sign(m.at(x, 0.)[1])
+        with np.errstate(all='ignore'):
+            lo, hi = np.array(cells).T; a = sign(lo); ok = a * sign(hi) < 0; lo, hi, a = lo[ok], hi[ok], a[ok]
+            for _ in range(60): x = (lo + hi) / 2; go = sign(x) * a > 0; lo, hi = np.where(go, x, lo), np.where(go, hi, x)
+        B |= {float(x) for x in (lo + hi) / 2}
     B = np.array(sorted(B)); return B[np.r_[True, np.diff(B) > 1e-14 * np.maximum(1, np.abs(B[1:]))]]
 
 
@@ -101,8 +100,9 @@ def turns(f):
 def tags(m, tab=None):
     t = tab or Table(m); jumps, sides = rough(m); ex = [q[2] for q in sides]; over = min([b.pstar for b in m.base if b.pstar is not None], default=None)
     wig = over is not None and over < 1; p, at = roughness(jumps, sides, over); emin = min(ex, default=INF)
-    L2, Jfin, H1 = emin > -.5, emin > -.25, not jumps and emin > .5 and over in (None, INF)
-    S = H1 and emin >= 1; f2, J = t.I(t.f**2) if L2 else INF, t.I(t.cost) if Jfin else INF
+    L2, Jfin, H1 = emin > -.5, emin > -.25, not jumps and emin > .5 and (over is None or over > 2)
+    S = H1 and emin >= 1 and all(b.zigzag is None or b.zigzag[1] > b.zigzag[0] + 1.5 for b in m.base)       # endless corners: their squared slopes have to add up
+    f2, J = t.I(t.f**2) if L2 else INF, t.I(t.cost) if Jfin else INF
     tail = [b.tail for b in m.base if b.tail is not None and INF in (b.hi, -b.lo)]; power = [a for a in tail if isinstance(a, float)]; logs = [a[1] for a in tail if isinstance(a, tuple)]
     Th, B = t.I(t.theta), t.I(t.b)
     for (w, b, l, g) in m.parts():            # the far tail of (p-1)/(y log^p y), where quadrature stops too early
@@ -150,5 +150,6 @@ RULES = {
     'tails': lambda t: t['domain'] != 'I' and t['tame'] and t['tail'] is not None,
     'domain': lambda t: t['L2'],
     'trap': lambda t: True,
+    'composite': lambda t: t['L2'] and t['J'] != 0,
     'unbounded': lambda t: t['domain'] != 'I' and t['L2'] and (t['H1'] or t['BV']),
 }
