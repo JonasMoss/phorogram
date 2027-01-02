@@ -600,19 +600,17 @@ $$
 $$
 The price is about $\lambda$ times the mean gain without a trend. Only intervals with $N\ge K\log n$ may be cut. Among the trees that keep to this, take the one with the largest sum of gain minus price. This is [CART](#fewer-cuts-on-offer) for squared error that may only halve, whose price depends on the count, and which leaves small counts alone. We call it the **pruned tree**.
 
-**Theorem 8.2 (one simple rule)** (**Lean**, [`flat_rule`](lean/Survey/FlatRule.lean), and [`class_bound`](lean/Survey/ClassBound.lean) for the last sentence). *Let $\lambda=2500$ and $K=100$. The pruned tree has the following mean loss.*
+**Theorem 8.2 (one simple rule)** (**Lean**, [`flat_rule`](lean/Survey/FlatRule.lean)). *Let $\lambda=2500$ and $K=100$. The pruned tree has the following mean loss.*
 
 * *Let $f$ be tame with $J<\infty$. For large $n$ it is at most $Cn^{-2/3}$.*
 * *Let $f$ be tame with $\int f^2<\infty$, and not piecewise constant. For large $n$ it is at most $C(\log n)^{2/3}$ times the mean loss of the oracle, also if $J=\infty$.*
 * *Let $f$ be as in Theorem 8.1. For every $n\ge2$ it is at most $C\bigl(\frac{\log n}n\bigr)^{2/3}$, where $C$ depends only on $p$ and a bound for $V_p(f^2)$.*
-* *Let $0<\alpha\le1$, $0<p\le2$, $L>0$ and $0<b=\frac1p-\alpha<\frac12$. Consider all densities $f\in L^2$ with $\int_0^{1-h}|f(x+h)-f(x)|^pdx\le(Lh^\alpha)^p$ for $0<h<1$. For large $n$ it is at most $C(\log n)^kn^{-r}$ for all of them, with*
-$$
-r=\min\Bigl\{\frac{2\alpha}{2\alpha+1},\ \frac{1-2b}{1-b}\Bigr\}.
-$$
 
-*In the first two parts $C$ depends on $f$. In the last $C$ and $k$ do not. No estimator of any kind has a better exponent than $r$ in the worst case over this class.*
+*In the first two parts $C$ depends on $f$.*
 
-The rule knows nothing about $f$, not even which part applies. In the first part it has the order of the best bins, without a logarithm, unless $f$ is piecewise constant. The third part also holds for $p=\frac23$, and there no estimator has a better rate in the worst case (**Lean**, [`log_needed`](lean/Survey/LogNeeded.lean)). For $p>\frac23$ [the floor can go](#without-a-floor), and the logarithm with it. The densities in the last part can have poles $x^{-\beta}$ with $\beta<\frac12$, where $J$ may be infinite. The constants are not known, and the $\lambda$ and $K$ of the theorem are far too large for practice. In simulations with $\lambda=6$ and $K=2$ no logarithm is seen for $f=\frac12+x$ (**Simulation**, [entry](entries/roughness.md#simulation)), but no theorem covers these values. The rate in the last part is not ours. The lower bound with the second exponent is by Birgé ([2014](https://doi.org/10.1007/s00440-013-0488-x)), and Sart ([2021](https://doi.org/10.1214/21-EJS1856)) has the rate up to logarithms on larger classes, with a similar rule over the same partitions. His price also follows the count, but has a logarithm ([comparison](entries/roughness.md#dyadic-trees)).
+The rule knows nothing about $f$, not even which part applies. In the first part it has the order of the best bins, without a logarithm, unless $f$ is piecewise constant. The third part also holds for $p=\frac23$, and there no estimator has a better rate in the worst case (**Lean**, [`log_needed`](lean/Survey/LogNeeded.lean)). For $p>\frac23$ [the floor can go](#without-a-floor), and the logarithm with it. The constants are not known, and the $\lambda$ and $K$ of the theorem are far too large for practice. In simulations with $\lambda=6$ and $K=2$ no logarithm is seen for $f=\frac12+x$ (**Simulation**, [entry](entries/roughness.md#simulation)), but no theorem covers these values.
+
+*Smoothness classes with poles.* Sobolev and Besov classes measure smoothness in $L^p$. For small $p$ they have poles $x^{-\beta}$ with $\beta<\frac12$, where $J$ may be infinite. The pruned tree has the best exponent there too, uniformly and up to a power of $\log n$ (**Lean**, [`flat_rule`](lean/Survey/FlatRule.lean) and [`class_bound`](lean/Survey/ClassBound.lean), [Theorem 8 of the entry](entries/roughness.md#5-the-worst-case-over-a-class)). These rates are known, from Birgé ([2014](https://doi.org/10.1007/s00440-013-0488-x)) and Sart ([2021](https://doi.org/10.1214/21-EJS1856)). Sart has a similar rule, whose price has a logarithm ([comparison](entries/roughness.md#dyadic-trees)).
 
 *Idea.* On a tree the loss is a sum over the intervals. So the pruned tree loses at most a multiple of what the best tree costs, chosen with $f$ known, if that tree cuts only intervals with mass at least $\frac{2K\log n}n$ ([`flat_tree`](lean/Survey/FlatPrice.lean)). This holds for every $f\in L^2$. The price has no logarithm, so on the way down some cuts are made by chance. The floor on the counts keeps the sum of these small. What is left is to find one good tree for each $f$. Steps: [entry, section 6](entries/roughness.md#6-a-histogram-from-the-sample-with-these-rates).
 
@@ -701,7 +699,7 @@ So no rate below $n$ covers all tails ([entry](entries/best-partition.md#1-the-n
 **Weak trends.** Let the slope shrink until the whole interval is a vanishing part of a natural length, as in [Theorem 4.4](#what-is-impossible). To first order the loss of the oracle then depends on the slope and not on $n$, and formula (1) is far too large
 ([entry](entries/attainment.md#weak-trends)).
 
-**Whole classes.** All limits are for one $f$ at a time. Over all densities with bounded slope no rule keeps up with the oracle ([Theorem 4.3](#what-is-impossible)). Even near one good density $f$, no estimator stays at $CJ(f)$ uniformly.
+**Whole classes.** Rates can hold for a whole class at once ([section 8](#without-a-floor)), but the constants cannot. All limits with a constant are for one $f$ at a time. Over all densities with bounded slope no rule keeps up with the oracle ([Theorem 4.3](#what-is-impossible)). Even near one good density $f$, no estimator stays at $CJ(f)$ uniformly.
 
 **Theorem 9.2 (near one density)** (**Lean**, [`local_bound`](lean/Survey/TautString.lean)). *Let $f$ be a positive $C^1$ density on $[0,1]$, not uniform. There is $A$ such that for all large $n$ every estimator, histogram or not, has a density $g$ with $|g-f|\le An^{-1/3}$ everywhere, rising and falling where $f$ does, at which its mean
 loss is at least $0.34\,n^{-2/3}J(f)$. This is more than $1.04\,CJ(f)n^{-2/3}$.*
