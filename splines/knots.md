@@ -263,7 +263,7 @@ With $y=q_{k+1}/M\ge1$ the better of the two has loss at most $Cn^{-2/3}\bigl(1+
 
 * **The constant at singular points.** For $a>-\frac1{2s+2}$ we have $J_s<\infty$, and free knots should have the limit $C_sJ_s$. **Conjecture** for $s\ge2$. For $s=1$ compare [Theorem 8.1](https://github.com/JonasMoss/phorogram/blob/main/oracle/survey.md#8-rough-densities), which is for bins chosen after the data.
 * **All knots for $s\ge3$.** Is $C_sJ_s$ the best limit over all choices of knots?
-* **Lean.** Nothing for $s\ge2$ is in Lean. Theorem 2 needs only Lemmas 1 to 3. Lemmas 2 and 3 are short, and Lemma 1 needs the B-spline basis.
+* **Lean.** For $s\ge2$ and $f\in H^s$ only the order $n^{-2s/(2s+1)}$ is in Lean, for equal knots and for the best ones ([Theorem 1 (a) on hindsight](hindsight.md#1-the-rate-does-not-change)). The constants are not. Theorem 2 needs only Lemmas 1 to 3. Lemmas 2 and 3 are short, and Lemma 1 needs the B-spline basis.
 
 What changes if the knots may depend on the sample is in [the next entry](hindsight.md).
 

@@ -54,7 +54,7 @@ theorem ramp_mul_int {D : Fun} {a b y : ℝ} (m : ℕ) (hD : IntervalIntegrable 
   refine IntervalIntegrable.mono_fun (f := fun t => |t - y| ^ m * |D t|) (hD.abs.continuousOn_mul
     (by fun_prop : Continuous fun t : ℝ => |t - y| ^ m).continuousOn)
     ?_ (.of_forall fun t => ?_)
-  · exact ((ramp_measurable m).comp (by fun_prop)).aestronglyMeasurable.mul hD.aestronglyMeasurable_uIoc
+  · exact ((ramp_measurable m).comp (by fun_prop)).aestronglyMeasurable.mul hD.def'.aestronglyMeasurable
   · simp only [norm_mul, norm_pow, Real.norm_eq_abs, abs_abs]
     gcongr
     simp only [ramp]

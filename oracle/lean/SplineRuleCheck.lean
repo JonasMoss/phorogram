@@ -63,6 +63,11 @@ open scoped Nat Finset Topology
 #print axioms separate_lower
 #print axioms smooth_lower
 #print axioms oneStep_beats
+#print axioms exists_spline
+#print axioms equal_mean
+#print axioms equal_upper
+#print axioms separate_order
+#print axioms smooth_order
 
 noncomputable section
 variable {n s : ℕ} {X : Fin n → ℝ}
@@ -264,3 +269,19 @@ example : ∃ c > 0, ∀ᶠ n : ℕ in atTop, ENNReal.ofReal (c * (n:ℝ) ^ (-(2
 example : ∃ c > 0, ∀ᶠ n : ℕ in atTop, ENNReal.ofReal (c * (n:ℝ) ^ (-(2 * (2:ℕ) / (2 * (2:ℕ) + 1)) : ℝ)) ≤
     ∫⁻ X, ENNReal.ofReal (best (smoothSpaces 2) (fun x => 3 * x ^ 2) X) ∂sampling (fun x => 3 * x ^ 2) n :=
   smooth_lower one_le_two square_density (ContDiff.hs one_le_two (by fun_prop)) square_not_line
+
+/-! ## Equal knots have the rate, for the density 3x² -/
+
+/-- Separate and continuous lines with cuts at j/(4K). -/
+example : ∃ C > 0, ∃ K : ℕ → ℕ, ∀ n, 0 < n → ∀ V ∈ ({pieces 2 (equalCuts (2 * 2 * K n)),
+    smooth 2 (equalCuts (2 * 2 * K n))} : Set (Submodule ℝ Fun)),
+    ∫⁻ X, ENNReal.ofReal (loss (fun x => 3 * x ^ 2) (fit V X)) ∂sampling (fun x => 3 * x ^ 2) n ≤
+      ENNReal.ofReal (C * (n:ℝ) ^ (-(2 * (2:ℕ) / (2 * (2:ℕ) + 1)) : ℝ)) := by
+  obtain ⟨C, hC, K, h⟩ := equal_upper one_le_two square_density (ContDiff.hs one_le_two (by fun_prop))
+  refine ⟨C, hC, K, fun n hn V hV => ?_⟩
+  rcases hV with rfl | rfl
+  · exact (h n hn).2 _ (.pieces one_le_two _) le_rfl
+  · exact (h n hn).2 _ (.smooth one_le_two _) fun _ hv => hv.1
+
+example := smooth_order one_le_two square_density (ContDiff.hs one_le_two (by fun_prop)) square_not_line
+example := separate_order le_rfl line_density (ContDiff.hs le_rfl (by fun_prop)) line_not_const
