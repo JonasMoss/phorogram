@@ -110,4 +110,15 @@ All on densities outside the benchmark, with [`check.py`](check.py).
 
 ## Corrections after the freeze
 
-None.
+No code has been corrected.
+
+**The reference "best partition" (101) is somewhat too high.** It was found in part 1b at $n=10^4$, where rule 18 beat it at 5 of 340 densities, by up to 2.7 percent. The search is exact on its grid of cuts, but the grid of 64 points per natural length is too coarse, since the best cuts follow the noise at a smaller scale. [`reference_grid.py`](reference_grid.py) refines the grid on the same samples (**Simulation**, few samples):
+
+| Density | $n$ | Samples | $Q$ on our grid | twice as fine | 4 times | 8 times |
+|:--|--:|--:|--:|--:|--:|--:|
+| `ramp-s18` | $10^3$ | 40 | 0.244 | 0.238 | 0.235 | 0.234 |
+| `ramp-s18` | $10^4$ | 20 | 0.252 | 0.244 | 0.238 | 0.235 |
+| `updown-t0` | $10^4$ | 20 | 0.260 | 0.251 | 0.246 | 0.243 |
+| `ramp-s18` | $10^5$ | 4 | 0.348 | 0.343 | 0.334 | 0.330 |
+
+The true value is lower still, since the last steps are not small. So column 101 is an upper bound for the best partition, by these runs 4 to 7 percent or more above it. No rule, prediction, regret or advice uses it.
