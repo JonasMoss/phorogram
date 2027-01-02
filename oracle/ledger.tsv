@@ -921,8 +921,8 @@ oracle-loss	keep	oracle/simplify/natural-length.md	2966	0
 oracle-loss	keep	oracle/simplify/other-views.md	3069	0
 oracle-loss	deleted	oracle/simplify/oracle-formula.md	834	0
 roughness	keep	oracle/simplify/view-approximation.md	2708	0	
-survey	entry	oracle/survey.md	12017	1
-roughness	keep	oracle/explore/sample-and-tree.md	1987	0	
+survey	entry	oracle/survey.md	12065	1
+roughness	keep	oracle/explore/sample-and-tree.md	1985	0	
 roughness	keep	oracle/reviews/approximation-referee.md	881	0	
 roughness	keep	oracle/reviews/novelty-sample-tree.md	1118	0	
 survey	keep	oracle/notes/survey-sources.md	10170	0
@@ -951,3 +951,5 @@ oracle-loss	keep	oracle/reviews/rule-for-rough-densities.md	884	0
 oracle-loss	keep	oracle/reviews/spaces-and-rates.md	1763	0	
 oracle-loss	keep	oracle/reviews/square.md	1697	0	
 roughness	keep	oracle/explore/crowd-floor.md	2514	0	
+roughness	keep	oracle/explore/sample-and-tree-densities.md	4693	0	
+roughness	keep	oracle/explore/sample-and-tree-densities.py	941	0	

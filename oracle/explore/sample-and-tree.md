@@ -129,5 +129,5 @@ The upper bound is model selection as in Birgé and Massart ([2001](https://doi.
 
 ## What is open
 
-* Densities. There the price follows the height of $f$, and the swaps must keep $f\ge0$.
+* Densities without a common bound. For $f\le M$ see [the note on densities](sample-and-tree-densities.md).
 * The constants are far from sharp.
