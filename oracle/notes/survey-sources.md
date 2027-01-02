@@ -240,7 +240,7 @@ Ours: [the best partition](../entries/best-partition.md). Earlier check: [bin co
 | Reynaud-Bouret, Rivoirard and Tuleau-Malot (2011), *Adaptive density estimation: a curse of support?*, J. Statist. Plann. Inference 141, 115–139, [doi](https://doi.org/10.1016/j.jspi.2010.05.017), [arXiv](https://arxiv.org/abs/0907.1794) | Thresholded Haar coefficients have an oracle inequality for every $f\in L^2$ (Theorem 1, p. 6 of the preprint) | Partly: it gives our rate at $x^{-\beta}$ up to logarithms, from the sample ([entry](../entries/roughness.md#4-the-rate-for-every-tame-density)) | Full text |
 | Reynaud-Bouret and Rivoirard (2010), *Near optimal thresholding estimation of a Poisson intensity on the real line*, Electron. J. Stat. 4, 172–238, [doi](https://doi.org/10.1214/08-EJS319) | All $f\in L^1\cap L^2$ with a given rate for that rule (Theorem 2.3), with $x^{-\beta}$ as an example (Proposition 2.1) | Partly: the rate given for $x^{-\beta}$ is weaker | Full text |
 
-**A gap.** No source was found for equal bins and squared error at a density with jumps, where one expects a loss of order $n^{-1/2}$.
+**A gap.** No source was found for equal bins and squared error at a density with jumps, where one expects a loss of order $n^{-1/2}$ for a typical number of bins. The best number can do better, see [the entry on knots](../../splines/knots.md#the-exception-a-knot-on-the-singular-point).
 
 ## Are our main theorems in print?
 
