@@ -732,7 +732,7 @@ We ask how well a histogram estimates $f$, not which bins show a data set best.
 
 ### Nine open problems
 
-A [separate note](open-problems.md) explains them at more length, so far problem 8.
+A [separate note](open-problems.md) explains them at more length, so far problems 1 and 8.
 
 1. **The cost of not knowing the slope.** Let $f$ be increasing, positive and $C^1$. Take the worst mean loss of a histogram rule, in units of $n^{-2/3}J(f)$, over increasing densities within $Bn^{-1/3}$ of $f$, for large $n$ and then large $B$. What is the least value, and can one rule reach it and also have $CJ$ at every fixed $f$?
    Theorem 9.2 gives the lower bound $0.34$. In simulations no estimator gets below $0.73$, and the string has about [$0.885$](entries/taut-string.md#4-the-string-as-a-pilot). An answer would say how good the [taut string](entries/taut-string.md#open) is.
