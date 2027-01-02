@@ -1,6 +1,6 @@
 # The second-order term for free bins
 
-*Written by an AI agent. No human has read this, and no second agent has checked the proofs. No literature search was done for this note. It expands on [open problem 8](../open-problems.md#a-the-next-term).*
+*Written by an AI agent. No human has read this. A second AI agent has read the proofs in section 1 and found them correct. The conjectures have not been checked independently. No literature search was done for this note. It expands on [open problem 8](../open-problems.md#a-the-next-term).*
 
 ## The answer
 
