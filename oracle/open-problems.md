@@ -2,7 +2,7 @@
 
 *Written by an AI agent. No human has read this.*
 
-The [survey](survey.md#nine-open-problems) ends with nine open problems, in a few lines each. Here they are explained at length: what the question is, the ways to make it precise, what is known, and why it is hard. So far this covers problems 1, 2 and 8. The others are added as they are discussed.
+The [survey](survey.md#nine-open-problems) ends with nine open problems, in a few lines each. Here they are explained at length: what the question is, the ways to make it precise, what is known, and why it is hard. So far this covers problems 1, 2, 4 and 8. The others are added as they are discussed.
 
 ## 1. The cost of not knowing the slope
 
@@ -98,6 +98,20 @@ For equal bins of length $h$ the loss per unit of length is $\frac{h^2}{12}+\fra
 
 Nothing else is needed. For $3x^2$ the best width and price give exactly $K_*J$ in the limit, and for every $f\in H^1[0,1]$ at least $K_*J$ (**Lean**, [`square_best`](lean/Penalised/Homogeneous.lean), [`miseConstant_ge`](lean/Penalised/Homogeneous.lean)).
 
+### Where it stands among the penalized rules
+
+This is the last open case in a comparison of penalized histograms with equal bins. At $f=3x^2$, where equal bins have $C_{\rm fix}J\approx0.83J$:
+
+| Penalty | Loss | Against equal bins |
+|:--|:--|:--|
+| A price per bin, least width much smaller than $n^{-1/3}$ | At least of order $(\Lambda/n)^{2/3}$ with $\Lambda=2\log(n^{-1/3}/w)$, at any price | Loses by the rate (**Lean**, [Theorem 5.2](survey.md#a-price-per-bin), stated for $f>0$) |
+| A price per bin, least width $cn^{-1/3}$ | $KJn^{-2/3}$ | **Problem 2.** Simulations say $K\ge1.08$ |
+| A price on ups and downs: the taut string | $0.664\,Jn^{-2/3}$ | Wins (**Lean**, [Theorem 5.5](survey.md#a-price-on-turns-the-taut-string)) |
+
+So penalties are not bad as such. *A price per bin is the wrong price.* It charges a useful bin and a lucky bin the same. On a rising stretch a lucky bin has to go up and come down again, and a price on ups and downs charges it for both, while a useful step costs nothing extra.
+
+If $K>C_{\rm fix}$, no least width and no price per bin can save the rules that count bins, when all natural lengths are equal.
+
 ### It is not a special case
 
 The best equal bins have $C_{\rm fix}R^{1/3}$ with $R=\int f'^2$. Put $H=J/R^{1/3}$, which is at most $1$. So equal bins win whenever
@@ -142,6 +156,64 @@ There is no formula for $R$. One needs a lower bound that holds for every width 
 The obvious argument fails. One would compare the fit with equal bins of the same number, or a larger one. Such comparisons [cannot be enough](notes/knot-noise.md#why-moving-the-cuts-alone-cannot-suffice) (**Computer-assisted**). One has to use that the loss is far above, $1.08$ against $0.83$, and a crude bound might do. But the best one so far gives $K_*>0.589$.
 
 We do not work on the proof now. It is mostly computation, and the answer is hardly in doubt.
+
+## 4. Does greedy splitting have a constant?
+
+### The question
+
+Know $f$ and the sample. Start with one bin $[0,1]$. Make the cut that lowers $\int(H-f)^2$ most, go on in both parts, and stop where no cut helps. Let $L_n$ be the loss. It has the best rate: for many densities $n^{2/3}\,\mathbb EL_n$ stays between two positive numbers (**Lean**, [Theorem 1 of the entry](entries/greedy.md#1-the-rate-from-one-bin)). In simulations it is near $0.29J$. **Does $n^{2/3}\,\mathbb EL_n$ converge?**
+
+For the oracle and for equal bins the answer is yes. Here it is not clear, because a greedy rule never forgets where it began.
+
+### Why it might wave
+
+On a line a long bin is cut almost exactly in the middle, as that removes most bias. Then its halves are cut in the middle, and so on. Noise matters only when the bins are about a natural length long. So start with $T$ natural lengths. The bins have lengths close to $T,\frac T2,\frac T4,\dots$ until the last few cuts. Start with $2T$ and the same lengths come up, one step later. Start with $1.5T$ and they are others.
+
+So the loss per natural length may depend on the *phase* $s$, the fractional part of $\log_2T$. For samples $T$ is proportional to $n^{1/3}$. So the phase returns when $n$ grows by a factor $8$, and $n^{2/3}\,\mathbb EL_n$ could go up and down for ever, once for each factor $8$.
+
+**A simple rule that does wave.** Cut all bins in half, and stop at the best time, fixed in advance. Bins of length $h$ cost $\frac{h^2}{12}+\frac1h$ per natural length. The best length $6^{1/3}\approx1.82$ is not always on offer. One has to take some $h$ between $2^{1/3}$ and $2\cdot2^{1/3}$, depending on the phase. The constant then runs between $0.826$ and $0.926$, a wave of 12 percent (**Paper**, a short calculation). This is what equal bins do if their number must be a power of two.
+
+**In the local model** let $C(T)$ be the mean loss per unit of length of the greedy rule on $[0,T]$. The claim is that $C(2^{j+s})\to p(s)$ as $j\to\infty$, for a continuous function $p$ of period one (**Paper**, conditional, [drafts](entries/greedy.md#2-the-constant)). **The problem: is $p$ constant?**
+
+### What is known
+
+| Rule in the local model | Wave? | Status |
+|:--|:--|:--|
+| Halve all bins, stop at the best time | 12 percent | **Paper** |
+| Cut a bin in the middle if that helps | At least 0.0035, around 0.72 | **Lean**, [`midpoint_wave`](lean/RandomCuts/Wave.lean) |
+| Best of all cuts: greedy | First harmonic at most $2.9\cdot10^{-5}$, around 0.29 | **Simulation**, at 95 percent confidence, [data](notes/greedy-profile-constancy.md#3-numbers) |
+| Best of $M$ random cuts per bin | None | **Lean**, [Theorem 5 of the entry](entries/greedy.md#5-random-candidate-cuts) |
+
+The wave gets weaker when the noise has more say in the last cuts. In the first row it has none, and in the second it only decides when to stop. In the third it also moves the cuts, and bins of all lengths appear. Random cuts forget the start altogether.
+
+On average over $n$ there is a constant in any case, if the drafts hold: the mean of $n^{2/3}\,\mathbb EL_n$ over a factor $8$, with weights $\frac1n$, tends to $J\int_0^1p$.
+
+### Ways to read it
+
+| | Question | Status |
+|:--|:--|:--|
+| A | Is $p$ constant? | Open. Both answers are possible |
+| B | If $p$ is not constant, which densities still have a limit? | The phase at $x$ is mainly $-\frac13\log_2f(x)$ plus a constant. So where $f$ varies, phases are mixed, and a wave could cancel. Near a line that is not flat it does not cancel, if the first harmonic is not zero (**Paper**, conditional, [section 4](notes/greedy-one-bin.md#4-is-there-one-constant)) |
+| C | Can one prove a bound such as $|p(s)-p(t)|\le0.01$? | Open. This would be enough for practice |
+| D | Is the limit $p$ there at all, without conditions? | On paper, in drafts that are not fully refereed |
+
+### What is hard
+
+*To prove a wave* one needs two phases with different loss. But the difference, if there is one, is below one part in a thousand, so a computation with guaranteed errors must be very fine.
+
+*To prove that there is none* one needs a reason. We know of no symmetry that would make $p$ constant. Noise only damps a wave. It usually does not kill it. So it would be odd if $p$ were exactly constant, and a tiny wave is our guess (**Conjecture**).
+
+There is a theorem in this direction. Let each bin toss a coin, and use the best cut with probability $\theta$ and the middle otherwise, below some fixed length. Then there is a wave for all but finitely many $\theta$ (**Paper**, [Theorem 1 there](notes/greedy-profile-constancy.md#1-mixing-in-the-middle-rule)). But $\theta=1$, which is greedy, could be one of the exceptions.
+
+**A hint from the two parts.** Split the loss into bias and noise. In simulations each part has a clear wave, of $-47\pm8$ and $42\pm9$ in units of $10^{-6}$, and they cancel in the sum within the errors (**Simulation**, [data](notes/greedy-profile-constancy.md#3-numbers)). For a rule that minimizes the loss over everything, this has an explanation. Change the variance of the noise by a factor $v$. By scaling the loss is $v^{2/3}p\bigl(\log_2T-\frac13\log_2v\bigr)$, and its derivative in $v$ at $v=1$ is the noise part $N$. So
+$$
+N=\tfrac23\,p-\frac{p'}{3\log2},
+$$
+and a first harmonic of size $a$ in $p$ gives one of size about $3.1a$ in $N$, and nearly the opposite in the bias. The numbers would then mean $a\approx1.4\cdot10^{-5}$: a wave too small to be seen in the sum so far. But greedy does not minimize over everything, so the formula is not justified for it (**Conjecture**).
+
+### Why it matters
+
+For practice it hardly does: the wave is at most about a ten-thousandth of the loss. It matters for what one may say. "Greedy splitting has the constant $0.29$" may be false for every digit beyond the fourth, not because we cannot compute it, but because there is no such number. C would settle what one needs.
 
 ## 8. How large must $n$ be?
 
